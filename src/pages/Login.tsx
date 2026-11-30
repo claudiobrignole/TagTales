@@ -9,6 +9,7 @@ import { useI18n } from '../contexts/I18nContext';
 import { Eye, EyeOff } from 'lucide-react';
 import clsx from 'clsx';
 import { sendEmailNotification } from '../utils/emailService';
+import SEO from '../components/SEO';
 
 export default function Login() {
   const [isLogin, setIsLogin] = useState(true);
@@ -206,6 +207,15 @@ export default function Login() {
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center p-6 antialiased bg-[#F2EEE8] font-['Karla']">
+      <SEO
+        title={language === 'EN' ? 'Login' : 'Accedi'}
+        description={
+          language === 'EN'
+            ? 'Sign in to the Tag Tales artist dashboard.'
+            : 'Accedi alla dashboard artisti di Tag Tales.'
+        }
+        noIndex
+      />
       {/* Background Decoration */}
       <div className="fixed inset-0 pointer-events-none z-0" style={{
         backgroundImage: 'radial-gradient(#59554E 0.5px, transparent 0.5px)',

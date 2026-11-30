@@ -29,6 +29,7 @@ import {
 import clsx from "clsx";
 import NotificationsDropdown from "./NotificationsDropdown";
 import { getAvatarFallback } from "../utils/avatar";
+import SEO from "./SEO";
 
 export default function Layout() {
   const { user } = useAuth();
@@ -110,6 +111,15 @@ export default function Layout() {
 
   return (
     <div className="min-h-screen flex bg-[#F2EEE8] text-[#121212] font-['Karla'] antialiased">
+      <SEO
+        title={language === "EN" ? "Dashboard" : "Area riservata"}
+        description={
+          language === "EN"
+            ? "Private Tag Tales dashboard for artists and administrators."
+            : "Area riservata Tag Tales per artisti e amministratori."
+        }
+        noIndex
+      />
       {/* Texture Overlay */}
       <div
         className="fixed inset-0 pointer-events-none z-0"

@@ -148,7 +148,76 @@ function lastmodFrom(data: Record<string, unknown>, updateTime?: { toDate?: () =
 }
 
 function textOf(value: unknown): string {
-  return String(value || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+  return String(value || '')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;/gi, "'")
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/\u00A0/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function localizedBlockText(block: Record<string, unknown>, field: string, en: boolean): string {
+  if (en) {
+    return String(block[`${field}_en`] || block[field] || '');
+  }
+  return String(block[field] || '');
+}
+
+/** Flatten CMS page blocks into H1 + body plain text for the SEO snapshot. */
+export function pageBlocksToSeoText(
+  blocks: unknown,
+  lang: 'it' | 'en',
+): { h1: string; body: string } {
+  const en = lang === 'en';
+  let h1 = '';
+  const parts: string[] = [];
+  if (!Array.isArray(blocks)) return { h1, body: '' };
+
+  for (const raw of blocks) {
+    if (!raw || typeof raw !== 'object') continue;
+    const block = raw as Record<string, unknown>;
+    if (block.hidden === true) continue;
+    const type = String(block.type || '');
+
+    if (type === 'large_title') {
+      const text = textOf(localizedBlockText(block, 'text', en));
+      if (text && !h1) h1 = text;
+      continue;
+    }
+
+    if (type === 'paragraph' || type === 'text' || type === 'text_with_image_half') {
+      const text = textOf(localizedBlockText(block, 'text', en));
+      if (text) parts.push(text);
+      continue;
+    }
+
+    if (type === 'faq' || type === 'accordion') {
+      const items = (block.faqItems || block.accordionItems || block.items || []) as unknown[];
+      for (const itemRaw of items) {
+        if (!itemRaw || typeof itemRaw !== 'object') continue;
+        const item = itemRaw as Record<string, unknown>;
+        const question = textOf(
+          en
+            ? item.question_en || item.title_en || item.question || item.title
+            : item.question || item.title,
+        );
+        const answer = textOf(
+          en
+            ? item.answer_en || item.content_en || item.answer || item.content
+            : item.answer || item.content,
+        );
+        if (question) parts.push(question);
+        if (answer) parts.push(answer);
+      }
+    }
+  }
+
+  return { h1, body: parts.join('\n\n') };
 }
 
 /** Published public records used by the sitemap and the HTML snapshot. */
@@ -163,6 +232,8 @@ export async function fetchSeoCatalog(db: Firestore): Promise<SeoCatalog> {
   const writers: SeoCatalogItem[] = writersSnap.docs.map((doc) => {
     const data = doc.data();
     const name = String(data.nickname || data.nomeDarte || data.artistName || 'Writer');
+    const bodyIt = textOf(data.bio || data.bioBreve);
+    const bodyEn = textOf(data.bio_en || data.bioBreve_en || data.bio || data.bioBreve);
     return {
       id: doc.id,
       slug: String(data.slug || doc.id),
@@ -171,6 +242,8 @@ export async function fetchSeoCatalog(db: Firestore): Promise<SeoCatalog> {
       titleEn: String(data.nickname_en || name),
       introIt: textOf(data.bioBreve || data.bio).slice(0, 400),
       introEn: textOf(data.bioBreve_en || data.bio_en || data.bioBreve || data.bio).slice(0, 400),
+      bodyIt,
+      bodyEn,
       artist: name,
       city: String(data.citta || data.city || ''),
       start: '',
@@ -193,6 +266,18 @@ export async function fetchSeoCatalog(db: Firestore): Promise<SeoCatalog> {
     const artist =
       ids.map((id) => writerName.get(id)).filter(Boolean).join(', ') ||
       String(data.preTitolo || '');
+    const bodyIt = textOf(
+      [data.intro, data.testoCuratela, data.descrizione].filter(Boolean).join('\n\n'),
+    );
+    const bodyEn = textOf(
+      [
+        data.intro_en || data.intro,
+        data.testoCuratela_en || data.testoCuratela,
+        data.descrizione_en || data.descrizione,
+      ]
+        .filter(Boolean)
+        .join('\n\n'),
+    );
     return {
       id: doc.id,
       slug: String(data.slug || doc.id),
@@ -201,6 +286,8 @@ export async function fetchSeoCatalog(db: Firestore): Promise<SeoCatalog> {
       titleEn: String(data.titolo_en || data.title_en || data.titolo || data.title || 'Exhibition'),
       introIt: textOf(data.intro || data.testoCuratela).slice(0, 400),
       introEn: textOf(data.intro_en || data.intro || data.testoCuratela).slice(0, 400),
+      bodyIt,
+      bodyEn,
       artist,
       city: String(data.citta || data.luogo || data.location || 'Lugano'),
       start: String(data.dataApertura || ''),
@@ -213,6 +300,10 @@ export async function fetchSeoCatalog(db: Firestore): Promise<SeoCatalog> {
 
   const articles: SeoCatalogItem[] = articlesSnap.docs.map((doc) => {
     const data = doc.data();
+    const bodyIt = textOf(data.contenuto || data.estratto || data.sottotitolo);
+    const bodyEn = textOf(
+      data.contenuto_en || data.estratto_en || data.sottotitolo_en || data.contenuto || data.estratto,
+    );
     return {
       id: doc.id,
       slug: String(data.slug || doc.id),
@@ -221,6 +312,8 @@ export async function fetchSeoCatalog(db: Firestore): Promise<SeoCatalog> {
       titleEn: String(data.titolo_en || data.title_en || data.titolo || data.title || 'Article'),
       introIt: textOf(data.estratto || data.sottotitolo || data.contenuto).slice(0, 400),
       introEn: textOf(data.estratto_en || data.sottotitolo_en || data.estratto || data.sottotitolo).slice(0, 400),
+      bodyIt,
+      bodyEn,
       artist: '',
       city: '',
       start: '',
@@ -233,10 +326,22 @@ export async function fetchSeoCatalog(db: Firestore): Promise<SeoCatalog> {
 
   const pages: SeoPageItem[] = pagesSnap.docs.map((doc) => {
     const data = doc.data();
+    const fromIt = pageBlocksToSeoText(data.blocks, 'it');
+    const fromEn = pageBlocksToSeoText(data.blocks, 'en');
+    const contenutoIt = textOf(data.contenuto);
+    const contenutoEn = textOf(data.contenuto_en || data.contenuto);
+    const titleIt = String(data.titolo || data.title || doc.id);
+    const titleEn = String(data.titolo_en || data.title_en || data.titolo || doc.id);
     return {
       id: doc.id,
-      titleIt: String(data.titolo || data.title || doc.id),
-      titleEn: String(data.titolo_en || data.title_en || data.titolo || doc.id),
+      titleIt,
+      titleEn,
+      h1It: fromIt.h1 || titleIt,
+      h1En: fromEn.h1 || titleEn,
+      descriptionIt: textOf(data.descrizione || data.description),
+      descriptionEn: textOf(data.descrizione_en || data.description_en || data.descrizione || data.description),
+      bodyIt: fromIt.body || contenutoIt,
+      bodyEn: fromEn.body || contenutoEn,
       lastmod: lastmodFrom(data, doc.updateTime),
     };
   });

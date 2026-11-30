@@ -21,7 +21,9 @@ import {
   applySeoHtml,
   composePublicSeo,
   EMPTY_CATALOG,
+  isNoIndexPath,
   resolvePublicRedirect,
+  resolveSlugLanguageRedirect,
   SITEMAP_PAGE_SKIP,
   sitemapLoc,
   type SeoCatalog,
@@ -471,7 +473,7 @@ async function startServer() {
     res.setHeader("X-TT-Robots", "express");
     res.send(`User-agent: *
 Allow: /
-Disallow: /app/
+Disallow: /app
 Disallow: /api/
 Disallow: /login
 Disallow: /en/login
@@ -1396,6 +1398,12 @@ systemInstruction += "\n\n=== KNOWLEDGE BASE ===\nUse EXACTLY and ONLY this info
           console.warn("SEO catalog unavailable", err);
         }
 
+        const slugRedirect = resolveSlugLanguageRedirect(req.path, catalog);
+        if (slugRedirect) {
+          const qs = req.url.includes("?") ? req.url.slice(req.url.indexOf("?")) : "";
+          return res.redirect(301, `${slugRedirect}${qs}`);
+        }
+
         const entity = resolved.kind === "ok" ? resolved.entity : null;
         const banner =
           (entity?.bannerHero as string) ||
@@ -1404,7 +1412,10 @@ systemInstruction += "\n\n=== KNOWLEDGE BASE ===\nUse EXACTLY and ONLY this info
           (entity?.immagineCover as string) ||
           (entity?.immagineCopertina as string) ||
           "";
-        const pageId = resolved.kind === "ok" && !entity ? resolveSeoPageId(req.path) : null;
+        const pageId =
+          resolved.kind === "ok" && !entity && !isNoIndexPath(req.path)
+            ? resolveSeoPageId(req.path)
+            : null;
         const seoData = pageId ? await getSeoConfig(pageId) : null;
         const listingTitle = seoData
           ? String((lang === "en" ? seoData.titleEN : seoData.titleIT) || "")
@@ -1430,9 +1441,11 @@ systemInstruction += "\n\n=== KNOWLEDGE BASE ===\nUse EXACTLY and ONLY this info
           listingDescription: listingDescription || undefined,
         });
         html = applySeoHtml(html, seo);
+        if (seo.status === 404 || isNoIndexPath(req.path) || seo.robots.includes("noindex")) {
+          res.setHeader("X-Robots-Tag", "noindex, nofollow");
+        }
         if (seo.status === 404) {
           res.status(404);
-          res.setHeader("X-Robots-Tag", "noindex, nofollow");
         }
         res.setHeader('Content-Type', 'text/html; charset=utf-8');
         res.send(html);

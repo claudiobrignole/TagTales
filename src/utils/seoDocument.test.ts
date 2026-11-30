@@ -9,6 +9,7 @@ import {
   hreflangPair,
   normalizePath,
   resolvePublicRedirect,
+  resolveSlugLanguageRedirect,
   sitemapLoc,
 } from "./seoDocument";
 
@@ -22,6 +23,10 @@ const catalog = {
       titleEn: "FIRST LINE",
       introIt: "Dagli anni 80, uno dei primi writer italiani",
       introEn: "Since the 80s, one of the first Italian graffiti writers",
+      bodyIt:
+        "Dagli anni 80, uno dei primi writer italiani. Testo curatela completo della mostra FIRST LINE a Lugano.",
+      bodyEn:
+        "Since the 80s, one of the first Italian graffiti writers. Full curatorial text for FIRST LINE in Lugano.",
       artist: "Shaone",
       city: "Lugano",
       start: "",
@@ -39,6 +44,10 @@ const catalog = {
       titleEn: "Shaone",
       introIt: "Paolo Shaone Romano è un writer napoletano.",
       introEn: "Paolo Shaone Romano is a Neapolitan writer.",
+      bodyIt:
+        "Paolo Shaone Romano è un writer napoletano. Biografia completa per lo snapshot SEO.",
+      bodyEn:
+        "Paolo Shaone Romano is a Neapolitan writer. Full biography for the SEO snapshot.",
       artist: "Shaone",
       city: "Napoli",
       start: "",
@@ -56,6 +65,10 @@ const catalog = {
       titleEn: "INK & BEATS",
       introIt: "Luca Barcellona, writer e calligrafo.",
       introEn: "Luca Barcellona, writer and calligrapher.",
+      bodyIt:
+        "Luca Barcellona, writer e calligrafo. Articolo completo INK & BEATS con testo reale per i crawler.",
+      bodyEn:
+        "Luca Barcellona, writer and calligrapher. Full INK & BEATS article body for crawlers.",
       artist: "",
       city: "",
       start: "",
@@ -63,8 +76,54 @@ const catalog = {
       author: "Claudio SID Brignole",
       featured: false,
     },
+    {
+      id: "a2",
+      slug: "time-against-us",
+      slugEn: "veleno-time-against-us",
+      titleIt: "Time Against Us",
+      titleEn: "Time Against Us",
+      introIt: "Time Against Us, edito da ShowDesk.",
+      introEn: "Time Against Us, published by ShowDesk.",
+      bodyIt:
+        "Non è soltanto un libro sul writing, ma un racconto fotografico capace di restituire un differente punto di vista.",
+      bodyEn:
+        "It is not just a book about writing, but a photographic story that offers a different point of view.",
+      artist: "",
+      city: "",
+      start: "",
+      end: "",
+      author: "Michele Pesce",
+      featured: false,
+    },
   ],
-  pages: [],
+  pages: [
+    {
+      id: "su-di-noi",
+      titleIt: "Su di noi",
+      titleEn: "About us",
+      h1It: "Su di noi",
+      h1En: "About us",
+      descriptionIt: "",
+      descriptionEn: "",
+      bodyIt:
+        "La Storia di ogni Writer inizia con una Tag. Tag Tales Gallery nasce a Lugano per raccontare la street art.",
+      bodyEn:
+        "The Story of every Writer begins with a Tag. Tag Tales Gallery was born in Lugano to tell street art.",
+    },
+    {
+      id: "terms",
+      titleIt: "Termini & Condizioni",
+      titleEn: "Terms & Conditions",
+      h1It: "Termini e Condizioni",
+      h1En: "Terms and Conditions",
+      descriptionIt: "",
+      descriptionEn: "",
+      bodyIt:
+        "Termini e Condizioni Generali di Vendita. Ultimo aggiornamento: maggio 2026. Contratto di vendita applicabile.",
+      bodyEn:
+        "General Terms and Conditions of Sale. Last update: May 2026. Applicable sales contract.",
+    },
+  ],
 };
 
 describe("canonical URLs", () => {
@@ -84,6 +143,28 @@ describe("canonical URLs", () => {
     expect(resolvePublicRedirect("/magazine/birth-of-nyc-style-writing")).toBe(
       "/magazine",
     );
+    expect(resolvePublicRedirect("/magazine/veleno-time-against-us")).toBe(
+      "/magazine/time-against-us",
+    );
+    expect(resolvePublicRedirect("/en/magazine/time-against-us")).toBe(
+      "/en/magazine/veleno-time-against-us",
+    );
+  });
+
+  it("301s wrong-language slugs to the canonical pair", () => {
+    expect(
+      resolveSlugLanguageRedirect("/magazine/veleno-time-against-us", catalog),
+    ).toBe("/magazine/time-against-us");
+    expect(
+      resolveSlugLanguageRedirect("/en/magazine/time-against-us", catalog),
+    ).toBe("/en/magazine/veleno-time-against-us");
+    expect(
+      resolveSlugLanguageRedirect("/magazine/time-against-us", catalog),
+    ).toBeNull();
+    expect(
+      resolveSlugLanguageRedirect("/en/magazine/veleno-time-against-us", catalog),
+    ).toBeNull();
+    expect(resolveSlugLanguageRedirect("/magazine/ink-beats", catalog)).toBeNull();
   });
 });
 
@@ -164,5 +245,51 @@ describe("initial HTML", () => {
     expect(seo.robots).toContain("noindex");
     expect(seo.hreflang).toBeNull();
     expect(seo.snapshot).toContain("Pagina non trovata");
+  });
+
+  it("gives CMS pages unique title, H1 and full body without home fallback", () => {
+    const about = composePublicSeo({ pathname: "/su-di-noi", catalog });
+    expect(about.title).not.toBe(HOME_TITLE.it);
+    expect(about.title).toContain("Su di noi");
+    expect(about.description).not.toContain("FIRST LINE");
+    expect(about.snapshot).toContain("<h1>Su di noi</h1>");
+    expect(about.snapshot).toContain("Tag Tales Gallery nasce a Lugano");
+    expect(about.canonical).toBe("https://tagtalesgallery.com/su-di-noi");
+
+    const terms = composePublicSeo({ pathname: "/info/terms", catalog });
+    expect(terms.title).not.toBe(HOME_TITLE.it);
+    expect(terms.snapshot).toContain("Termini e Condizioni");
+    expect(terms.snapshot).toContain("Contratto di vendita applicabile");
+  });
+
+  it("noindexes login and app routes", () => {
+    const login = composePublicSeo({ pathname: "/login", catalog });
+    expect(login.robots).toContain("noindex");
+    expect(login.title).not.toBe(HOME_TITLE.it);
+
+    const app = composePublicSeo({ pathname: "/app/admin", catalog });
+    expect(app.robots).toContain("noindex");
+    expect(app.hreflang).toBeNull();
+  });
+
+  it("uses canonical magazine slugs in hreflang and full article body", () => {
+    const en = composePublicSeo({
+      pathname: "/en/magazine/veleno-time-against-us",
+      catalog,
+    });
+    expect(en.hreflang).toEqual({
+      it: "https://tagtalesgallery.com/magazine/time-against-us",
+      en: "https://tagtalesgallery.com/en/magazine/veleno-time-against-us",
+    });
+    expect(en.canonical).toBe(
+      "https://tagtalesgallery.com/en/magazine/veleno-time-against-us",
+    );
+    expect(en.snapshot).toContain("photographic story");
+
+    const it = composePublicSeo({
+      pathname: "/magazine/time-against-us",
+      catalog,
+    });
+    expect(it.snapshot).toContain("racconto fotografico");
   });
 });

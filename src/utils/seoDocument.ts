@@ -41,6 +41,9 @@ export type SeoCatalogItem = {
   titleEn: string;
   introIt: string;
   introEn: string;
+  /** Full plain-text body for the HTML snapshot (bio, article, curatorial text). */
+  bodyIt: string;
+  bodyEn: string;
   artist: string;
   city: string;
   start: string;
@@ -54,7 +57,35 @@ export type SeoPageItem = {
   id: string;
   titleIt: string;
   titleEn: string;
+  h1It: string;
+  h1En: string;
+  descriptionIt: string;
+  descriptionEn: string;
+  bodyIt: string;
+  bodyEn: string;
   lastmod?: string;
+};
+
+/** Path → Firestore `pagine` doc id for institutional CMS pages. */
+export const CMS_PAGE_PATHS: Record<string, string> = {
+  "/su-di-noi": "su-di-noi",
+  "/en/about": "su-di-noi",
+  "/info/terms": "terms",
+  "/en/info/terms": "terms",
+  "/info/cookies": "cookies",
+  "/en/info/cookies": "cookies",
+  "/info/privacy": "privacy",
+  "/en/info/privacy": "privacy",
+  "/info/contatti": "contatti",
+  "/en/info/contatti": "contatti",
+};
+
+const PAGE_H1_FALLBACK: Record<string, { it: string; en: string }> = {
+  "su-di-noi": { it: "Su di noi", en: "About us" },
+  terms: { it: "Termini e condizioni", en: "Terms and conditions" },
+  cookies: { it: "Cookie", en: "Cookies" },
+  privacy: { it: "Privacy", en: "Privacy" },
+  contatti: { it: "Contatti", en: "Contact" },
 };
 
 export type SeoCatalog = {
@@ -123,6 +154,9 @@ export const PUBLIC_REDIRECTS: Record<string, string> = {
   "/en/writers/phase-2": "/en/writers",
   "/writers/mode-2": "/writers",
   "/en/writers/mode-2": "/en/writers",
+  // Dual-slug magazine: keep sitemap pair IT time-against-us / EN veleno-time-against-us
+  "/magazine/veleno-time-against-us": "/magazine/time-against-us",
+  "/en/magazine/time-against-us": "/en/magazine/veleno-time-against-us",
 };
 
 export function normalizePath(pathname: string): string {
@@ -149,6 +183,49 @@ export function canonicalUrl(pathname: string): string {
 export function resolvePublicRedirect(pathname: string): string | null {
   const path = normalizePath(pathname);
   return PUBLIC_REDIRECTS[path] || null;
+}
+
+/** Login and dashboard must stay out of the index. */
+export function isNoIndexPath(pathname: string): boolean {
+  const path = normalizePath(pathname);
+  return (
+    path === "/login" ||
+    path === "/en/login" ||
+    path === "/app" ||
+    path.startsWith("/app/")
+  );
+}
+
+/**
+ * When IT/EN slugs differ, 301 the wrong-language slug to the canonical URL
+ * for the current language (covers Time Against Us and any future dual slug).
+ */
+export function resolveSlugLanguageRedirect(
+  pathname: string,
+  catalog: SeoCatalog,
+): string | null {
+  const path = normalizePath(pathname);
+  const match = path.match(/^\/(en\/)?(exhibitions|writers|magazine)\/([^/]+)$/);
+  if (!match) return null;
+
+  const isEn = Boolean(match[1]);
+  const section = match[2] as "exhibitions" | "writers" | "magazine";
+  const slug = match[3];
+  const items =
+    section === "exhibitions"
+      ? catalog.exhibitions
+      : section === "writers"
+        ? catalog.writers
+        : catalog.articles;
+  const item = items.find(
+    (entry) => entry.slug === slug || entry.slugEn === slug || entry.id === slug,
+  );
+  if (!item) return null;
+
+  const canonicalSlug = isEn ? item.slugEn || item.slug : item.slug;
+  if (!canonicalSlug || slug === canonicalSlug) return null;
+
+  return isEn ? `/en/${section}/${canonicalSlug}` : `/${section}/${canonicalSlug}`;
 }
 
 export function escapeHtml(value: string): string {
@@ -430,15 +507,46 @@ function linkList(links: SeoLink[]): string {
   return `<ul>${items}</ul>`;
 }
 
-function snapshotMain(lang: SeoLang, h1: string, paragraph: string, links: SeoLink[]): string {
+function snapshotBodyHtml(body: string): string {
+  const clean = plainText(body);
+  if (!clean) return "";
+  const paragraphs = clean
+    .split(/\n{2,}/)
+    .map((part) => part.trim())
+    .filter(Boolean);
+  if (paragraphs.length === 0) return "";
+  return paragraphs.map((part) => `<p>${escapeHtml(part)}</p>`).join("");
+}
+
+function snapshotMain(
+  lang: SeoLang,
+  h1: string,
+  lead: string,
+  links: SeoLink[],
+  body = "",
+): string {
   const more = lang === "en" ? "On this site" : "Nel sito";
-  return `<main><h1>${escapeHtml(h1)}</h1><p>${escapeHtml(paragraph)}</p>${
+  const bodyPlain = plainText(body);
+  const leadPlain = plainText(lead);
+  // Full body is the priority; skip the lead when it is only a prefix/summary of the body.
+  const leadBlock =
+    leadPlain &&
+    (!bodyPlain ||
+      !bodyPlain.startsWith(leadPlain.slice(0, Math.min(48, leadPlain.length))))
+      ? `<p>${escapeHtml(leadPlain)}</p>`
+      : "";
+  const bodyBlock = snapshotBodyHtml(body);
+  return `<main><h1>${escapeHtml(h1)}</h1>${leadBlock}${bodyBlock}${
     links.length ? `<nav aria-label="${escapeHtml(more)}">${linkList(links)}</nav>` : ""
   }</main>`;
 }
 
 function itemTitle(lang: SeoLang, item: SeoCatalogItem): string {
   return lang === "en" ? item.titleEn || item.titleIt : item.titleIt || item.titleEn;
+}
+
+function itemBody(lang: SeoLang, item: SeoCatalogItem): string {
+  return lang === "en" ? item.bodyEn || item.bodyIt : item.bodyIt || item.bodyEn;
 }
 
 function detailPath(section: "exhibitions" | "writers" | "magazine", lang: SeoLang, item: SeoCatalogItem): string {
@@ -448,6 +556,12 @@ function detailPath(section: "exhibitions" | "writers" | "magazine", lang: SeoLa
 
 function findBySlug(items: SeoCatalogItem[], slug: string): SeoCatalogItem | undefined {
   return items.find((item) => item.slug === slug || item.slugEn === slug || item.id === slug);
+}
+
+function pageMetaTitle(lang: SeoLang, h1: string, pageTitle: string): string {
+  const base = (pageTitle || h1 || "").replace(/\s*\|\s*Tag Tales\s*$/i, "").trim() || h1;
+  if (/tag tales/i.test(base)) return base;
+  return `${base} | Tag Tales`;
 }
 
 export type PublicSeo = {
@@ -507,9 +621,10 @@ export function composePublicSeo(input: {
   );
   let jsonLd: Record<string, unknown>[] = [];
   let snapshot = snapshotMain(lang, title, description, baseLinks);
-  const hreflang = hreflangPair(path);
+  let hreflang = hreflangPair(path);
   let robots = "index, follow, max-image-preview:large";
   let status: 200 | 404 = 200;
+  let canonicalPath = path;
 
   if (input.notFound) {
     title = lang === "en" ? "Page not found | Tag Tales" : "Pagina non trovata | Tag Tales";
@@ -519,7 +634,12 @@ export function composePublicSeo(input: {
         : "Questa pagina non esiste su Tag Tales, galleria di street art a Lugano.";
     robots = "noindex, nofollow";
     status = 404;
-    snapshot = snapshotMain(lang, lang === "en" ? "Page not found" : "Pagina non trovata", description, baseLinks);
+    snapshot = snapshotMain(
+      lang,
+      lang === "en" ? "Page not found" : "Pagina non trovata",
+      description,
+      baseLinks,
+    );
     return {
       htmlLang: lang,
       title,
@@ -532,6 +652,50 @@ export function composePublicSeo(input: {
       snapshot,
       ogImage: input.ogImage || defaultOg,
       ogImageAlt: input.ogImageAlt || GALLERY.name,
+      status,
+    };
+  }
+
+  if (isNoIndexPath(path)) {
+    robots = "noindex, nofollow";
+    hreflang = null;
+    if (path === "/login" || path === "/en/login") {
+      title = lang === "en" ? "Login | Tag Tales" : "Accedi | Tag Tales";
+      description =
+        lang === "en"
+          ? "Sign in to the Tag Tales artist dashboard."
+          : "Accedi alla dashboard artisti di Tag Tales.";
+      snapshot = snapshotMain(
+        lang,
+        lang === "en" ? "Login" : "Accedi",
+        description,
+        [],
+      );
+    } else {
+      title = lang === "en" ? "Dashboard | Tag Tales" : "Area riservata | Tag Tales";
+      description =
+        lang === "en"
+          ? "Private Tag Tales dashboard for artists and administrators."
+          : "Area riservata Tag Tales per artisti e amministratori.";
+      snapshot = snapshotMain(
+        lang,
+        lang === "en" ? "Dashboard" : "Area riservata",
+        description,
+        [],
+      );
+    }
+    return {
+      htmlLang: lang,
+      title,
+      description,
+      keywords: "",
+      canonical: canonicalUrl(path),
+      hreflang,
+      robots,
+      jsonLd: [],
+      snapshot,
+      ogImage: defaultOg,
+      ogImageAlt: GALLERY.name,
       status,
     };
   }
@@ -579,17 +743,75 @@ export function composePublicSeo(input: {
       text: itemTitle(lang, item),
     }));
     snapshot = snapshotMain(lang, "Magazine", description, links);
-  } else if (path === "/info/contatti" || path === "/en/info/contatti") {
-    title = lang === "en" ? "Contact Tag Tales, Lugano | Tag Tales" : "Contatti Tag Tales, Lugano | Tag Tales";
+  } else if (path === "/assistenza" || path === "/en/support") {
+    title =
+      lang === "en"
+        ? "Assistance and Support | Tag Tales"
+        : "Assistenza e Supporto | Tag Tales";
     description =
       lang === "en"
-        ? `Contact Tag Tales at ${GALLERY.streetAddress}, ${GALLERY.postalCode} Lugano. ${GALLERY.visitNoteEn}.`
-        : `Contatta Tag Tales in ${GALLERY.streetAddress}, ${GALLERY.postalCode} Lugano. ${GALLERY.visitNoteIt}.`;
-    snapshot = snapshotMain(lang, lang === "en" ? "Contact" : "Contatti", description, [
-      { href: `mailto:${GALLERY.email}`, text: GALLERY.email },
-      { href: GALLERY.sameAs[0], text: "Instagram" },
-      { href: lang === "en" ? "/en/support" : "/assistenza", text: lang === "en" ? "Support" : "Assistenza" },
-    ]);
+        ? "Have questions? Our virtual assistant is ready to help with the gallery and our services."
+        : "Hai domande? Il nostro assistente virtuale è pronto a darti supporto sulla galleria e i nostri servizi.";
+    const h1 = lang === "en" ? "Support" : "Assistenza";
+    snapshot = snapshotMain(lang, h1, description, baseLinks, description);
+  } else if (CMS_PAGE_PATHS[path]) {
+    const pageId = CMS_PAGE_PATHS[path];
+    const page = catalog.pages.find((entry) => entry.id === pageId);
+    const fallback = PAGE_H1_FALLBACK[pageId] || {
+      it: pageId,
+      en: pageId,
+    };
+    const h1 =
+      (lang === "en"
+        ? fallback.en || page?.h1En || page?.titleEn
+        : fallback.it || page?.h1It || page?.titleIt) || fallback.it;
+    const pageTitle =
+      lang === "en" ? page?.titleEn || page?.titleIt || h1 : page?.titleIt || page?.titleEn || h1;
+    const body =
+      lang === "en" ? page?.bodyEn || page?.bodyIt || "" : page?.bodyIt || page?.bodyEn || "";
+    const pageDescription =
+      lang === "en"
+        ? page?.descriptionEn || page?.descriptionIt || ""
+        : page?.descriptionIt || page?.descriptionEn || "";
+
+    if (pageId === "contatti") {
+      title =
+        lang === "en"
+          ? "Contact Tag Tales, Lugano | Tag Tales"
+          : "Contatti Tag Tales, Lugano | Tag Tales";
+      description =
+        lang === "en"
+          ? `Contact Tag Tales at ${GALLERY.streetAddress}, ${GALLERY.postalCode} Lugano. ${GALLERY.visitNoteEn}.`
+          : `Contatta Tag Tales in ${GALLERY.streetAddress}, ${GALLERY.postalCode} Lugano. ${GALLERY.visitNoteIt}.`;
+      const contactBody = [
+        description,
+        `Tag Tales Gallery`,
+        `${GALLERY.streetAddress}`,
+        `${GALLERY.postalCode} ${GALLERY.addressLocality}`,
+        GALLERY.email,
+        body,
+      ]
+        .filter(Boolean)
+        .join("\n\n");
+      snapshot = snapshotMain(lang, h1, description, [
+        { href: `mailto:${GALLERY.email}`, text: GALLERY.email },
+        { href: GALLERY.sameAs[0], text: "Instagram" },
+        {
+          href: lang === "en" ? "/en/support" : "/assistenza",
+          text: lang === "en" ? "Support" : "Assistenza",
+        },
+      ], contactBody);
+    } else {
+      title = pageMetaTitle(lang, h1, pageTitle);
+      description =
+        clampDescription(pageDescription || body) ||
+        clampDescription(
+          lang === "en"
+            ? `${h1} – Tag Tales, street art gallery in Lugano.`
+            : `${h1} – Tag Tales, galleria di street art a Lugano.`,
+        );
+      snapshot = snapshotMain(lang, h1, description, baseLinks, body);
+    }
   } else {
     const exhibitionMatch = path.match(/^\/(?:en\/)?exhibitions\/([^/]+)$/);
     const writerMatch = path.match(/^\/(?:en\/)?writers\/([^/]+)$/);
@@ -598,16 +820,24 @@ export function composePublicSeo(input: {
     if (exhibitionMatch) {
       const item = findBySlug(catalog.exhibitions, exhibitionMatch[1]);
       if (item) {
+        const intro =
+          lang === "en" ? item.introEn || item.introIt : item.introIt || item.introEn;
+        const body = itemBody(lang, item) || intro;
         const meta = exhibitionMeta(lang, {
           title: itemTitle(lang, item),
           artist: item.artist,
           city: item.city || "Lugano",
           start: item.start,
           end: item.end,
-          intro: lang === "en" ? item.introEn || item.introIt : item.introIt || item.introEn,
+          intro,
         });
         title = meta.title;
         description = meta.description;
+        canonicalPath = detailPath("exhibitions", lang, item);
+        hreflang = hreflangPair(canonicalPath, {
+          it: item.slug,
+          en: item.slugEn || item.slug,
+        });
         const writer = catalog.writers.find(
           (person) => person.titleIt === item.artist || person.titleEn === item.artist,
         );
@@ -625,7 +855,7 @@ export function composePublicSeo(input: {
           exhibitionJsonLd({
             name: itemTitle(lang, item),
             description,
-            url: canonicalUrl(path),
+            url: canonicalUrl(canonicalPath),
             start: item.start || undefined,
             end: item.end || undefined,
             performers,
@@ -640,23 +870,37 @@ export function composePublicSeo(input: {
         const artistLinks = writer
           ? [{ href: detailPath("writers", lang, writer), text: item.artist }]
           : [];
-        snapshot = snapshotMain(lang, itemTitle(lang, item), description, [...artistLinks, ...other, ...baseLinks]);
+        snapshot = snapshotMain(
+          lang,
+          itemTitle(lang, item),
+          description,
+          [...artistLinks, ...other, ...baseLinks],
+          body,
+        );
       }
     } else if (writerMatch) {
       const item = findBySlug(catalog.writers, writerMatch[1]);
       if (item) {
+        const bio =
+          lang === "en" ? item.introEn || item.introIt : item.introIt || item.introEn;
+        const body = itemBody(lang, item) || bio;
         const meta = writerMeta(lang, {
           name: itemTitle(lang, item),
           city: item.city,
-          bio: lang === "en" ? item.introEn || item.introIt : item.introIt || item.introEn,
+          bio,
         });
         title = meta.title;
         description = meta.description;
+        canonicalPath = detailPath("writers", lang, item);
+        hreflang = hreflangPair(canonicalPath, {
+          it: item.slug,
+          en: item.slugEn || item.slug,
+        });
         jsonLd = [
           personJsonLd({
             name: itemTitle(lang, item),
             description,
-            url: canonicalUrl(path),
+            url: canonicalUrl(canonicalPath),
           }),
         ];
         const shows = catalog.exhibitions
@@ -665,30 +909,50 @@ export function composePublicSeo(input: {
             href: detailPath("exhibitions", lang, show),
             text: itemTitle(lang, show),
           }));
-        snapshot = snapshotMain(lang, itemTitle(lang, item), description, [...shows, ...baseLinks]);
+        snapshot = snapshotMain(
+          lang,
+          itemTitle(lang, item),
+          description,
+          [...shows, ...baseLinks],
+          body,
+        );
       }
     } else if (articleMatch) {
       const item = findBySlug(catalog.articles, articleMatch[1]);
       if (item) {
+        const excerpt =
+          lang === "en" ? item.introEn || item.introIt : item.introIt || item.introEn;
+        const body = itemBody(lang, item) || excerpt;
         const meta = articleMeta(lang, {
           title: itemTitle(lang, item),
           author: item.author,
-          excerpt: lang === "en" ? item.introEn || item.introIt : item.introIt || item.introEn,
+          excerpt,
         });
         title = meta.title;
         description = meta.description;
+        canonicalPath = detailPath("magazine", lang, item);
+        hreflang = hreflangPair(canonicalPath, {
+          it: item.slug,
+          en: item.slugEn || item.slug,
+        });
         jsonLd = [
           {
             "@context": "https://schema.org",
             "@type": "Article",
             headline: itemTitle(lang, item),
             description,
-            url: canonicalUrl(path),
+            url: canonicalUrl(canonicalPath),
             author: item.author ? { "@type": "Person", name: item.author } : undefined,
             inLanguage: lang,
           },
         ];
-        snapshot = snapshotMain(lang, itemTitle(lang, item), description, baseLinks);
+        snapshot = snapshotMain(
+          lang,
+          itemTitle(lang, item),
+          description,
+          baseLinks,
+          body,
+        );
       }
     } else if (input.listingTitle || input.listingDescription) {
       title = input.listingTitle || title;
@@ -702,7 +966,7 @@ export function composePublicSeo(input: {
     title,
     description,
     keywords: input.keywords || "",
-    canonical: canonicalUrl(path),
+    canonical: canonicalUrl(canonicalPath),
     hreflang,
     robots,
     jsonLd,
