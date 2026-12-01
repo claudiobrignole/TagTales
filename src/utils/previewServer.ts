@@ -266,18 +266,20 @@ export async function fetchSeoCatalog(db: Firestore): Promise<SeoCatalog> {
     const artist =
       ids.map((id) => writerName.get(id)).filter(Boolean).join(', ') ||
       String(data.preTitolo || '');
-    const bodyIt = textOf(
-      [data.intro, data.testoCuratela, data.descrizione].filter(Boolean).join('\n\n'),
-    );
-    const bodyEn = textOf(
-      [
-        data.intro_en || data.intro,
-        data.testoCuratela_en || data.testoCuratela,
-        data.descrizione_en || data.descrizione,
-      ]
-        .filter(Boolean)
-        .join('\n\n'),
-    );
+    const blocksIt = pageBlocksToSeoText(data.blocks, 'it').body;
+    const blocksEn = pageBlocksToSeoText(data.blocks, 'en').body;
+    // Prefer CMS block copy (what the SPA shows) over the short intro blurb alone.
+    const bodyIt = [textOf(data.intro), textOf(data.testoCuratela), textOf(data.descrizione), blocksIt]
+      .filter(Boolean)
+      .join('\n\n');
+    const bodyEn = [
+      textOf(data.intro_en || data.intro),
+      textOf(data.testoCuratela_en || data.testoCuratela),
+      textOf(data.descrizione_en || data.descrizione),
+      blocksEn,
+    ]
+      .filter(Boolean)
+      .join('\n\n');
     return {
       id: doc.id,
       slug: String(data.slug || doc.id),
@@ -329,7 +331,8 @@ export async function fetchSeoCatalog(db: Firestore): Promise<SeoCatalog> {
     const fromIt = pageBlocksToSeoText(data.blocks, 'it');
     const fromEn = pageBlocksToSeoText(data.blocks, 'en');
     const contenutoIt = textOf(data.contenuto);
-    const contenutoEn = textOf(data.contenuto_en || data.contenuto);
+    // Do not fall back to Italian contenuto for EN — leaves IT copy on /en pages.
+    const contenutoEn = textOf(data.contenuto_en);
     const titleIt = String(data.titolo || data.title || doc.id);
     const titleEn = String(data.titolo_en || data.title_en || data.titolo || doc.id);
     return {

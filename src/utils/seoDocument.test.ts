@@ -24,9 +24,9 @@ const catalog = {
       introIt: "Dagli anni 80, uno dei primi writer italiani",
       introEn: "Since the 80s, one of the first Italian graffiti writers",
       bodyIt:
-        "Dagli anni 80, uno dei primi writer italiani. Testo curatela completo della mostra FIRST LINE a Lugano.",
+        "Dagli anni 80, uno dei primi writer italiani.\n\nPaolo Shaone Romano nasce e cresce a Napoli, città che diventa fin da subito la sua principale fonte di ispirazione artistica.",
       bodyEn:
-        "Since the 80s, one of the first Italian graffiti writers. Full curatorial text for FIRST LINE in Lugano.",
+        "Since the 80s, one of the first Italian graffiti writers.\n\nPaolo Shaone Romano was born and raised in Naples, a city that immediately became his main artistic inspiration.",
       artist: "Shaone",
       city: "Lugano",
       start: "",
@@ -149,6 +149,15 @@ describe("canonical URLs", () => {
     expect(resolvePublicRedirect("/en/magazine/time-against-us")).toBe(
       "/en/magazine/veleno-time-against-us",
     );
+    // Trailing-slash strip + legacy redirect must share the same target map.
+    expect(
+      resolvePublicRedirect(
+        normalizePath("/magazine/veleno-time-against-us/"),
+      ),
+    ).toBe("/magazine/time-against-us");
+    expect(
+      resolvePublicRedirect(normalizePath("/en/magazine/time-against-us/")),
+    ).toBe("/en/magazine/veleno-time-against-us");
   });
 
   it("301s wrong-language slugs to the canonical pair", () => {
@@ -291,5 +300,85 @@ describe("initial HTML", () => {
       catalog,
     });
     expect(it.snapshot).toContain("racconto fotografico");
+  });
+
+  it("uses distinct IT/EN titles for cookies, privacy, magazine and writers", () => {
+    expect(composePublicSeo({ pathname: "/info/cookies", catalog }).title).toBe(
+      "Cookie | Tag Tales",
+    );
+    expect(composePublicSeo({ pathname: "/en/info/cookies", catalog }).title).toBe(
+      "Cookies | Tag Tales",
+    );
+    expect(composePublicSeo({ pathname: "/info/privacy", catalog }).title).toBe(
+      "Informativa sulla privacy | Tag Tales",
+    );
+    expect(composePublicSeo({ pathname: "/en/info/privacy", catalog }).title).toBe(
+      "Privacy Policy | Tag Tales",
+    );
+    expect(
+      composePublicSeo({
+        pathname: "/magazine",
+        catalog,
+        listingTitle: "Magazine — TagTales Gallery",
+      }).title,
+    ).toBe("Magazine di street art | Tag Tales");
+    expect(
+      composePublicSeo({
+        pathname: "/en/magazine",
+        catalog,
+        listingTitle: "Magazine — TagTales Gallery",
+      }).title,
+    ).toBe("Street art magazine | Tag Tales");
+    expect(
+      composePublicSeo({
+        pathname: "/writers",
+        catalog,
+        listingTitle: "Writers — TagTales Gallery",
+      }).title,
+    ).toBe("Writers di street art | Tag Tales");
+    expect(
+      composePublicSeo({
+        pathname: "/en/writers",
+        catalog,
+        listingTitle: "Writers — TagTales Gallery",
+      }).title,
+    ).toBe("Street art writers | Tag Tales");
+  });
+
+  it("prerenders exhibition block copy beyond the short intro blurb", () => {
+    const seo = composePublicSeo({
+      pathname: "/exhibitions/shaone-first-line",
+      catalog,
+    });
+    expect(seo.snapshot).toContain("Paolo Shaone Romano nasce e cresce a Napoli");
+  });
+
+  it("translates the contatti blurb on the English snapshot", () => {
+    const withItOnly = {
+      ...catalog,
+      pages: [
+        ...catalog.pages,
+        {
+          id: "contatti",
+          titleIt: "Contatti",
+          titleEn: "Contact",
+          h1It: "Contatti",
+          h1En: "Contact",
+          descriptionIt: "",
+          descriptionEn: "",
+          bodyIt:
+            "Contattaci per informazioni, collaborazioni o per visitare la nostra galleria.",
+          bodyEn: "",
+        },
+      ],
+    };
+    const en = composePublicSeo({
+      pathname: "/en/info/contatti",
+      catalog: withItOnly,
+    });
+    expect(en.snapshot).toContain(
+      "Contact us for information, collaborations, or to visit our gallery.",
+    );
+    expect(en.snapshot).not.toContain("Contattaci per informazioni");
   });
 });

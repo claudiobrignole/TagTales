@@ -427,19 +427,23 @@ async function startServer() {
     },
   }));
 
-  // Canonical URL hygiene: strip trailing slash (except "/") and /artists → /writers
+  // Canonical URL hygiene: strip trailing slash (except "/") and /artists → /writers.
+  // Apply legacy redirects on the slash-stripped path so old dual-slugs resolve in one hop
+  // (e.g. /magazine/veleno-time-against-us/ → /magazine/time-against-us).
   app.use((req, res, next) => {
     const rawPath = req.path || "/";
+    const qs = req.url.includes("?") ? req.url.slice(req.url.indexOf("?")) : "";
+
     if (rawPath.length > 1 && rawPath.endsWith("/")) {
-      const qs = req.url.includes("?") ? req.url.slice(req.url.indexOf("?")) : "";
-      return res.redirect(301, `${rawPath.replace(/\/+$/, "")}${qs}`);
+      const stripped = rawPath.replace(/\/+$/, "") || "/";
+      const legacyFromStrip = resolvePublicRedirect(stripped);
+      return res.redirect(301, `${legacyFromStrip || stripped}${qs}`);
     }
 
     const artistsMatch = rawPath.match(/^(\/en)?\/artists(\/.*)?$/);
     if (artistsMatch) {
       const prefix = artistsMatch[1] || "";
       const rest = artistsMatch[2] || "";
-      const qs = req.url.includes("?") ? req.url.slice(req.url.indexOf("?")) : "";
       return res.redirect(301, `${prefix}/writers${rest}${qs}`);
     }
 
@@ -449,7 +453,6 @@ async function startServer() {
 
     const legacyTarget = resolvePublicRedirect(rawPath);
     if (legacyTarget) {
-      const qs = req.url.includes("?") ? req.url.slice(req.url.indexOf("?")) : "";
       return res.redirect(301, `${legacyTarget}${qs}`);
     }
 

@@ -88,6 +88,20 @@ const PAGE_H1_FALLBACK: Record<string, { it: string; en: string }> = {
   contatti: { it: "Contatti", en: "Contact" },
 };
 
+/** Distinct IT/EN document titles when CMS stores the same string for both langs. */
+const PAGE_TITLE_FALLBACK: Record<string, { it: string; en: string }> = {
+  cookies: { it: "Cookie | Tag Tales", en: "Cookies | Tag Tales" },
+  privacy: {
+    it: "Informativa sulla privacy | Tag Tales",
+    en: "Privacy Policy | Tag Tales",
+  },
+};
+
+const CONTATTI_BLURB = {
+  it: "Contattaci per informazioni, collaborazioni o per visitare la nostra galleria.",
+  en: "Contact us for information, collaborations, or to visit our gallery.",
+} as const;
+
 export type SeoCatalog = {
   exhibitions: SeoCatalogItem[];
   writers: SeoCatalogItem[];
@@ -720,7 +734,10 @@ export function composePublicSeo(input: {
     }));
     snapshot = snapshotMain(lang, lang === "en" ? "Exhibitions" : "Mostre", description, links);
   } else if (path === "/writers" || path === "/en/writers") {
-    title = input.listingTitle || (lang === "en" ? "Street art writers | Tag Tales" : "Writers di street art | Tag Tales");
+    // Curated bilingual titles — seoConfig currently stores the same IT/EN string
+    // with the old "— TagTales Gallery" style.
+    title =
+      lang === "en" ? "Street art writers | Tag Tales" : "Writers di street art | Tag Tales";
     description =
       input.listingDescription ||
       (lang === "en"
@@ -732,7 +749,8 @@ export function composePublicSeo(input: {
     }));
     snapshot = snapshotMain(lang, "Writers", description, links);
   } else if (path === "/magazine" || path === "/en/magazine") {
-    title = input.listingTitle || (lang === "en" ? "Street art magazine | Tag Tales" : "Magazine di street art | Tag Tales");
+    title =
+      lang === "en" ? "Street art magazine | Tag Tales" : "Magazine di street art | Tag Tales";
     description =
       input.listingDescription ||
       (lang === "en"
@@ -767,8 +785,6 @@ export function composePublicSeo(input: {
         : fallback.it || page?.h1It || page?.titleIt) || fallback.it;
     const pageTitle =
       lang === "en" ? page?.titleEn || page?.titleIt || h1 : page?.titleIt || page?.titleEn || h1;
-    const body =
-      lang === "en" ? page?.bodyEn || page?.bodyIt || "" : page?.bodyIt || page?.bodyEn || "";
     const pageDescription =
       lang === "en"
         ? page?.descriptionEn || page?.descriptionIt || ""
@@ -783,13 +799,18 @@ export function composePublicSeo(input: {
         lang === "en"
           ? `Contact Tag Tales at ${GALLERY.streetAddress}, ${GALLERY.postalCode} Lugano. ${GALLERY.visitNoteEn}.`
           : `Contatta Tag Tales in ${GALLERY.streetAddress}, ${GALLERY.postalCode} Lugano. ${GALLERY.visitNoteIt}.`;
+      // CMS has only the IT blurb; never leak it onto /en.
+      const contactBlurb =
+        lang === "en"
+          ? page?.bodyEn?.trim() || CONTATTI_BLURB.en
+          : page?.bodyIt?.trim() || CONTATTI_BLURB.it;
       const contactBody = [
         description,
         `Tag Tales Gallery`,
         `${GALLERY.streetAddress}`,
         `${GALLERY.postalCode} ${GALLERY.addressLocality}`,
         GALLERY.email,
-        body,
+        contactBlurb,
       ]
         .filter(Boolean)
         .join("\n\n");
@@ -802,7 +823,14 @@ export function composePublicSeo(input: {
         },
       ], contactBody);
     } else {
-      title = pageMetaTitle(lang, h1, pageTitle);
+      const titleOverride = PAGE_TITLE_FALLBACK[pageId];
+      title = titleOverride
+        ? lang === "en"
+          ? titleOverride.en
+          : titleOverride.it
+        : pageMetaTitle(lang, h1, pageTitle);
+      const body =
+        lang === "en" ? page?.bodyEn || page?.bodyIt || "" : page?.bodyIt || page?.bodyEn || "";
       description =
         clampDescription(pageDescription || body) ||
         clampDescription(
