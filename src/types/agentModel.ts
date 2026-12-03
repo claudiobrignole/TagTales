@@ -67,12 +67,17 @@ export type MostraAgentFields = {
   pianoComunicazione?: string;
   /** Chi spedisce stampe e libri spediti in proprio. */
   spedisce?: "agente" | "artista";
+  sottotitolo?: string;
+  testoIntroduttivo?: string;
+  template?: "classica" | "galleria" | "racconto";
+  immagineCopertina?: string;
   /** Allegato A del contratto di mostra. */
   opereContratto?: {
     titolo: string;
     anno?: string;
     tecnica?: string;
     categoria: "originale" | "edizione_limitata" | "pod_grandi_formati" | "pod_abbigliamento";
+    immagine?: string;
     prezzoNettoEur?: number;
   }[];
   libro?: {

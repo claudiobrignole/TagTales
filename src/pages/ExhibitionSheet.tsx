@@ -1,43 +1,502 @@
 import React, { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { doc, getDoc } from "firebase/firestore";
+import { collection, doc, getDoc, getDocs, query, updateDoc, where } from "firebase/firestore";
+import { useAuth } from "../contexts/AuthContext";
 import { useI18n } from "../contexts/I18nContext";
 import { db } from "../firebase";
+import { authFetch } from "../utils/apiAuthClient";
+import { isAgentRole } from "../utils/roles";
+import ImageUpload from "../components/ImageUpload";
+import {
+  OPERA_CATEGORIE,
+  inspectImageFile,
+  validateMostraForSubmit,
+  type OperaCategoria,
+  type OperaDraft,
+} from "../utils/mostraValidation";
 
-/** Scheda minima: il modulo strutturato arriva con la parte C. */
+type ContractView = {
+  id: string;
+  stato?: string;
+  testo?: string;
+  documentoHash?: string;
+  firmatari?: { ruolo: string; nome: string; email: string }[];
+  firme?: Record<string, { nome?: string; firmatoAt?: string } | null>;
+};
+
+const inputClass = "w-full border border-[#EAE3D9] rounded-xl px-4 py-3 bg-white font-['Karla'] focus:outline-none focus:border-[#FF4F00]";
+
+const emptyOpera = (): OperaDraft => ({
+  titolo: "",
+  anno: "",
+  tecnica: "",
+  categoria: "originale",
+  immagine: "",
+  prezzoNettoEur: "",
+});
+
 export default function ExhibitionSheet() {
   const { id } = useParams();
+  const { user } = useAuth();
   const { t } = useI18n();
-  const [mostra, setMostra] = useState<Record<string, unknown> | null>(null);
+  const [loading, setLoading] = useState(true);
   const [missing, setMissing] = useState(false);
+  const [formula, setFormula] = useState("");
+  const [stato, setStato] = useState("bozza");
+  const [note, setNote] = useState("");
+  const [titolo, setTitolo] = useState("");
+  const [sottotitolo, setSottotitolo] = useState("");
+  const [testo, setTesto] = useState("");
+  const [scrittoreId, setScrittoreId] = useState("");
+  const [template, setTemplate] = useState("classica");
+  const [cover, setCover] = useState("");
+  const [opere, setOpere] = useState<OperaDraft[]>([emptyOpera()]);
+  const [editionTipo, setEditionTipo] = useState<"fissa" | "a_tempo">("fissa");
+  const [tiratura, setTiratura] = useState<number | "">(20);
+  const [fineVendita, setFineVendita] = useState("");
+  const [libroModo, setLibroModo] = useState("nessuno");
+  const [quota, setQuota] = useState<number | undefined>();
+  const [bookProductId, setBookProductId] = useState("");
+  const [piano, setPiano] = useState("");
+  const [spedisce, setSpedisce] = useState<"agente" | "artista">("artista");
+  const [dataPubblicazione, setDataPubblicazione] = useState("");
+  const [writers, setWriters] = useState<{ id: string; label: string; email?: string; nome?: string }[]>([]);
+  const [contractId, setContractId] = useState("");
+  const [contract, setContract] = useState<ContractView | null>(null);
+  const [artistaNome, setArtistaNome] = useState("");
+  const [artistaEmail, setArtistaEmail] = useState("");
+  const [signName, setSignName] = useState("");
+  const [accepted, setAccepted] = useState(false);
+  const [errors, setErrors] = useState<string[]>([]);
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const locked = stato !== "bozza";
 
   useEffect(() => {
-    if (!id) return;
-    getDoc(doc(db, "mostre", id)).then((snap) => {
-      if (!snap.exists()) setMissing(true);
-      else setMostra(snap.data() as Record<string, unknown>);
+    if (!user || !id) return;
+    const load = async () => {
+      const [mostraSnap, userSnap] = await Promise.all([
+        getDoc(doc(db, "mostre", id)),
+        getDoc(doc(db, "users", user.uid)),
+      ]);
+      if (!mostraSnap.exists()) {
+        setMissing(true);
+        setLoading(false);
+        return;
+      }
+      const data = mostraSnap.data();
+      const agent = isAgentRole(userSnap.data()?.role);
+      setFormula(String(data.formula || (agent ? "agente" : "fai_da_te")));
+      setStato(String(data.statoFlusso || "bozza"));
+      setNote(String(data.noteRevisione || ""));
+      setTitolo(String(data.titolo || ""));
+      setSottotitolo(String(data.sottotitolo || ""));
+      setTesto(String(data.testoIntroduttivo || ""));
+      setScrittoreId(String(data.scrittoreId || ""));
+      setTemplate(String(data.template || "classica"));
+      setCover(String(data.immagineCopertina || ""));
+      setOpere(Array.isArray(data.opereContratto) && data.opereContratto.length ? data.opereContratto : [emptyOpera()]);
+      if (data.edizioneLimitata?.tipo === "a_tempo") setEditionTipo("a_tempo");
+      if (data.edizioneLimitata?.tiratura) setTiratura(data.edizioneLimitata.tiratura);
+      setFineVendita(String(data.edizioneLimitata?.fineVendita || ""));
+      setLibroModo(String(data.libro?.modalita || "nessuno"));
+      setQuota(typeof data.libro?.quotaTagTalesEur === "number" ? data.libro.quotaTagTalesEur : undefined);
+      setBookProductId(String(data.libro?.fourthwallProductId || ""));
+      setPiano(String(data.pianoComunicazione || ""));
+      setSpedisce(data.spedisce === "agente" ? "agente" : "artista");
+      setDataPubblicazione(String(data.dataPubblicazione || "").slice(0, 10));
+      setContractId(String(data.contrattoMostraId || ""));
+
+      const writerQuery = agent
+        ? query(collection(db, "scrittori"), where("agenteId", "==", user.uid))
+        : query(collection(db, "scrittori"), where("uid", "==", user.uid));
+      const writerSnap = await getDocs(writerQuery);
+      const list = writerSnap.docs.map((item) => {
+        const row = item.data();
+        return {
+          id: item.id,
+          label: String(row.nickname || row.nomeCompleto || item.id),
+          email: String(row.emailContatto || ""),
+          nome: String(row.nomeCompleto || row.nickname || ""),
+        };
+      });
+      setWriters(list);
+      if (!data.scrittoreId && list.length === 1) setScrittoreId(list[0].id);
+      setLoading(false);
+    };
+    load().catch(() => {
+      setMissing(true);
+      setLoading(false);
     });
-  }, [id]);
+  }, [user, id]);
+
+  useEffect(() => {
+    if (!contractId) return;
+    authFetch(`/api/contracts/${contractId}`)
+      .then(async (res) => (res.ok ? res.json() : null))
+      .then((body) => body && setContract(body))
+      .catch(() => setContract(null));
+  }, [contractId]);
+
+  const draft = () => ({
+    titolo,
+    testoIntroduttivo: testo,
+    scrittoreId,
+    template,
+    immagineCopertina: cover,
+    pianoComunicazione: piano,
+    spedisce,
+    dataPubblicazione,
+    libro: { modalita: libroModo },
+    edizioneLimitata: { tipo: editionTipo, tiratura, fineVendita },
+    opereContratto: opere,
+  });
+
+  const save = async () => {
+    if (!id || locked) return;
+    setBusy(true);
+    setMessage("");
+    try {
+      const libro: Record<string, unknown> = { modalita: libroModo };
+      if (typeof quota === "number") libro.quotaTagTalesEur = quota;
+      if (bookProductId) libro.fourthwallProductId = bookProductId;
+      await updateDoc(doc(db, "mostre", id), {
+        titolo,
+        sottotitolo,
+        testoIntroduttivo: testo,
+        scrittoreId,
+        template,
+        immagineCopertina: cover,
+        opereContratto: opere.map((opera) => ({
+          titolo: opera.titolo || "",
+          anno: opera.anno || "",
+          tecnica: opera.tecnica || "",
+          categoria: opera.categoria,
+          immagine: opera.immagine || "",
+          ...(opera.prezzoNettoEur !== "" && opera.prezzoNettoEur !== undefined
+            ? { prezzoNettoEur: Number(opera.prezzoNettoEur) }
+            : {}),
+        })),
+        edizioneLimitata:
+          editionTipo === "fissa"
+            ? { tipo: "fissa", tiratura: Number(tiratura) }
+            : { tipo: "a_tempo", fineVendita },
+        libro,
+        pianoComunicazione: piano,
+        spedisce,
+        dataPubblicazione,
+        updatedAt: new Date().toISOString(),
+      });
+      setMessage(t("mostraSheet.saved"));
+    } catch (error) {
+      console.error(error);
+      setMessage(t("mostraSheet.saveError"));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const checkImages = async () => {
+    const next = [...opere];
+    for (let i = 0; i < next.length; i += 1) {
+      if (!next[i].immagine) continue;
+      if (next[i].categoria === "originale") continue;
+      try {
+        const inspected = await inspectImageFile(String(next[i].immagine));
+        next[i] = { ...next[i], latoLungo: inspected.latoLungo, png: inspected.png };
+      } catch {
+        next[i] = { ...next[i], latoLungo: 0, png: false };
+      }
+    }
+    setOpere(next);
+    return next;
+  };
+
+  const generateContract = async () => {
+    if (!id) return;
+    const writer = writers.find((item) => item.id === scrittoreId);
+    const nome = artistaNome || writer?.nome || "";
+    const email = artistaEmail || writer?.email || "";
+    if (!nome || !email) {
+      setMessage(t("mostraSheet.needArtist"));
+      return;
+    }
+    setBusy(true);
+    setMessage("");
+    try {
+      await save();
+      const res = await authFetch(`/api/contracts/mostra/${id}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ artistaNome: nome, artistaEmail: email }),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setMessage(body.error || t("mostraSheet.contractError"));
+        return;
+      }
+      setContractId(body.id);
+      setMessage(t("mostraSheet.contractReady"));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const signContract = async () => {
+    if (!contract?.id || !contract.documentoHash) return;
+    setBusy(true);
+    setMessage("");
+    try {
+      const res = await authFetch(`/api/contracts/${contract.id}/sign`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          nome: signName,
+          accetto: accepted,
+          documentoHash: contract.documentoHash,
+        }),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setMessage(body.error || t("mostraSheet.signError"));
+        return;
+      }
+      const fresh = await authFetch(`/api/contracts/${contract.id}`);
+      if (fresh.ok) setContract(await fresh.json());
+      setMessage(t("mostraSheet.signed"));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const sendShow = async () => {
+    if (!id) return;
+    setBusy(true);
+    setMessage("");
+    const withImages = await checkImages();
+    const found = validateMostraForSubmit({ ...draft(), opereContratto: withImages });
+    setErrors(found);
+    if (found.length) {
+      setBusy(false);
+      return;
+    }
+    if (formula === "agente" && contract?.stato !== "pronto_per_invio" && contract?.stato !== "firmato") {
+      setMessage(t("mostraSheet.needContract"));
+      setBusy(false);
+      return;
+    }
+    try {
+      if (!locked) await save();
+      const now = new Date().toISOString();
+      await updateDoc(doc(db, "mostre", id), {
+        statoFlusso: "inviata",
+        inviataAt: now,
+        updatedAt: now,
+      });
+      setStato("inviata");
+      setMessage(t("mostraSheet.sent"));
+    } catch (error) {
+      console.error(error);
+      setMessage(t("mostraSheet.sendError"));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (loading) return <p className="font-['Karla']">{t("common.loading")}</p>;
+  if (missing) return <p className="font-['Karla']">{t("myExhibitions.missing")}</p>;
 
   return (
     <div className="w-full space-y-8 font-['Karla']">
       <Link to="/app/mostre" className="text-xs font-bold uppercase tracking-wider text-[#FF4F00]">
         {t("myExhibitions.back")}
       </Link>
-      {missing ? (
-        <p>{t("myExhibitions.missing")}</p>
-      ) : !mostra ? (
-        <p>{t("common.loading")}</p>
-      ) : (
-        <header>
-          <h1 className="text-4xl md:text-6xl font-['Shamgod'] leading-[0.8] text-[#121212] uppercase">
-            {String(mostra.titolo || t("myExhibitions.untitled"))}
-          </h1>
-          <p className="mt-4 text-[#59554E] uppercase font-bold tracking-wider text-sm">
-            {t(`myExhibitions.status.${String(mostra.statoFlusso || "bozza")}`)}
+
+      <section className="bg-white border border-[#EAE3D9] rounded-3xl p-5 space-y-3">
+        <p className="text-xs font-bold uppercase tracking-wider text-[#59554E]">{t("mostraSheet.flow")}</p>
+        <ol className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm">
+          <li>1. {t("mostraSheet.stepDraft")} — {t(`myExhibitions.status.${stato}`)}</li>
+          {formula === "agente" && <li>2. {t("mostraSheet.stepContract")}</li>}
+          {formula === "agente" && (
+            <li>
+              3. {t("mostraSheet.stepSigns")} — {contract?.stato || "—"}
+              {contract?.firme &&
+                Object.entries(contract.firme)
+                  .filter(([, value]) => value)
+                  .map(([role]) => ` · ${role}`)
+                  .join("")}
+            </li>
+          )}
+          <li>4. {t("mostraSheet.stepSend")}</li>
+          <li>5. {locked ? t("mostraSheet.readOnly") : t("mostraSheet.stillEditable")}</li>
+        </ol>
+        {note && <p className="text-sm text-[#FF4F00]">{t("mostraSheet.revision")}: {note}</p>}
+        {formula === "agente" && !locked && (
+          <div className="flex flex-col md:flex-row gap-3">
+            <input className={inputClass} placeholder={t("mostraSheet.artistName")} value={artistaNome} onChange={(e) => setArtistaNome(e.target.value)} />
+            <input className={inputClass} placeholder={t("mostraSheet.artistEmail")} value={artistaEmail} onChange={(e) => setArtistaEmail(e.target.value)} />
+            <button type="button" disabled={busy} onClick={generateContract} className="bg-[#121212] text-white font-bold uppercase tracking-wider rounded-full px-5">
+              {t("mostraSheet.generate")}
+            </button>
+          </div>
+        )}
+        {contract?.testo && (
+          <div className="space-y-3">
+            <pre className="max-h-80 overflow-auto whitespace-pre-wrap font-['Karla'] text-sm bg-[#F2EEE8] p-4 rounded-2xl">{contract.testo}</pre>
+            {formula === "agente" && !contract.firme?.agente && !locked && (
+              <div className="flex flex-col md:flex-row gap-3 items-center">
+                <input className={inputClass} placeholder={t("mostraSheet.signName")} value={signName} onChange={(e) => setSignName(e.target.value)} />
+                <label className="flex items-center gap-2 text-sm font-bold uppercase">
+                  <input type="checkbox" checked={accepted} onChange={(e) => setAccepted(e.target.checked)} />
+                  {t("mostraSheet.accept")}
+                </label>
+                <button type="button" disabled={busy || !accepted || !signName.trim()} onClick={signContract} className="bg-[#FF4F00] text-white font-bold uppercase tracking-wider rounded-full px-5 py-3">
+                  {t("mostraSheet.sign")}
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+        {!locked && (
+          <button type="button" disabled={busy} onClick={sendShow} className="bg-[#FF4F00] text-white font-bold uppercase tracking-wider rounded-full px-5 py-3">
+            {t("mostraSheet.send")}
+          </button>
+        )}
+        {message && <p className="text-sm">{message}</p>}
+        {errors.length > 0 && (
+          <ul className="text-sm text-red-700 list-disc pl-5">
+            {errors.map((error) => {
+              const [kind, rest] = error.split(":");
+              const label =
+                kind === "count"
+                  ? t("mostraSheet.badCount", { category: t(`mostraSheet.categories.${rest}`) })
+                  : kind === "field"
+                    ? t("mostraSheet.missingField", { field: rest })
+                    : t("mostraSheet.badWork", { index: Number(rest) + 1, kind });
+              return <li key={error}>{label}</li>;
+            })}
+          </ul>
+        )}
+      </section>
+
+      <header>
+        <h1 className="text-4xl md:text-6xl font-['Shamgod'] leading-[0.8] uppercase">{titolo || t("myExhibitions.untitled")}</h1>
+      </header>
+
+      <fieldset disabled={locked} className="space-y-6 disabled:opacity-80">
+        <label className="block">
+          <span className="text-xs font-bold uppercase tracking-wider">{t("mostraSheet.titleField")}</span>
+          <input className={inputClass} value={titolo} onChange={(e) => setTitolo(e.target.value)} />
+        </label>
+        <label className="block">
+          <span className="text-xs font-bold uppercase tracking-wider">{t("mostraSheet.subtitleField")}</span>
+          <input className={inputClass} value={sottotitolo} onChange={(e) => setSottotitolo(e.target.value)} />
+        </label>
+        <label className="block">
+          <span className="text-xs font-bold uppercase tracking-wider">{t("mostraSheet.intro")}</span>
+          <textarea className={inputClass} rows={6} value={testo} onChange={(e) => setTesto(e.target.value)} />
+        </label>
+        <label className="block">
+          <span className="text-xs font-bold uppercase tracking-wider">{t("mostraSheet.writer")}</span>
+          <select className={inputClass} value={scrittoreId} onChange={(e) => setScrittoreId(e.target.value)}>
+            <option value="">{t("mostraSheet.pickWriter")}</option>
+            {writers.map((writer) => (
+              <option key={writer.id} value={writer.id}>{writer.label}</option>
+            ))}
+          </select>
+        </label>
+        <label className="block">
+          <span className="text-xs font-bold uppercase tracking-wider">{t("mostraSheet.template")}</span>
+          <select className={inputClass} value={template} onChange={(e) => setTemplate(e.target.value)}>
+            <option value="classica">{t("mostraSheet.templates.classica")}</option>
+            <option value="galleria">{t("mostraSheet.templates.galleria")}</option>
+            <option value="racconto">{t("mostraSheet.templates.racconto")}</option>
+          </select>
+        </label>
+        <ImageUpload label={t("mostraSheet.cover")} value={cover} onChange={setCover} folder="mostre" />
+        <div className="space-y-4">
+          {opere.map((opera, index) => (
+            <div key={index} className="border border-[#EAE3D9] rounded-3xl p-4 space-y-3 bg-white">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <input className={inputClass} placeholder={t("mostraSheet.workTitle")} value={opera.titolo} onChange={(e) => setOpere(opere.map((item, i) => i === index ? { ...item, titolo: e.target.value } : item))} />
+                <input className={inputClass} placeholder={t("mostraSheet.year")} value={opera.anno || ""} onChange={(e) => setOpere(opere.map((item, i) => i === index ? { ...item, anno: e.target.value } : item))} />
+                <input className={inputClass} placeholder={t("mostraSheet.technique")} value={opera.tecnica || ""} onChange={(e) => setOpere(opere.map((item, i) => i === index ? { ...item, tecnica: e.target.value } : item))} />
+                <select className={inputClass} value={opera.categoria} onChange={(e) => setOpere(opere.map((item, i) => i === index ? { ...item, categoria: e.target.value as OperaCategoria } : item))}>
+                  {OPERA_CATEGORIE.map((categoria) => (
+                    <option key={categoria} value={categoria}>{t(`mostraSheet.categories.${categoria}`)}</option>
+                  ))}
+                </select>
+                {opera.categoria === "edizione_limitata" && (
+                  <input className={inputClass} type="number" placeholder={t("mostraSheet.netPrice")} value={opera.prezzoNettoEur} onChange={(e) => setOpere(opere.map((item, i) => i === index ? { ...item, prezzoNettoEur: e.target.value === "" ? "" : Number(e.target.value) } : item))} />
+                )}
+              </div>
+              <ImageUpload label={t("mostraSheet.workImage")} value={opera.immagine || ""} onChange={(url) => setOpere(opere.map((item, i) => i === index ? { ...item, immagine: url, latoLungo: undefined, png: undefined } : item))} folder="mostre" />
+              {opere.length > 1 && !locked && (
+                <button type="button" className="text-xs font-bold uppercase text-red-700" onClick={() => setOpere(opere.filter((_, i) => i !== index))}>
+                  {t("mostraSheet.removeWork")}
+                </button>
+              )}
+            </div>
+          ))}
+          {!locked && (
+            <button type="button" className="font-bold uppercase tracking-wider text-sm" onClick={() => setOpere([...opere, emptyOpera()])}>
+              {t("mostraSheet.addWork")}
+            </button>
+          )}
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <label className="block">
+            <span className="text-xs font-bold uppercase tracking-wider">{t("mostraSheet.edition")}</span>
+            <select className={inputClass} value={editionTipo} onChange={(e) => setEditionTipo(e.target.value as "fissa" | "a_tempo")}>
+              <option value="fissa">{t("mostraSheet.fixed")}</option>
+              <option value="a_tempo">{t("mostraSheet.timed")}</option>
+            </select>
+          </label>
+          {editionTipo === "fissa" ? (
+            <label className="block">
+              <span className="text-xs font-bold uppercase tracking-wider">{t("mostraSheet.run")}</span>
+              <input className={inputClass} type="number" min={20} max={100} value={tiratura} onChange={(e) => setTiratura(e.target.value === "" ? "" : Number(e.target.value))} />
+            </label>
+          ) : (
+            <label className="block">
+              <span className="text-xs font-bold uppercase tracking-wider">{t("mostraSheet.endDate")}</span>
+              <input className={inputClass} type="date" value={fineVendita.slice(0, 10)} onChange={(e) => setFineVendita(e.target.value)} />
+            </label>
+          )}
+          <label className="block">
+            <span className="text-xs font-bold uppercase tracking-wider">{t("mostraSheet.book")}</span>
+            <select className={inputClass} value={libroModo} onChange={(e) => setLibroModo(e.target.value)}>
+              <option value="nessuno">{t("templates.bookMode.nessuno")}</option>
+              <option value="spedito">{t("templates.bookMode.spedito")}</option>
+              <option value="stampa_su_richiesta">{t("templates.bookMode.stampa_su_richiesta")}</option>
+            </select>
+          </label>
+          <p className="text-sm self-end">
+            {t("mostraSheet.bookFee")}: {typeof quota === "number" ? `${quota} EUR` : t("mostraSheet.feePending")}
           </p>
-        </header>
-      )}
+          <label className="block md:col-span-2">
+            <span className="text-xs font-bold uppercase tracking-wider">{t("mostraSheet.plan")}</span>
+            <textarea className={inputClass} rows={3} value={piano} onChange={(e) => setPiano(e.target.value)} />
+          </label>
+          <label className="block">
+            <span className="text-xs font-bold uppercase tracking-wider">{t("mostraSheet.ships")}</span>
+            <select className={inputClass} value={spedisce} onChange={(e) => setSpedisce(e.target.value as "agente" | "artista")}>
+              <option value="agente">{t("mostraSheet.byAgent")}</option>
+              <option value="artista">{t("mostraSheet.byArtist")}</option>
+            </select>
+          </label>
+          <label className="block">
+            <span className="text-xs font-bold uppercase tracking-wider">{t("mostraSheet.publishDate")}</span>
+            <input className={inputClass} type="date" value={dataPubblicazione} onChange={(e) => setDataPubblicazione(e.target.value)} />
+          </label>
+        </div>
+        {!locked && (
+          <button type="button" disabled={busy} onClick={save} className="bg-[#121212] text-white font-bold uppercase tracking-wider rounded-full px-6 py-3">
+            {t("common.save")}
+          </button>
+        )}
+      </fieldset>
     </div>
   );
 }
