@@ -24,6 +24,7 @@ import RaccontoTemplate from "../components/exhibitionTemplates/RaccontoTemplate
 import LazyImage from "../components/LazyImage";
 import FullPageHero from "../components/FullPageHero";
 import { usePublicData } from "../contexts/PublicDataContext";
+import OriginalInquiry, { ShippingNote } from "../components/OriginalInquiry";
 
 export default function PublicExhibitionDetail() {
   const { slug } = useParams();
@@ -299,6 +300,10 @@ export default function PublicExhibitionDetail() {
           )}
         </FullPageHero>
 
+        <div className="max-w-6xl mx-auto px-[25px] md:px-[50px] mt-10 space-y-4">
+          <ShippingNote />
+          <OriginalInquiry mostraId={exhibition.id} />
+        </div>
         {exhibition.blocks && exhibition.blocks.length > 0 ? (
           <ModularExhibitionLayout
             blocks={exhibition.blocks}

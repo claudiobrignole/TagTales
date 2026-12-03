@@ -687,10 +687,16 @@
       "stampa_su_richiesta": "Stampa su richiesta"
     }
   },
-  "adminPayments": {
-    "statement": "Rendiconto",
-    "beneficiary": "Beneficiario (id o nome)",
-    "loadStatement": "Carica"
+  "publicExtra": {
+    "verified": "Writer verificati",
+    "inquiry": "Richiedi informazioni",
+    "inquirySend": "Invia richiesta",
+    "inquirySent": "Richiesta inviata.",
+    "inquiryError": "Invio non riuscito.",
+    "notify": "Avvisami",
+    "notifyEmail": "La tua email",
+    "notifyDone": "Ti avvisiamo alla pubblicazione.",
+    "shipping": "Il print-on-demand è spedito da Fourthwall in tutto il mondo. Stampe e libri spediti in proprio partono dall'agente o dall'artista."
   },
   "adminApproval": {
     "tab": "Da approvare",
@@ -811,6 +817,9 @@
     "paid": "Pagato",
     "rejected": "Rifiutato",
     "loadError": "Errore durante il caricamento delle royalties.",
+    "statement": "Rendiconto",
+    "beneficiary": "Beneficiario (id o nome)",
+    "loadStatement": "Carica",
     "loading": "Caricamento...",
     "noPending": "Nessun artista con saldo in attesa.",
     "noPendingArtist": "Nessuna royalty in attesa per questo artista. (L'importo potrebbe derivare da uno stato incoerente)",

@@ -709,10 +709,16 @@
       "stampa_su_richiesta": "Print on demand"
     }
   },
-  "adminPayments": {
-    "statement": "Statement",
-    "beneficiary": "Beneficiary (id or name)",
-    "loadStatement": "Load"
+  "publicExtra": {
+    "verified": "Verified writers",
+    "inquiry": "Request information",
+    "inquirySend": "Send request",
+    "inquirySent": "Request sent.",
+    "inquiryError": "Could not send.",
+    "notify": "Notify me",
+    "notifyEmail": "Your email",
+    "notifyDone": "We will tell you when it opens.",
+    "shipping": "Print-on-demand is shipped by Fourthwall worldwide. Prints and books shipped by the gallery leave from the agent or the artist."
   },
   "adminApproval": {
     "tab": "To approve",
@@ -833,6 +839,9 @@
     "paid": "Paid",
     "rejected": "Rejected",
     "loadError": "Error loading royalties.",
+    "statement": "Statement",
+    "beneficiary": "Beneficiary (id or name)",
+    "loadStatement": "Load",
     "loading": "Loading...",
     "noPending": "No artist with pending balance.",
     "noPendingArtist": "No pending royalties for this artist. (The amount might stem from an inconsistent state)",

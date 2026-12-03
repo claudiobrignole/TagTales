@@ -195,6 +195,16 @@ export function renderEmailTemplate(
           html: `<p>È pronto un link Drive per "${data.title}".</p>`,
         },
       },
+      original_request: {
+        en: {
+          subject: "Original work enquiry",
+          html: `<p>${data.name} (${data.email}) asks about an original work.</p><p>${data.message}</p>`,
+        },
+        it: {
+          subject: "Richiesta su un'opera originale",
+          html: `<p>${data.name} (${data.email}) chiede informazioni su un'opera originale.</p><p>${data.message}</p>`,
+        },
+      },
       public_contact_message: {
         en: {
           subject: 'New Public Contact Message - Tag Tales Gallery',

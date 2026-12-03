@@ -1,5 +1,6 @@
 import { ShopLink, EditionBookSeal, type TemplateMostra } from "./ExhibitionTemplateParts";
 import { IMAGE_RADIUS } from "../../constants/theme";
+import OriginalInquiry from "../OriginalInquiry";
 
 export default function GalleriaTemplate({
   mostra,
@@ -27,7 +28,11 @@ export default function GalleriaTemplate({
           <div className="md:col-span-4 min-w-0 font-['Karla'] space-y-3">
             <h2 className="font-['Shamgod'] text-[30px] md:text-[40px] leading-none uppercase">{opera.titolo}</h2>
             <p className="text-[#59554E]">{[opera.anno, opera.tecnica].filter(Boolean).join(" · ")}</p>
-            <ShopLink slug={writerSlug} label={t("templates.buy", "Acquista")} />
+            {opera.categoria === "originale" && mostra.id ? (
+              <OriginalInquiry mostraId={mostra.id} />
+            ) : (
+              <ShopLink slug={writerSlug} label={t("templates.buy", "Acquista")} />
+            )}
           </div>
         </section>
       ))}

@@ -2,8 +2,10 @@ import { cleanHtml } from "../../utils/cleanHtml";
 import { writerCollectionUrl } from "../../utils/fourthwallStore";
 import { IMAGE_RADIUS } from "../../constants/theme";
 import type { OperaCategoria } from "../../utils/mostraValidation";
+import OriginalInquiry, { ShippingNote } from "../OriginalInquiry";
 
 export type TemplateMostra = {
+  id?: string;
   titolo?: string;
   sottotitolo?: string;
   testoIntroduttivo?: string;
@@ -82,6 +84,7 @@ export function EditionBookSeal({
           {mostra.agentePubblico.realta ? ` · ${mostra.agentePubblico.realta}` : ""}
         </p>
       )}
+      <ShippingNote />
       {mostra.sigilloNumero && (
         <p className="inline-flex border border-[#121212] px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider" title={t("templates.sealHint", "Opere fatte a mano, senza intelligenza artificiale.")}>
           {t("templates.seal", "Fatto a mano")} · {mostra.sigilloNumero}

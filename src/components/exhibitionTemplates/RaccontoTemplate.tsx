@@ -1,5 +1,6 @@
 import { ShopLink, EditionBookSeal, TemplateIntro, type TemplateMostra } from "./ExhibitionTemplateParts";
 import { IMAGE_RADIUS } from "../../constants/theme";
+import OriginalInquiry from "../OriginalInquiry";
 
 export default function RaccontoTemplate({
   mostra,
@@ -26,7 +27,11 @@ export default function RaccontoTemplate({
           )}
           <div className="font-['Karla'] flex flex-wrap items-center gap-4">
             <p className="font-bold uppercase">{opera.titolo}</p>
-            <ShopLink slug={writerSlug} label={t("templates.buy", "Acquista")} />
+            {opera.categoria === "originale" && mostra.id ? (
+              <OriginalInquiry mostraId={mostra.id} />
+            ) : (
+              <ShopLink slug={writerSlug} label={t("templates.buy", "Acquista")} />
+            )}
           </div>
         </section>
       ))}

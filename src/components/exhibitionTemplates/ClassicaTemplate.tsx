@@ -1,4 +1,5 @@
 import { TemplateIntro, ShopLink, EditionBookSeal, coverClass, cardClass, type TemplateMostra } from "./ExhibitionTemplateParts";
+import OriginalInquiry from "../OriginalInquiry";
 
 export default function ClassicaTemplate({
   mostra,
@@ -28,8 +29,12 @@ export default function ClassicaTemplate({
               <figcaption className="font-['Karla']">
                 <p className="font-bold uppercase">{opera.titolo}</p>
                 <p className="text-sm text-[#59554E]">{[opera.anno, opera.tecnica].filter(Boolean).join(" · ")}</p>
-                <div className="mt-2">
-                  <ShopLink slug={writerSlug} label={t("templates.buy", "Acquista")} />
+                <div className="mt-2 space-y-3">
+                  {opera.categoria === "originale" && mostra.id ? (
+                    <OriginalInquiry mostraId={mostra.id} />
+                  ) : (
+                    <ShopLink slug={writerSlug} label={t("templates.buy", "Acquista")} />
+                  )}
                 </div>
               </figcaption>
             </figure>

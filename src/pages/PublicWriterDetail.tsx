@@ -27,6 +27,7 @@ import PreviewBanner from "../components/PreviewBanner";
 import ModularExhibitionLayout from "../components/ModularExhibitionLayout";
 import LazyImage from "../components/LazyImage";
 import { IMAGE_RADIUS } from "../constants/theme";
+import { ShippingNote } from "../components/OriginalInquiry";
 
 export default function PublicWriterDetail() {
   const { slug } = useParams();
@@ -98,7 +99,7 @@ export default function PublicWriterDetail() {
               .map((eDoc) => ({ id: eDoc.id, ...eDoc.data() }))
               .filter(
                 (ex: any) =>
-                  isExhibitionLinkedToWriter(ex, data.id) &&
+                  (isExhibitionLinkedToWriter(ex, data.id) || ex.scrittoreId === data.id) &&
                   (isAdmin || isPublished(ex)),
               );
           } catch (e) {
@@ -233,6 +234,14 @@ export default function PublicWriterDetail() {
           <h1 className="font-['Shamgod'] text-[80px] md:text-[150px] lg:text-[200px] leading-[0.8] tracking-tight text-white uppercase mb-4 px-4 w-full break-words">
             {writer.nickname}
           </h1>
+          {exhibitions.some((item) => item.sigilloNumero) && (
+            <p
+              className="inline-flex border border-white text-white px-4 py-2 rounded-full text-xs font-['Karla'] font-bold uppercase tracking-wider"
+              title={t("templates.sealHint", "Opere fatte a mano, senza intelligenza artificiale.")}
+            >
+              {t("templates.seal", "Fatto a mano")} · {exhibitions.find((item) => item.sigilloNumero)?.sigilloNumero}
+            </p>
+          )}
           {(writer.citta || writer.paese) && (
             <p className="text-xl md:text-3xl font-['Karla'] text-[#FF4F00] font-bold uppercase tracking-widest px-4 w-full break-words">
               {writer.citta} {writer.paese && `- ${writer.paese}`}
@@ -377,6 +386,7 @@ export default function PublicWriterDetail() {
                <h2 className="text-4xl md:text-5xl font-['Shamgod'] uppercase tracking-tight text-[#121212] mb-8 leading-[0.8]">
                  {t('writer.products', 'Opere disponibili')}
                </h2>
+               <ShippingNote />
                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
                  {storeProducts.map(product => (
                    <div
