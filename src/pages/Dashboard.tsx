@@ -52,11 +52,6 @@ export default function Dashboard() {
           navigate('/app/admin');
           return;
         }
-        if (isAgentRole(userData.role)) {
-          navigate('/app/mostre');
-          return;
-        }
-
         const bankComplete = !!((userData.iban || userData.bankIban) && (userData.bic || userData.bankBic));
 
         const contractsQ = query(collection(db, 'contratti'), where('artistaId', '==', user.uid), where('stato', '==', 'approvato'));
@@ -104,7 +99,10 @@ export default function Dashboard() {
         let excludedSalesCount = 0;
         const recent: any[] = [];
 
-        const royaltiesQ = query(collection(db, 'royalties'), where('artistId', '==', user.uid), orderBy('createdAt', 'desc'), limit(5));
+        const agentView = isAgentRole(userData.role);
+        const royaltiesQ = agentView
+          ? query(collection(db, 'royalties'), where('agentId', '==', user.uid), orderBy('createdAt', 'desc'), limit(5))
+          : query(collection(db, 'royalties'), where('artistId', '==', user.uid), orderBy('createdAt', 'desc'), limit(5));
         const royaltiesSnap = await getDocs(royaltiesQ);
         royaltiesSnap.forEach((royaltyDoc) => {
           const sale = royaltyDoc.data();
@@ -114,7 +112,9 @@ export default function Dashboard() {
             date: sale.createdAt?.toDate ? sale.createdAt.toDate().toISOString() : new Date().toISOString(),
             artworkTitle: sale.productType ? sale.productType.replace(/_/g, ' ').toUpperCase() : 'Art',
             artistShare: sale.feeAmount || 0,
-            status: sale.status || 'pending'
+            status: sale.status || 'pending',
+            paidToAgent: !agentView && Boolean(sale.agentId),
+            productName: sale.productName || sale.productType,
           });
         });
 
@@ -283,6 +283,7 @@ export default function Dashboard() {
                             <tr key={sale.id} className="hover:bg-[#F2EEE8]/30 transition-colors border-b border-[#EAE3D9] last:border-0">
                             <td className="p-4 font-medium text-[#121212]">
                                 {sale.productName || sale.artworkTitle}
+                                {sale.paidToAgent && <div className="text-[10px] uppercase text-[#FF4F00]">{t('sales.paidToAgent')}</div>}
                                 <div className="text-xs text-[#59554E] font-normal">{new Date(sale.date).toLocaleDateString()}</div>
                             </td>
                             <td className="p-4 font-bold text-[#121212] text-right">

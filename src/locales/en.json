@@ -364,7 +364,10 @@
     "limitedEdition": "Limited Edition",
     "printOnDemand": "Print on Demand",
     "salePrice": "Sale Price",
-    "yourShare": "Your Share",
+    "yourShare": "Share",
+    "net": "Net price",
+    "fx": "Exchange",
+    "paidToAgent": "Paid to the agent",
     "status": "Status",
     "euro": "Euro",
     "pendingCosts": "Pending Costs",
@@ -705,6 +708,11 @@
       "spedito": "Shipped book",
       "stampa_su_richiesta": "Print on demand"
     }
+  },
+  "adminPayments": {
+    "statement": "Statement",
+    "beneficiary": "Beneficiary (id or name)",
+    "loadStatement": "Load"
   },
   "adminApproval": {
     "tab": "To approve",

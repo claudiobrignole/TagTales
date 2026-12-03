@@ -7,8 +7,9 @@ import { CreditCard, FileText, Upload, Check, AlertCircle, Receipt, Wallet, Down
 import { format, parseISO } from 'date-fns';
 import { it, enUS } from 'date-fns/locale';
 import clsx from 'clsx';
-import { sendEmailNotification } from '../utils/emailService';
+import { notifyByTemplate } from '../utils/emailService';
 import { useI18n } from '../contexts/I18nContext';
+import { isAgentRole } from '../utils/roles';
 
 
 export default function Payments() {
@@ -32,14 +33,17 @@ export default function Payments() {
     if (!user) return;
     try {
       // 1. Fetch payments
-      const q = query(collection(db, 'payouts'), where('artistaId', '==', user.uid), orderBy('date', 'desc'));
+      const userDoc = await getDoc(doc(db, 'users', user.uid));
+      const userData = userDoc.data() || {};
+      const agent = isAgentRole(userData.role);
+      const q = agent
+        ? query(collection(db, 'payouts'), where('agenteId', '==', user.uid))
+        : query(collection(db, 'payouts'), where('artistaId', '==', user.uid), orderBy('date', 'desc'));
       const snapshot = await getDocs(q);
       const paymentsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
       setPayments(paymentsData);
 
       // 2. Fetch user's totalEarned from profile
-      const userDoc = await getDoc(doc(db, 'users', user.uid));
-      const userData = userDoc.data() || {};
       setTotalEarnings(userData.totalEarned || 0);
       setPendingBalance(userData.pendingBalance || 0);
       setExcludedSalesCount(0); // Deprecated in new fixed fee system
@@ -96,8 +100,10 @@ export default function Payments() {
       }
 
       // Create payment request
+      const profile = await getDoc(doc(db, 'users', user.uid));
+      const agent = isAgentRole(profile.data()?.role);
       await addDoc(collection(db, 'payouts'), {
-        artistaId: user.uid,
+        ...(agent ? { agenteId: user.uid } : { artistaId: user.uid }),
         artistEmail: user.email,
         ammontare: requestamount,
         currency: 'EUR',
@@ -108,7 +114,7 @@ export default function Payments() {
       });
 
       // Send email to admin
-      await sendEmailNotification('claudio@brignole.ch', 'payout_request', {
+      await notifyByTemplate('admin', 'payout_request', {
         amount: `${requestamount.toFixed(2)} ${t('dashboard.currency')}`,
         artistName: user.displayName || 'Writer',
         artistEmail: user.email
