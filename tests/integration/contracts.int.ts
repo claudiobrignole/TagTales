@@ -38,6 +38,15 @@ beforeAll(async () => {
     edizioneLimitata: { tipo: "fissa", tiratura: 30 },
     libro: { modalita: "stampa_su_richiesta", quotaTagTalesEur: 8 },
   });
+  await db.collection("mostre").doc("m2").set({
+    titolo: "Senza quota",
+    formula: "agente",
+    agenteId: "ag1",
+    creatoDa: "ag1",
+    scrittoreId: "w1",
+    statoFlusso: "bozza",
+    libro: { modalita: "spedito" },
+  });
   await db.collection("contratti_testi").doc("mostra-0.1").set({
     tipo: "mostra",
     attivo: true,
@@ -71,6 +80,10 @@ const tokenFrom = (html: string) => html.match(/\/firma\/([a-f0-9]{64})/)![1];
 
 describe("contratto di mostra a tre firme", () => {
   let contractId = "";
+
+  it("no contract while the book fee is not set by Tag Tales", async () => {
+    expect((await call("/api/contracts/mostra/m2", { method: "POST", as: "ag1" })).status).toBe(409);
+  });
 
   it("another agent cannot create the contract, the exhibition's agent can", async () => {
     expect((await call("/api/contracts/mostra/m1", { method: "POST", as: "ag2" })).status).toBe(403);

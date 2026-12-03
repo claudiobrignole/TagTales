@@ -158,6 +158,14 @@ export default function AdminApprovalQueue() {
           <p className="text-sm">
             {t("adminApproval.contract")}: {contract ? `${contract.tipo || "—"} · ${contract.stato}` : t("adminApproval.noContract")}
           </p>
+          {selected.libro?.fourthwallProductId && (
+            <p className="text-sm">
+              {/* Alla pubblicazione questa quota va nella configurazione del prodotto Fourthwall indicato: controlla che sia davvero il libro. */}
+              Libro: prodotto Fourthwall <strong>{String(selected.libro.fourthwallProductId)}</strong>, quota Tag Tales{" "}
+              <strong>{typeof selected.libro.quotaTagTalesEur === "number" ? `${selected.libro.quotaTagTalesEur} EUR` : "non fissata"}</strong>
+            </p>
+          )}
+          {selected.archivioDopoFine === true && <p className="text-sm">Archivio dopo la fine del contratto: sì</p>}
           {contract?.testo && (
             <pre className="max-h-64 overflow-auto whitespace-pre-wrap text-sm bg-white p-4 rounded-2xl">{contract.testo}</pre>
           )}

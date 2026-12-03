@@ -40,6 +40,7 @@ import { verifyFourthwallSignature } from "./src/utils/fourthwallWebhook.ts";
 import { isPublicEmailRecipient, rateLimit, requireAdmin, requireSignedIn, userFromRequest } from "./src/utils/apiAuthServer.ts";
 import { registerContractRoutes } from "./src/server/contractRoutes.ts";
 import { renderEmailTemplate } from "./src/server/emailTemplates.ts";
+import { checkNotify } from "./src/server/notifyPolicy.ts";
 import { SUPER_ADMIN_EMAIL } from "./src/constants/admin.ts";
 import { translateFieldMap, translateToEnglish } from "./src/utils/geminiTranslate.ts";
 
@@ -712,13 +713,8 @@ Sitemap: https://tagtalesgallery.com/sitemap.xml
       const target = String(req.body?.to || "");
       const data = req.body?.data && typeof req.body.data === "object" ? req.body.data : {};
       const sender = await userFromRequest(req, authDeps);
-      const publicTarget = target === "admin" || target.startsWith("agenteDellaMostra:");
-      if (!sender && !publicTarget) {
-        return res.status(401).json({ error: "Accesso richiesto" });
-      }
-      if (sender && !publicTarget && !target.startsWith("uid:")) {
-        return res.status(400).json({ error: "Destinatario non consentito" });
-      }
+      const denied = checkNotify(sender, target, template);
+      if (denied) return res.status(denied.status).json({ error: denied.error });
       const address = await resolveNotifyAddress(target);
       if (!address) return res.status(404).json({ error: "Destinatario non trovato" });
       const rendered = renderEmailTemplate(template, String(data.language || "it"), data);
@@ -727,7 +723,7 @@ Sitemap: https://tagtalesgallery.com/sitemap.xml
       res.json(result);
     } catch (error: any) {
       console.error("Notify error:", error);
-      res.status(500).json({ error: error.message || "Email send failed" });
+      res.status(500).json({ error: "Invio email non riuscito" });
     }
   });
 

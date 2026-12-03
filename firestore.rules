@@ -48,7 +48,12 @@ service cloud.firestore {
 
     // Campi della mostra che solo l'amministratore puo' impostare.
     function mostraAdminOnlyKeys() {
-      return ['published', 'statoFlusso', 'approvataAt', 'approvataDa', 'sigilloNumero', 'formula', 'agenteId', 'creatoDa', 'contrattoMostraId'];
+      return ['published', 'statoFlusso', 'approvataAt', 'approvataDa', 'sigilloNumero', 'formula', 'agenteId', 'creatoDa', 'contrattoMostraId', 'agentePubblico'];
+    }
+
+    // La quota Tag Tales sul libro la fissa solo l'amministratore (finisce nel contratto e nel calcolo delle quote).
+    function quotaLibro(data) {
+      return data.get('libro', {}).get('quotaTagTalesEur', null);
     }
 
     // Una mostra con agente si invia solo con il contratto di mostra firmato da agente e artista.
@@ -149,12 +154,17 @@ service cloud.firestore {
         && incoming().get('published', false) == false
         && incoming().get('statoFlusso', 'bozza') == 'bozza'
         && !('contrattoMostraId' in incoming())
+        && !('agentePubblico' in incoming())
+        && quotaLibro(incoming()) == null
         && (isArtist() ? incoming().get('formula', '') == 'fai_da_te' : (incoming().get('formula', '') == 'agente' && incoming().get('agenteId', '') == request.auth.uid)));
       // Modificano la propria mostra solo in bozza; l'unico passaggio di stato permesso e' l'invio.
+      // Dopo la generazione del contratto i contenuti sono fermi: il contratto firmato deve
+      // corrispondere a quello che va online. Per cambiarli l'admin annulla il contratto.
       allow update: if isAdmin() || ((isAgent() || isArtist())
         && existing().get('creatoDa', '') == request.auth.uid
         && existing().get('statoFlusso', '') == 'bozza'
-        && (!incoming().diff(existing()).affectedKeys().hasAny(mostraAdminOnlyKeys())
+        && quotaLibro(incoming()) == quotaLibro(existing())
+        && ((!incoming().diff(existing()).affectedKeys().hasAny(mostraAdminOnlyKeys()) && !('contrattoMostraId' in existing()))
             || (incoming().diff(existing()).affectedKeys().hasOnly(['statoFlusso', 'inviataAt', 'updatedAt']) && incoming().statoFlusso == 'inviata' && contrattoPronto(mostraId, existing()))));
       allow delete: if isAdmin();
     }

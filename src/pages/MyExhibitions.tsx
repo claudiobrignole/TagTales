@@ -5,7 +5,7 @@ import { Plus } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
 import { useI18n } from "../contexts/I18nContext";
 import { db } from "../firebase";
-import { isAgentRole } from "../utils/roles";
+import { isAdminRole, isAgentRole } from "../utils/roles";
 
 type MostraRow = {
   id: string;
@@ -28,7 +28,14 @@ export default function MyExhibitions() {
     const load = async () => {
       if (!user) return;
       try {
-        const snap = await getDocs(query(collection(db, "mostre"), where("creatoDa", "==", user.uid)));
+        const userDoc = await getDoc(doc(db, "users", user.uid));
+        const admin = isAdminRole(userDoc.data()?.role, user.email);
+        // L'admin vede anche le bozze di agenti e writer, per fissare la quota sul libro prima del contratto.
+        const snap = await getDocs(
+          admin
+            ? query(collection(db, "mostre"), where("statoFlusso", "==", "bozza"))
+            : query(collection(db, "mostre"), where("creatoDa", "==", user.uid)),
+        );
         const list = snap.docs.map((item) => ({ id: item.id, ...item.data() }) as MostraRow);
         list.sort((a, b) => String(b.updatedAt || "").localeCompare(String(a.updatedAt || "")));
         setRows(list);

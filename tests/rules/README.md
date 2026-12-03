@@ -11,4 +11,4 @@ echo 'export default { test: { include: ["firestore.rules.test.mjs"], testTimeou
 npx firebase emulators:exec --only firestore --project demo-tt "npx vitest run"
 ```
 
-Serve Java installato. Il 3 dicembre 2026: 13 test su 13 passati.
+Serve Java installato. Il 3 dicembre 2026: 15 test su 15 passati.

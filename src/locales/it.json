@@ -670,7 +670,9 @@
       "edizione_limitata": "Edizione limitata",
       "pod_grandi_formati": "Grandi formati",
       "pod_abbigliamento": "Abbigliamento"
-    }
+    },
+    "archive": "Dopo la fine del contratto la mostra resta visibile in galleria come archivio, senza vendita. È una scelta dell'artista e si può revocare in ogni momento.",
+    "needBookFee": "Prima del contratto Tag Tales deve fissare la quota sul libro: scrivici."
   },
   "templates": {
     "buy": "Acquista",

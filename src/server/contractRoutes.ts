@@ -211,6 +211,11 @@ export function registerContractRoutes(app: Express, deps: ContractRouteDeps) {
         }
       }
 
+      const libroMostra = mostra.libro || {};
+      if (libroMostra.modalita && libroMostra.modalita !== "nessuno" && typeof libroMostra.quotaTagTalesEur !== "number") {
+        return res.status(409).json({ error: "Manca la quota Tag Tales sul libro: la fissa l'amministratore prima del contratto" });
+      }
+
       const templates = await db.collection("contratti_testi").where("tipo", "==", "mostra").where("attivo", "==", true).limit(1).get();
       if (templates.empty) return res.status(409).json({ error: "Nessun testo attivo del contratto di mostra" });
       const template = templates.docs[0];

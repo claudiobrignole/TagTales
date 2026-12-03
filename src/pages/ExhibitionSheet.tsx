@@ -5,7 +5,7 @@ import { useAuth } from "../contexts/AuthContext";
 import { useI18n } from "../contexts/I18nContext";
 import { db } from "../firebase";
 import { authFetch } from "../utils/apiAuthClient";
-import { isAgentRole } from "../utils/roles";
+import { isAdminRole, isAgentRole } from "../utils/roles";
 import ImageUpload from "../components/ImageUpload";
 import {
   OPERA_CATEGORIE,
@@ -56,6 +56,9 @@ export default function ExhibitionSheet() {
   const [fineVendita, setFineVendita] = useState("");
   const [libroModo, setLibroModo] = useState("nessuno");
   const [quota, setQuota] = useState<number | undefined>();
+  const [quotaInput, setQuotaInput] = useState<number | "">("");
+  const [archivio, setArchivio] = useState(false);
+  const [adminUser, setAdminUser] = useState(false);
   const [bookProductId, setBookProductId] = useState("");
   const [piano, setPiano] = useState("");
   const [spedisce, setSpedisce] = useState<"agente" | "artista">("artista");
@@ -72,6 +75,9 @@ export default function ExhibitionSheet() {
   const [busy, setBusy] = useState(false);
 
   const locked = stato !== "bozza";
+  // Dopo la generazione del contratto i contenuti restano fermi (le regole Firestore lo impongono):
+  // il contratto firmato deve corrispondere a quello che va online.
+  const contentLocked = locked || (!!contractId && !adminUser);
 
   useEffect(() => {
     if (!user || !id) return;
@@ -87,6 +93,7 @@ export default function ExhibitionSheet() {
       }
       const data = mostraSnap.data();
       const agent = isAgentRole(userSnap.data()?.role);
+      setAdminUser(isAdminRole(userSnap.data()?.role, user.email));
       setFormula(String(data.formula || (agent ? "agente" : "fai_da_te")));
       setStato(String(data.statoFlusso || "bozza"));
       setNote(String(data.noteRevisione || ""));
@@ -102,6 +109,8 @@ export default function ExhibitionSheet() {
       setFineVendita(String(data.edizioneLimitata?.fineVendita || ""));
       setLibroModo(String(data.libro?.modalita || "nessuno"));
       setQuota(typeof data.libro?.quotaTagTalesEur === "number" ? data.libro.quotaTagTalesEur : undefined);
+      setQuotaInput(typeof data.libro?.quotaTagTalesEur === "number" ? data.libro.quotaTagTalesEur : "");
+      setArchivio(data.archivioDopoFine === true);
       setBookProductId(String(data.libro?.fourthwallProductId || ""));
       setPiano(String(data.pianoComunicazione || ""));
       setSpedisce(data.spedisce === "agente" ? "agente" : "artista");
@@ -154,14 +163,19 @@ export default function ExhibitionSheet() {
   });
 
   const save = async () => {
-    if (!id || locked) return;
+    if (!id || contentLocked) return;
     setBusy(true);
     setMessage("");
     try {
-      const libro: Record<string, unknown> = { modalita: libroModo };
-      if (typeof quota === "number") libro.quotaTagTalesEur = quota;
-      if (bookProductId) libro.fourthwallProductId = bookProductId;
+      // Campi del libro con percorso puntato: la quota Tag Tales resta intatta (la fissa solo l'admin).
+      const libro: Record<string, unknown> = {
+        "libro.modalita": libroModo,
+        "libro.fourthwallProductId": bookProductId || "",
+      };
+      if (adminUser && quotaInput !== "") libro["libro.quotaTagTalesEur"] = Number(quotaInput);
       await updateDoc(doc(db, "mostre", id), {
+        ...libro,
+        archivioDopoFine: archivio,
         titolo,
         sottotitolo,
         testoIntroduttivo: testo,
@@ -182,12 +196,12 @@ export default function ExhibitionSheet() {
           editionTipo === "fissa"
             ? { tipo: "fissa", tiratura: Number(tiratura) }
             : { tipo: "a_tempo", fineVendita },
-        libro,
         pianoComunicazione: piano,
         spedisce,
         dataPubblicazione,
         updatedAt: new Date().toISOString(),
       });
+      if (adminUser && quotaInput !== "") setQuota(Number(quotaInput));
       setMessage(t("mostraSheet.saved"));
     } catch (error) {
       console.error(error);
@@ -222,6 +236,15 @@ export default function ExhibitionSheet() {
       setMessage(t("mostraSheet.needArtist"));
       return;
     }
+    if (libroModo !== "nessuno" && typeof quota !== "number") {
+      setMessage(t("mostraSheet.needBookFee"));
+      return;
+    }
+    // Il contratto fotografa la scheda: si controlla prima di generarlo, perche' dopo non si modifica.
+    const withImagesBefore = await checkImages();
+    const problems = validateMostraForSubmit({ ...draft(), opereContratto: withImagesBefore });
+    setErrors(problems);
+    if (problems.length) return;
     setBusy(true);
     setMessage("");
     try {
@@ -287,7 +310,7 @@ export default function ExhibitionSheet() {
       return;
     }
     try {
-      if (!locked) await save();
+      if (!contentLocked) await save();
       const now = new Date().toISOString();
       await updateDoc(doc(db, "mostre", id), {
         statoFlusso: "inviata",
@@ -329,10 +352,10 @@ export default function ExhibitionSheet() {
             </li>
           )}
           <li>4. {t("mostraSheet.stepSend")}</li>
-          <li>5. {locked ? t("mostraSheet.readOnly") : t("mostraSheet.stillEditable")}</li>
+          <li>5. {contentLocked ? t("mostraSheet.readOnly") : t("mostraSheet.stillEditable")}</li>
         </ol>
         {note && <p className="text-sm text-[#FF4F00]">{t("mostraSheet.revision")}: {note}</p>}
-        {formula === "agente" && !locked && (
+        {formula === "agente" && !locked && !contractId && (
           <div className="flex flex-col md:flex-row gap-3">
             <input className={inputClass} placeholder={t("mostraSheet.artistName")} value={artistaNome} onChange={(e) => setArtistaNome(e.target.value)} />
             <input className={inputClass} placeholder={t("mostraSheet.artistEmail")} value={artistaEmail} onChange={(e) => setArtistaEmail(e.target.value)} />
@@ -384,7 +407,7 @@ export default function ExhibitionSheet() {
         <h1 className="text-4xl md:text-6xl font-['Shamgod'] leading-[0.8] uppercase">{titolo || t("myExhibitions.untitled")}</h1>
       </header>
 
-      <fieldset disabled={locked} className="space-y-6 disabled:opacity-80">
+      <fieldset disabled={contentLocked} className="space-y-6 disabled:opacity-80">
         <label className="block">
           <span className="text-xs font-bold uppercase tracking-wider">{t("mostraSheet.titleField")}</span>
           <input className={inputClass} value={titolo} onChange={(e) => setTitolo(e.target.value)} />
@@ -432,14 +455,14 @@ export default function ExhibitionSheet() {
                 )}
               </div>
               <ImageUpload label={t("mostraSheet.workImage")} value={opera.immagine || ""} onChange={(url) => setOpere(opere.map((item, i) => i === index ? { ...item, immagine: url, latoLungo: undefined, png: undefined } : item))} folder="mostre" />
-              {opere.length > 1 && !locked && (
+              {opere.length > 1 && !contentLocked && (
                 <button type="button" className="text-xs font-bold uppercase text-red-700" onClick={() => setOpere(opere.filter((_, i) => i !== index))}>
                   {t("mostraSheet.removeWork")}
                 </button>
               )}
             </div>
           ))}
-          {!locked && (
+          {!contentLocked && (
             <button type="button" className="font-bold uppercase tracking-wider text-sm" onClick={() => setOpere([...opere, emptyOpera()])}>
               {t("mostraSheet.addWork")}
             </button>
@@ -472,9 +495,16 @@ export default function ExhibitionSheet() {
               <option value="stampa_su_richiesta">{t("templates.bookMode.stampa_su_richiesta")}</option>
             </select>
           </label>
-          <p className="text-sm self-end">
-            {t("mostraSheet.bookFee")}: {typeof quota === "number" ? `${quota} EUR` : t("mostraSheet.feePending")}
-          </p>
+          {adminUser ? (
+            <label className="block">
+              <span className="text-xs font-bold uppercase tracking-wider">{t("mostraSheet.bookFee")} (EUR)</span>
+              <input className={inputClass} type="number" min={0} step="0.01" value={quotaInput} onChange={(e) => setQuotaInput(e.target.value === "" ? "" : Number(e.target.value))} />
+            </label>
+          ) : (
+            <p className="text-sm self-end">
+              {t("mostraSheet.bookFee")}: {typeof quota === "number" ? `${quota} EUR` : t("mostraSheet.feePending")}
+            </p>
+          )}
           <label className="block md:col-span-2">
             <span className="text-xs font-bold uppercase tracking-wider">{t("mostraSheet.plan")}</span>
             <textarea className={inputClass} rows={3} value={piano} onChange={(e) => setPiano(e.target.value)} />
@@ -490,8 +520,12 @@ export default function ExhibitionSheet() {
             <span className="text-xs font-bold uppercase tracking-wider">{t("mostraSheet.publishDate")}</span>
             <input className={inputClass} type="date" value={dataPubblicazione} onChange={(e) => setDataPubblicazione(e.target.value)} />
           </label>
+          <label className="flex items-start gap-3 md:col-span-2 text-sm">
+            <input type="checkbox" className="mt-1" checked={archivio} onChange={(e) => setArchivio(e.target.checked)} />
+            <span>{t("mostraSheet.archive")}</span>
+          </label>
         </div>
-        {!locked && (
+        {!contentLocked && (
           <button type="button" disabled={busy} onClick={save} className="bg-[#121212] text-white font-bold uppercase tracking-wider rounded-full px-6 py-3">
             {t("common.save")}
           </button>

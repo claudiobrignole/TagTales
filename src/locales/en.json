@@ -692,7 +692,9 @@
       "edizione_limitata": "Limited edition",
       "pod_grandi_formati": "Large formats",
       "pod_abbigliamento": "Apparel"
-    }
+    },
+    "archive": "After the contract ends the show stays visible in the gallery as an archive, with nothing for sale. It is the artist's choice and can be revoked at any time.",
+    "needBookFee": "Before the contract Tag Tales must set its fee on the book: write to us."
   },
   "templates": {
     "buy": "Buy",
