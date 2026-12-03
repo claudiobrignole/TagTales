@@ -1,5 +1,5 @@
 import { initializeTestEnvironment, assertSucceeds, assertFails } from "@firebase/rules-unit-testing";
-import { doc, getDoc, setDoc, updateDoc, getDocs, collection, query, where } from "firebase/firestore";
+import { doc, getDoc, setDoc, updateDoc, getDocs, collection, query, where, addDoc } from "firebase/firestore";
 import { readFileSync } from "fs";
 import { beforeAll, afterAll, beforeEach, describe, it } from "vitest";
 
@@ -82,5 +82,13 @@ describe("royalties and agenti", () => {
   });
   it("a user cannot make itself an agent", async () => {
     await assertFails(updateDoc(doc(as("w1"), "users/w1"), { role: "agente" }));
+  });
+});
+
+describe("mail", () => {
+  it("visitors can queue mail only to the gallery", async () => {
+    await assertSucceeds(addDoc(collection(anon(), "mail"), { to: "claudio@brignole.ch", message: { subject: "s" } }));
+    await assertFails(addDoc(collection(anon(), "mail"), { to: "victim@example.com", message: { subject: "s" } }));
+    await assertSucceeds(addDoc(collection(as("w1"), "mail"), { to: "someone@example.com", message: { subject: "s" } }));
   });
 });

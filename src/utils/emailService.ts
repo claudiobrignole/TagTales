@@ -1,4 +1,5 @@
 import { collection, addDoc, getDoc, doc } from 'firebase/firestore';
+import { authHeaders } from "./apiAuthClient";
 import { db } from '../firebase';
 
 export async function sendEmailNotification(to: string, templateName: string, data: any, preferredLanguage?: string) {
@@ -227,7 +228,8 @@ export async function sendEmailNotification(to: string, templateName: string, da
       const response = await fetch('/api/send-email', {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          ...(await authHeaders())
         },
         body: JSON.stringify({
           to,

@@ -37,6 +37,7 @@ import { listWriterCollectionProducts } from "./src/utils/fourthwallCatalog.ts";
 import { ingestFourthwallEvent } from "./src/utils/fourthwallIngest.ts";
 import { writerCollectionUrl } from "./src/utils/fourthwallStore.ts";
 import { verifyFourthwallSignature } from "./src/utils/fourthwallWebhook.ts";
+import { isPublicEmailRecipient, rateLimit, requireAdmin, requireSignedIn, userFromRequest } from "./src/utils/apiAuthServer.ts";
 import { translateFieldMap, translateToEnglish } from "./src/utils/geminiTranslate.ts";
 
 const CANONICAL_ORIGIN = "https://tagtalesgallery.com";
@@ -232,6 +233,11 @@ function getPreviewFirestore() {
   const { databaseId } = getFirebaseConfig();
   return getAdminFirestore(databaseId);
 }
+
+// Access control for /api routes: Firebase ID token in "Authorization: Bearer <token>".
+const authDeps = { getAuth: getFirebaseAdminAuth, getDb: getPreviewFirestore };
+const adminOnly = requireAdmin(authDeps);
+const signedInOnly = requireSignedIn(authDeps);
 
 async function getSeoConfig(pageId: string) {
   try {
@@ -657,11 +663,16 @@ Sitemap: https://tagtalesgallery.com/sitemap.xml
     });
   });
 
-  app.post("/api/send-email", async (req, res) => {
+  app.post("/api/send-email", rateLimit(20, 10 * 60 * 1000), async (req, res) => {
     try {
       const { to, subject, html } = req.body;
       if (!to || !subject || !html) {
         return res.status(400).json({ error: "Missing required fields: to, subject, or html" });
+      }
+      // Without a signed-in user (public contact form) mail can only go to the gallery.
+      const sender = await userFromRequest(req, authDeps);
+      if (!sender && !isPublicEmailRecipient(to)) {
+        return res.status(403).json({ error: "Destinatario non consentito" });
       }
 
       const result = await sendEmailThroughSmtpOrService(to, subject, html);
@@ -672,7 +683,7 @@ Sitemap: https://tagtalesgallery.com/sitemap.xml
     }
   });
 
-  app.post(["/api/newsletter/subscribe", "/api/newsletter/subscribe/"], async (req, res) => {
+  app.post(["/api/newsletter/subscribe", "/api/newsletter/subscribe/"], rateLimit(10, 10 * 60 * 1000), async (req, res) => {
     try {
       const { email, first_name, lists } = req.body;
       
@@ -739,7 +750,7 @@ Sitemap: https://tagtalesgallery.com/sitemap.xml
     }
   });
 
-  app.get("/api/newsletter/lists", async (req, res) => {
+  app.get("/api/newsletter/lists", adminOnly, async (req, res) => {
     try {
       const sendfoxToken = getSendFoxToken();
       if (!sendfoxToken) {
@@ -774,7 +785,7 @@ Sitemap: https://tagtalesgallery.com/sitemap.xml
     }
   });
 
-  app.get("/api/newsletter/contacts", async (req, res) => {
+  app.get("/api/newsletter/contacts", adminOnly, async (req, res) => {
     try {
       const sendfoxToken = getSendFoxToken();
       if (!sendfoxToken) {
@@ -814,7 +825,7 @@ Sitemap: https://tagtalesgallery.com/sitemap.xml
     }
   });
 
-  app.post("/api/newsletter/lists", async (req, res) => {
+  app.post("/api/newsletter/lists", adminOnly, async (req, res) => {
     try {
       const sendfoxToken = getSendFoxToken();
       const { name } = req.body;
@@ -852,7 +863,7 @@ Sitemap: https://tagtalesgallery.com/sitemap.xml
     }
   });
 
-  app.get("/api/newsletter/campaigns", async (req, res) => {
+  app.get("/api/newsletter/campaigns", adminOnly, async (req, res) => {
     try {
       const sendfoxToken = getSendFoxToken();
       if (!sendfoxToken) {
@@ -886,7 +897,7 @@ Sitemap: https://tagtalesgallery.com/sitemap.xml
     }
   });
 
-  app.post("/api/newsletter/campaigns", async (req, res) => {
+  app.post("/api/newsletter/campaigns", adminOnly, async (req, res) => {
     try {
       const sendfoxToken = getSendFoxToken();
       const { name, subject, body, list_id } = req.body;
@@ -950,7 +961,7 @@ Sitemap: https://tagtalesgallery.com/sitemap.xml
     }
   });
 
-  app.post("/api/newsletter/automation/suggest", async (req, res) => {
+  app.post("/api/newsletter/automation/suggest", adminOnly, async (req, res) => {
     try {
       const { type, writerName, exhibitionName, topic, extraContext } = req.body;
       const ai = getAi();
@@ -985,7 +996,7 @@ Usa uno stile street, autentico e diretto. Includi un Oggetto dell'email (Oggett
     }
   });
 
-  app.post("/api/newsletter/automation/report", async (req, res) => {
+  app.post("/api/newsletter/automation/report", adminOnly, async (req, res) => {
     try {
       const { contactsCount, listsCount, activeCount, unsubscribeCount, sampleEmails } = req.body;
       const ai = getAi();
@@ -1017,7 +1028,7 @@ Ritorna SOLO il testo Markdown strutturato con titoli ed elenchi puntati.`;
     }
   });
 
-  app.post("/api/translate", async (req, res) => {
+  app.post("/api/translate", signedInOnly, async (req, res) => {
     try {
       const ai = getAi();
       const fields = req.body?.fields;
@@ -1186,7 +1197,7 @@ Ritorna SOLO il testo Markdown strutturato con titoli ed elenchi puntati.`;
     }
   });
 
-  app.post("/api/sales", async (req, res) => {
+  app.post("/api/sales", signedInOnly, async (req, res) => {
     try {
       const { productIds, createdFrom, createdTo } = req.body;
       
@@ -1323,7 +1334,7 @@ systemInstruction += "\n\n=== KNOWLEDGE BASE ===\nUse EXACTLY and ONLY this info
     }
   });
 
-  app.get("/api/test-gemini", async (req, res) => {
+  app.get("/api/test-gemini", adminOnly, async (req, res) => {
     try {
       const ai = getAi();
       const response = await ai.models.generateContent({
@@ -1336,7 +1347,7 @@ systemInstruction += "\n\n=== KNOWLEDGE BASE ===\nUse EXACTLY and ONLY this info
     }
   });
 
-  app.get("/api/pagespeed", async (req, res) => {
+  app.get("/api/pagespeed", adminOnly, async (req, res) => {
     try {
       const { url, strategy = "mobile" } = req.query;
       if (!url) {
