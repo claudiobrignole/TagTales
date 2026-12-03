@@ -38,12 +38,19 @@ export async function ingestFourthwallEvent(db: Firestore, event: {
     if (!productId || !index[productId]) continue;
     const facts = await loadProductFacts(productId);
     index[productId] = { ...index[productId], ...facts };
+    // Per-product settings kept by Tag Tales (e.g. the book fee fixed in the exhibition contract).
+    const config = await db.collection("fourthwall_product_config").doc(productId).get();
+    if (config.exists) {
+      const fee = Number(config.data()?.bookPlatformFeeEur);
+      if (Number.isFinite(fee) && fee >= 0) index[productId].bookPlatformFeeEur = fee;
+    }
   }
 
   const currencies = (order.offers || []).map((offer) =>
     String(offer.variant?.price?.currency || offer.variant?.unitPrice?.currency || "USD"),
   );
-  const eurPerUnitByCurrency = await eurRatesFor(currencies);
+  // ECB rate of the order date, as the contracts require.
+  const eurPerUnitByCurrency = await eurRatesFor(currencies, order.createdAt ?? null);
   const plan = planFourthwallOrder(order, index, writerUidBySlug, eurPerUnitByCurrency);
   await applyFourthwallPlan(db, plan);
   return { orderId, lines: plan.lines.length, alerts: plan.alerts.length };
