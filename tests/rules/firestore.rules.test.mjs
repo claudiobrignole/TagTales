@@ -20,6 +20,11 @@ beforeEach(async () => {
     await setDoc(doc(db, "scrittori/w2"), { slug: "nuovo", published: false, agenteId: "ag1" });
     await setDoc(doc(db, "mostre/pub"), { published: true, titolo: "A" });
     await setDoc(doc(db, "mostre/draftAg"), { published: false, statoFlusso: "bozza", formula: "agente", agenteId: "ag1", creatoDa: "ag1", titolo: "B" });
+    await setDoc(doc(db, "mostre/draftOk"), { published: false, statoFlusso: "bozza", formula: "agente", agenteId: "ag1", creatoDa: "ag1", contrattoMostraId: "cOk" });
+    await setDoc(doc(db, "contratti/cOk"), { tipo: "mostra", stato: "pronto_per_invio", agenteId: "ag1", mostraId: "draftOk" });
+    await setDoc(doc(db, "mostre/draftSteal"), { published: false, statoFlusso: "bozza", formula: "agente", agenteId: "ag1", creatoDa: "ag1", contrattoMostraId: "cOk" });
+    await setDoc(doc(db, "contratti/cNew"), { tipo: "mostra", stato: "in_attesa", artistaId: "w1" });
+    await setDoc(doc(db, "contratti/cOld"), { stato: "pending", artistaId: "w1" });
     await setDoc(doc(db, "mostre/sent"), { published: false, statoFlusso: "inviata", formula: "agente", agenteId: "ag1", creatoDa: "ag1", titolo: "C" });
     await setDoc(doc(db, "royalties/r1"), { artistId: "w2", agentId: "ag1", feeAmount: 7 });
     await setDoc(doc(db, "royalties/r2"), { artistId: "w1", feeAmount: 9 });
@@ -52,7 +57,13 @@ describe("mostre", () => {
     await assertSucceeds(updateDoc(doc(as("ag1"), "mostre/draftAg"), { titolo: "B2" }));
     await assertFails(updateDoc(doc(as("ag1"), "mostre/draftAg"), { published: true }));
     await assertFails(updateDoc(doc(as("ag1"), "mostre/draftAg"), { statoFlusso: "approvata" }));
-    await assertSucceeds(updateDoc(doc(as("ag1"), "mostre/draftAg"), { statoFlusso: "inviata" }));
+    // Senza contratto firmato da agente e artista la mostra non si invia.
+    await assertFails(updateDoc(doc(as("ag1"), "mostre/draftAg"), { statoFlusso: "inviata" }));
+    await assertSucceeds(updateDoc(doc(as("ag1"), "mostre/draftOk"), { statoFlusso: "inviata" }));
+    // Il contratto deve essere proprio di quella mostra, e non si collega dal browser.
+    await assertFails(updateDoc(doc(as("ag1"), "mostre/draftSteal"), { statoFlusso: "inviata" }));
+    await assertFails(updateDoc(doc(as("ag1"), "mostre/draftAg"), { contrattoMostraId: "cOk" }));
+    await assertFails(setDoc(doc(as("ag1"), "mostre/n9"), { creatoDa: "ag1", agenteId: "ag1", formula: "agente", statoFlusso: "bozza", published: false, contrattoMostraId: "cOk" }));
     await assertFails(updateDoc(doc(as("ag1"), "mostre/sent"), { titolo: "C2" }));
   });
 });
@@ -90,5 +101,15 @@ describe("mail", () => {
     await assertSucceeds(addDoc(collection(anon(), "mail"), { to: "claudio@brignole.ch", message: { subject: "s" } }));
     await assertFails(addDoc(collection(anon(), "mail"), { to: "victim@example.com", message: { subject: "s" } }));
     await assertSucceeds(addDoc(collection(as("w1"), "mail"), { to: "someone@example.com", message: { subject: "s" } }));
+  });
+});
+
+describe("contratti", () => {
+  it("new contracts cannot be signed from the browser, legacy ones still can", async () => {
+    await assertFails(updateDoc(doc(as("w1"), "contratti/cNew"), { stato: "signed", signedBy: "x" }));
+    await assertSucceeds(updateDoc(doc(as("w1"), "contratti/cOld"), { stato: "signed", signedBy: "x" }));
+  });
+  it("contract templates are admin only", async () => {
+    await assertFails(getDoc(doc(as("ag1"), "contratti_testi/t1")));
   });
 });

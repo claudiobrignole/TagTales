@@ -1,0 +1,426 @@
+/**
+ * Indirizzi del server per la firma dei contratti (fase B3).
+ *
+ *   POST /api/contracts/mostra/:mostraId     crea il contratto di mostra (agente della mostra o admin)
+ *   GET  /api/contracts/token/:token         legge il contratto dal link ricevuto via email (artista)
+ *   POST /api/contracts/token/:token/sign    firma dal link
+ *   GET  /api/contracts/:id                  legge il contratto (firmatari registrati o admin)
+ *   POST /api/contracts/:id/sign             firma da utente registrato (agente) o admin (Tag Tales)
+ *   GET  /api/contracts/:id/pdf              PDF con testo e registro firme
+ *   GET  /api/contracts/token/:token/pdf     PDF dal link
+ */
+import type { Express, Request, Response } from "express";
+import type { Firestore } from "firebase-admin/firestore";
+import { PDFDocument, StandardFonts } from "pdf-lib";
+import {
+  addSignature,
+  newSigningToken,
+  partyForToken,
+  renderTemplate,
+  sha256,
+  signatureLog,
+  SigningError,
+  type ContractParty,
+  type ContractRole,
+  type SignableContract,
+} from "../utils/contractSigning.ts";
+import { requireSignedIn, rateLimit, type AuthDeps, type RequestUser } from "../utils/apiAuthServer.ts";
+import { SUPER_ADMIN_EMAIL } from "../constants/admin.ts";
+
+export type ContractRouteDeps = AuthDeps & {
+  sendEmail: (to: string, subject: string, html: string) => Promise<unknown>;
+  /** Public site origin for signing links, e.g. https://tagtalesgallery.com */
+  siteOrigin: () => string;
+};
+
+type StoredContract = SignableContract & {
+  titolo: string;
+  testo: string;
+  testoVersioneId: string;
+  testoVersione: string;
+  testoHash: string;
+  mostraId?: string;
+  agenteId?: string;
+  artistaId?: string | null;
+  artistaEmail?: string;
+  createdAt: string;
+  createdBy: string;
+};
+
+const escapeHtml = (value: string) =>
+  value.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] as string);
+
+function clientIp(req: Request): string | null {
+  const forwarded = String(req.header("x-forwarded-for") || "").split(",")[0].trim();
+  return forwarded || req.ip || null;
+}
+
+/** Contract data without secrets (token hashes stay on the server). */
+function publicView(id: string, c: StoredContract) {
+  return {
+    id,
+    titolo: c.titolo,
+    tipo: c.tipo,
+    stato: c.stato,
+    testo: c.testo,
+    testoVersione: c.testoVersione,
+    documentoHash: c.documentoHash,
+    mostraId: c.mostraId ?? null,
+    firmatari: c.firmatari.map((p) => ({ ruolo: p.ruolo, nome: p.nome, email: p.email })),
+    firme: Object.fromEntries(
+      Object.entries(c.firme).map(([role, s]) => [role, s ? { nome: s.nome, firmatoAt: s.firmatoAt, metodo: s.metodo } : null]),
+    ),
+  };
+}
+
+/** Text with the characters the standard PDF font cannot draw replaced. */
+function pdfSafe(text: string): string {
+  return text
+    .replace(/[‘’]/g, "'")
+    .replace(/[“”]/g, '"')
+    .replace(/[–—]/g, "-")
+    .replace(/…/g, "...")
+    .replace(/[^\x09\x0A\x0D\x20-\x7E -ÿ€]/g, "?");
+}
+
+export async function contractPdf(c: StoredContract): Promise<Uint8Array> {
+  const pdf = await PDFDocument.create();
+  const font = await pdf.embedFont(StandardFonts.Helvetica);
+  const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
+  const size = 10;
+  const margin = 56;
+  const width = 595.28;
+  const height = 841.89;
+  const maxWidth = width - margin * 2;
+  let page = pdf.addPage([width, height]);
+  let y = height - margin;
+
+  const writeLine = (line: string, f = font, s = size) => {
+    if (y < margin) {
+      page = pdf.addPage([width, height]);
+      y = height - margin;
+    }
+    page.drawText(line, { x: margin, y, size: s, font: f });
+    y -= s * 1.45;
+  };
+  const writeParagraph = (text: string, f = font, s = size) => {
+    for (const raw of pdfSafe(text).split("\n")) {
+      const words = raw.split(/\s+/);
+      let line = "";
+      for (const word of words) {
+        const candidate = line ? `${line} ${word}` : word;
+        if (f.widthOfTextAtSize(candidate, s) > maxWidth && line) {
+          writeLine(line, f, s);
+          line = word;
+        } else {
+          line = candidate;
+        }
+      }
+      writeLine(line, f, s);
+    }
+  };
+
+  writeParagraph(c.titolo, bold, 14);
+  writeParagraph(`Versione del testo: ${c.testoVersione}`);
+  y -= 6;
+  writeParagraph(c.testo);
+  y -= 10;
+  writeParagraph(signatureLog(c), bold, 9);
+  pdf.setTitle(pdfSafe(c.titolo));
+  pdf.setCreator("Tag Tales Gallery");
+  return pdf.save();
+}
+
+/** Values for the placeholders of the contratto di mostra template. */
+async function mostraValues(db: Firestore, mostraId: string, mostra: any, agente: any, artista: { nome: string; email: string; nomeArte?: string }) {
+  const ed = mostra.edizioneLimitata || {};
+  const libro = mostra.libro || {};
+  const edizione =
+    ed.tipo === "a_tempo"
+      ? `Edizione a tempo, vendita aperta fino al ${ed.fineVendita || "______"}`
+      : ed.tipo === "fissa"
+        ? `Tiratura fissa di ${ed.tiratura || "___"} copie`
+        : "Nessuna";
+  const modalitaLibro =
+    libro.modalita === "spedito" ? "Spedito da Agente o Artista" : libro.modalita === "stampa_su_richiesta" ? "Stampato su richiesta da Fourthwall" : "Nessuno";
+  const opere: any[] = Array.isArray(mostra.opereContratto) ? mostra.opereContratto : [];
+  const allegatoA = opere.length
+    ? opere
+        .map((o, i) => `${i + 1}. ${o.titolo || "______"} (${o.anno || "____"}), ${o.tecnica || "______"}. Categoria: ${o.categoria || "______"}${o.prezzoNettoEur ? `. Prezzo netto: ${o.prezzoNettoEur} euro` : ""}`)
+        .join("\n")
+    : "______";
+  return {
+    "mostra.id": mostraId,
+    "mostra.titolo": mostra.titolo || mostra.title || "",
+    "mostra.dataPubblicazione": mostra.dataPubblicazione || "",
+    "mostra.edizioneLimitata": edizione,
+    "mostra.libro": modalitaLibro,
+    "mostra.quotaLibroEur": libro.quotaTagTalesEur ?? "",
+    "mostra.pianoComunicazione": mostra.pianoComunicazione || "",
+    "mostra.spedisce": mostra.spedisce === "artista" ? "Artista" : "Agente",
+    "mostra.allegatoA": allegatoA,
+    "agente.nome": agente?.nome || "",
+    "agente.realta": agente?.nomeRealta || "",
+    "agente.paese": agente?.paese || "",
+    "agente.email": agente?.email || "",
+    "agente.accordoQuadroId": agente?.accordoQuadroId || "",
+    "artista.nome": artista.nome,
+    "artista.nomeArte": artista.nomeArte || "",
+    "artista.email": artista.email,
+  };
+}
+
+function signingEmail(link: string, titolo: string, ruolo: ContractRole) {
+  const who = ruolo === "artista" ? "come artista" : ruolo === "agente" ? "come agente" : "";
+  return `<p>Ciao,</p>
+<p>ti chiediamo di leggere e firmare ${who} il contratto <strong>${escapeHtml(titolo)}</strong> per una mostra su Tag Tales Gallery.</p>
+<p><a href="${escapeHtml(link)}">Apri il contratto e firma</a></p>
+<p>Il link è personale e vale 21 giorni. Se non ti aspettavi questa email, ignorala.</p>
+<p>Tag Tales Gallery</p>`;
+}
+
+export function registerContractRoutes(app: Express, deps: ContractRouteDeps) {
+  const signedIn = requireSignedIn(deps);
+  const limited = rateLimit(30, 10 * 60 * 1000);
+  const contracts = () => deps.getDb().collection("contratti");
+
+  const sendError = (res: Response, error: unknown) => {
+    if (error instanceof SigningError) return res.status(409).json({ error: error.message, code: error.code });
+    console.error("Contracts error:", error instanceof Error ? error.message : error);
+    return res.status(500).json({ error: "Errore sul contratto" });
+  };
+
+  // Create the contratto di mostra from the active template.
+  app.post("/api/contracts/mostra/:mostraId", signedIn, async (req, res) => {
+    try {
+      const user = res.locals.user as RequestUser;
+      const db = deps.getDb();
+      const mostraRef = db.collection("mostre").doc(String(req.params.mostraId));
+      const mostraSnap = await mostraRef.get();
+      if (!mostraSnap.exists) return res.status(404).json({ error: "Mostra non trovata" });
+      const mostra = mostraSnap.data() as any;
+      if (mostra.formula !== "agente" || !mostra.agenteId) return res.status(400).json({ error: "Non è una mostra con agente" });
+      if (!user.isAdmin && mostra.agenteId !== user.uid) return res.status(403).json({ error: "Non è una tua mostra" });
+      if (!user.isAdmin && mostra.statoFlusso && mostra.statoFlusso !== "bozza") return res.status(409).json({ error: "La mostra è già stata inviata" });
+
+      if (mostra.contrattoMostraId) {
+        const existing = await contracts().doc(String(mostra.contrattoMostraId)).get();
+        if (existing.exists && (existing.data() as any).stato !== "annullato") {
+          return res.status(409).json({ error: "Esiste già un contratto per questa mostra", id: existing.id });
+        }
+      }
+
+      const templates = await db.collection("contratti_testi").where("tipo", "==", "mostra").where("attivo", "==", true).limit(1).get();
+      if (templates.empty) return res.status(409).json({ error: "Nessun testo attivo del contratto di mostra" });
+      const template = templates.docs[0];
+      const tpl = template.data() as any;
+
+      const agenteSnap = await db.collection("agenti").doc(String(mostra.agenteId)).get();
+      const agente = agenteSnap.data() || {};
+      const agenteUser = await (await deps.getAuth()).getUser(String(mostra.agenteId));
+
+      let writer: any = {};
+      if (mostra.scrittoreId) {
+        const w = await db.collection("scrittori").doc(String(mostra.scrittoreId)).get();
+        writer = w.data() || {};
+      }
+      const artistaEmail = String(req.body?.artistaEmail || writer.emailContatto || "").trim().toLowerCase();
+      const artistaNome = String(req.body?.artistaNome || writer.nomeCompleto || writer.nickname || "").trim();
+      if (!artistaEmail || !artistaNome) return res.status(400).json({ error: "Servono nome ed email dell'artista" });
+
+      const values = await mostraValues(db, mostraRef.id, mostra, { ...agente, email: agente.email || agenteUser.email }, {
+        nome: artistaNome,
+        email: artistaEmail,
+        nomeArte: writer.nickname,
+      });
+      const testo = renderTemplate(String(tpl.testo || ""), values);
+      const artistaLink = newSigningToken();
+      const agenteLink = newSigningToken();
+
+      const firmatari: ContractParty[] = [
+        { ruolo: "tagtales", nome: "Tag Tales Gallery by Brignole", email: SUPER_ADMIN_EMAIL },
+        {
+          ruolo: "agente",
+          nome: String(agente.nome || agenteUser.displayName || ""),
+          email: String(agente.email || agenteUser.email || ""),
+          uid: String(mostra.agenteId),
+          tokenHash: agenteLink.tokenHash,
+          tokenExpiresAt: agenteLink.tokenExpiresAt,
+        },
+        {
+          ruolo: "artista",
+          nome: artistaNome,
+          email: artistaEmail,
+          uid: writer.uid || null,
+          tokenHash: artistaLink.tokenHash,
+          tokenExpiresAt: artistaLink.tokenExpiresAt,
+        },
+      ];
+
+      const titolo = `Contratto di mostra: ${values["mostra.titolo"] || mostraRef.id}`;
+      const doc: StoredContract = {
+        tipo: "mostra",
+        stato: "in_attesa",
+        titolo,
+        testo,
+        testoVersioneId: template.id,
+        testoVersione: String(tpl.versione || template.id),
+        testoHash: sha256(String(tpl.testo || "")),
+        documentoHash: sha256(testo),
+        firmatari,
+        firme: {},
+        mostraId: mostraRef.id,
+        agenteId: String(mostra.agenteId),
+        artistaId: writer.uid || null,
+        artistaEmail,
+        createdAt: new Date().toISOString(),
+        createdBy: user.uid,
+      };
+      const ref = await contracts().add({ ...doc, tokenHashes: [agenteLink.tokenHash, artistaLink.tokenHash] });
+      await mostraRef.update({ contrattoMostraId: ref.id, updatedAt: new Date().toISOString() });
+
+      const origin = deps.siteOrigin();
+      await Promise.allSettled([
+        deps.sendEmail(artistaEmail, `Contratto da firmare: ${titolo}`, signingEmail(`${origin}/firma/${artistaLink.token}`, titolo, "artista")),
+        deps.sendEmail(firmatari[1].email, `Contratto da firmare: ${titolo}`, signingEmail(`${origin}/firma/${agenteLink.token}`, titolo, "agente")),
+      ]);
+      res.status(201).json({ id: ref.id, stato: doc.stato });
+    } catch (error) {
+      sendError(res, error);
+    }
+  });
+
+  const findByToken = async (token: string) => {
+    if (!/^[a-f0-9]{64}$/.test(token)) return null;
+    // tokenHashes holds the SHA-256 of every live signing link of the contract.
+    const snap = await contracts().where("tokenHashes", "array-contains", sha256(token)).limit(1).get();
+    for (const d of snap.docs) {
+      const c = d.data() as StoredContract;
+      if (!Array.isArray(c.firmatari)) continue;
+      const party = partyForToken(c, token);
+      if (party) return { id: d.id, contract: c, party };
+    }
+    return null;
+  };
+
+  app.get("/api/contracts/token/:token", limited, async (req, res) => {
+    try {
+      const found = await findByToken(String(req.params.token));
+      if (!found) return res.status(404).json({ error: "Link non valido o scaduto" });
+      res.setHeader("Cache-Control", "no-store");
+      res.json({ ...publicView(found.id, found.contract), ruolo: found.party.ruolo, firmato: Boolean(found.contract.firme[found.party.ruolo]) });
+    } catch (error) {
+      sendError(res, error);
+    }
+  });
+
+  app.post("/api/contracts/token/:token/sign", limited, async (req, res) => {
+    try {
+      const found = await findByToken(String(req.params.token));
+      if (!found) return res.status(404).json({ error: "Link non valido o scaduto" });
+      const ref = contracts().doc(found.id);
+      const result = await deps.getDb().runTransaction(async (tx) => {
+        const fresh = (await tx.get(ref)).data() as StoredContract;
+        const next = addSignature(
+          fresh,
+          found.party.ruolo,
+          {
+            nome: String(req.body?.nome || ""),
+            email: found.party.email,
+            uid: null,
+            accetto: req.body?.accetto === true,
+            documentoHash: String(req.body?.documentoHash || ""),
+            metodo: "link_email",
+          },
+          { ip: clientIp(req), userAgent: req.header("user-agent") || null },
+        );
+        tx.update(ref, { firme: next.firme, stato: next.stato, updatedAt: new Date().toISOString() });
+        return next;
+      });
+      res.json({ stato: result.stato });
+    } catch (error) {
+      sendError(res, error);
+    }
+  });
+
+  const loadForUser = async (id: string, user: RequestUser) => {
+    const snap = await contracts().doc(id).get();
+    if (!snap.exists) return null;
+    const c = snap.data() as StoredContract;
+    const party = c.firmatari?.find((p) => p.uid && p.uid === user.uid);
+    if (!user.isAdmin && !party) return null;
+    return { contract: c, party, ref: snap.ref };
+  };
+
+  app.get("/api/contracts/:id", signedIn, async (req, res) => {
+    try {
+      const found = await loadForUser(String(req.params.id), res.locals.user);
+      if (!found) return res.status(404).json({ error: "Contratto non trovato" });
+      res.json(publicView(String(req.params.id), found.contract));
+    } catch (error) {
+      sendError(res, error);
+    }
+  });
+
+  app.post("/api/contracts/:id/sign", signedIn, async (req, res) => {
+    try {
+      const user = res.locals.user as RequestUser;
+      const found = await loadForUser(String(req.params.id), user);
+      if (!found) return res.status(404).json({ error: "Contratto non trovato" });
+      // The admin signs for Tag Tales; any other logged-in party signs for its own role.
+      const role: ContractRole | undefined = found.party ? found.party.ruolo : user.isAdmin ? "tagtales" : undefined;
+      const asAdminForGallery = user.isAdmin && req.body?.ruolo === "tagtales";
+      const signRole: ContractRole | undefined = asAdminForGallery ? "tagtales" : role;
+      if (!signRole) return res.status(403).json({ error: "Non sei tra i firmatari" });
+      const result = await deps.getDb().runTransaction(async (tx) => {
+        const fresh = (await tx.get(found.ref)).data() as StoredContract;
+        const next = addSignature(
+          fresh,
+          signRole,
+          {
+            nome: String(req.body?.nome || ""),
+            email: user.email,
+            uid: user.uid,
+            accetto: req.body?.accetto === true,
+            documentoHash: String(req.body?.documentoHash || ""),
+            metodo: "accesso",
+          },
+          { ip: clientIp(req), userAgent: req.header("user-agent") || null },
+        );
+        tx.update(found.ref, { firme: next.firme, stato: next.stato, updatedAt: new Date().toISOString() });
+        return next;
+      });
+      res.json({ stato: result.stato });
+    } catch (error) {
+      sendError(res, error);
+    }
+  });
+
+  const sendPdf = async (res: Response, contract: StoredContract) => {
+    const bytes = await contractPdf(contract);
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader("Content-Disposition", `attachment; filename="contratto-${(contract.mostraId || "tagtales").replace(/[^a-zA-Z0-9_-]/g, "")}.pdf"`);
+    res.setHeader("Cache-Control", "no-store");
+    res.send(Buffer.from(bytes));
+  };
+
+  app.get("/api/contracts/:id/pdf", signedIn, async (req, res) => {
+    try {
+      const found = await loadForUser(String(req.params.id), res.locals.user);
+      if (!found) return res.status(404).json({ error: "Contratto non trovato" });
+      await sendPdf(res, found.contract);
+    } catch (error) {
+      sendError(res, error);
+    }
+  });
+
+  app.get("/api/contracts/token/:token/pdf", limited, async (req, res) => {
+    try {
+      const found = await findByToken(String(req.params.token));
+      if (!found) return res.status(404).json({ error: "Link non valido o scaduto" });
+      await sendPdf(res, found.contract);
+    } catch (error) {
+      sendError(res, error);
+    }
+  });
+}

@@ -48,7 +48,15 @@ service cloud.firestore {
 
     // Campi della mostra che solo l'amministratore puo' impostare.
     function mostraAdminOnlyKeys() {
-      return ['published', 'statoFlusso', 'approvataAt', 'approvataDa', 'sigilloNumero', 'formula', 'agenteId', 'creatoDa'];
+      return ['published', 'statoFlusso', 'approvataAt', 'approvataDa', 'sigilloNumero', 'formula', 'agenteId', 'creatoDa', 'contrattoMostraId'];
+    }
+
+    // Una mostra con agente si invia solo con il contratto di mostra firmato da agente e artista.
+    function contrattoPronto(mostraId, mostra) {
+      return mostra.get('formula', '') != 'agente'
+        || (mostra.get('contrattoMostraId', '') != ''
+            && get(/databases/$(database)/documents/contratti/$(mostra.contrattoMostraId)).data.stato in ['pronto_per_invio', 'firmato']
+            && get(/databases/$(database)/documents/contratti/$(mostra.contrattoMostraId)).data.get('mostraId', '') == mostraId);
     }
 
     function getArtistId() {
@@ -140,13 +148,14 @@ service cloud.firestore {
         && incoming().get('creatoDa', '') == request.auth.uid
         && incoming().get('published', false) == false
         && incoming().get('statoFlusso', 'bozza') == 'bozza'
+        && !('contrattoMostraId' in incoming())
         && (isArtist() ? incoming().get('formula', '') == 'fai_da_te' : (incoming().get('formula', '') == 'agente' && incoming().get('agenteId', '') == request.auth.uid)));
       // Modificano la propria mostra solo in bozza; l'unico passaggio di stato permesso e' l'invio.
       allow update: if isAdmin() || ((isAgent() || isArtist())
         && existing().get('creatoDa', '') == request.auth.uid
         && existing().get('statoFlusso', '') == 'bozza'
         && (!incoming().diff(existing()).affectedKeys().hasAny(mostraAdminOnlyKeys())
-            || (incoming().diff(existing()).affectedKeys().hasOnly(['statoFlusso', 'inviataAt', 'updatedAt']) && incoming().statoFlusso == 'inviata')));
+            || (incoming().diff(existing()).affectedKeys().hasOnly(['statoFlusso', 'inviataAt', 'updatedAt']) && incoming().statoFlusso == 'inviata' && contrattoPronto(mostraId, existing()))));
       allow delete: if isAdmin();
     }
 
@@ -172,7 +181,8 @@ service cloud.firestore {
       allow list: if isAdmin() || (isArtist() && resource.data.artistaId == getArtistId()) || (isAgent() && resource.data.get('agenteId', '') == request.auth.uid);
       allow get: if isAdmin() || (isArtist() && resource.data.artistaId == getArtistId()) || (isAgent() && resource.data.get('agenteId', '') == request.auth.uid);
       allow create: if isAdmin();
-      allow update: if isAdmin() || (isArtist() && resource.data.artistaId == getArtistId() && incoming().diff(resource.data).affectedKeys().hasOnly(['stato', 'signedBy', 'signedEmail', 'signedAt']));
+      // Contratti storici (senza 'tipo'): firma semplice dal browser. Contratti nuovi: firma solo dal server.
+      allow update: if isAdmin() || (isArtist() && !('tipo' in resource.data) && resource.data.artistaId == getArtistId() && incoming().diff(resource.data).affectedKeys().hasOnly(['stato', 'signedBy', 'signedEmail', 'signedAt']));
       allow delete: if isAdmin();
     }
 
@@ -221,6 +231,11 @@ service cloud.firestore {
       allow create: if false; // Only via secure server/functions
       allow update: if isAdmin();
       allow delete: if isAdmin();
+    }
+
+    // Testi versionati dei contratti: solo amministratore (il server li legge con privilegi propri).
+    match /contratti_testi/{testoId} {
+      allow read, write: if isAdmin();
     }
 
     // Configurazione per prodotto (es. quota Tag Tales sul libro) e avvisi del connettore: solo amministratore.

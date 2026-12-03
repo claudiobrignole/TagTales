@@ -58,8 +58,23 @@ export type MostraAgentFields = {
   approvataDa?: string;
   /** Numero del sigillo "Fatto a mano", assegnato all'approvazione. */
   sigilloNumero?: string;
-  /** Id in contratti/ del contratto di mostra a tre firme. */
+  /** Id in contratti/ del contratto di mostra a tre firme. Lo imposta il server. */
   contrattoMostraId?: string;
+  /** Writer della mostra (scrittori/{id}): nome ed email dell'artista nel contratto. */
+  scrittoreId?: string;
+  dataPubblicazione?: string;
+  /** Promozione minima al lancio (contratto di mostra, articolo 8). */
+  pianoComunicazione?: string;
+  /** Chi spedisce stampe e libri spediti in proprio. */
+  spedisce?: "agente" | "artista";
+  /** Allegato A del contratto di mostra. */
+  opereContratto?: {
+    titolo: string;
+    anno?: string;
+    tecnica?: string;
+    categoria: "originale" | "edizione_limitata" | "pod_grandi_formati" | "pod_abbigliamento";
+    prezzoNettoEur?: number;
+  }[];
   libro?: {
     modalita: "nessuno" | "spedito" | "stampa_su_richiesta";
     /** Quota Tag Tales per copia, fissata nel contratto di mostra. */
