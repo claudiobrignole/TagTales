@@ -30,6 +30,11 @@
     "faq": "FAQ",
     "manageWriters": "Writers",
     "manageExhibitions": "Exhibitions",
+    "myExhibitions": "My exhibitions",
+    "myWriters": "My writers",
+    "agentProfile": "Agent profile",
+    "exhibitionsToApprove": "Exhibitions to approve",
+    "manageAgents": "Agents",
     "manageMagazine": "Magazine",
     "managePages": "Pages",
     "manageSEO": "SEO",
@@ -508,6 +513,7 @@
     "naAdmin": "N/A (Admin)",
     "admin": "Admin",
     "artist": "Writer",
+    "agent": "Agent",
     "notify": "Notify",
     "paid": "Paid",
     "rejected": "Rejected",
@@ -556,6 +562,66 @@
     "cancel": "Cancel",
     "delete": "Delete",
     "viewProducts": "View / Assign Products"
+  },
+  "myExhibitions": {
+    "title": "My exhibitions",
+    "subtitle": "Do-it-yourself drafts or shows with an agent. Fill the sheet before sending it to Tag Tales.",
+    "create": "New exhibition",
+    "empty": "You do not have an exhibition yet.",
+    "untitled": "New exhibition",
+    "back": "All my exhibitions",
+    "missing": "Exhibition not found.",
+    "loadError": "Could not load exhibitions.",
+    "createError": "Could not create the draft.",
+    "status": {
+      "bozza": "Draft",
+      "inviata": "Submitted",
+      "approvata": "Approved",
+      "pubblicata": "Published",
+      "archiviata": "Archived"
+    }
+  },
+  "agentWriters": {
+    "title": "My writers",
+    "subtitle": "Writers linked to your profile. Read only.",
+    "empty": "No linked writers."
+  },
+  "agentProfile": {
+    "title": "Agent profile",
+    "subtitle": "Name, organisation, contacts and tax details. Tag Tales sets status and trust.",
+    "missing": "The agent profile does not exist yet. Ask Tag Tales to create it.",
+    "saved": "Profile saved.",
+    "saveError": "Could not save.",
+    "name": "Name",
+    "reality": "Organisation",
+    "country": "Country",
+    "city": "City",
+    "phone": "Phone",
+    "instagram": "Instagram",
+    "taxId": "Tax or VAT number",
+    "address": "Address",
+    "iban": "IBAN",
+    "holder": "Account holder",
+    "statusReadOnly": "Status"
+  },
+  "adminAgents": {
+    "title": "Agents",
+    "subtitle": "Create the profile, set status and trust, link writers.",
+    "pickUser": "Choose a user",
+    "create": "Create agent",
+    "created": "Agent profile created.",
+    "trust": "Trust",
+    "linkTitle": "Link a writer",
+    "pickWriter": "Choose a writer",
+    "noAgent": "No agent",
+    "link": "Link",
+    "linked": "Link updated.",
+    "status": {
+      "candidato": "Candidate",
+      "attivo": "Active",
+      "sospeso": "Suspended",
+      "cessato": "Ended"
+    }
   },
   "connectionBanner": {
     "warningTitle": "Store Connection Required",

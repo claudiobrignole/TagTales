@@ -1,0 +1,156 @@
+import React, { useEffect, useState } from "react";
+import { doc, getDoc, updateDoc } from "firebase/firestore";
+import { useAuth } from "../contexts/AuthContext";
+import { useI18n } from "../contexts/I18nContext";
+import { db } from "../firebase";
+
+type Fiscali = {
+  codiceFiscaleOIva?: string;
+  indirizzo?: string;
+  iban?: string;
+  intestatario?: string;
+};
+
+const inputClass =
+  "w-full border border-[#EAE3D9] rounded-xl px-4 py-3 bg-white font-['Karla'] focus:outline-none focus:border-[#FF4F00]";
+
+export default function AgentProfile() {
+  const { user } = useAuth();
+  const { t } = useI18n();
+  const [loading, setLoading] = useState(true);
+  const [missing, setMissing] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState("");
+  const [nome, setNome] = useState("");
+  const [nomeRealta, setNomeRealta] = useState("");
+  const [paese, setPaese] = useState("");
+  const [citta, setCitta] = useState("");
+  const [telefono, setTelefono] = useState("");
+  const [linkInstagram, setLinkInstagram] = useState("");
+  const [fiscali, setFiscali] = useState<Fiscali>({});
+  const [stato, setStato] = useState("");
+
+  useEffect(() => {
+    if (!user) return;
+    getDoc(doc(db, "agenti", user.uid)).then((snap) => {
+      if (!snap.exists()) {
+        setMissing(true);
+      } else {
+        const data = snap.data();
+        setNome(data.nome || "");
+        setNomeRealta(data.nomeRealta || "");
+        setPaese(data.paese || "");
+        setCitta(data.citta || "");
+        setTelefono(data.telefono || "");
+        setLinkInstagram(data.linkInstagram || "");
+        setFiscali(data.datiFiscali || {});
+        setStato(data.stato || "");
+      }
+      setLoading(false);
+    });
+  }, [user]);
+
+  const save = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!user || missing) return;
+    setSaving(true);
+    setMessage("");
+    try {
+      await updateDoc(doc(db, "agenti", user.uid), {
+        nome,
+        nomeRealta,
+        paese,
+        citta,
+        telefono,
+        linkInstagram,
+        datiFiscali: {
+          codiceFiscaleOIva: fiscali.codiceFiscaleOIva || "",
+          indirizzo: fiscali.indirizzo || "",
+          iban: fiscali.iban || "",
+          intestatario: fiscali.intestatario || "",
+        },
+        updatedAt: new Date().toISOString(),
+      });
+      setMessage(t("agentProfile.saved"));
+    } catch (err) {
+      console.error(err);
+      setMessage(t("agentProfile.saveError"));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (loading) return <p className="font-['Karla']">{t("common.loading")}</p>;
+
+  return (
+    <div className="w-full space-y-8 font-['Karla']">
+      <header>
+        <h1 className="text-4xl md:text-6xl font-['Shamgod'] leading-[0.8] text-[#121212] uppercase">
+          {t("agentProfile.title")}
+        </h1>
+        <p className="text-[#59554E] text-lg mt-4">{t("agentProfile.subtitle")}</p>
+      </header>
+      {missing ? (
+        <p className="text-[#59554E]">{t("agentProfile.missing")}</p>
+      ) : (
+        <form onSubmit={save} className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-4xl">
+          <label className="block">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#59554E]">{t("agentProfile.name")}</span>
+            <input className={inputClass} value={nome} onChange={(e) => setNome(e.target.value)} required />
+          </label>
+          <label className="block">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#59554E]">{t("agentProfile.reality")}</span>
+            <input className={inputClass} value={nomeRealta} onChange={(e) => setNomeRealta(e.target.value)} />
+          </label>
+          <label className="block">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#59554E]">{t("agentProfile.country")}</span>
+            <input className={inputClass} value={paese} onChange={(e) => setPaese(e.target.value)} />
+          </label>
+          <label className="block">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#59554E]">{t("agentProfile.city")}</span>
+            <input className={inputClass} value={citta} onChange={(e) => setCitta(e.target.value)} />
+          </label>
+          <label className="block">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#59554E]">{t("agentProfile.phone")}</span>
+            <input className={inputClass} value={telefono} onChange={(e) => setTelefono(e.target.value)} />
+          </label>
+          <label className="block">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#59554E]">{t("agentProfile.instagram")}</span>
+            <input className={inputClass} value={linkInstagram} onChange={(e) => setLinkInstagram(e.target.value)} />
+          </label>
+          <label className="block md:col-span-2">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#59554E]">{t("agentProfile.taxId")}</span>
+            <input className={inputClass} value={fiscali.codiceFiscaleOIva || ""} onChange={(e) => setFiscali({ ...fiscali, codiceFiscaleOIva: e.target.value })} />
+          </label>
+          <label className="block md:col-span-2">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#59554E]">{t("agentProfile.address")}</span>
+            <input className={inputClass} value={fiscali.indirizzo || ""} onChange={(e) => setFiscali({ ...fiscali, indirizzo: e.target.value })} />
+          </label>
+          <label className="block">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#59554E]">{t("agentProfile.iban")}</span>
+            <input className={inputClass} value={fiscali.iban || ""} onChange={(e) => setFiscali({ ...fiscali, iban: e.target.value })} />
+          </label>
+          <label className="block">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#59554E]">{t("agentProfile.holder")}</span>
+            <input className={inputClass} value={fiscali.intestatario || ""} onChange={(e) => setFiscali({ ...fiscali, intestatario: e.target.value })} />
+          </label>
+          {stato && (
+            <p className="md:col-span-2 text-sm text-[#59554E]">
+              {t("agentProfile.statusReadOnly")}: {t(`adminAgents.status.${stato}`)}
+            </p>
+          )}
+          <div className="md:col-span-2 flex items-center gap-4">
+            <button
+              type="submit"
+              disabled={saving}
+              className="bg-[#121212] text-white font-bold uppercase tracking-wider px-6 py-3 rounded-full disabled:opacity-60"
+            >
+              {saving ? t("common.loading") : t("common.save")}
+            </button>
+            {message && <p className="text-sm">{message}</p>}
+          </div>
+        </form>
+      )}
+    </div>
+  );
+}

@@ -28,6 +28,11 @@
     "faq": "FAQ",
     "manageWriters": "Writers",
     "manageExhibitions": "Mostre",
+    "myExhibitions": "Le mie mostre",
+    "myWriters": "I miei writer",
+    "agentProfile": "Profilo agente",
+    "exhibitionsToApprove": "Mostre da approvare",
+    "manageAgents": "Agenti",
     "manageMagazine": "Magazine",
     "managePages": "Pagine",
     "manageSEO": "SEO",
@@ -486,6 +491,7 @@
     "naAdmin": "N/A (Admin)",
     "admin": "Admin",
     "artist": "Writer",
+    "agent": "Agente",
     "notify": "Notifica",
     "paid": "Paid",
     "rejected": "Rejected",
@@ -534,6 +540,66 @@
     "cancel": "Annulla",
     "delete": "Elimina",
     "viewProducts": "Visualizza / Assegna Prodotti"
+  },
+  "myExhibitions": {
+    "title": "Le mie mostre",
+    "subtitle": "Bozze fai da te o con agente. La scheda si compila prima dell'invio a Tag Tales.",
+    "create": "Nuova mostra",
+    "empty": "Non hai ancora una mostra.",
+    "untitled": "Nuova mostra",
+    "back": "Tutte le mie mostre",
+    "missing": "Mostra non trovata.",
+    "loadError": "Non riesco a leggere le mostre.",
+    "createError": "Non riesco a creare la bozza.",
+    "status": {
+      "bozza": "Bozza",
+      "inviata": "Inviata",
+      "approvata": "Approvata",
+      "pubblicata": "Pubblicata",
+      "archiviata": "Archiviata"
+    }
+  },
+  "agentWriters": {
+    "title": "I miei writer",
+    "subtitle": "Writer collegati al tuo profilo. Sola lettura.",
+    "empty": "Nessun writer collegato."
+  },
+  "agentProfile": {
+    "title": "Profilo agente",
+    "subtitle": "Nome, realtà, contatti e dati fiscali. Stato e fiducia li imposta Tag Tales.",
+    "missing": "La scheda agente non esiste ancora. Chiedi a Tag Tales di crearla.",
+    "saved": "Profilo salvato.",
+    "saveError": "Salvataggio non riuscito.",
+    "name": "Nome",
+    "reality": "Realtà",
+    "country": "Paese",
+    "city": "Città",
+    "phone": "Telefono",
+    "instagram": "Instagram",
+    "taxId": "Codice fiscale o partita IVA",
+    "address": "Indirizzo",
+    "iban": "IBAN",
+    "holder": "Intestatario",
+    "statusReadOnly": "Stato"
+  },
+  "adminAgents": {
+    "title": "Agenti",
+    "subtitle": "Crea la scheda, imposta stato e fiducia, collega i writer.",
+    "pickUser": "Scegli un utente",
+    "create": "Crea agente",
+    "created": "Scheda agente creata.",
+    "trust": "Fiducia",
+    "linkTitle": "Collega writer",
+    "pickWriter": "Scegli un writer",
+    "noAgent": "Nessun agente",
+    "link": "Collega",
+    "linked": "Collegamento aggiornato.",
+    "status": {
+      "candidato": "Candidato",
+      "attivo": "Attivo",
+      "sospeso": "Sospeso",
+      "cessato": "Cessato"
+    }
   },
   "connectionBanner": {
     "warningTitle": "Connessione Negozio Richiesta",

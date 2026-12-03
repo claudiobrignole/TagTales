@@ -8,6 +8,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import ConnectionBanner from '../components/ConnectionBanner';
 import DirectChat from '../components/DirectChat';
 import clsx from 'clsx';
+import { isAgentRole } from '../utils/roles';
 
 export default function Dashboard() {
   const { user } = useAuth();
@@ -49,6 +50,10 @@ export default function Dashboard() {
         const isAdmin = userData.role === 'admin' || user.email?.toLowerCase() === 'claudio@brignole.ch';
         if (isAdmin) {
           navigate('/app/admin');
+          return;
+        }
+        if (isAgentRole(userData.role)) {
+          navigate('/app/mostre');
           return;
         }
 

@@ -54,9 +54,8 @@ export default function AdminUsers() {
     fetchUsers();
   }, [user, navigate]);
 
-  const toggleAdminRole = async (userId: string, currentRole: string) => {
+  const setUserRole = async (userId: string, newRole: string) => {
     try {
-      const newRole = currentRole === 'admin' ? 'artist' : 'admin';
       await updateDoc(doc(db, 'users', userId), { role: newRole });
       setUsers(prev => prev.map(u => u.id === userId ? { ...u, role: newRole } : u));
       setMessage({ type: 'success', text: t('adminUsers.roleUpdated', { role: newRole }) });
@@ -65,6 +64,10 @@ export default function AdminUsers() {
       console.error("Error updating role:", error);
       setMessage({ type: 'error', text: error.message || t('adminUsers.roleUpdateFailed') });
     }
+  };
+
+  const toggleAdminRole = async (userId: string, currentRole: string) => {
+    await setUserRole(userId, currentRole === 'admin' ? 'artist' : 'admin');
   };
 
   const toggleSuspendUser = async (userId: string, currentStatus: string) => {
@@ -263,6 +266,16 @@ export default function AdminUsers() {
                       >
                         {selectedUser.status === 'suspended' ? <Check size={14} /> : <Ban size={14} />} 
                       </button>
+                      <select
+                        aria-label={t('adminUsers.role')}
+                        value={selectedUser.role === 'agente' || selectedUser.role === 'agent' ? 'agente' : selectedUser.role === 'admin' ? 'admin' : 'writer'}
+                        onChange={(e) => setUserRole(selectedUser.id, e.target.value)}
+                        className="px-3 py-2 rounded-xl text-xs font-bold uppercase tracking-wider border border-[#EAE3D9] bg-white"
+                      >
+                        <option value="writer">{t('adminUsers.artist')}</option>
+                        <option value="agente">{t('adminUsers.agent')}</option>
+                        <option value="admin">{t('adminUsers.admin')}</option>
+                      </select>
                       <button
                         onClick={() => toggleAdminRole(selectedUser.id, selectedUser.role)}
                         className={clsx(
