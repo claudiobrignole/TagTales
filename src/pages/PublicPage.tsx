@@ -5,7 +5,7 @@ import PublicLayout from '../components/PublicLayout';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'motion/react';
 import { ChevronDown, ChevronUp, Loader2 } from 'lucide-react';
-import { sendEmailNotification } from '../utils/emailService';
+import { notifyByTemplate } from '../utils/emailService';
 import clsx from 'clsx';
 import VideoEmbed from '../components/VideoEmbed';
 import { getLocalizedField } from '../utils/localization';
@@ -37,14 +37,14 @@ const ContactFormBlock: React.FC<{ block: any }> = ({ block }) => {
     
     setSubmitting(true);
     try {
-      await sendEmailNotification(
-        'claudio@brignole.ch', 
-        'public_contact_message', 
+      await notifyByTemplate(
+        'admin',
+        'public_contact_message',
         {
           name: formData.name,
           email: formData.email,
           message: formData.message
-        }, 
+        },
         i18n.language.toLowerCase()
       );
       setSent(true);

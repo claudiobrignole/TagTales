@@ -39,6 +39,8 @@ import { writerCollectionUrl } from "./src/utils/fourthwallStore.ts";
 import { verifyFourthwallSignature } from "./src/utils/fourthwallWebhook.ts";
 import { isPublicEmailRecipient, rateLimit, requireAdmin, requireSignedIn, userFromRequest } from "./src/utils/apiAuthServer.ts";
 import { registerContractRoutes } from "./src/server/contractRoutes.ts";
+import { renderEmailTemplate } from "./src/server/emailTemplates.ts";
+import { SUPER_ADMIN_EMAIL } from "./src/constants/admin.ts";
 import { translateFieldMap, translateToEnglish } from "./src/utils/geminiTranslate.ts";
 
 const CANONICAL_ORIGIN = "https://tagtalesgallery.com";
@@ -658,16 +660,90 @@ Sitemap: https://tagtalesgallery.com/sitemap.xml
     });
   });
 
+  const resolveNotifyAddress = async (target: string): Promise<string | null> => {
+    const db = authDeps.getDb();
+    if (target === "admin") return SUPER_ADMIN_EMAIL;
+    if (target.startsWith("uid:")) {
+      const uid = target.slice(4).trim();
+      if (!/^[A-Za-z0-9]{6,128}$/.test(uid)) return null;
+      const snap = await db.collection("users").doc(uid).get();
+      const fromDoc = String(snap.data()?.email || "").trim();
+      if (fromDoc.includes("@")) return fromDoc;
+      try {
+        const account = await (await getFirebaseAdminAuth()).getUser(uid);
+        return account.email || null;
+      } catch {
+        return null;
+      }
+    }
+    if (target.startsWith("agenteDellaMostra:")) {
+      const mostraId = target.slice("agenteDellaMostra:".length).trim();
+      if (!mostraId) return null;
+      const mostraSnap = await db.collection("mostre").doc(mostraId).get();
+      if (!mostraSnap.exists) return null;
+      const mostra = mostraSnap.data() || {};
+      if (mostra.agenteId) {
+        const agent = await db.collection("agenti").doc(String(mostra.agenteId)).get();
+        const agentEmail = String(agent.data()?.email || "").trim();
+        if (agentEmail.includes("@")) return agentEmail;
+        const agentUser = await db.collection("users").doc(String(mostra.agenteId)).get();
+        const userEmail = String(agentUser.data()?.email || "").trim();
+        return userEmail.includes("@") ? userEmail : null;
+      }
+      if (mostra.formula === "fai_da_te" && mostra.scrittoreId) {
+        const writer = await db.collection("scrittori").doc(String(mostra.scrittoreId)).get();
+        const writerEmail = String(writer.data()?.emailContatto || "").trim();
+        if (writerEmail.includes("@")) return writerEmail;
+        const uid = String(writer.data()?.uid || "");
+        if (uid) {
+          const writerUser = await db.collection("users").doc(uid).get();
+          const userEmail = String(writerUser.data()?.email || "").trim();
+          if (userEmail.includes("@")) return userEmail;
+        }
+      }
+      return SUPER_ADMIN_EMAIL;
+    }
+    return null;
+  };
+
+  app.post("/api/notify", rateLimit(20, 10 * 60 * 1000), async (req, res) => {
+    try {
+      const template = String(req.body?.template || "");
+      const target = String(req.body?.to || "");
+      const data = req.body?.data && typeof req.body.data === "object" ? req.body.data : {};
+      const sender = await userFromRequest(req, authDeps);
+      const publicTarget = target === "admin" || target.startsWith("agenteDellaMostra:");
+      if (!sender && !publicTarget) {
+        return res.status(401).json({ error: "Accesso richiesto" });
+      }
+      if (sender && !publicTarget && !target.startsWith("uid:")) {
+        return res.status(400).json({ error: "Destinatario non consentito" });
+      }
+      const address = await resolveNotifyAddress(target);
+      if (!address) return res.status(404).json({ error: "Destinatario non trovato" });
+      const rendered = renderEmailTemplate(template, String(data.language || "it"), data);
+      if (!rendered) return res.status(400).json({ error: "Modello sconosciuto" });
+      const result = await sendEmailThroughSmtpOrService(address, rendered.subject, rendered.html);
+      res.json(result);
+    } catch (error: any) {
+      console.error("Notify error:", error);
+      res.status(500).json({ error: error.message || "Email send failed" });
+    }
+  });
+
   app.post("/api/send-email", rateLimit(20, 10 * 60 * 1000), async (req, res) => {
     try {
       const { to, subject, html } = req.body;
       if (!to || !subject || !html) {
         return res.status(400).json({ error: "Missing required fields: to, subject, or html" });
       }
-      // Without a signed-in user (public contact form) mail can only go to the gallery.
+      // Senza login solo la galleria. Con login solo l'amministratore.
       const sender = await userFromRequest(req, authDeps);
       if (!sender && !isPublicEmailRecipient(to)) {
         return res.status(403).json({ error: "Destinatario non consentito" });
+      }
+      if (sender && !sender.isAdmin) {
+        return res.status(403).json({ error: "Solo amministratore" });
       }
 
       const result = await sendEmailThroughSmtpOrService(to, subject, html);

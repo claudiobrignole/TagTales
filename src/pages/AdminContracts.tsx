@@ -6,7 +6,7 @@ import { FileText, CheckCircle, Clock, Plus, X, Search, AlertCircle, ExternalLin
 import { format, parseISO } from 'date-fns';
 import clsx from 'clsx';
 import { useNavigate } from 'react-router-dom';
-import { sendEmailNotification } from '../utils/emailService';
+import { notifyByTemplate } from '../utils/emailService';
 import { authFetch } from '../utils/apiAuthClient';
 import { createNotification } from '../utils/notificationService';
 import { useI18n } from '../contexts/I18nContext';
@@ -134,12 +134,10 @@ export default function AdminContracts() {
       };
 
       // Send email notification (Note: might need a new email template for Archival)
-      if (writer?.email) {
-        await sendEmailNotification(writer.email, 'new_contract', { 
-          contractTitle: newContract.title,
-          userId: newContract.writerId
-        });
-      }
+      await notifyByTemplate(`uid:${newContract.writerId}`, 'new_contract', {
+        contractTitle: newContract.title,
+        userId: newContract.writerId
+      });
 
       // Create in-app notification
       await createNotification(
