@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { authFetch } from "../../utils/apiAuthClient";
 import { collection, getDocs, query, where } from "firebase/firestore";
 import { db } from "../../firebase";
 import { 
@@ -95,7 +96,7 @@ export default function AdminNewsletter() {
     setLoadingLists(true);
     setErrorMsg("");
     try {
-      const res = await fetch("/api/newsletter/lists");
+      const res = await authFetch("/api/newsletter/lists");
       if (!res.ok) throw new Error("Errore nel caricamento delle liste SendFox");
       const data = await res.json();
       setLists(data.lists || []);
@@ -115,7 +116,7 @@ export default function AdminNewsletter() {
   const fetchContactsData = async () => {
     setLoadingContacts(true);
     try {
-      const res = await fetch("/api/newsletter/contacts");
+      const res = await authFetch("/api/newsletter/contacts");
       if (!res.ok) throw new Error("Errore nel caricamento dei contatti SendFox");
       const data = await res.json();
       setContacts(data.contacts || []);
@@ -130,7 +131,7 @@ export default function AdminNewsletter() {
   const fetchCampaignsData = async () => {
     setLoadingCampaigns(true);
     try {
-      const res = await fetch("/api/newsletter/campaigns");
+      const res = await authFetch("/api/newsletter/campaigns");
       if (!res.ok) throw new Error("Errore nel caricamento delle campagne SendFox");
       const data = await res.json();
       setCampaigns(data.campaigns || []);
@@ -177,7 +178,7 @@ export default function AdminNewsletter() {
     setErrorMsg("");
     setSuccessMsg("");
     try {
-      const res = await fetch("/api/newsletter/lists", {
+      const res = await authFetch("/api/newsletter/lists", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name: newListForm.name.trim() })
@@ -206,7 +207,7 @@ export default function AdminNewsletter() {
     setErrorMsg("");
     setSuccessMsg("");
     try {
-      const res = await fetch("/api/newsletter/campaigns", {
+      const res = await authFetch("/api/newsletter/campaigns", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -252,7 +253,7 @@ export default function AdminNewsletter() {
       payload.topic = copilotTopic;
       payload.extraContext = copilotExtra;
 
-      const res = await fetch("/api/newsletter/automation/suggest", {
+      const res = await authFetch("/api/newsletter/automation/suggest", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
@@ -302,7 +303,7 @@ export default function AdminNewsletter() {
       const name = `Bozza Gemini: ${generatedDraft.subject.slice(0, 30)}`;
       const targetListId = lists[0] ? String(lists[0].id) : "";
       
-      const res = await fetch("/api/newsletter/campaigns", {
+      const res = await authFetch("/api/newsletter/campaigns", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -338,7 +339,7 @@ export default function AdminNewsletter() {
       const activeCount = contacts.filter(c => c.status === "active").length;
       const unsubscribeCount = contacts.filter(c => c.status !== "active").length;
 
-      const res = await fetch("/api/newsletter/automation/report", {
+      const res = await authFetch("/api/newsletter/automation/report", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

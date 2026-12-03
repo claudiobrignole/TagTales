@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { authFetch } from "../utils/apiAuthClient";
 import { db } from '../firebase';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { useI18n } from '../contexts/I18nContext';
@@ -203,7 +204,7 @@ export default function PageSpeedInsights() {
 
     try {
       const fetchStrategy = async (strategy: 'mobile' | 'desktop'): Promise<PSIMetrics> => {
-        const response = await fetch(
+        const response = await authFetch(
           `/api/pagespeed?url=${encodeURIComponent(normalizedUrl)}&strategy=${strategy}`
         );
         

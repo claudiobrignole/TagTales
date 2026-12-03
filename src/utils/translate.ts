@@ -1,3 +1,4 @@
+import { authFetch } from "./apiAuthClient";
 async function readTranslationError(response: Response): Promise<string> {
   try {
     const data = await response.json();
@@ -12,7 +13,7 @@ export async function translateText(text: string, targetLang: string = "en"): Pr
   if (!text || text.trim() === "") return text;
   if (targetLang !== "en") return text;
 
-  const response = await fetch("/api/translate", {
+  const response = await authFetch("/api/translate", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ text, targetLanguages: [targetLang] }),
@@ -52,7 +53,7 @@ async function translateFields(
   fields: Record<string, string>,
   targetLang: string,
 ): Promise<Record<string, string>> {
-  const response = await fetch("/api/translate", {
+  const response = await authFetch("/api/translate", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ fields, targetLanguage: targetLang }),

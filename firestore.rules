@@ -183,8 +183,9 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // Coda email (estensione Firebase): da visitatori solo verso la galleria, come il modulo contatti.
     match /mail/{mailId} {
-      allow create: if true;
+      allow create: if isSignedIn() || request.resource.data.get('to', '') == 'claudio@brignole.ch';
       allow read, update, delete: if false;
     }
 
