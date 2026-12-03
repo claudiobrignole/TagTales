@@ -16,7 +16,11 @@ export default function AdminPayments() {
   const navigate = useNavigate();
 
   // Selected view tab: 'requests' or 'balances'
-  const [activeTab, setActiveTab] = useState<'requests' | 'balances'>('requests');
+  const [activeTab, setActiveTab] = useState<'requests' | 'balances' | 'statement'>('requests');
+  const [statementFrom, setStatementFrom] = useState('');
+  const [statementTo, setStatementTo] = useState('');
+  const [statementBeneficiary, setStatementBeneficiary] = useState('');
+  const [statementRows, setStatementRows] = useState<any[]>([]);
 
   const [artists, setArtists] = useState<any[]>([]);
   const [payoutRequests, setPayoutRequests] = useState<any[]>([]);
@@ -224,12 +228,70 @@ export default function AdminPayments() {
               <div className="absolute bottom-0 left-0 w-full h-1 bg-[#FF4F00]" />
             )}
           </button>
+          <button
+            onClick={() => setActiveTab('statement')}
+            className={clsx(
+              "pb-4 font-bold uppercase tracking-wider text-sm transition-all relative",
+              activeTab === 'statement' ? "text-[#FF4F00]" : "text-[#59554E] hover:text-[#121212]"
+            )}
+          >
+            {t('adminPayments.statement')}
+            {activeTab === 'statement' && (
+              <div className="absolute bottom-0 left-0 w-full h-1 bg-[#FF4F00]" />
+            )}
+          </button>
         </div>
       )}
 
       {!selectedArtist ? (
         <>
-          {activeTab === 'requests' ? (
+          {activeTab === 'statement' ? (
+            <div className="bg-white rounded-3xl border border-[#EAE3D9] p-6 space-y-4">
+              <div className="flex flex-wrap gap-3">
+                <input type="date" value={statementFrom} onChange={(e) => setStatementFrom(e.target.value)} className="border border-[#EAE3D9] rounded-xl px-3 py-2" />
+                <input type="date" value={statementTo} onChange={(e) => setStatementTo(e.target.value)} className="border border-[#EAE3D9] rounded-xl px-3 py-2" />
+                <input value={statementBeneficiary} onChange={(e) => setStatementBeneficiary(e.target.value)} placeholder={t('adminPayments.beneficiary')} className="border border-[#EAE3D9] rounded-xl px-3 py-2" />
+                <button type="button" className="bg-[#121212] text-white rounded-full px-4 font-bold uppercase" onClick={async () => {
+                  const snap = await getDocs(query(collection(db, 'royalties'), orderBy('createdAt', 'desc')));
+                  const usersSnap = await getDocs(collection(db, 'users'));
+                  const names = new Map(usersSnap.docs.map((item) => [item.id, item.data().artistName || item.data().fullName || item.data().email || item.id]));
+                  const list = snap.docs.map((item) => {
+                    const data = item.data();
+                    const created = data.createdAt?.toDate ? data.createdAt.toDate() : new Date();
+                    return {
+                      date: created.toISOString(),
+                      beneficiaryId: data.beneficiaryId || '',
+                      beneficiary: names.get(data.beneficiaryId) || data.beneficiaryId || '',
+                      beneficiaryType: data.beneficiaryType || '',
+                      orderId: data.orderId || '',
+                      product: data.productName || '',
+                      net: data.lineNetEur ?? data.lineNet ?? '',
+                      fx: data.fxRate ?? '',
+                      fee: data.feeAmount ?? '',
+                    };
+                  }).filter((row) => {
+                    if (statementBeneficiary && row.beneficiaryId !== statementBeneficiary && !String(row.beneficiary).toLowerCase().includes(statementBeneficiary.toLowerCase())) return false;
+                    if (statementFrom && row.date.slice(0, 10) < statementFrom) return false;
+                    if (statementTo && row.date.slice(0, 10) > statementTo) return false;
+                    return true;
+                  });
+                  setStatementRows(list);
+                }}>{t('adminPayments.loadStatement')}</button>
+                <button type="button" className="border border-[#121212] rounded-full px-4 font-bold uppercase" onClick={() => {
+                  const header = ['data', 'beneficiario', 'tipo beneficiario', 'ordine', 'prodotto', 'netto', 'cambio', 'quota'];
+                  const lines = statementRows.map((row) => [row.date, row.beneficiary, row.beneficiaryType, row.orderId, row.product, row.net, row.fx, row.fee].join(','));
+                  const blob = new Blob([[header.join(','), ...lines].join('\n')], { type: 'text/csv' });
+                  const url = URL.createObjectURL(blob);
+                  const link = document.createElement('a');
+                  link.href = url;
+                  link.download = 'rendiconto.csv';
+                  link.click();
+                  URL.revokeObjectURL(url);
+                }}>{t('sales.exportCSV')}</button>
+              </div>
+              <p className="text-sm text-[#59554E]">{statementRows.length}</p>
+            </div>
+          ) : activeTab === 'requests' ? (
             <div className="bg-white rounded-3xl shadow-sm border border-[#EAE3D9] overflow-hidden">
               <div className="p-6 border-b border-[#EAE3D9] flex items-center justify-between bg-[#F2EEE8]/30">
                 <h2 className="text-xl font-bold text-[#121212] flex items-center gap-3 uppercase tracking-wider">

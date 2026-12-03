@@ -2,10 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { db } from '../firebase';
 import { collection, getDocs, doc, updateDoc, getDoc, deleteDoc } from 'firebase/firestore';
-import { User, Shield, ShieldAlert, Check, X, Link as LinkIcon, Bell, Search, ArrowLeft, Save, ShoppingBag, Send, MessagesSquare, Trash2, Ban } from 'lucide-react';
+import { User, Shield, ShieldAlert, Check, X, Link as LinkIcon, Bell, Search, ArrowLeft, Save, Send, MessagesSquare, Trash2, Ban } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import clsx from 'clsx';
-import EcwidConnectionModal from '../components/EcwidConnectionModal';
 import { useI18n } from '../contexts/I18nContext';
 import DirectChat from '../components/DirectChat';
 import { ADMIN_MODAL } from '../constants/theme';
@@ -19,7 +18,6 @@ export default function AdminUsers() {
   const [users, setUsers] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState<{type: 'success' | 'error', text: string} | null>(null);
-  const [managingConnectionFor, setManagingConnectionFor] = useState<any | null>(null);
 
   // Layout State
   const [searchQuery, setSearchQuery] = useState("");
@@ -56,9 +54,8 @@ export default function AdminUsers() {
     fetchUsers();
   }, [user, navigate]);
 
-  const toggleAdminRole = async (userId: string, currentRole: string) => {
+  const setUserRole = async (userId: string, newRole: string) => {
     try {
-      const newRole = currentRole === 'admin' ? 'artist' : 'admin';
       await updateDoc(doc(db, 'users', userId), { role: newRole });
       setUsers(prev => prev.map(u => u.id === userId ? { ...u, role: newRole } : u));
       setMessage({ type: 'success', text: t('adminUsers.roleUpdated', { role: newRole }) });
@@ -67,6 +64,10 @@ export default function AdminUsers() {
       console.error("Error updating role:", error);
       setMessage({ type: 'error', text: error.message || t('adminUsers.roleUpdateFailed') });
     }
+  };
+
+  const toggleAdminRole = async (userId: string, currentRole: string) => {
+    await setUserRole(userId, currentRole === 'admin' ? 'artist' : 'admin');
   };
 
   const toggleSuspendUser = async (userId: string, currentStatus: string) => {
@@ -254,12 +255,6 @@ export default function AdminUsers() {
 
                 {/* Quick Actions */}
                 <div className="flex flex-wrap items-center gap-2 shrink-0">
-                  <button
-                    onClick={() => setManagingConnectionFor(selectedUser)}
-                    className="inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold bg-[#F2EEE8] text-[#121212] hover:bg-[#EAE3D9] transition-all uppercase tracking-wider"
-                  >
-                    <ShoppingBag size={14} /> 
-                  </button>
                   {selectedUser.email?.toLowerCase() !== 'claudio@brignole.ch' && (
                     <>
                       <button
@@ -271,6 +266,16 @@ export default function AdminUsers() {
                       >
                         {selectedUser.status === 'suspended' ? <Check size={14} /> : <Ban size={14} />} 
                       </button>
+                      <select
+                        aria-label={t('adminUsers.role')}
+                        value={selectedUser.role === 'agente' || selectedUser.role === 'agent' ? 'agente' : selectedUser.role === 'admin' ? 'admin' : 'writer'}
+                        onChange={(e) => setUserRole(selectedUser.id, e.target.value)}
+                        className="px-3 py-2 rounded-xl text-xs font-bold uppercase tracking-wider border border-[#EAE3D9] bg-white"
+                      >
+                        <option value="writer">{t('adminUsers.artist')}</option>
+                        <option value="agente">{t('adminUsers.agent')}</option>
+                        <option value="admin">{t('adminUsers.admin')}</option>
+                      </select>
                       <button
                         onClick={() => toggleAdminRole(selectedUser.id, selectedUser.role)}
                         className={clsx(
@@ -334,23 +339,6 @@ export default function AdminUsers() {
                     </div>
                   </div>
 
-                  <div>
-                     <h3 className="text-lg font-bold font-['Shamgod'] uppercase border-b border-[#EAE3D9] pb-2 mb-4">
-                      {t('adminUsers.crm.salesAndProducts')}
-                    </h3>
-                    <div className="space-y-4 text-sm bg-[#F2EEE8]/30 p-4 rounded-xl border border-[#EAE3D9]">
-                      <div className="flex items-center justify-between">
-                        <span className="text-[#59554E] font-bold uppercase tracking-wider">{t('adminUsers.crm.assignedProducts')}:</span> 
-                        <span className="font-bold text-[#121212] text-base">{selectedUser.ecwidProductIds?.length || 0}</span>
-                      </div>
-                        <button 
-                        onClick={() => setManagingConnectionFor(selectedUser)}
-                        className="w-full mt-2 py-3 px-4 bg-[#121212] text-white rounded-xl text-xs font-bold uppercase tracking-wider hover:bg-black transition-colors"
-                      >
-                        {t('adminUsers.viewProducts', 'Visualizza / Assegna Prodotti')}
-                      </button>
-                    </div>
-                  </div>
                 </div>
               </div>
 
@@ -450,18 +438,6 @@ export default function AdminUsers() {
         </div>
       )}
 
-      {managingConnectionFor && (
-        <EcwidConnectionModal
-          user={managingConnectionFor}
-          onClose={() => setManagingConnectionFor(null)}
-          onSave={(userId, productIds) => {
-            setUsers(prev => prev.map(u => u.id === userId ? { ...u, ecwidProductIds: productIds } : u));
-            setManagingConnectionFor(null);
-            setMessage({ type: 'success', text: t('adminUsers.ecwidSaved') });
-            setTimeout(() => setMessage(null), 3000);
-          }}
-        />
-      )}
     </div>
   );
 }

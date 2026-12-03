@@ -18,9 +18,13 @@ import { exhibitionJsonLd, exhibitionMeta } from "../utils/seoDocument";
 import { localizedDetailPath } from "../utils/paths";
 import PreviewBanner from "../components/PreviewBanner";
 import ModularExhibitionLayout from "../components/ModularExhibitionLayout";
+import ClassicaTemplate from "../components/exhibitionTemplates/ClassicaTemplate";
+import GalleriaTemplate from "../components/exhibitionTemplates/GalleriaTemplate";
+import RaccontoTemplate from "../components/exhibitionTemplates/RaccontoTemplate";
 import LazyImage from "../components/LazyImage";
 import FullPageHero from "../components/FullPageHero";
 import { usePublicData } from "../contexts/PublicDataContext";
+import OriginalInquiry, { ShippingNote } from "../components/OriginalInquiry";
 
 export default function PublicExhibitionDetail() {
   const { slug } = useParams();
@@ -194,6 +198,35 @@ export default function PublicExhibitionDetail() {
 
   const otherExhibitions = allExhibitions.filter((item: any) => item.id !== exhibition.id);
 
+  if (exhibition.template === "classica" || exhibition.template === "galleria" || exhibition.template === "racconto") {
+    const templateWriter = writers.find((item: any) => item.id === exhibition.scrittoreId);
+    const Template =
+      exhibition.template === "galleria"
+        ? GalleriaTemplate
+        : exhibition.template === "racconto"
+          ? RaccontoTemplate
+          : ClassicaTemplate;
+    return (
+      <PublicLayout>
+        <SEO
+          title={showMeta.title}
+          description={showMeta.description}
+          image={exhibition.immagineCopertina || exhibition.bannerHero}
+          noIndex={isPreviewMode}
+          alternateIt={`${CANONICAL_ORIGIN}/exhibitions/${italianSlug}`}
+          alternateEn={`${CANONICAL_ORIGIN}/en/exhibitions/${englishSlug}`}
+          jsonLd={exhibitionSchema}
+        />
+        {isPreviewMode && <PreviewBanner />}
+        <Template
+          mostra={exhibition}
+          writerSlug={templateWriter?.slug}
+          t={(key: string, fallback?: string) => t(key, fallback || key)}
+        />
+      </PublicLayout>
+    );
+  }
+
   return (
     <PublicLayout>
       {exhibition && (
@@ -267,6 +300,10 @@ export default function PublicExhibitionDetail() {
           )}
         </FullPageHero>
 
+        <div className="max-w-6xl mx-auto px-[25px] md:px-[50px] mt-10 space-y-4">
+          <ShippingNote />
+          <OriginalInquiry mostraId={exhibition.id} />
+        </div>
         {exhibition.blocks && exhibition.blocks.length > 0 ? (
           <ModularExhibitionLayout
             blocks={exhibition.blocks}

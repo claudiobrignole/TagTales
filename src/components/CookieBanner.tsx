@@ -316,9 +316,9 @@ export default function CookieBanner() {
                     </div>
                     <p className="text-[11px] sm:text-xs font-['Karla'] text-[#59554E] leading-relaxed">
                       {isIt ? (
-                        'Riguardano l\'integrazione di servizi esterni (Pixel Meta, Ecwid, Youtube, o strumenti di social sharing). Consentono di personalizzare funzionalità avanzate ed eventuali promozioni.'
+                        'Riguardano l\'integrazione di servizi esterni (Pixel Meta, Fourthwall, Youtube, o strumenti di social sharing). Consentono di personalizzare funzionalità avanzate ed eventuali promozioni.'
                       ) : (
-                        'Involves the integration of external services (Meta Pixel, Ecwid shop scripts, embedded videos, or social sharing components), enabling features tailored to your interests.'
+                        'Involves the integration of external services (Meta Pixel, the Fourthwall shop, embedded videos, or social sharing components), enabling features tailored to your interests.'
                       )}
                     </p>
                   </div>

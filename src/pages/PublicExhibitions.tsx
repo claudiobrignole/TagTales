@@ -23,6 +23,7 @@ import LazyImage from "../components/LazyImage";
 import { localizedDetailPath } from "../utils/paths";
 import CatalogSortControl from "../components/CatalogSortControl";
 import { exhibitionDate, sortCatalog, type CatalogSort } from "../utils/catalogSort";
+import { NotifyMe } from "../components/OriginalInquiry";
 
 interface Exhibition {
   id: string;
@@ -34,6 +35,7 @@ interface Exhibition {
   bannerHeroFallback?: string;
   tagImage?: string;
   dataApertura?: string;
+  dataPubblicazione?: string;
   artistaIds?: string[];
   slug?: string;
   slug_en?: string;
@@ -362,6 +364,9 @@ export default function PublicExhibitions() {
                       <path d="m12 5 7 7-7 7" />
                     </svg>
                   </Link>
+                  {ex.dataPubblicazione && new Date(ex.dataPubblicazione) > new Date() && (
+                    <NotifyMe label={getLocalizedField(ex, "titolo", lang) || ex.titolo} />
+                  )}
                 </motion.div>
               </FullPageHero>
             )})

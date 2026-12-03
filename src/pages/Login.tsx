@@ -3,12 +3,12 @@ import { useNavigate } from 'react-router-dom';
 import { signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signInWithCustomToken, sendEmailVerification, signOut, type User } from 'firebase/auth';
 import { auth, db } from '../firebase';
 import { isLocalDev } from '../utils/isLocalDev';
-import { isSuperAdminEmail, SUPER_ADMIN_EMAIL } from '../constants/admin';
+import { isSuperAdminEmail } from '../constants/admin';
 import { doc, setDoc, getDoc } from 'firebase/firestore';
 import { useI18n } from '../contexts/I18nContext';
 import { Eye, EyeOff } from 'lucide-react';
 import clsx from 'clsx';
-import { sendEmailNotification } from '../utils/emailService';
+import { notifyByTemplate } from '../utils/emailService';
 import SEO from '../components/SEO';
 
 export default function Login() {
@@ -44,8 +44,8 @@ export default function Login() {
       });
 
       if (options?.isNewGoogleUser) {
-        await sendEmailNotification(user.email!, 'welcome', { userId: user.uid }, language.toLowerCase());
-        await sendEmailNotification(SUPER_ADMIN_EMAIL, 'admin_new_register', {
+        await notifyByTemplate(`uid:${user.uid}`, 'welcome', { userId: user.uid }, language.toLowerCase());
+        await notifyByTemplate('admin', 'admin_new_register', {
           email: user.email!,
           userId: user.uid
         }, 'it');
@@ -83,9 +83,8 @@ export default function Login() {
         });
         
         await sendEmailVerification(userCredential.user);
-        await sendEmailNotification(userCredential.user.email!, 'welcome', { userId: userCredential.user.uid }, language.toLowerCase());
-        // Notify admin of standard email-password signup
-        await sendEmailNotification(SUPER_ADMIN_EMAIL, 'admin_new_register', { 
+        await notifyByTemplate(`uid:${userCredential.user.uid}`, 'welcome', { userId: userCredential.user.uid }, language.toLowerCase());
+        await notifyByTemplate('admin', 'admin_new_register', { 
           email: userCredential.user.email!, 
           userId: userCredential.user.uid 
         }, 'it');

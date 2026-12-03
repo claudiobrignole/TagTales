@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from "react";
-import { Outlet, NavLink, useNavigate } from "react-router-dom";
+import { Outlet, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
 import { useI18n } from "../contexts/I18nContext";
 import { auth, db } from "../firebase";
 import { signOut } from "firebase/auth";
-import { doc, getDoc } from "firebase/firestore";
+import { collection, doc, getDoc, getDocs, query, where } from "firebase/firestore";
 import {
   LayoutDashboard,
   Palette,
@@ -29,15 +29,19 @@ import {
 import clsx from "clsx";
 import NotificationsDropdown from "./NotificationsDropdown";
 import { getAvatarFallback } from "../utils/avatar";
+import { isAdminRole, isAgentRole } from "../utils/roles";
 import SEO from "./SEO";
 
 export default function Layout() {
   const { user } = useAuth();
   const { language, setLanguage, t } = useI18n();
   const navigate = useNavigate();
+  const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [isAgent, setIsAgent] = useState(false);
+  const [pendingShows, setPendingShows] = useState(0);
 
   const [userData, setUserData] = useState<any>(null);
 
@@ -45,15 +49,22 @@ export default function Layout() {
     const checkAdmin = async () => {
       if (user) {
         const userDoc = await getDoc(doc(db, "users", user.uid));
-        setUserData(userDoc.data());
-        setIsAdmin(
-          userDoc.data()?.role === "admin" ||
-            user.email?.toLowerCase() === "claudio@brignole.ch",
-        );
+        const data = userDoc.data();
+        setUserData(data);
+        const admin = isAdminRole(data?.role, user.email);
+        setIsAdmin(admin);
+        setIsAgent(!admin && isAgentRole(data?.role));
       }
     };
     checkAdmin();
   }, [user]);
+
+  useEffect(() => {
+    if (!isAdmin) return;
+    getDocs(query(collection(db, "mostre"), where("statoFlusso", "==", "inviata")))
+      .then((snap) => setPendingShows(snap.size))
+      .catch(() => setPendingShows(0));
+  }, [isAdmin]);
 
   const avatar = userData?.photoURL ? (
     <img
@@ -84,7 +95,18 @@ export default function Layout() {
     { to: "/app/payments", icon: CreditCard, label: "payments" },
     { to: "/app/contracts", icon: FileText, label: "contracts" },
     { to: "/app/help", icon: HelpCircle, label: "help" },
+    { to: "/app/mostre", icon: ImageIcon, label: "myExhibitions" },
     { to: "/app/profile", icon: Settings, label: "profile" },
+  ];
+
+  const agentNavItems = [
+    { to: "/app/mostre", icon: ImageIcon, label: "myExhibitions" },
+    { to: "/app/writer-agente", icon: User, label: "myWriters" },
+    { to: "/app/sales", icon: Receipt, label: "sales" },
+    { to: "/app/payments", icon: CreditCard, label: "payments" },
+    { to: "/app/contracts", icon: FileText, label: "contracts" },
+    { to: "/app/profilo-agente", icon: Settings, label: "agentProfile" },
+    { to: "/app/help", icon: HelpCircle, label: "help" },
   ];
 
   const adminOnlyNavItems = [
@@ -97,6 +119,8 @@ export default function Layout() {
     { to: "/app/admin/media", icon: ImageIcon, label: "mediaLibrary" },
     { to: "/app/admin/writers", icon: User, label: "manageWriters" },
     { to: "/app/admin/exhibitions", icon: LayoutDashboard, label: "manageExhibitions" },
+    { to: "/app/admin/exhibitions?coda=inviata", icon: Bell, label: "exhibitionsToApprove", badge: pendingShows },
+    { to: "/app/admin/agenti", icon: User, label: "manageAgents" },
     { to: "/app/admin/articles", icon: FileText, label: "manageMagazine" },
     { to: "/app/admin/pages", icon: FileText, label: "managePages" },
     { to: "/app/admin/seo", icon: Globe, label: "manageSEO" },
@@ -154,7 +178,7 @@ export default function Layout() {
               className="h-[91px] w-auto object-contain"
             />
             <p className="text-xs uppercase tracking-widest text-[#59554E] font-bold mt-2">
-              {isAdmin ? "Admin Dashboard" : "Writer Dashboard"}
+              {isAdmin ? "Admin Dashboard" : isAgent ? "Agent Dashboard" : "Writer Dashboard"}
             </p>
             <NavLink
               to="/"
@@ -168,7 +192,7 @@ export default function Layout() {
 
         <nav className="flex-1 px-4 mt-6 space-y-1 overflow-y-auto">
           {(!isAdmin) ? (
-            navItems.map((item) => (
+            (isAgent ? agentNavItems : navItems).map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}
@@ -184,30 +208,44 @@ export default function Layout() {
                 }
               >
                 <item.icon size={20} />
-                <span>{t("nav." + item.label)}</span>
+                <span className="flex-1">{t("nav." + item.label)}</span>
               </NavLink>
             ))
           ) : (
             <>
-              {adminOnlyNavItems.map((item) => (
+              {adminOnlyNavItems.map((item) => {
+                const [path, search] = item.to.split("?");
+                const active = search
+                  ? location.pathname === path && location.search.includes(search)
+                  : location.pathname === path && (path !== "/app/admin/exhibitions" || !location.search.includes("coda=inviata"));
+                return (
                 <NavLink
                   key={item.to}
                   to={item.to}
                   end={item.to === "/app/admin"}
                   onClick={() => setMobileMenuOpen(false)}
-                  className={({ isActive }) =>
+                  className={() =>
                     clsx(
                       "flex items-center gap-3 px-4 py-2 font-medium rounded-full transition-all duration-200",
-                      isActive
+                      active
                         ? "bg-[#FF4F00] text-white shadow-lg shadow-[#FF4F00]/20 scale-[1.02]"
                         : "text-[#59554E] hover:bg-[#EAE3D9] hover:text-[#121212]",
                     )
                   }
                 >
                   <item.icon size={20} />
-                  <span>{t("nav." + item.label)}</span>
+                  <span className="flex-1">{t("nav." + item.label)}</span>
+                  {"badge" in item && item.badge > 0 && (
+                    <span className={clsx(
+                      "min-w-6 h-6 px-1 rounded-full text-xs font-bold inline-flex items-center justify-center",
+                      active ? "bg-white text-[#FF4F00]" : "bg-[#FF4F00] text-white",
+                    )}>
+                      {item.badge}
+                    </span>
+                  )}
                 </NavLink>
-              ))}
+                );
+              })}
             </>
           )}
         </nav>

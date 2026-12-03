@@ -1,12 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { db } from '../firebase';
-import { collection, query, where, getDocs, orderBy, addDoc, doc, getDoc, updateDoc, deleteDoc } from 'firebase/firestore';
+import { collection, query, where, getDocs, addDoc, doc, getDoc, updateDoc, deleteDoc } from 'firebase/firestore';
 import { FileText, CheckCircle, Clock, Plus, X, Search, AlertCircle, ExternalLink, Trash2 } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
 import clsx from 'clsx';
 import { useNavigate } from 'react-router-dom';
-import { sendEmailNotification } from '../utils/emailService';
+import { notifyByTemplate } from '../utils/emailService';
+import { authFetch } from '../utils/apiAuthClient';
 import { createNotification } from '../utils/notificationService';
 import { useI18n } from '../contexts/I18nContext';
 import { ADMIN_MODAL } from '../constants/theme';
@@ -37,9 +38,10 @@ export default function AdminContracts() {
           return;
         }
 
-        const contractsQ = query(collection(db, 'contratti'), orderBy('date', 'desc'));
-        const contractsSnapshot = await getDocs(contractsQ);
-        const contractsData = contractsSnapshot.docs.map(d => ({ id: d.id, ...(d.data() as any) }));
+        const contractsSnapshot = await getDocs(collection(db, 'contratti'));
+        const contractsData = contractsSnapshot.docs
+          .map(d => ({ id: d.id, ...(d.data() as any) }))
+          .sort((a, b) => String(b.createdAt || b.date || "").localeCompare(String(a.createdAt || a.date || "")));
         
         const usersQ = query(collection(db, 'users'), where('role', 'in', ['writer', 'artist']));
         const usersSnapshot = await getDocs(usersQ);
@@ -132,12 +134,10 @@ export default function AdminContracts() {
       };
 
       // Send email notification (Note: might need a new email template for Archival)
-      if (writer?.email) {
-        await sendEmailNotification(writer.email, 'new_contract', { 
-          contractTitle: newContract.title,
-          userId: newContract.writerId
-        });
-      }
+      await notifyByTemplate(`uid:${newContract.writerId}`, 'new_contract', {
+        contractTitle: newContract.title,
+        userId: newContract.writerId
+      });
 
       // Create in-app notification
       await createNotification(
@@ -203,9 +203,12 @@ export default function AdminContracts() {
               <tbody className="divide-y divide-[#EAE3D9]">
                 {contracts.map((contract) => (
                   <tr key={contract.id} className="hover:bg-[#F2EEE8]/30 transition-colors">
-                    <td className="p-4 font-medium text-[#121212]">{contract.title}</td>
+                    <td className="p-4 font-medium text-[#121212]">
+                      {contract.titolo || contract.title}
+                      {contract.tipo && <div className="text-[10px] uppercase tracking-wider text-[#59554E]">{contract.tipo}</div>}
+                    </td>
                     <td className="p-4 text-[#59554E]">{contract.writerName}</td>
-                    <td className="p-4 text-[#59554E]">{format(parseISO(contract.date), 'MMM dd, yyyy')}</td>
+                    <td className="p-4 text-[#59554E]">{contract.date || contract.createdAt ? format(parseISO(String(contract.date || contract.createdAt)), 'MMM dd, yyyy') : '—'}</td>
                     <td className="p-4">
                       <span className={clsx(
                         "inline-flex items-center gap-1.5 px-3 py-1 text-[10px] font-bold uppercase tracking-widest rounded-full",
@@ -219,7 +222,7 @@ export default function AdminContracts() {
                       </span>
                     </td>
                     <td className="p-4 flex items-center justify-end gap-2 text-right">
-                      {(contract.stato || contract.status) !== 'signed' && (
+                      {!contract.tipo && (contract.stato || contract.status) !== 'signed' && (
                         <button
                           onClick={() => handleMarkAsSigned(contract)}
                           className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-bold text-white bg-green-600 hover:bg-green-700 transition-colors shrink-0"
@@ -228,6 +231,26 @@ export default function AdminContracts() {
                           <span>{t('adminContracts.markSigned', 'Segna come Firmato')}</span>
                         </button>
                       )}
+                      {contract.tipo && (
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            const res = await authFetch(`/api/contracts/${contract.id}/pdf`);
+                            if (!res.ok) return;
+                            const blob = await res.blob();
+                            const url = URL.createObjectURL(blob);
+                            const link = document.createElement("a");
+                            link.href = url;
+                            link.download = `contratto-${contract.id}.pdf`;
+                            link.click();
+                            URL.revokeObjectURL(url);
+                          }}
+                          className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-bold text-white bg-[#121212]"
+                        >
+                          PDF
+                        </button>
+                      )}
+                      {contract.documentUrl && (
                       <a 
                         href={contract.documentUrl} 
                         target="_blank" 
@@ -237,6 +260,7 @@ export default function AdminContracts() {
                         <ExternalLink size={14} />
                         <span>{t('adminContracts.openDocument', 'Apri Documento')}</span>
                       </a>
+                      )}
                       <button
                         onClick={() => setContractToDelete(contract.id)}
                         className="inline-flex items-center gap-2 px-3 py-2 rounded-full text-sm font-bold text-red-600 bg-red-50 hover:bg-red-100 transition-colors shrink-0"

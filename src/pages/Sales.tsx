@@ -1,13 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { db } from '../firebase';
-import { collection, query, where, getDocs, orderBy } from 'firebase/firestore';
+import { collection, doc, getDoc, getDocs, orderBy, query, where } from 'firebase/firestore';
 import { Download, Search, Calendar, AlertCircle } from 'lucide-react';
 import { format, subDays, startOfMonth, startOfYear, parseISO, subMonths } from 'date-fns';
 import { it, enUS } from 'date-fns/locale';
 import clsx from 'clsx';
 import ConnectionBanner from '../components/ConnectionBanner';
 import { useI18n } from '../contexts/I18nContext';
+import { isAgentRole } from '../utils/roles';
 
 
 export default function Sales() {
@@ -28,7 +29,11 @@ export default function Sales() {
       setLoading(true);
       setError('');
       try {
-        const royaltiesQ = query(collection(db, 'royalties'), where('artistId', '==', user.uid), orderBy('createdAt', 'desc'));
+        const profile = await getDoc(doc(db, 'users', user.uid));
+        const agent = isAgentRole(profile.data()?.role);
+        const royaltiesQ = agent
+          ? query(collection(db, 'royalties'), where('agentId', '==', user.uid), orderBy('createdAt', 'desc'))
+          : query(collection(db, 'royalties'), where('artistId', '==', user.uid), orderBy('createdAt', 'desc'));
         const royaltiesSnap = await getDocs(royaltiesQ);
         
         let allSales = royaltiesSnap.docs.map(doc => {
@@ -40,9 +45,12 @@ export default function Sales() {
             date: createdAt.toISOString(),
             artworkName: data.productName || (data.productType ? data.productType.replace(/_/g, ' ').toUpperCase() : 'ART'),
             format: data.productType || '-',
-            price: data.unitPrice || 0,
+            price: data.lineNetEur ?? data.lineNet ?? data.unitPrice ?? 0,
+            fxRate: data.fxRate,
             artistShare: data.feeAmount || 0,
             status: data.status || 'pending',
+            paidToAgent: !agent && Boolean(data.agentId),
+            group: agent ? `${data.collectionSlug || '—'} · ${data.artistId || '—'}` : '',
             hasMissingCosts: false
           };
         });
@@ -91,7 +99,6 @@ export default function Sales() {
     }
   }, [user, dateRange, customStartDate, customEndDate]);
 
-  // We don't need frontend filtering anymore since backend handles it via Ecwid API
   const filteredSales = sales;
 
   const totalEarnings = filteredSales.reduce((sum, sale) => sum + (sale.artistShare || 0), 0);
@@ -223,7 +230,8 @@ export default function Sales() {
                   <th className="p-6 font-bold border-b border-[#EAE3D9]">{t('common.date')}</th>
                   <th className="p-6 font-bold border-b border-[#EAE3D9]">{t('sales.artwork')}</th>
                   <th className="p-6 font-bold border-b border-[#EAE3D9]">{t('sales.format')}</th>
-                  <th className="p-6 font-bold border-b border-[#EAE3D9] text-right">{t('sales.salePrice')}</th>
+                  <th className="p-6 font-bold border-b border-[#EAE3D9] text-right">{t('sales.net')}</th>
+                  <th className="p-6 font-bold border-b border-[#EAE3D9] text-right">{t('sales.fx')}</th>
                   <th className="p-6 font-bold border-b border-[#EAE3D9] text-right">{t('sales.yourShare')}</th>
                   <th className="p-6 font-bold border-b border-[#EAE3D9] text-center">{t('sales.status')}</th>
                 </tr>
@@ -232,16 +240,21 @@ export default function Sales() {
                 {filteredSales.map((sale) => (
                   <tr key={sale.id} className="hover:bg-[#F2EEE8]/30 transition-colors border-b border-[#EAE3D9] last:border-0">
                     <td className="p-6 text-sm text-[#59554E] font-medium">{format(parseISO(sale.date), 'MMM dd, yyyy', { locale: dateLocale })}</td>
-                    <td className="p-6 font-bold text-[#121212] flex items-center gap-2">
+                    <td className="p-6 font-bold text-[#121212]">
+                      {sale.group && <div className="text-[10px] uppercase tracking-wider text-[#59554E]">{sale.group}</div>}
+                      <div className="flex items-center gap-2">
                       {sale.productName || sale.artworkName}
+                      {sale.paidToAgent && <span className="text-[10px] uppercase text-[#FF4F00]">{t('sales.paidToAgent')}</span>}
                       {sale.hasMissingCosts && (
                         <span title={t('sales.missingCostsTooltip')}>
                           <AlertCircle size={16} className="text-orange-500" />
                         </span>
                       )}
+                      </div>
                     </td>
-                    <td className="p-6 text-sm text-[#59554E]">{sale.format === 'Original' ? t('sales.original') : sale.format === 'Limited Edition' ? t('sales.limitedEdition') : sale.format === 'Print on Demand' ? t('sales.printOnDemand') : sale.format || t('sales.original')}</td>
+                    <td className="p-6 text-sm text-[#59554E]">{sale.format}</td>
                     <td className="p-6 text-sm text-[#59554E] text-right">{sale.price?.toLocaleString()} {t('sales.euro')}</td>
+                    <td className="p-6 text-sm text-[#59554E] text-right">{sale.fxRate ?? '—'}</td>
                     <td className="p-6 font-black text-[#121212] text-right text-lg">
                       {sale.hasMissingCosts ? (
                         <span className="text-orange-500 text-sm font-medium">{t('sales.pendingCosts')}</span>

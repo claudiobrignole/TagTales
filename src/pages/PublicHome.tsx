@@ -37,7 +37,7 @@ import { getLocalizedField } from "../utils/localization";
 import { cleanHtml } from "../utils/cleanHtml";
 import { IMAGE_RADIUS } from "../constants/theme";
 import PublicLayout from "../components/PublicLayout";
-import { sendEmailNotification } from "../utils/emailService";
+import { notifyByTemplate } from "../utils/emailService";
 import SEO from "../components/SEO";
 import { HOME_TITLE, homeDescription } from "../utils/seoDocument";
 import VideoEmbed from "../components/VideoEmbed";
@@ -170,14 +170,14 @@ const HomeContactForm: React.FC<{ block: any }> = ({ block }) => {
     }
     setSubmitting(true);
     try {
-      await sendEmailNotification(
-        'claudio@brignole.ch', 
-        'public_contact_message', 
+      await notifyByTemplate(
+        'admin',
+        'public_contact_message',
         {
           name: formData.name,
           email: formData.email,
           message: formData.message
-        }, 
+        },
         i18n.language.toLowerCase()
       );
       setSent(true);

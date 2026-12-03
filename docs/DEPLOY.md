@@ -5,7 +5,7 @@
 - **Build:** `npm run build` (obbligatorio: genera `dist/server.js` da `server.ts`)
 - **Start / Entry File Hostinger:** `dist/server.js` oppure `node dist/server.js`
 - **Non usare** il file root `server.js` come Entry File (è un mirror legacy; se Hostinger lo avvia, i fix in `server.ts` non vanno in produzione finché non fai build)
-- Verifica post-deploy: `curl -sI 'https://tagtalesgallery.com/api/ecwid/products' | grep X-TT-Ecwid-Api` deve mostrare `v2-enabled-ids`
+- Verifica post-deploy shop: `curl -sI 'https://tagtalesgallery.com/api/fourthwall/collections/all/products'` risponde 404 (slug non writer). Il webhook è `POST /api/fourthwall/webhook`.
 - Verifica SEO: `curl -sI https://tagtalesgallery.com/sitemap.xml | grep X-TT-Sitemap` e `curl -sI https://tagtalesgallery.com/robots.txt | grep X-TT-Robots` devono mostrare `express`. Se robots non ha quel header, elimina i `robots.txt` statici orfani fuori da `hbuilds/current/` (LiteSpeed li serve prima di Node).
 - **Non cambiare** gli script in `package.json` (Regola 7 AGENTS.md)
 
@@ -29,9 +29,9 @@ Configurate in produzione (valori reali **solo** nel pannello Hostinger, mai in 
 | `SENDFOX_FROM_NAME` | Nome mittente campagne |
 | `SENDFOX_FROM_EMAIL` | Email mittente campagne |
 | `SENDFOX_DEFAULT_LIST_ID` | Lista default iscrizioni |
-| `ECWID_STORE_ID` | ID store Ecwid |
-| `ECWID_SECRET_TOKEN` | Token API Ecwid — **usato dal codice** in `server.ts` |
-| `ECWID_CLIENT_SECRET` | Presente su Hostinger — deve coincidere con `ECWID_SECRET_TOKEN` se duplicato |
+| `FOURTHWALL_API_USER` | Utente API Fourthwall (Basic Auth) |
+| `FOURTHWALL_API_PASSWORD` | Password API Fourthwall |
+| `FOURTHWALL_WEBHOOK_SECRET` | Segreto webhook shop |
 | `FIREBASE_SERVICE_ACCOUNT_BASE64` | Firebase Admin SDK (functions, server-side) |
 | `META_PIXEL_ACCESS_TOKEN` | Meta Pixel / tracking ads |
 
@@ -44,12 +44,11 @@ Configurate in produzione (valori reali **solo** nel pannello Hostinger, mai in 
 | Login admin | Pulsante dev + custom token | Google OAuth / email |
 | Porta | 3000 | 80/443 (reverse proxy) |
 
-## Ecwid webhook
+## Fourthwall
 
-- **Stato:** configurato (Firebase Functions)
-- File: `functions/src/ecwidWebhook.ts`
-- Evento: `order.created` con `paymentStatus === PAID`
-- Attributi prodotto e fee writers: procedura completa in [ECWID-WRITERS.md](./ECWID-WRITERS.md) (storico in ROADMAP.md)
+- Unico negozio: `https://store.aelle.hiphop`, una collezione per slug writer.
+- Webhook: `POST /api/fourthwall/webhook` in `server.ts` (firma `FOURTHWALL_WEBHOOK_SECRET`).
+- La procedura Ecwid in [ECWID-WRITERS.md](./ECWID-WRITERS.md) è solo storica.
 
 ## Firebase
 
@@ -71,5 +70,5 @@ Il database Firestore non è quello default: è configurato in `firebase.json` c
 1. Homepage risponde 200
 2. Login admin produzione
 3. Email test (Resend)
-4. `/api/ecwid/products` (autenticato server-side)
+4. Webhook Fourthwall risponde 401 senza firma valida
 5. Sitemap: `https://tagtalesgallery.com/sitemap.xml`

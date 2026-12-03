@@ -5,7 +5,7 @@ import { collection, query, where, getDocs, doc, getDoc, updateDoc, addDoc, orde
 import { Search, ExternalLink, Plus, X, Trash2, Video, CheckCircle, Clock, AlertCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import clsx from 'clsx';
-import { sendEmailNotification } from '../utils/emailService';
+import { notifyByTemplate } from '../utils/emailService';
 import { createNotification } from '../utils/notificationService';
 import { useI18n } from '../contexts/I18nContext';
 import { format, parseISO } from 'date-fns';
@@ -128,12 +128,10 @@ export default function Artworks() {
         writerName: writer?.fullName || writer?.artistName || writer?.email || 'Unknown Writer'
       };
 
-      if (writer?.email) {
-        await sendEmailNotification(writer.email, 'new_media_link', { 
-          title: newArtwork.title,
-          userId: newArtwork.writerId
-        });
-      }
+      await notifyByTemplate(`uid:${newArtwork.writerId}`, 'new_media_link', {
+        title: newArtwork.title,
+        userId: newArtwork.writerId
+      });
 
       await createNotification(
         newArtwork.writerId,

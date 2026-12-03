@@ -40,7 +40,8 @@ export default function PublicWriters() {
     }
   });
 
-  const { writers: cachedWriters, loading: cachedPublicLoading } = usePublicData();
+  const { writers: cachedWriters, exhibitions, loading: cachedPublicLoading } = usePublicData();
+  const [onlyVerified, setOnlyVerified] = useState(false);
 
   useEffect(() => {
     if (!cachedPublicLoading) {
@@ -69,8 +70,15 @@ export default function PublicWriters() {
         paese.toLowerCase().includes(searchQuery.toLowerCase())
       );
     });
-    return sortCatalog(matches, sortMode, writerDate);
-  }, [writers, searchQuery, lang, sortMode]);
+    const verified = new Set<string>();
+    exhibitions.forEach((show) => {
+      if (!show.sigilloNumero) return;
+      if (show.scrittoreId) verified.add(show.scrittoreId);
+      (show.artistaIds || show.writerIds || []).forEach((id: string) => verified.add(id));
+    });
+    const narrowed = onlyVerified ? matches.filter((writer) => verified.has(writer.id)) : matches;
+    return sortCatalog(narrowed, sortMode, writerDate);
+  }, [writers, exhibitions, searchQuery, lang, sortMode, onlyVerified]);
 
   return (
     <PublicLayout>
@@ -129,6 +137,10 @@ export default function PublicWriters() {
               className="bg-white/10 text-white placeholder-white/50 px-4 py-2.5 rounded-full border-none outline-none focus:ring-2 focus:ring-[#FF4F00] text-sm w-full md:max-w-[300px]"
             />
           </div>
+          <label className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider">
+            <input type="checkbox" checked={onlyVerified} onChange={(e) => setOnlyVerified(e.target.checked)} />
+            {t("publicExtra.verified", "Writer verificati")}
+          </label>
           <CatalogSortControl
             variant="dark"
             value={sortMode}

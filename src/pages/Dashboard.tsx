@@ -3,12 +3,12 @@ import { useAuth } from '../contexts/AuthContext';
 import { useI18n } from '../contexts/I18nContext';
 import { db } from '../firebase';
 import { collection, query, where, getDocs, doc, getDoc, updateDoc, orderBy, limit } from 'firebase/firestore';
-import { TrendingUp, Palette, Receipt, ArrowRight, CreditCard, CheckCircle2, Circle, MessagesSquare, ShoppingBag } from 'lucide-react';
+import { TrendingUp, Palette, ArrowRight, CreditCard, CheckCircle2, Circle } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import ConnectionBanner from '../components/ConnectionBanner';
 import DirectChat from '../components/DirectChat';
-import EcwidPreviewModal from '../components/EcwidPreviewModal';
 import clsx from 'clsx';
+import { isAgentRole } from '../utils/roles';
 
 export default function Dashboard() {
   const { user } = useAuth();
@@ -21,8 +21,6 @@ export default function Dashboard() {
     excludedSalesCount: 0,
   });
   const [recentSales, setRecentSales] = useState<any[]>([]);
-  const [productIds, setProductIds] = useState<number[]>([]);
-  const [showPreviewModal, setShowPreviewModal] = useState(false);
   const [loading, setLoading] = useState(true);
   const [onboarding, setOnboarding] = useState({
     show: false,
@@ -41,15 +39,8 @@ export default function Dashboard() {
         const artworksQ = query(collection(db, 'opere'), where('artistaId', '==', user.uid));
         const artworksSnapshot = await getDocs(artworksQ);
         const totalArtworks = artworksSnapshot.size;
-        const artworksMap = new Map();
-        artworksSnapshot.forEach(doc => {
-          artworksMap.set(doc.data().ecwidId, doc.data());
-        });
-
-        // Get artist's ecwidProductIds from user profile
         const userDoc = await getDoc(doc(db, 'users', user.uid));
         const userData = userDoc.data() || {};
-        const productIds = userData.ecwidProductIds || [];
 
         // Check onboarding steps
         const requiredProfileFields = ['firstName', 'lastName', 'artistName', 'phone', 'address', 'city', 'country', 'vatNumber', 'accountHolder', 'iban', 'bic', 'bankName'];
@@ -61,14 +52,13 @@ export default function Dashboard() {
           navigate('/app/admin');
           return;
         }
-
         const bankComplete = !!((userData.iban || userData.bankIban) && (userData.bic || userData.bankBic));
 
         const contractsQ = query(collection(db, 'contratti'), where('artistaId', '==', user.uid), where('stato', '==', 'approvato'));
         const contractsSnapshot = await getDocs(contractsQ);
         const contractComplete = !contractsSnapshot.empty;
 
-        const artworksConnected = productIds.length > 0;
+        const artworksConnected = totalArtworks > 0;
 
         let currentAllCompletedAt = userData.onboardingCompletedAt || null;
         
@@ -109,7 +99,10 @@ export default function Dashboard() {
         let excludedSalesCount = 0;
         const recent: any[] = [];
 
-        const royaltiesQ = query(collection(db, 'royalties'), where('artistId', '==', user.uid), orderBy('createdAt', 'desc'), limit(5));
+        const agentView = isAgentRole(userData.role);
+        const royaltiesQ = agentView
+          ? query(collection(db, 'royalties'), where('agentId', '==', user.uid), orderBy('createdAt', 'desc'), limit(5))
+          : query(collection(db, 'royalties'), where('artistId', '==', user.uid), orderBy('createdAt', 'desc'), limit(5));
         const royaltiesSnap = await getDocs(royaltiesQ);
         royaltiesSnap.forEach((royaltyDoc) => {
           const sale = royaltyDoc.data();
@@ -119,7 +112,9 @@ export default function Dashboard() {
             date: sale.createdAt?.toDate ? sale.createdAt.toDate().toISOString() : new Date().toISOString(),
             artworkTitle: sale.productType ? sale.productType.replace(/_/g, ' ').toUpperCase() : 'Art',
             artistShare: sale.feeAmount || 0,
-            status: sale.status || 'pending'
+            status: sale.status || 'pending',
+            paidToAgent: !agentView && Boolean(sale.agentId),
+            productName: sale.productName || sale.productType,
           });
         });
 
@@ -127,7 +122,6 @@ export default function Dashboard() {
 
         setStats({ totalArtworks, totalSales, pendingPayments: availableBalance, excludedSalesCount });
         setRecentSales(recent);
-        setProductIds(productIds);
       } catch (error) {
         console.error("Error fetching dashboard data:", error);
       } finally {
@@ -268,39 +262,6 @@ export default function Dashboard() {
 
         {/* Col 3: Vendite Recenti + Azioni Rapide */}
         <div className="space-y-8 lg:col-span-1">
-            {/* Products (Ecwid) Section if any are connected */}
-            {productIds.length > 0 && (
-                <div className="bg-white rounded-3xl shadow-sm border border-[#EAE3D9] overflow-hidden">
-                    <div className="p-6 border-b border-[#EAE3D9]">
-                        <h2 className="text-xl font-bold tracking-tight text-[#121212] flex items-center gap-2">
-                           <ShoppingBag size={20} className="text-[#FF4F00]"/> {t('dashboard.productsConnected')}
-                        </h2>
-                    </div>
-                    <div className="p-0">
-                       <ul className="divide-y divide-[#EAE3D9]">
-                          {productIds.map((pid: string | number) => (
-                              <li key={pid} className="p-4 flex items-center gap-3">
-                                 <div className="w-10 h-10 bg-[#F2EEE8] rounded-xl flex items-center justify-center text-[#59554E]">
-                                    <ShoppingBag size={18} />
-                                 </div>
-                                 <span className="font-bold text-[#121212] text-sm truncate flex-1">{t('dashboard.productId', { pid })}</span>
-                                 <button 
-                                   onClick={() => setShowPreviewModal(true)}
-                                   className="text-xs uppercase font-bold tracking-wider text-[#FF4F00] hover:underline"
-                                 >
-                                    {t('dashboard.view')}
-                                 </button>
-                              </li>
-                          ))}
-                       </ul>
-                    </div>
-                </div>
-            )}
-
-            {showPreviewModal && (
-              <EcwidPreviewModal productIds={productIds} onClose={() => setShowPreviewModal(false)} />
-            )}
-
             <div className="bg-white rounded-3xl shadow-sm border border-[#EAE3D9] overflow-hidden">
                 <div className="p-6 border-b border-[#EAE3D9] flex justify-between items-center">
                     <h2 className="text-xl font-bold tracking-tight text-[#121212]">{t('dashboard.recentSales')}</h2>
@@ -322,6 +283,7 @@ export default function Dashboard() {
                             <tr key={sale.id} className="hover:bg-[#F2EEE8]/30 transition-colors border-b border-[#EAE3D9] last:border-0">
                             <td className="p-4 font-medium text-[#121212]">
                                 {sale.productName || sale.artworkTitle}
+                                {sale.paidToAgent && <div className="text-[10px] uppercase text-[#FF4F00]">{t('sales.paidToAgent')}</div>}
                                 <div className="text-xs text-[#59554E] font-normal">{new Date(sale.date).toLocaleDateString()}</div>
                             </td>
                             <td className="p-4 font-bold text-[#121212] text-right">

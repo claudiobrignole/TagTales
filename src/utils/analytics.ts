@@ -18,10 +18,6 @@ export function trackViewArtwork(artworkId: string) {
   gtag('event', 'view_artwork', { artwork_id: artworkId });
 }
 
-export function trackEcwidProductClick(productId: string) {
-  gtag('event', 'ecwid_product_click', { product_id: productId });
-}
-
 export function trackCheckoutInitiated() {
   gtag('event', 'checkout_initiated');
 }

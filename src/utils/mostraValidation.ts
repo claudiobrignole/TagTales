@@ -1,0 +1,104 @@
+export const OPERA_CATEGORIE = [
+  "originale",
+  "edizione_limitata",
+  "pod_grandi_formati",
+  "pod_abbigliamento",
+] as const;
+
+export type OperaCategoria = (typeof OPERA_CATEGORIE)[number];
+
+export type OperaDraft = {
+  titolo: string;
+  anno?: string;
+  tecnica?: string;
+  categoria: OperaCategoria;
+  immagine?: string;
+  prezzoNettoEur?: number | "";
+  latoLungo?: number;
+  png?: boolean;
+};
+
+const LIMITS: Record<OperaCategoria, { min: number; max: number }> = {
+  originale: { min: 1, max: 3 },
+  edizione_limitata: { min: 0, max: 10 },
+  pod_grandi_formati: { min: 2, max: 10 },
+  pod_abbigliamento: { min: 2, max: 10 },
+};
+
+export type MostraDraft = {
+  titolo?: string;
+  testoIntroduttivo?: string;
+  scrittoreId?: string;
+  template?: string;
+  immagineCopertina?: string;
+  pianoComunicazione?: string;
+  spedisce?: string;
+  dataPubblicazione?: string;
+  libro?: { modalita?: string };
+  edizioneLimitata?: { tipo?: string; tiratura?: number | ""; fineVendita?: string };
+  opereContratto?: OperaDraft[];
+};
+
+/** Messaggi bloccanti prima dell'invio. Chiavi stabili, tradotte in interfaccia. */
+export function validateMostraForSubmit(mostra: MostraDraft): string[] {
+  const errors: string[] = [];
+  const required: (keyof MostraDraft)[] = [
+    "titolo",
+    "testoIntroduttivo",
+    "scrittoreId",
+    "template",
+    "immagineCopertina",
+    "pianoComunicazione",
+    "spedisce",
+    "dataPubblicazione",
+  ];
+  for (const key of required) {
+    if (!String(mostra[key] || "").trim()) errors.push(`field:${key}`);
+  }
+  if (!mostra.libro?.modalita) errors.push("field:libro");
+  const edition = mostra.edizioneLimitata;
+  if (edition?.tipo !== "fissa" && edition?.tipo !== "a_tempo") {
+    errors.push("field:edizione");
+  } else if (edition.tipo === "fissa") {
+    const n = Number(edition.tiratura);
+    if (!Number.isInteger(n) || n < 20 || n > 100) errors.push("field:tiratura");
+  } else if (!edition.fineVendita) {
+    errors.push("field:fineVendita");
+  }
+
+  const opere = mostra.opereContratto || [];
+  for (const categoria of OPERA_CATEGORIE) {
+    const count = opere.filter((opera) => opera.categoria === categoria).length;
+    const limit = LIMITS[categoria];
+    if (count < limit.min || count > limit.max) errors.push(`count:${categoria}`);
+  }
+
+  opere.forEach((opera, index) => {
+    if (!opera.titolo?.trim() || !opera.anno?.trim() || !opera.tecnica?.trim() || !opera.immagine) {
+      errors.push(`opera:${index}`);
+    }
+    if (opera.categoria === "edizione_limitata" && !(Number(opera.prezzoNettoEur) > 0)) {
+      errors.push(`price:${index}`);
+    }
+    const longSide = Number(opera.latoLungo || 0);
+    if (opera.categoria === "pod_grandi_formati" || opera.categoria === "edizione_limitata") {
+      if (longSide < 3000) errors.push(`print:${index}`);
+    }
+    if (opera.categoria === "pod_abbigliamento") {
+      if (longSide < 3600) errors.push(`apparel-size:${index}`);
+      if (!opera.png) errors.push(`apparel-png:${index}`);
+    }
+  });
+
+  return errors;
+}
+
+export async function inspectImageFile(url: string): Promise<{ latoLungo: number; png: boolean }> {
+  const response = await fetch(url);
+  const blob = await response.blob();
+  const bitmap = await createImageBitmap(blob);
+  const latoLungo = Math.max(bitmap.width, bitmap.height);
+  bitmap.close();
+  const png = blob.type === "image/png" || /\.png($|\?)/i.test(url);
+  return { latoLungo, png };
+}

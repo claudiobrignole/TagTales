@@ -45,6 +45,11 @@ const AdminPages = React.lazy(() => import("./pages/AdminPages"));
 const AdminMedia = React.lazy(() => import("./pages/AdminMedia"));
 const AdminSEO = React.lazy(() => import("./pages/admin/SEOManager"));
 const AdminNewsletter = React.lazy(() => import("./pages/admin/AdminNewsletter"));
+const MyExhibitions = React.lazy(() => import("./pages/MyExhibitions"));
+const ExhibitionSheet = React.lazy(() => import("./pages/ExhibitionSheet"));
+const AgentWriters = React.lazy(() => import("./pages/AgentWriters"));
+const AgentProfile = React.lazy(() => import("./pages/AgentProfile"));
+const AdminAgents = React.lazy(() => import("./pages/AdminAgents"));
 const NotFound = React.lazy(() => import("./pages/NotFound"));
 
 import EnRouteWrapper from "./components/EnRouteWrapper";
@@ -410,6 +415,10 @@ export default function App() {
               <Route path="sales" element={<Sales />} />
               <Route path="payments" element={<Payments />} />
               <Route path="contracts" element={<Contracts />} />
+              <Route path="mostre" element={<MyExhibitions />} />
+              <Route path="mostre/:id" element={<ExhibitionSheet />} />
+              <Route path="writer-agente" element={<AgentWriters />} />
+              <Route path="profilo-agente" element={<AgentProfile />} />
               <Route path="writers" element={<AdminWriters />} />
               <Route path="admin" element={<AdminDashboard />} />
               <Route path="admin/users" element={<AdminUsers />} />
@@ -420,6 +429,7 @@ export default function App() {
               <Route path="admin/media" element={<AdminMedia />} />
               <Route path="admin/writers" element={<AdminWriters />} />
               <Route path="admin/exhibitions" element={<AdminExhibitions />} />
+              <Route path="admin/agenti" element={<AdminAgents />} />
               <Route path="admin/articles" element={<AdminArticles />} />
               <Route path="admin/pages" element={<AdminPages />} />
               <Route path="admin/seo" element={<AdminSEO />} />

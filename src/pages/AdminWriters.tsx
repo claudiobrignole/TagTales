@@ -249,22 +249,12 @@ export default function AdminWriters() {
         return newBlock;
       }));
 
-      let ecwidProductIds: any[] = [];
       const uidToSave = isAdmin ? formData.uid : (formData.uid || user.uid);
-      if (uidToSave) {
-        try {
-          const userDoc = await getDoc(doc(db, "users", uidToSave));
-          if (userDoc.exists() && userDoc.data().ecwidProductIds) {
-             ecwidProductIds = userDoc.data().ecwidProductIds;
-          }
-        } catch (e) { console.error("Could not sync ecwid logic from users:", e) }
-      }
 
       const payload = {
         ...translatedData,
         blocks: translatedBlocks,
         uid: uidToSave,
-        ecwidProductIds,
         previewToken: formData.previewToken || generatePreviewToken(),
         slug: slugLocked && originalWriter?.slug ? originalWriter.slug : formData.slug,
         slugLocked: slugLocked || formData.published,

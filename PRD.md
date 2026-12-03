@@ -8,7 +8,7 @@ TagTales Gallery è la piattaforma online dedicata alla cultura graffiti: connet
 
 **Promessa al writer:** portfolio, contratti, vendite e comunicazione con la galleria in un unico posto.
 
-**Promessa all'admin:** curatela mostre, approvazione opere, vendite Ecwid, newsletter, SEO.
+**Promessa all'admin:** curatela mostre, approvazione opere, vendite Fourthwall, newsletter, SEO.
 
 ## Utenti
 
@@ -20,8 +20,8 @@ TagTales Gallery è la piattaforma online dedicata alla cultura graffiti: connet
 
 ## Obiettivi (3 mesi)
 
-1. Mantenere e consolidare ciò che è **già live**: mostre, writers, magazine, shop Ecwid, dashboard admin/writer.
-2. Ottimizzare il percorso collezionista: **mostre/writers → magazine → acquisto Ecwid**.
+1. Mantenere e consolidare ciò che è **già live**: mostre, writers, magazine, shop Fourthwall, dashboard admin/writer.
+2. Ottimizzare il percorso collezionista: **mostre/writers → magazine → acquisto Fourthwall**.
 3. Misurare successo in equilibrio: **vendite**, **engagement contenuti**, **community writers**.
 
 ## Fuori scope (esplicito)
@@ -42,7 +42,7 @@ TagTales Gallery è la piattaforma online dedicata alla cultura graffiti: connet
 
 - Stack: React + Vite + Express (`dist/server.js`), Firebase (Auth, Firestore, Storage)
 - Firestore DB non-default: `ai-studio-a2b09391-a17c-4730-a9b9-0ed2e7574168`
-- E-commerce: Ecwid (checkout esterno / integrato)
+- E-commerce: Fourthwall (`store.aelle.hiphop`), unico negozio
 - Email: Resend (`tagtales@brignole.ch` / dominio `brignole.ch`)
 - Deploy produzione: Hostinger, entry `dist/server.js`
 

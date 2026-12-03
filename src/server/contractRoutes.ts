@@ -158,6 +158,7 @@ async function mostraValues(db: Firestore, mostraId: string, mostra: any, agente
     "mostra.quotaLibroEur": libro.quotaTagTalesEur ?? "",
     "mostra.pianoComunicazione": mostra.pianoComunicazione || "",
     "mostra.spedisce": mostra.spedisce === "artista" ? "Artista" : "Agente",
+    "mostra.archivioDopoFine": mostra.archivioDopoFine === true ? "Sì" : "No",
     "mostra.allegatoA": allegatoA,
     "agente.nome": agente?.nome || "",
     "agente.realta": agente?.nomeRealta || "",
@@ -208,6 +209,11 @@ export function registerContractRoutes(app: Express, deps: ContractRouteDeps) {
         if (existing.exists && (existing.data() as any).stato !== "annullato") {
           return res.status(409).json({ error: "Esiste già un contratto per questa mostra", id: existing.id });
         }
+      }
+
+      const libroMostra = mostra.libro || {};
+      if (libroMostra.modalita && libroMostra.modalita !== "nessuno" && typeof libroMostra.quotaTagTalesEur !== "number") {
+        return res.status(409).json({ error: "Manca la quota Tag Tales sul libro: la fissa l'amministratore prima del contratto" });
       }
 
       const templates = await db.collection("contratti_testi").where("tipo", "==", "mostra").where("attivo", "==", true).limit(1).get();

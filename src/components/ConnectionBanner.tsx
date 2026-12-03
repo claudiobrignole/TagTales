@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { AlertTriangle, CheckCircle } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
-import { doc, getDoc } from 'firebase/firestore';
+import { collection, doc, getDoc, getDocs, query, where } from 'firebase/firestore';
 import { db } from '../firebase';
 import clsx from 'clsx';
 import { useI18n } from '../contexts/I18nContext';
@@ -24,10 +24,13 @@ export default function ConnectionBanner({ showWhenActive = false }: ConnectionB
       try {
         const userDoc = await getDoc(doc(db, 'users', user.uid));
         const data = userDoc.data();
-        if (data) {
-          setIsAdmin(data.role === 'admin' || user.email?.toLowerCase() === 'claudio@brignole.ch');
-          setIsActive(data.ecwidProductIds && data.ecwidProductIds.length > 0);
-        }
+        setIsAdmin(data?.role === 'admin' || user.email?.toLowerCase() === 'claudio@brignole.ch');
+        const writersSnap = await getDocs(query(collection(db, 'scrittori'), where('uid', '==', user.uid)));
+        const hasFourthwallCollection = writersSnap.docs.some((writerDoc) => {
+          const slug = String(writerDoc.data().slug || '').trim();
+          return slug.length > 0;
+        });
+        setIsActive(hasFourthwallCollection);
       } catch (error) {
         console.error("Error checking connection status:", error);
       }

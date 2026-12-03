@@ -39,6 +39,9 @@ import { writerCollectionUrl } from "./src/utils/fourthwallStore.ts";
 import { verifyFourthwallSignature } from "./src/utils/fourthwallWebhook.ts";
 import { isPublicEmailRecipient, rateLimit, requireAdmin, requireSignedIn, userFromRequest } from "./src/utils/apiAuthServer.ts";
 import { registerContractRoutes } from "./src/server/contractRoutes.ts";
+import { renderEmailTemplate } from "./src/server/emailTemplates.ts";
+import { checkNotify } from "./src/server/notifyPolicy.ts";
+import { SUPER_ADMIN_EMAIL } from "./src/constants/admin.ts";
 import { translateFieldMap, translateToEnglish } from "./src/utils/geminiTranslate.ts";
 
 const CANONICAL_ORIGIN = "https://tagtalesgallery.com";
@@ -581,13 +584,6 @@ Sitemap: https://tagtalesgallery.com/sitemap.xml
     }
   });
 
-  // API routes
-  app.get("/api/config", (req, res) => {
-    res.json({
-      ecwidStoreId: process.env.ECWID_STORE_ID || "",
-    });
-  });
-
   // Steganographic + micro-baked watermark proxy for exhibition images
   app.get("/api/media/watermark", async (req, res) => {
     try {
@@ -665,16 +661,85 @@ Sitemap: https://tagtalesgallery.com/sitemap.xml
     });
   });
 
+  const resolveNotifyAddress = async (target: string): Promise<string | null> => {
+    const db = authDeps.getDb();
+    if (target === "admin") return SUPER_ADMIN_EMAIL;
+    if (target.startsWith("uid:")) {
+      const uid = target.slice(4).trim();
+      if (!/^[A-Za-z0-9]{6,128}$/.test(uid)) return null;
+      const snap = await db.collection("users").doc(uid).get();
+      const fromDoc = String(snap.data()?.email || "").trim();
+      if (fromDoc.includes("@")) return fromDoc;
+      try {
+        const account = await (await getFirebaseAdminAuth()).getUser(uid);
+        return account.email || null;
+      } catch {
+        return null;
+      }
+    }
+    if (target.startsWith("agenteDellaMostra:")) {
+      const mostraId = target.slice("agenteDellaMostra:".length).trim();
+      if (!mostraId) return null;
+      const mostraSnap = await db.collection("mostre").doc(mostraId).get();
+      if (!mostraSnap.exists) return null;
+      const mostra = mostraSnap.data() || {};
+      if (mostra.agenteId) {
+        const agent = await db.collection("agenti").doc(String(mostra.agenteId)).get();
+        const agentEmail = String(agent.data()?.email || "").trim();
+        if (agentEmail.includes("@")) return agentEmail;
+        const agentUser = await db.collection("users").doc(String(mostra.agenteId)).get();
+        const userEmail = String(agentUser.data()?.email || "").trim();
+        return userEmail.includes("@") ? userEmail : null;
+      }
+      if (mostra.formula === "fai_da_te" && mostra.scrittoreId) {
+        const writer = await db.collection("scrittori").doc(String(mostra.scrittoreId)).get();
+        const writerEmail = String(writer.data()?.emailContatto || "").trim();
+        if (writerEmail.includes("@")) return writerEmail;
+        const uid = String(writer.data()?.uid || "");
+        if (uid) {
+          const writerUser = await db.collection("users").doc(uid).get();
+          const userEmail = String(writerUser.data()?.email || "").trim();
+          if (userEmail.includes("@")) return userEmail;
+        }
+      }
+      return SUPER_ADMIN_EMAIL;
+    }
+    return null;
+  };
+
+  app.post("/api/notify", rateLimit(20, 10 * 60 * 1000), async (req, res) => {
+    try {
+      const template = String(req.body?.template || "");
+      const target = String(req.body?.to || "");
+      const data = req.body?.data && typeof req.body.data === "object" ? req.body.data : {};
+      const sender = await userFromRequest(req, authDeps);
+      const denied = checkNotify(sender, target, template);
+      if (denied) return res.status(denied.status).json({ error: denied.error });
+      const address = await resolveNotifyAddress(target);
+      if (!address) return res.status(404).json({ error: "Destinatario non trovato" });
+      const rendered = renderEmailTemplate(template, String(data.language || "it"), data);
+      if (!rendered) return res.status(400).json({ error: "Modello sconosciuto" });
+      const result = await sendEmailThroughSmtpOrService(address, rendered.subject, rendered.html);
+      res.json(result);
+    } catch (error: any) {
+      console.error("Notify error:", error);
+      res.status(500).json({ error: "Invio email non riuscito" });
+    }
+  });
+
   app.post("/api/send-email", rateLimit(20, 10 * 60 * 1000), async (req, res) => {
     try {
       const { to, subject, html } = req.body;
       if (!to || !subject || !html) {
         return res.status(400).json({ error: "Missing required fields: to, subject, or html" });
       }
-      // Without a signed-in user (public contact form) mail can only go to the gallery.
+      // Senza login solo la galleria. Con login solo l'amministratore.
       const sender = await userFromRequest(req, authDeps);
       if (!sender && !isPublicEmailRecipient(to)) {
         return res.status(403).json({ error: "Destinatario non consentito" });
+      }
+      if (sender && !sender.isAdmin) {
+        return res.status(403).json({ error: "Solo amministratore" });
       }
 
       const result = await sendEmailThroughSmtpOrService(to, subject, html);
@@ -1110,171 +1175,6 @@ Ritorna SOLO il testo Markdown strutturato con titoli ed elenchi puntati.`;
     } catch (error) {
       console.error("Fourthwall collection error:", error instanceof Error ? error.message : error);
       res.status(502).json({ error: "Fourthwall collection unavailable" });
-    }
-  });
-
-  app.get("/api/ecwid/products", async (req, res) => {
-    try {
-      const storeId = process.env.ECWID_STORE_ID;
-      const secretToken = process.env.ECWID_SECRET_TOKEN;
-
-      if (!storeId || !secretToken) {
-        return res.status(500).json({ error: "Ecwid credentials not configured" });
-      }
-
-      const headers = {
-        Authorization: `Bearer ${secretToken}`,
-        Accept: "application/json",
-      };
-
-      const fetchPage = async (params: URLSearchParams) => {
-        const response = await fetch(
-          `https://app.ecwid.com/api/v3/${storeId}/products?${params.toString()}`,
-          { headers },
-        );
-        if (!response.ok) {
-          const errorData = await response.text();
-          console.error("Ecwid API Error:", errorData);
-          const err: any = new Error("Failed to fetch products from Ecwid");
-          err.status = response.status;
-          throw err;
-        }
-        return response.json();
-      };
-
-      // Deploy fingerprint: production must return this header (proves new Ecwid filter/order code).
-      res.setHeader("X-TT-Ecwid-Api", "v2-enabled-ids");
-
-      // Fetch specific product IDs (preserves caller order; used by writer pages)
-      const idsRaw = (req.query.ids as string | undefined)?.trim();
-      if (idsRaw) {
-        const requestedIds = idsRaw
-          .split(",")
-          .map((s) => s.trim())
-          .filter(Boolean);
-        const byId = new Map<string, any>();
-        const chunkSize = 100;
-        for (let i = 0; i < requestedIds.length; i += chunkSize) {
-          const chunk = requestedIds.slice(i, i + chunkSize);
-          const params = new URLSearchParams();
-          params.append("productIds", chunk.join(","));
-          params.append("enabled", "true");
-          params.append("limit", String(chunkSize));
-          const data = await fetchPage(params);
-          for (const item of data.items || []) {
-            if (item && item.enabled !== false) {
-              byId.set(String(item.id), item);
-            }
-          }
-        }
-        const ordered = requestedIds
-          .map((id) => byId.get(String(id)))
-          .filter(Boolean);
-        return res.json({ items: ordered, total: ordered.length });
-      }
-
-      const keyword = (req.query.keyword as string | undefined)?.trim();
-      const pageSize = 100;
-      const maxPages = 50;
-      const allItems: any[] = [];
-      let offset = 0;
-      let total = Infinity;
-
-      for (let page = 0; page < maxPages && offset < total; page++) {
-        const params = new URLSearchParams();
-        if (keyword) params.append("keyword", keyword);
-        params.append("enabled", "true");
-        params.append("limit", String(pageSize));
-        params.append("offset", String(offset));
-
-        const data = await fetchPage(params);
-        const items = Array.isArray(data.items) ? data.items : [];
-        allItems.push(...items.filter((p: any) => p && p.enabled !== false));
-
-        total = typeof data.total === "number" ? data.total : offset + items.length;
-        offset += items.length;
-        if (items.length === 0 || items.length < pageSize) break;
-      }
-
-      res.json({ items: allItems, total: allItems.length });
-    } catch (error: any) {
-      console.error("Fetch products error:", error);
-      if (error.status) {
-        return res.status(error.status).json({ error: error.message || "Failed to fetch products from Ecwid" });
-      }
-      res.status(500).json({ error: error.message || "Internal server error" });
-    }
-  });
-
-  app.post("/api/sales", signedInOnly, async (req, res) => {
-    try {
-      const { productIds, createdFrom, createdTo } = req.body;
-      
-      const storeId = process.env.ECWID_STORE_ID;
-      const secretToken = process.env.ECWID_SECRET_TOKEN;
-
-      if (!storeId || !secretToken) {
-        return res.status(500).json({ error: "Ecwid credentials not configured" });
-      }
-
-      if (!productIds || (Array.isArray(productIds) && productIds.length === 0)) {
-        return res.json({ sales: [] });
-      }
-
-      const fetchAll = productIds === 'all';
-
-      // Build query params
-      const params = new URLSearchParams();
-      if (createdFrom) params.append('createdFrom', createdFrom);
-      if (createdTo) params.append('createdTo', createdTo);
-      params.append('limit', '100'); // Adjust limit as needed
-
-      const ordersResponse = await fetch(`https://app.ecwid.com/api/v3/${storeId}/orders?${params.toString()}`, {
-        method: 'GET',
-        headers: {
-          'Authorization': `Bearer ${secretToken}`,
-          'Accept': 'application/json'
-        }
-      });
-
-      if (!ordersResponse.ok) {
-        const errorData = await ordersResponse.text();
-        console.error("Ecwid API Error:", errorData);
-        return res.status(ordersResponse.status).json({ error: "Failed to fetch orders from Ecwid" });
-      }
-
-      const ordersData = await ordersResponse.json();
-      const orders = ordersData.items || [];
-
-      const sales: any[] = [];
-
-      // Filter and map orders
-      orders.forEach((order: any) => {
-        const items = order.items || [];
-        items.forEach((item: any) => {
-          // Check if this item matches one of the artist's products
-          if (fetchAll || productIds.includes(item.productId)) {
-            sales.push({
-              id: `${order.id}-${item.id}`,
-              orderId: order.id,
-              date: order.createDate, // ISO string
-              artworkName: item.name,
-              format: item.selectedOptions ? item.selectedOptions.map((o: any) => o.value).join(', ') : 'Original',
-              price: item.price,
-              ecwidProductId: item.productId,
-              status: order.paymentStatus // e.g. PAID, AWAITING_PAYMENT
-            });
-          }
-        });
-      });
-
-      // Sort sales by date descending
-      sales.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-
-      res.json({ sales });
-    } catch (error: any) {
-      console.error("Sales fetch error:", error);
-      res.status(500).json({ error: error.message || "Internal server error" });
     }
   });
 

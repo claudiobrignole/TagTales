@@ -54,10 +54,10 @@ test.describe('Registration E2E', () => {
     const sendEmailCalls: Array<{ to?: string; subject?: string }> = [];
 
     page.on('requestfinished', async (request) => {
-      if (request.method() !== 'POST' || !request.url().includes('/api/send-email')) return;
+      if (request.method() !== 'POST' || !request.url().includes('/api/notify')) return;
       try {
-        const body = request.postDataJSON() as { to?: string; subject?: string } | null;
-        if (body) sendEmailCalls.push(body);
+        const body = request.postDataJSON() as { to?: string; template?: string } | null;
+        if (body) sendEmailCalls.push({ to: body.to, subject: body.template });
       } catch {
         // ignore parse errors
       }
@@ -80,15 +80,11 @@ test.describe('Registration E2E', () => {
       .poll(() => sendEmailCalls.length, { timeout: 15_000 })
       .toBeGreaterThanOrEqual(2);
 
-    const welcomeCall = sendEmailCalls.find((c) =>
-      /Benvenuto su Tag Tales|Welcome to Tag Tales/i.test(c.subject || ''),
-    );
-    const adminCall = sendEmailCalls.find((c) =>
-      /Nuova Registrazione Utente|New User Registration/i.test(c.subject || ''),
-    );
+    const welcomeCall = sendEmailCalls.find((c) => c.subject === "welcome");
+    const adminCall = sendEmailCalls.find((c) => c.subject === "admin_new_register");
 
-    expect(welcomeCall?.to).toBe(testEmail);
-    expect(adminCall?.to).toMatch(/claudio@brignole\.ch/i);
+    expect(welcomeCall?.to).toMatch(/^uid:/);
+    expect(adminCall?.to).toBe("admin");
 
     const firebaseUser = await waitForFirebaseUser(testEmail);
 

@@ -25,6 +25,9 @@ beforeEach(async () => {
     await setDoc(doc(db, "mostre/draftSteal"), { published: false, statoFlusso: "bozza", formula: "agente", agenteId: "ag1", creatoDa: "ag1", contrattoMostraId: "cOk" });
     await setDoc(doc(db, "contratti/cNew"), { tipo: "mostra", stato: "in_attesa", artistaId: "w1" });
     await setDoc(doc(db, "contratti/cOld"), { stato: "pending", artistaId: "w1" });
+    await setDoc(doc(db, "mostre/draftLocked"), { published: false, statoFlusso: "bozza", formula: "agente", agenteId: "ag1", creatoDa: "ag1", contrattoMostraId: "cLocked", titolo: "D" });
+    await setDoc(doc(db, "contratti/cLocked"), { tipo: "mostra", stato: "pronto_per_invio", agenteId: "ag1", mostraId: "draftLocked" });
+    await setDoc(doc(db, "mostre/draftBook"), { published: false, statoFlusso: "bozza", formula: "agente", agenteId: "ag1", creatoDa: "ag1", libro: { modalita: "spedito", quotaTagTalesEur: 10 } });
     await setDoc(doc(db, "mostre/sent"), { published: false, statoFlusso: "inviata", formula: "agente", agenteId: "ag1", creatoDa: "ag1", titolo: "C" });
     await setDoc(doc(db, "royalties/r1"), { artistId: "w2", agentId: "ag1", feeAmount: 7 });
     await setDoc(doc(db, "royalties/r2"), { artistId: "w1", feeAmount: 9 });
@@ -65,6 +68,20 @@ describe("mostre", () => {
     await assertFails(updateDoc(doc(as("ag1"), "mostre/draftAg"), { contrattoMostraId: "cOk" }));
     await assertFails(setDoc(doc(as("ag1"), "mostre/n9"), { creatoDa: "ag1", agenteId: "ag1", formula: "agente", statoFlusso: "bozza", published: false, contrattoMostraId: "cOk" }));
     await assertFails(updateDoc(doc(as("ag1"), "mostre/sent"), { titolo: "C2" }));
+  });
+});
+
+describe("mostre: quota libro e contenuti fermi dopo il contratto", () => {
+  it("l'agente non fissa la quota Tag Tales sul libro", async () => {
+    await assertSucceeds(updateDoc(doc(as("ag1"), "mostre/draftBook"), { "libro.modalita": "stampa_su_richiesta" }));
+    await assertFails(updateDoc(doc(as("ag1"), "mostre/draftBook"), { "libro.quotaTagTalesEur": 0 }));
+    await assertFails(updateDoc(doc(as("ag1"), "mostre/draftBook"), { libro: { modalita: "spedito" } }));
+    await assertFails(setDoc(doc(as("ag1"), "mostre/n10"), { creatoDa: "ag1", agenteId: "ag1", formula: "agente", statoFlusso: "bozza", published: false, libro: { quotaTagTalesEur: 0 } }));
+    await assertFails(updateDoc(doc(as("ag1"), "mostre/draftBook"), { agentePubblico: { nome: "X" } }));
+  });
+  it("dopo il contratto si puo' solo inviare", async () => {
+    await assertFails(updateDoc(doc(as("ag1"), "mostre/draftLocked"), { titolo: "D2" }));
+    await assertSucceeds(updateDoc(doc(as("ag1"), "mostre/draftLocked"), { statoFlusso: "inviata" }));
   });
 });
 

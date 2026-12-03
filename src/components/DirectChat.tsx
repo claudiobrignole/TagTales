@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Send, Loader2 } from 'lucide-react';
 import clsx from 'clsx';
 import { collection, query, where, orderBy, onSnapshot, addDoc, doc, updateDoc, getDoc } from 'firebase/firestore';
-import { sendEmailNotification } from '../utils/emailService';
+import { notifyByTemplate } from '../utils/emailService';
 import { db } from '../firebase';
 import { useI18n } from '../contexts/I18nContext';
 import ReactMarkdown from 'react-markdown';
@@ -130,7 +130,7 @@ export default function DirectChat({ userId, isAdmin, currentUserId, recipientNa
               ? (writerDoc.data().fullName || writerDoc.data().email || 'Scrittore') 
               : 'Un writer';
             
-            await sendEmailNotification('claudio@brignole.ch', 'chat_message_received', {
+            await notifyByTemplate('admin', 'chat_message_received', {
               senderName: senderName,
               messageText: messageText,
               writerId: currentUserId
