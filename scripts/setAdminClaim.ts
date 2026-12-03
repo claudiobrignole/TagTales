@@ -7,12 +7,15 @@
  * npx ts-node scripts/setAdminClaim.ts admin@tagtales.com
  */
 
-import * as admin from 'firebase-admin';
+import { getApps, initializeApp } from 'firebase-admin/app';
+import { getAuth } from 'firebase-admin/auth';
 
-// Inizializza l'app admin (utilizza le credenziali di default o le variabili d'ambiente)
-if (!admin.apps.length) {
-  admin.initializeApp();
+// Inizializza l'app admin (utilizza le credenziali di default o le variabili d'ambiente).
+// API modulare: firebase-admin 14 non ha piu' lo spazio dei nomi admin.apps / auth.
+if (!getApps().length) {
+  initializeApp();
 }
+const auth = getAuth();
 
 async function setAdminClaim() {
   const email = process.argv[2];
@@ -24,15 +27,15 @@ async function setAdminClaim() {
   }
 
   try {
-    const userRecord = await admin.auth().getUserByEmail(email);
+    const userRecord = await auth.getUserByEmail(email);
     const uid = userRecord.uid;
 
-    await admin.auth().setCustomUserClaims(uid, { admin: true });
+    await auth.setCustomUserClaims(uid, { admin: true });
 
     console.log(`Custom claim admin impostato per: ${email} (UID: ${uid})`);
     
     // Mostra anche i claims attuali per conferma
-    const updatedRecord = await admin.auth().getUser(uid);
+    const updatedRecord = await auth.getUser(uid);
     console.log('Current claims:', updatedRecord.customClaims);
     
     process.exit(0);
