@@ -395,8 +395,8 @@ export default function ExhibitionSheet() {
                 kind === "count"
                   ? t("mostraSheet.badCount", { category: t(`mostraSheet.categories.${rest}`) })
                   : kind === "field"
-                    ? t("mostraSheet.missingField", { field: rest })
-                    : t("mostraSheet.badWork", { index: Number(rest) + 1, kind });
+                    ? t("mostraSheet.missingField", { field: t(`mostraSheet.fieldNames.${rest}`, rest) })
+                    : t(`mostraSheet.workErrors.${kind}`, { index: Number(rest) + 1 });
               return <li key={error}>{label}</li>;
             })}
           </ul>

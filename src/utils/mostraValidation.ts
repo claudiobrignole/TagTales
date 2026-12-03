@@ -93,12 +93,17 @@ export function validateMostraForSubmit(mostra: MostraDraft): string[] {
   return errors;
 }
 
-export async function inspectImageFile(url: string): Promise<{ latoLungo: number; png: boolean }> {
-  const response = await fetch(url);
-  const blob = await response.blob();
-  const bitmap = await createImageBitmap(blob);
-  const latoLungo = Math.max(bitmap.width, bitmap.height);
-  bitmap.close();
-  const png = blob.type === "image/png" || /\.png($|\?)/i.test(url);
-  return { latoLungo, png };
+/**
+ * Misura un'immagine caricandola come <img>: funziona anche senza CORS sul bucket di Storage
+ * (con fetch il browser blocca la lettura e ogni immagine risultava troppo piccola).
+ */
+export function inspectImageFile(url: string): Promise<{ latoLungo: number; png: boolean }> {
+  const png = /\.png($|\?)/i.test(url) || /\.png$/i.test(decodeURIComponent(url.split("?")[0] || ""));
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.decoding = "async";
+    img.onload = () => resolve({ latoLungo: Math.max(img.naturalWidth, img.naturalHeight), png });
+    img.onerror = () => resolve({ latoLungo: 0, png });
+    img.src = url;
+  });
 }

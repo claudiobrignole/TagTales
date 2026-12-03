@@ -679,7 +679,7 @@
     "byAgent": "Agent",
     "byArtist": "Artist",
     "publishDate": "Publication date",
-    "missingField": "Missing field {{field}}",
+    "missingField": "Missing: {{field}}",
     "badCount": "Work count out of range: {{category}}",
     "badWork": "Work {{index}}: check text, price or file ({{kind}})",
     "templates": {
@@ -694,7 +694,28 @@
       "pod_abbigliamento": "Apparel"
     },
     "archive": "After the contract ends the show stays visible in the gallery as an archive, with nothing for sale. It is the artist's choice and can be revoked at any time.",
-    "needBookFee": "Before the contract Tag Tales must set its fee on the book: write to us."
+    "needBookFee": "Before the contract Tag Tales must set its fee on the book: write to us.",
+    "fieldNames": {
+      "titolo": "title",
+      "testoIntroduttivo": "introduction",
+      "scrittoreId": "writer",
+      "template": "template",
+      "immagineCopertina": "cover image",
+      "pianoComunicazione": "communication plan",
+      "spedisce": "who ships",
+      "dataPubblicazione": "publication date",
+      "libro": "book",
+      "edizione": "limited edition",
+      "tiratura": "edition size (20 to 100)",
+      "fineVendita": "end of sale date"
+    },
+    "workErrors": {
+      "opera": "Work {{index}}: title, year, technique or image missing.",
+      "price": "Work {{index}}: net price of the limited edition missing.",
+      "print": "Work {{index}}: the image needs a long side of at least 3000 pixels.",
+      "apparel-size": "Work {{index}}: apparel needs an image with a long side of at least 3600 pixels.",
+      "apparel-png": "Work {{index}}: apparel needs a PNG file with a transparent background."
+    }
   },
   "templates": {
     "buy": "Buy",

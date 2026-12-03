@@ -657,7 +657,7 @@
     "byAgent": "Agente",
     "byArtist": "Artista",
     "publishDate": "Data di pubblicazione",
-    "missingField": "Manca il campo {{field}}",
+    "missingField": "Manca: {{field}}",
     "badCount": "Numero opere fuori limite: {{category}}",
     "badWork": "Opera {{index}}: controlla testi, prezzo o file ({{kind}})",
     "templates": {
@@ -672,7 +672,28 @@
       "pod_abbigliamento": "Abbigliamento"
     },
     "archive": "Dopo la fine del contratto la mostra resta visibile in galleria come archivio, senza vendita. È una scelta dell'artista e si può revocare in ogni momento.",
-    "needBookFee": "Prima del contratto Tag Tales deve fissare la quota sul libro: scrivici."
+    "needBookFee": "Prima del contratto Tag Tales deve fissare la quota sul libro: scrivici.",
+    "fieldNames": {
+      "titolo": "titolo",
+      "testoIntroduttivo": "testo introduttivo",
+      "scrittoreId": "writer",
+      "template": "template",
+      "immagineCopertina": "immagine di copertina",
+      "pianoComunicazione": "piano di comunicazione",
+      "spedisce": "chi spedisce",
+      "dataPubblicazione": "data di pubblicazione",
+      "libro": "libro",
+      "edizione": "edizione limitata",
+      "tiratura": "tiratura (da 20 a 100)",
+      "fineVendita": "data di fine vendita"
+    },
+    "workErrors": {
+      "opera": "Opera {{index}}: mancano titolo, anno, tecnica o immagine.",
+      "price": "Opera {{index}}: manca il prezzo netto dell'edizione limitata.",
+      "print": "Opera {{index}}: l'immagine deve avere il lato lungo di almeno 3000 pixel.",
+      "apparel-size": "Opera {{index}}: per l'abbigliamento serve un'immagine con il lato lungo di almeno 3600 pixel.",
+      "apparel-png": "Opera {{index}}: per l'abbigliamento serve un file PNG con fondo trasparente."
+    }
   },
   "templates": {
     "buy": "Acquista",
