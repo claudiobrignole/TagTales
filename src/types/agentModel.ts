@@ -67,6 +67,8 @@ export type MostraAgentFields = {
   pianoComunicazione?: string;
   /** Chi spedisce stampe e libri spediti in proprio. */
   spedisce?: "agente" | "artista";
+  /** Scelta dell'artista: la mostra resta come archivio dopo la fine del contratto (art. 9.3). */
+  archivioDopoFine?: boolean;
   /** Allegato A del contratto di mostra. */
   opereContratto?: {
     titolo: string;

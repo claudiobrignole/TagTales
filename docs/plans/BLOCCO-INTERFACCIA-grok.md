@@ -56,6 +56,7 @@ Le mostre nuove (`formula` uguale a `fai_da_te` o `agente`) non usano l'editor a
 | `edizioneLimitata` | `tipo` fissa (con `tiratura` da 20 a 100) o a_tempo (con `fineVendita`) |
 | `libro` | `modalita` nessuno, spedito, stampa_su_richiesta; `quotaTagTalesEur` solo in lettura per l'agente (la fissa l'admin) |
 | `pianoComunicazione`, `spedisce` (`agente` o `artista`), `dataPubblicazione` | Per il contratto di mostra |
+| `archivioDopoFine` | Casella "Dopo la fine del contratto la mostra resta visibile come archivio, senza vendita". Scelta dell'artista, predefinita su no, riportata nel contratto (art. 9.3) |
 
 Al primo salvataggio la mostra si crea con `creatoDa` uguale all'uid, `formula` (`agente` per gli agenti, `fai_da_te` per i writer), `agenteId` (solo agenti), `statoFlusso: "bozza"`, `published: false`. Le regole Firestore accettano solo questa forma.
 

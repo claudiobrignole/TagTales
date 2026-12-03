@@ -158,6 +158,7 @@ async function mostraValues(db: Firestore, mostraId: string, mostra: any, agente
     "mostra.quotaLibroEur": libro.quotaTagTalesEur ?? "",
     "mostra.pianoComunicazione": mostra.pianoComunicazione || "",
     "mostra.spedisce": mostra.spedisce === "artista" ? "Artista" : "Agente",
+    "mostra.archivioDopoFine": mostra.archivioDopoFine === true ? "Sì" : "No",
     "mostra.allegatoA": allegatoA,
     "agente.nome": agente?.nome || "",
     "agente.realta": agente?.nomeRealta || "",
