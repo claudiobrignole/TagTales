@@ -1,0 +1,84 @@
+/**
+ * Modello ad agenti (fase B2, dicembre 2026).
+ * Tipi dei dati nuovi su Firestore. Le regole di accesso sono in firestore.rules,
+ * la specifica completa in docs/plans/B2-ruoli-e-dati.md.
+ */
+
+/** Ruoli in users/{uid}.role. "artista" e "artist" restano come sinonimi storici di "writer". */
+export type UserRole = "admin" | "writer" | "artista" | "artist" | "agente" | "user";
+
+/** agenti/{uid}: scheda dell'agente, id del documento = uid Firebase dell'agente. */
+export type Agente = {
+  nome: string;
+  /** Galleria, crew o collettivo. */
+  nomeRealta?: string;
+  paese?: string;
+  citta?: string;
+  email: string;
+  telefono?: string;
+  linkInstagram?: string;
+  /** Dati per fatture e bonifici. */
+  datiFiscali?: { codiceFiscaleOIva?: string; indirizzo?: string; iban?: string; intestatario?: string };
+  /** Solo amministratore. */
+  stato: "candidato" | "attivo" | "sospeso" | "cessato";
+  /** Solo amministratore: approvazione rapida dopo tre mostre senza problemi. */
+  fiducia: boolean;
+  /** Solo amministratore: accordo quadro firmato. */
+  accordoQuadroId?: string;
+  accordoQuadroFirmatoAt?: string;
+  /** Solo amministratore: mostre approvate nell'anno contrattuale in corso. */
+  mostreAnno?: number;
+  createdAt?: string;
+  updatedAt?: string;
+};
+
+/**
+ * Campi aggiunti a scrittori/{id}.
+ * agenteId: uid dell'agente che rappresenta il writer; se presente, le quote vanno all'agente.
+ * slugLocked: lo slug coincide con la collection Fourthwall e non cambia dopo la pubblicazione.
+ */
+export type WriterAgentFields = {
+  agenteId?: string;
+  slugLocked?: boolean;
+};
+
+export type FormulaMostra = "diretta" | "fai_da_te" | "agente";
+
+export type StatoFlussoMostra = "bozza" | "inviata" | "approvata" | "pubblicata" | "archiviata";
+
+/** Campi aggiunti a mostre/{id}. Le mostre esistenti senza questi campi restano "diretta". */
+export type MostraAgentFields = {
+  formula?: FormulaMostra;
+  /** uid di chi ha creato la mostra (agente o writer). */
+  creatoDa?: string;
+  agenteId?: string;
+  statoFlusso?: StatoFlussoMostra;
+  inviataAt?: string;
+  approvataAt?: string;
+  approvataDa?: string;
+  /** Numero del sigillo "Fatto a mano", assegnato all'approvazione. */
+  sigilloNumero?: string;
+  /** Id in contratti/ del contratto di mostra a tre firme. */
+  contrattoMostraId?: string;
+  libro?: {
+    modalita: "nessuno" | "spedito" | "stampa_su_richiesta";
+    /** Quota Tag Tales per copia, fissata nel contratto di mostra. */
+    quotaTagTalesEur?: number;
+    /** Id prodotto Fourthwall: va copiato in fourthwall_product_config/{id}.bookPlatformFeeEur. */
+    fourthwallProductId?: string;
+  };
+  edizioneLimitata?: {
+    tipo: "fissa" | "a_tempo";
+    /** Solo per tiratura fissa: da 20 a 100 copie. */
+    tiratura?: number;
+    /** Solo per edizione a tempo: fine della vendita, data ISO. */
+    fineVendita?: string;
+  };
+};
+
+/** Campi aggiunti a royalties/{id} dal connettore Fourthwall. */
+export type RoyaltyAgentFields = {
+  agentId: string | null;
+  beneficiaryId: string;
+  beneficiaryType: "artist" | "agent";
+};

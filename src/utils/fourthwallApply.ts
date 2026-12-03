@@ -16,12 +16,14 @@ export async function applyFourthwallPlan(db: Firestore, plan: OrderPlan): Promi
       if (plan.cancelled) {
         if (!snap.exists || snap.data()?.status !== "pending") return;
         const fee = Number(snap.data()?.feeAmount || 0);
+        // Scale the balance of whoever was credited when the sale was recorded.
+        const creditedTo = String(snap.data()?.beneficiaryId || snap.data()?.artistId || line.beneficiaryId);
         tx.update(ref, {
           status: "cancelled",
           cancelledAt: FieldValue.serverTimestamp(),
         });
         if (fee > 0) {
-          tx.set(db.collection("users").doc(line.artistId), {
+          tx.set(db.collection("users").doc(creditedTo), {
             pendingBalance: FieldValue.increment(-fee),
             totalEarned: FieldValue.increment(-fee),
           }, { merge: true });
@@ -31,6 +33,9 @@ export async function applyFourthwallPlan(db: Firestore, plan: OrderPlan): Promi
       if (snap.exists) return;
       tx.set(ref, {
         artistId: line.artistId,
+        agentId: line.agentId,
+        beneficiaryId: line.beneficiaryId,
+        beneficiaryType: line.beneficiaryType,
         orderId: line.orderId,
         friendlyId: line.friendlyId,
         productId: line.productId,
@@ -52,7 +57,7 @@ export async function applyFourthwallPlan(db: Firestore, plan: OrderPlan): Promi
         createdAt: FieldValue.serverTimestamp(),
       });
       if (line.status === "pending" && line.feeAmount > 0) {
-        tx.set(db.collection("users").doc(line.artistId), {
+        tx.set(db.collection("users").doc(line.beneficiaryId), {
           pendingBalance: FieldValue.increment(line.feeAmount),
           totalEarned: FieldValue.increment(line.feeAmount),
         }, { merge: true });

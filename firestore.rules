@@ -37,6 +37,20 @@ service cloud.firestore {
       );
     }
 
+    function userRole() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('role', '');
+    }
+
+    // Agente autonomo (modello ad agenti, dicembre 2026).
+    function isAgent() {
+      return isSignedIn() && userRole() in ['agente', 'agent'];
+    }
+
+    // Campi della mostra che solo l'amministratore puo' impostare.
+    function mostraAdminOnlyKeys() {
+      return ['published', 'statoFlusso', 'approvataAt', 'approvataDa', 'sigilloNumero', 'formula', 'agenteId', 'creatoDa'];
+    }
+
     function getArtistId() {
       return request.auth.uid;
     }
@@ -91,10 +105,23 @@ service cloud.firestore {
     }
 
     match /scrittori/{scrittoreId} {
-      allow read: if isPublishedContent() || isAdmin();
+      // Un agente legge anche le schede non pubblicate dei writer che rappresenta.
+      allow read: if isPublishedContent() || isAdmin() || (isAgent() && existing().get('agenteId', '') == request.auth.uid);
       allow create: if isAdmin();
-      allow update: if isAdmin() || (isArtist() && getArtistId() == scrittoreId);
+      // Il writer modifica la propria scheda ma non slug, blocco slug, agente e pubblicazione.
+      allow update: if isAdmin() || (isArtist() && getArtistId() == scrittoreId
+        && !incoming().diff(existing()).affectedKeys().hasAny(['slug', 'slugLocked', 'agenteId', 'published']));
       allow delete: if isAdmin();
+    }
+
+    // Schede agente: id del documento = uid dell'agente.
+    match /agenti/{agenteId} {
+      allow get: if isAdmin() || isUser(agenteId);
+      allow list: if isAdmin();
+      allow create, delete: if isAdmin();
+      // L'agente aggiorna i propri dati, non stato, fiducia o accordo quadro.
+      allow update: if isAdmin() || (isUser(agenteId) && isAgent()
+        && !incoming().diff(existing()).affectedKeys().hasAny(['stato', 'fiducia', 'accordoQuadroId', 'accordoQuadroFirmatoAt', 'mostreAnno']));
     }
 
     match /opere/{operaId} {
@@ -105,8 +132,22 @@ service cloud.firestore {
     }
 
     match /mostre/{mostraId} {
-      allow read: if isPublishedContent() || isAdmin();
-      allow create, update, delete: if isAdmin();
+      // Pubbliche se pubblicate; bozze visibili a chi le ha create e all'agente collegato.
+      allow read: if isPublishedContent() || isAdmin()
+        || (isSignedIn() && (existing().get('creatoDa', '') == request.auth.uid || existing().get('agenteId', '') == request.auth.uid));
+      // Agenti e writer creano solo bozze non pubblicate, a proprio nome.
+      allow create: if isAdmin() || ((isAgent() || isArtist())
+        && incoming().get('creatoDa', '') == request.auth.uid
+        && incoming().get('published', false) == false
+        && incoming().get('statoFlusso', 'bozza') == 'bozza'
+        && (isArtist() ? incoming().get('formula', '') == 'fai_da_te' : (incoming().get('formula', '') == 'agente' && incoming().get('agenteId', '') == request.auth.uid)));
+      // Modificano la propria mostra solo in bozza; l'unico passaggio di stato permesso e' l'invio.
+      allow update: if isAdmin() || ((isAgent() || isArtist())
+        && existing().get('creatoDa', '') == request.auth.uid
+        && existing().get('statoFlusso', '') == 'bozza'
+        && (!incoming().diff(existing()).affectedKeys().hasAny(mostraAdminOnlyKeys())
+            || (incoming().diff(existing()).affectedKeys().hasOnly(['statoFlusso', 'inviataAt', 'updatedAt']) && incoming().statoFlusso == 'inviata')));
+      allow delete: if isAdmin();
     }
 
     match /articoli/{articoloId} {
@@ -120,16 +161,16 @@ service cloud.firestore {
     }
 
     match /payouts/{payoutId} {
-      allow list: if isAdmin() || (isArtist() && resource.data.artistaId == getArtistId());
-      allow get: if isAdmin() || (isArtist() && resource.data.artistaId == getArtistId());
-      allow create: if isArtist();
+      allow list: if isAdmin() || (isArtist() && resource.data.artistaId == getArtistId()) || (isAgent() && resource.data.get('agenteId', '') == request.auth.uid);
+      allow get: if isAdmin() || (isArtist() && resource.data.artistaId == getArtistId()) || (isAgent() && resource.data.get('agenteId', '') == request.auth.uid);
+      allow create: if isArtist() || (isAgent() && incoming().get('agenteId', '') == request.auth.uid);
       allow update: if isAdmin();
       allow delete: if isAdmin();
     }
 
     match /contratti/{contrattoId} {
-      allow list: if isAdmin() || (isArtist() && resource.data.artistaId == getArtistId());
-      allow get: if isAdmin() || (isArtist() && resource.data.artistaId == getArtistId());
+      allow list: if isAdmin() || (isArtist() && resource.data.artistaId == getArtistId()) || (isAgent() && resource.data.get('agenteId', '') == request.auth.uid);
+      allow get: if isAdmin() || (isArtist() && resource.data.artistaId == getArtistId()) || (isAgent() && resource.data.get('agenteId', '') == request.auth.uid);
       allow create: if isAdmin();
       allow update: if isAdmin() || (isArtist() && resource.data.artistaId == getArtistId() && incoming().diff(resource.data).affectedKeys().hasOnly(['stato', 'signedBy', 'signedEmail', 'signedAt']));
       allow delete: if isAdmin();
@@ -172,12 +213,23 @@ service cloud.firestore {
       allow delete: if isSignedIn() && resource.data.userId == request.auth.uid;
     }
 
+    // Sola lettura per l'artista (le sue vendite) e per l'agente (le vendite delle mostre che segue).
     match /royalties/{royaltyId} {
-      allow list: if isAdmin() || (isArtist() && resource.data.artistId == getArtistId());
-      allow get: if isAdmin() || (isArtist() && resource.data.artistId == getArtistId());
+      allow list: if isAdmin() || (isArtist() && resource.data.artistId == getArtistId()) || (isAgent() && resource.data.get('agentId', '') == request.auth.uid);
+      allow get: if isAdmin() || (isArtist() && resource.data.artistId == getArtistId()) || (isAgent() && resource.data.get('agentId', '') == request.auth.uid);
       allow create: if false; // Only via secure server/functions
       allow update: if isAdmin();
       allow delete: if isAdmin();
+    }
+
+    // Configurazione per prodotto (es. quota Tag Tales sul libro) e avvisi del connettore: solo amministratore.
+    match /fourthwall_product_config/{productId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /fourthwall_alerts/{alertId} {
+      allow read, update, delete: if isAdmin();
+      allow create: if false;
     }
   }
 }

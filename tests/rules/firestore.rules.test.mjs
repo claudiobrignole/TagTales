@@ -1,0 +1,86 @@
+import { initializeTestEnvironment, assertSucceeds, assertFails } from "@firebase/rules-unit-testing";
+import { doc, getDoc, setDoc, updateDoc, getDocs, collection, query, where } from "firebase/firestore";
+import { readFileSync } from "fs";
+import { beforeAll, afterAll, beforeEach, describe, it } from "vitest";
+
+let env;
+beforeAll(async () => {
+  env = await initializeTestEnvironment({ projectId: "demo-tt", firestore: { rules: readFileSync("firestore.rules", "utf8"), host: "127.0.0.1", port: 8085 } });
+});
+afterAll(async () => env.cleanup());
+beforeEach(async () => {
+  await env.clearFirestore();
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    const db = ctx.firestore();
+    await setDoc(doc(db, "users/ag1"), { role: "agente" });
+    await setDoc(doc(db, "users/ag2"), { role: "agente" });
+    await setDoc(doc(db, "users/w1"), { role: "writer" });
+    await setDoc(doc(db, "agenti/ag1"), { nome: "Giorgia", stato: "attivo", fiducia: false });
+    await setDoc(doc(db, "scrittori/w1"), { slug: "shaone", slugLocked: true, published: true, bioBreve: "x" });
+    await setDoc(doc(db, "scrittori/w2"), { slug: "nuovo", published: false, agenteId: "ag1" });
+    await setDoc(doc(db, "mostre/pub"), { published: true, titolo: "A" });
+    await setDoc(doc(db, "mostre/draftAg"), { published: false, statoFlusso: "bozza", formula: "agente", agenteId: "ag1", creatoDa: "ag1", titolo: "B" });
+    await setDoc(doc(db, "mostre/sent"), { published: false, statoFlusso: "inviata", formula: "agente", agenteId: "ag1", creatoDa: "ag1", titolo: "C" });
+    await setDoc(doc(db, "royalties/r1"), { artistId: "w2", agentId: "ag1", feeAmount: 7 });
+    await setDoc(doc(db, "royalties/r2"), { artistId: "w1", feeAmount: 9 });
+  });
+});
+const as = (uid) => env.authenticatedContext(uid).firestore();
+const anon = () => env.unauthenticatedContext().firestore();
+
+describe("mostre", () => {
+  it("public reads published, not drafts", async () => {
+    await assertSucceeds(getDoc(doc(anon(), "mostre/pub")));
+    await assertFails(getDoc(doc(anon(), "mostre/draftAg")));
+    await assertSucceeds(getDocs(query(collection(anon(), "mostre"), where("published", "==", true))));
+  });
+  it("agent reads own draft, other agent cannot", async () => {
+    await assertSucceeds(getDoc(doc(as("ag1"), "mostre/draftAg")));
+    await assertFails(getDoc(doc(as("ag2"), "mostre/draftAg")));
+  });
+  it("agent creates only own unpublished agent drafts", async () => {
+    await assertSucceeds(setDoc(doc(as("ag1"), "mostre/n1"), { creatoDa: "ag1", agenteId: "ag1", formula: "agente", statoFlusso: "bozza", published: false }));
+    await assertFails(setDoc(doc(as("ag1"), "mostre/n2"), { creatoDa: "ag1", agenteId: "ag1", formula: "agente", statoFlusso: "bozza", published: true }));
+    await assertFails(setDoc(doc(as("ag1"), "mostre/n3"), { creatoDa: "ag1", agenteId: "ag2", formula: "agente", statoFlusso: "bozza", published: false }));
+    await assertFails(setDoc(doc(as("ag1"), "mostre/n4"), { creatoDa: "ag1", formula: "fai_da_te", statoFlusso: "bozza", published: false }));
+  });
+  it("writer creates only fai da te drafts", async () => {
+    await assertSucceeds(setDoc(doc(as("w1"), "mostre/n5"), { creatoDa: "w1", formula: "fai_da_te", statoFlusso: "bozza", published: false }));
+    await assertFails(setDoc(doc(as("w1"), "mostre/n6"), { creatoDa: "w1", formula: "agente", agenteId: "w1", statoFlusso: "bozza", published: false }));
+  });
+  it("agent edits draft, cannot publish, can submit, cannot edit after submit", async () => {
+    await assertSucceeds(updateDoc(doc(as("ag1"), "mostre/draftAg"), { titolo: "B2" }));
+    await assertFails(updateDoc(doc(as("ag1"), "mostre/draftAg"), { published: true }));
+    await assertFails(updateDoc(doc(as("ag1"), "mostre/draftAg"), { statoFlusso: "approvata" }));
+    await assertSucceeds(updateDoc(doc(as("ag1"), "mostre/draftAg"), { statoFlusso: "inviata" }));
+    await assertFails(updateDoc(doc(as("ag1"), "mostre/sent"), { titolo: "C2" }));
+  });
+});
+
+describe("scrittori", () => {
+  it("writer edits bio but not slug or agent", async () => {
+    await assertSucceeds(updateDoc(doc(as("w1"), "scrittori/w1"), { bioBreve: "y" }));
+    await assertFails(updateDoc(doc(as("w1"), "scrittori/w1"), { slug: "altro" }));
+    await assertFails(updateDoc(doc(as("w1"), "scrittori/w1"), { agenteId: "ag1" }));
+  });
+  it("agent reads unpublished writer it represents only", async () => {
+    await assertSucceeds(getDoc(doc(as("ag1"), "scrittori/w2")));
+    await assertFails(getDoc(doc(as("ag2"), "scrittori/w2")));
+  });
+});
+
+describe("royalties and agenti", () => {
+  it("agent reads only its royalties", async () => {
+    await assertSucceeds(getDoc(doc(as("ag1"), "royalties/r1")));
+    await assertFails(getDoc(doc(as("ag1"), "royalties/r2")));
+    await assertSucceeds(getDocs(query(collection(as("ag1"), "royalties"), where("agentId", "==", "ag1"))));
+  });
+  it("agent edits own profile but not trust status", async () => {
+    await assertSucceeds(updateDoc(doc(as("ag1"), "agenti/ag1"), { nome: "Giorgia B." }));
+    await assertFails(updateDoc(doc(as("ag1"), "agenti/ag1"), { fiducia: true }));
+    await assertFails(getDoc(doc(as("ag2"), "agenti/ag1")));
+  });
+  it("a user cannot make itself an agent", async () => {
+    await assertFails(updateDoc(doc(as("w1"), "users/w1"), { role: "agente" }));
+  });
+});
