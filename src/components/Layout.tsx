@@ -209,11 +209,6 @@ export default function Layout() {
               >
                 <item.icon size={20} />
                 <span className="flex-1">{t("nav." + item.label)}</span>
-                {"badge" in item && item.badge > 0 && (
-                  <span className="min-w-6 h-6 px-1 rounded-full bg-[#FF4F00] text-white text-xs font-bold inline-flex items-center justify-center">
-                    {item.badge}
-                  </span>
-                )}
               </NavLink>
             ))
           ) : (
