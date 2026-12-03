@@ -343,7 +343,7 @@ export default function ExhibitionSheet() {
           {formula === "agente" && <li>2. {t("mostraSheet.stepContract")}</li>}
           {formula === "agente" && (
             <li>
-              3. {t("mostraSheet.stepSigns")} — {contract?.stato || "—"}
+              3. {t("mostraSheet.stepSigns")} — {contract?.stato ? t(`mostraSheet.contractStatus.${contract.stato}`, contract.stato) : "—"}
               {contract?.firme &&
                 Object.entries(contract.firme)
                   .filter(([, value]) => value)

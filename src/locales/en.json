@@ -628,7 +628,7 @@
   },
   "mostraSheet": {
     "flow": "Flow",
-    "stepDraft": "Draft, free editing",
+    "stepDraft": "Exhibition status",
     "stepContract": "Generate the contract",
     "stepSigns": "Signatures",
     "stepSend": "Send to Tag Tales",
@@ -715,6 +715,12 @@
       "print": "Work {{index}}: the image needs a long side of at least 3000 pixels.",
       "apparel-size": "Work {{index}}: apparel needs an image with a long side of at least 3600 pixels.",
       "apparel-png": "Work {{index}}: apparel needs a PNG file with a transparent background."
+    },
+    "contractStatus": {
+      "in_attesa": "waiting for signatures",
+      "pronto_per_invio": "signed by agent and artist",
+      "firmato": "signed by all",
+      "annullato": "cancelled"
     }
   },
   "templates": {
