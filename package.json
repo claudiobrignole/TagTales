@@ -30,14 +30,14 @@
     "compression": "^1.8.2",
     "date-fns": "^4.1.0",
     "dompurify": "^3.4.16",
-    "express": "^4.21.2",
+    "express": "^4.22.3",
     "firebase": "^12.11.0",
     "firebase-functions": "^7.2.5",
     "i18next": "^25.10.4",
     "i18next-browser-languagedetector": "^8.2.1",
     "lucide-react": "^0.546.0",
     "motion": "^12.23.24",
-    "nodemailer": "^9.1.1",
+    "nodemailer": "^10.6.3",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-helmet-async": "^3.0.0",
@@ -45,7 +45,7 @@
     "react-intersection-observer": "^10.0.3",
     "react-markdown": "^10.1.0",
     "react-quill-new": "^3.8.3",
-    "react-router-dom": "^7.13.1",
+    "react-router-dom": "^7.18.7",
     "sharp": "^0.35.5",
     "tailwind-merge": "^3.5.0",
     "tsx": "^4.21.0",
@@ -68,5 +68,8 @@
     "vite": "^6.4.4",
     "vite-plugin-pwa": "^1.2.0",
     "vitest": "^4.1.11"
+  },
+  "overrides": {
+    "@grpc/grpc-js": "^1.14.7"
   }
 }
