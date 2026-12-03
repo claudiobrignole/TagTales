@@ -48,6 +48,11 @@ export type IndexedProduct = {
 export type PlannedRoyalty = {
   royaltyId: string;
   artistId: string;
+  /** Agent who presented the writer, when the writer is represented by one. */
+  agentId: string | null;
+  /** Who is paid: the agent when there is one, otherwise the artist. */
+  beneficiaryId: string;
+  beneficiaryType: "artist" | "agent";
   orderId: string;
   friendlyId: string;
   productId: string;
@@ -106,6 +111,7 @@ export function planFourthwallOrder(
   products: Record<string, IndexedProduct>,
   writerUidBySlug: Record<string, string>,
   eurPerUnitByCurrency: Record<string, number> = {},
+  agentUidBySlug: Record<string, string> = {},
 ): OrderPlan {
   const orderId = order.id;
   const source = order.source?.type;
@@ -196,9 +202,13 @@ export function planFourthwallOrder(
       });
     }
 
+    const agentId = agentUidBySlug[indexed.writerSlug] || null;
     lines.push({
       royaltyId: `fw_${orderId}_${variantId}`,
       artistId,
+      agentId,
+      beneficiaryId: agentId || artistId,
+      beneficiaryType: agentId ? "agent" : "artist",
       orderId,
       friendlyId: order.friendlyId || "",
       productId,

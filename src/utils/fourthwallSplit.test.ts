@@ -173,3 +173,17 @@ describe("connettore: correzioni del 3 dicembre 2026", () => {
     expect(plan.alerts).toHaveLength(0);
   });
 });
+
+describe("fase B2: quota all'agente", () => {
+  it("credits the agent when the writer is represented, the artist otherwise", () => {
+    const order = {
+      id: "ord_a",
+      offers: [{ id: "p2", name: "B-Boy by Shaone T-Shirt", variant: { id: "v2", quantity: 1, price: { value: 39, currency: "USD" } } }],
+    };
+    const products = { p2: { writerSlug: "shaone", name: "B-Boy by Shaone T-Shirt" } };
+    const withAgent = planFourthwallOrder(order, products, { shaone: "uidW" }, {}, { shaone: "uidA" });
+    expect(withAgent.lines[0]).toMatchObject({ artistId: "uidW", agentId: "uidA", beneficiaryId: "uidA", beneficiaryType: "agent", feeAmount: 7 });
+    const direct = planFourthwallOrder(order, products, { shaone: "uidW" });
+    expect(direct.lines[0]).toMatchObject({ agentId: null, beneficiaryId: "uidW", beneficiaryType: "artist" });
+  });
+});

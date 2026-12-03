@@ -72,7 +72,8 @@ export default function Header() {
         const queryLower = searchQuery.toLowerCase();
 
         // 1. Search Exhibitions (mostre)
-        const qEx = query(collection(db, "mostre"));
+        // Only published exhibitions: drafts by agents and writers are not readable by visitors.
+        const qEx = query(collection(db, "mostre"), where("published", "==", true));
         const snapEx = await getDocs(qEx);
         snapEx.docs.forEach((doc) => {
           const data = doc.data();

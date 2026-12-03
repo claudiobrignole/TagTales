@@ -4,7 +4,7 @@ import { useParams, Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useI18n } from "../contexts/I18nContext";
 import { db } from "../firebase";
-import { collection, getDocs } from "firebase/firestore";
+import { collection, getDocs, query, where } from "firebase/firestore";
 import { Mail } from "lucide-react";
 import { getLocalizedField } from "../utils/localization";
 import VideoEmbed from "../components/VideoEmbed";
@@ -93,7 +93,7 @@ export default function PublicWriterDetail() {
 
         if (exhibitionsData.length === 0) {
           try {
-            const exhibitionsSnap = await getDocs(collection(db, "mostre"));
+            const exhibitionsSnap = await getDocs(query(collection(db, "mostre"), where("published", "==", true)));
             exhibitionsData = exhibitionsSnap.docs
               .map((eDoc) => ({ id: eDoc.id, ...eDoc.data() }))
               .filter(
