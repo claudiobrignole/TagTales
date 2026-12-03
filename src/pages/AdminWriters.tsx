@@ -45,6 +45,8 @@ export default function AdminWriters() {
   const [sortMode, setSortMode] = useState<CatalogSort>("manual");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  // The slug is the key of the writer's Fourthwall collection: once published it cannot change from here.
+  const [slugLocked, setSlugLocked] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   const [usersList, setUsersList] = useState<any[]>([]);
 
@@ -154,6 +156,7 @@ export default function AdminWriters() {
   const handleOpenModal = (writer: any = null) => {
     if (writer) {
       setEditingId(writer.id);
+      setSlugLocked(Boolean(writer.slugLocked || writer.published) && Boolean(writer.slug));
       setFormData({
         nickname: writer.nickname || "",
         slug: writer.slug || "",
@@ -175,6 +178,7 @@ export default function AdminWriters() {
       });
     } else {
       setEditingId(null);
+      setSlugLocked(false);
       setFormData({
         nickname: "",
         slug: "",
@@ -211,7 +215,7 @@ export default function AdminWriters() {
       ...prev,
       nickname,
       slug:
-        prev.slug === generateSlug(prev.nickname) || prev.slug === ""
+        !slugLocked && (prev.slug === generateSlug(prev.nickname) || prev.slug === "")
           ? generateSlug(nickname)
           : prev.slug,
     }));
@@ -262,6 +266,8 @@ export default function AdminWriters() {
         uid: uidToSave,
         ecwidProductIds,
         previewToken: formData.previewToken || generatePreviewToken(),
+        slug: slugLocked && originalWriter?.slug ? originalWriter.slug : formData.slug,
+        slugLocked: slugLocked || formData.published,
         updatedAt: new Date().toISOString(),
       };
 
@@ -555,10 +561,19 @@ export default function AdminWriters() {
                       type="text"
                       required
                       value={formData.slug}
-                      onChange={(e) => setFormData({ ...formData, slug: e.target.value })}
-                      className="w-full bg-white border border-[#EAE3D9] rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#FF4F00]/20 focus:border-[#FF4F00] transition-all"
+                      readOnly={slugLocked}
+                      onChange={(e) => {
+                        if (slugLocked) return;
+                        setFormData({ ...formData, slug: e.target.value });
+                      }}
+                      className={`w-full border border-[#EAE3D9] rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#FF4F00]/20 focus:border-[#FF4F00] transition-all ${slugLocked ? "bg-[#F5F1EB] text-[#59554E] cursor-not-allowed" : "bg-white"}`}
                       placeholder="shaone"
                     />
+                    {slugLocked && (
+                      <p className="mt-2 text-xs text-[#59554E]">
+                        {t('adminWriters.slugLocked', "Bloccato dopo la pubblicazione: coincide con la collection Fourthwall del writer. Un cambio va fatto a mano su entrambi i lati, con un redirect.")}
+                      </p>
+                    )}
                   </div>
                   {isAdmin && (
                     <div>

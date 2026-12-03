@@ -1,3 +1,5 @@
+> **Procedura non più valida (dicembre 2026).** Le vendite Tag Tales passano solo da Fourthwall (store.aelle.hiphop). Questo documento resta come storico e non descrive il flusso attuale.
+
 # Guida Ecwid: prodotti, attributi e fee writers
 
 Procedura operativa per collegare prodotti Ecwid ai writers TagTales e far calcolare correttamente le royalties.
