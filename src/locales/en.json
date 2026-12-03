@@ -285,7 +285,7 @@
     "rejectReasonPrompt": "Please provide a reason for rejecting '{{title}}'. This will be sent to the artist.",
     "rejectReasonPlaceholder": "Reason for rejection...",
     "confirmRejection": "Confirm Rejection",
-    "artworkApproved": "Artwork \"{{title}}\" approved. Create the product on Fourthwall.",
+    "artworkApproved": "Artwork \"{{title}}\" approved. Create the product in the store.",
     "artworkRejected": "Artwork \"{{title}}\" rejected.",
     "adminSubtitle": "Manage writer submissions and platform portfolio.",
     "uploadNew": "Upload New",
@@ -293,7 +293,7 @@
     "uploadFirst": "Upload Your First Artwork",
     "approving": "Approving...",
     "edit": "Edit",
-    "approvedSuccess": "Artwork \"{{title}}\" approved. Create the product on Fourthwall.",
+    "approvedSuccess": "Artwork \"{{title}}\" approved. Create the product in the store.",
     "rejectedSuccess": "Artwork \"{{title}}\" rejected.",
     "approveFailed": "Failed to approve artwork",
     "statusApproved": "Approved",
@@ -720,7 +720,7 @@
     "notify": "Notify me",
     "notifyEmail": "Your email",
     "notifyDone": "We will tell you when it opens.",
-    "shipping": "Print-on-demand is shipped by Fourthwall worldwide. Prints and books shipped by the gallery leave from the agent or the artist."
+    "shipping": "Print-on-demand is shipped by Aelle + Tag Tales Store worldwide. Prints and books shipped by the gallery leave from the agent or the artist."
   },
   "adminApproval": {
     "tab": "To approve",
@@ -748,10 +748,10 @@
     "warningText": "Your profile is not yet linked to any store products. Your sales data will not appear until an administrator links your account.",
     "successTitle": "Store Connected",
     "successText": "Your profile is successfully linked to your store products. Your sales data is live.",
-    "notActiveTitle": "Fourthwall collection not linked yet.",
-    "notActiveText": "Sales go through the Fourthwall shop, one collection per writer. The collection is active once the writer page has a slug.",
-    "activeTitle": "Fourthwall collection is active.",
-    "activeText": "The writer page slug matches the Fourthwall collection. Sales come from there."
+    "notActiveTitle": "Store collection not linked yet.",
+    "notActiveText": "Sales go through Aelle + Tag Tales Store, one collection per writer. The collection is active once the writer page has a slug.",
+    "activeTitle": "Store collection is active.",
+    "activeText": "The writer page slug matches the store collection. Sales come from there."
   },
   "ecwidModal": {
     "title": "Manage Ecwid Connection",

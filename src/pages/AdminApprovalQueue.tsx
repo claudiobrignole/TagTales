@@ -161,7 +161,7 @@ export default function AdminApprovalQueue() {
           {selected.libro?.fourthwallProductId && (
             <p className="text-sm">
               {/* Alla pubblicazione questa quota va nella configurazione del prodotto Fourthwall indicato: controlla che sia davvero il libro. */}
-              Libro: prodotto Fourthwall <strong>{String(selected.libro.fourthwallProductId)}</strong>, quota Tag Tales{" "}
+              Libro: prodotto dello store <strong>{String(selected.libro.fourthwallProductId)}</strong>, quota Tag Tales{" "}
               <strong>{typeof selected.libro.quotaTagTalesEur === "number" ? `${selected.libro.quotaTagTalesEur} EUR` : "non fissata"}</strong>
             </p>
           )}
