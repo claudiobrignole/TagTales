@@ -13,7 +13,18 @@ export const ARTIST_FEE_EUR: Record<string, { full: number; promo: number }> = {
 /** TagTales keeps this much, in EUR, on each limited-edition print. */
 export const LIMITED_PLATFORM_FEE_EUR = 90;
 
-export type FourthwallProductKind = keyof typeof ARTIST_FEE_EUR | "stampa_limitata" | "unknown";
+/**
+ * Prices that mark a "Galleria" variant (no artist licence) in USD.
+ * A product priced like this inside a writer collection earns no artist fee and raises an alert.
+ */
+export const GALLERY_PRICES_USD: Partial<Record<string, number[]>> = {
+  tshirt: [29],
+  felpa: [49],
+  poster_a2: [39, 49],
+  poster_a1: [39, 49],
+};
+
+export type FourthwallProductKind = keyof typeof ARTIST_FEE_EUR | "stampa_limitata" | "libro" | "unknown";
 
 export type ClassifiedProduct = {
   name?: string;
@@ -31,6 +42,8 @@ export function classifyFourthwallProduct(product: ClassifiedProduct): Fourthwal
   const stock = (product.stockType || "").toUpperCase();
   const cost = product.unitCost;
 
+  if (/limited edition|edizione limitata|tiratura limitata/.test(name)) return "stampa_limitata";
+  if (/\b(book|libro|catalogo|catalogue|catalog|zine|fanzine)\b/.test(name)) return "libro";
   if (stock === "LIMITED" || (cost === 0 && !size)) return "stampa_limitata";
   if (/sweatshirt|crewneck|hoodie|felpa/.test(name) || near(cost, 21.75)) return "felpa";
   if (/t-?shirt|\btee\b/.test(name) || near(cost, 15.45)) return "tshirt";
@@ -43,6 +56,13 @@ export function classifyFourthwallProduct(product: ClassifiedProduct): Fourthwal
   if (/20\s*[x×]\s*30/.test(size)) return "tela_20x30";
   if (/40\s*[x×]\s*60/.test(size)) return "tela_40x60";
   return "unknown";
+}
+
+/** True when a licensed-type product is sold at a Galleria (no licence) price. */
+export function isGalleryPrice(kind: FourthwallProductKind, unitPrice: number, currency: string): boolean {
+  if (currency.toUpperCase() !== "USD") return false;
+  const prices = GALLERY_PRICES_USD[kind];
+  return Boolean(prices && prices.some((p) => Math.abs(p - unitPrice) < 0.01));
 }
 
 export function roundMoney(value: number): number {
@@ -62,13 +82,19 @@ export function artistFeeEur(input: {
   currency: string;
   lineNet: number;
   eurPerUnit?: number | null;
-}): { feeAmount: number; status: "pending" | "needs_fx" | "unknown_product"; platformFeeEur: number | null; lineNetEur: number | null; fxRate: number | null } {
+  /** Tag Tales fee per copy for a book, set in the exhibition contract. */
+  bookPlatformFeeEur?: number | null;
+}): { feeAmount: number; status: "pending" | "needs_fx" | "unknown_product" | "needs_config"; platformFeeEur: number | null; lineNetEur: number | null; fxRate: number | null } {
   const quantity = Math.max(0, input.quantity || 0);
   if (input.kind === "unknown" || quantity === 0) {
     return { feeAmount: 0, status: "unknown_product", platformFeeEur: null, lineNetEur: null, fxRate: null };
   }
-  if (input.kind === "stampa_limitata") {
-    const platformFeeEur = LIMITED_PLATFORM_FEE_EUR * quantity;
+  if (input.kind === "libro" && (input.bookPlatformFeeEur == null || !(input.bookPlatformFeeEur >= 0))) {
+    return { feeAmount: 0, status: "needs_config", platformFeeEur: null, lineNetEur: null, fxRate: null };
+  }
+  if (input.kind === "stampa_limitata" || input.kind === "libro") {
+    const perCopy = input.kind === "libro" ? Number(input.bookPlatformFeeEur) : LIMITED_PLATFORM_FEE_EUR;
+    const platformFeeEur = roundMoney(perCopy * quantity);
     const rate = input.currency.toUpperCase() === "EUR" ? 1 : input.eurPerUnit;
     if (rate == null || !(rate > 0)) {
       return { feeAmount: 0, status: "needs_fx", platformFeeEur, lineNetEur: null, fxRate: null };

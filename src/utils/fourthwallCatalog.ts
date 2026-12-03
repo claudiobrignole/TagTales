@@ -72,6 +72,7 @@ export type ShopProductIndex = Record<string, {
   stockType?: string | null;
   unitCost?: number | null;
   sizeName?: string | null;
+  bookPlatformFeeEur?: number | null;
 }>;
 
 const EXCLUDED_COLLECTIONS = new Set(["all", "aelle-original", "tag-tales"]);

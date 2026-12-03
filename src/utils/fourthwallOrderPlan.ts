@@ -1,4 +1,4 @@
-import { artistFeeEur, classifyFourthwallProduct, roundMoney, type FourthwallProductKind } from "./fourthwallSplit.ts";
+import { artistFeeEur, classifyFourthwallProduct, isGalleryPrice, roundMoney, type FourthwallProductKind } from "./fourthwallSplit.ts";
 
 export type Money = { value?: number; currency?: string };
 
@@ -21,6 +21,7 @@ export type FourthwallOrderOffer = {
 export type FourthwallOrder = {
   id: string;
   friendlyId?: string;
+  createdAt?: string;
   status?: string;
   promotionId?: string | null;
   source?: { type?: string };
@@ -40,6 +41,8 @@ export type IndexedProduct = {
   stockType?: string | null;
   unitCost?: number | null;
   sizeName?: string | null;
+  /** Tag Tales fee per copy for a book, from fourthwall_product_config. */
+  bookPlatformFeeEur?: number | null;
 };
 
 export type PlannedRoyalty = {
@@ -61,7 +64,7 @@ export type PlannedRoyalty = {
   lineNetEur: number | null;
   fxRate: number | null;
   isPromo: boolean;
-  status: "pending" | "needs_fx" | "unknown_product" | "conflict";
+  status: "pending" | "needs_fx" | "unknown_product" | "conflict" | "needs_config" | "gallery_price";
   source: "fourthwall";
 };
 
@@ -70,7 +73,7 @@ export type PlannedAlert = {
   orderId: string;
   productId: string;
   collectionSlug: string;
-  reason: "unmapped_collection" | "writer_conflict" | "writer_without_uid";
+  reason: "unmapped_collection" | "writer_conflict" | "writer_without_uid" | "gallery_price_in_writer_collection" | "book_fee_missing";
 };
 
 export type OrderPlan = {
@@ -169,14 +172,29 @@ export function planFourthwallOrder(
     });
     const promo = Boolean(order.promotionId) || Boolean(variant.compareAtPrice);
     const net = lineNet(order, linePrice, currency);
-    const fee = artistFeeEur({
+    const unitPrice = quantity > 0 ? roundMoney(linePrice / quantity) : linePrice;
+    const galleryPrice = isGalleryPrice(kind, unitPrice, currency);
+    const computed = artistFeeEur({
       kind,
       quantity,
       promo,
       currency,
       lineNet: net,
       eurPerUnit: eurPerUnitByCurrency[currency] ?? null,
+      bookPlatformFeeEur: indexed.bookPlatformFeeEur ?? null,
     });
+    const fee = galleryPrice
+      ? { feeAmount: 0, status: "gallery_price" as const, platformFeeEur: null, lineNetEur: null, fxRate: null }
+      : computed;
+    if (galleryPrice || fee.status === "needs_config") {
+      alerts.push({
+        id: `${orderId}_${productId}`,
+        orderId,
+        productId,
+        collectionSlug: indexed.writerSlug,
+        reason: galleryPrice ? "gallery_price_in_writer_collection" : "book_fee_missing",
+      });
+    }
 
     lines.push({
       royaltyId: `fw_${orderId}_${variantId}`,
@@ -188,7 +206,7 @@ export function planFourthwallOrder(
       productType: kind,
       collectionSlug: indexed.writerSlug,
       quantity,
-      unitPrice: quantity > 0 ? roundMoney(linePrice / quantity) : linePrice,
+      unitPrice,
       currency,
       lineNet: net,
       lineNetEur: fee.lineNetEur,
