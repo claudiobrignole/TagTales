@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 import { Reorder } from "motion/react";
 import clsx from "clsx";
+import { useSearchParams } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
 import ImageUpload from "../components/ImageUpload";
 import MultiImageUpload from "../components/MultiImageUpload";
@@ -47,10 +48,13 @@ import {
   type CatalogSort,
 } from "../utils/catalogSort";
 import { commitCatalogOrder } from "../utils/commitCatalogOrder";
+import AdminApprovalQueue from "./AdminApprovalQueue";
 
 export default function AdminExhibitions() {
   const { t } = useTranslation();
   const { user } = useAuth();
+  const [searchParams] = useSearchParams();
+  const [tab, setTab] = useState(searchParams.get("coda") === "inviata" ? "coda" : "tutte");
   const [exhibitions, setExhibitions] = useState<any[]>([]);
   const [writers, setWriters] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -389,7 +393,18 @@ export default function AdminExhibitions() {
         </div>
       </motion.div>
 
-      {loading ? (
+      <div className="flex gap-2">
+        <button type="button" onClick={() => setTab("tutte")} className={`px-4 py-2 rounded-full font-bold uppercase tracking-wider text-xs ${tab === "tutte" ? "bg-[#121212] text-white" : "bg-white"}`}>
+          {t("adminApproval.all", "Tutte")}
+        </button>
+        <button type="button" onClick={() => setTab("coda")} className={`px-4 py-2 rounded-full font-bold uppercase tracking-wider text-xs ${tab === "coda" ? "bg-[#121212] text-white" : "bg-white"}`}>
+          {t("adminApproval.tab", "Da approvare")}
+        </button>
+      </div>
+
+      {tab === "coda" ? (
+        <AdminApprovalQueue />
+      ) : loading ? (
         <div className="flex justify-center items-center py-20">{t('adminExhibitions.loading', 'Caricamento...')}</div>
       ) : exhibitions.length === 0 ? (
         <div className="bg-white rounded-3xl shadow-sm border border-[#EAE3D9] p-8 md:p-12 text-center text-[#59554E]">

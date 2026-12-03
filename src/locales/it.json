@@ -684,6 +684,27 @@
       "stampa_su_richiesta": "Stampa su richiesta"
     }
   },
+  "adminApproval": {
+    "tab": "Da approvare",
+    "all": "Tutte",
+    "empty": "Nessuna mostra in attesa.",
+    "contract": "Contratto",
+    "noContract": "Nessun contratto di mostra",
+    "missingContract": "Manca il contratto da firmare.",
+    "signError": "Firma di Tag Tales non registrata.",
+    "published": "Mostra pubblicata.",
+    "publishError": "Pubblicazione non riuscita.",
+    "approve": "Approva, firma e pubblica",
+    "return": "Rimanda in bozza",
+    "reason": "Motivo obbligatorio",
+    "confirmReturn": "Rimanda",
+    "checks": {
+      "handmade": "Opere fatte a mano, senza intelligenza artificiale",
+      "files": "Immagini e file adatti alla stampa",
+      "texts": "Testi e prezzi corretti",
+      "coherence": "Coerenza con writing e street art"
+    }
+  },
   "connectionBanner": {
     "warningTitle": "Connessione Negozio Richiesta",
     "warningText": "Il tuo profilo non è ancora collegato ad alcun prodotto dello store. I tuoi dati di vendita non appariranno finché un amministratore non collegherà il tuo account.",

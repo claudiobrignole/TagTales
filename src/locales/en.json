@@ -706,6 +706,27 @@
       "stampa_su_richiesta": "Print on demand"
     }
   },
+  "adminApproval": {
+    "tab": "To approve",
+    "all": "All",
+    "empty": "No exhibition is waiting.",
+    "contract": "Contract",
+    "noContract": "No exhibition contract",
+    "missingContract": "The contract to sign is missing.",
+    "signError": "Tag Tales signature was not saved.",
+    "published": "Exhibition published.",
+    "publishError": "Could not publish.",
+    "approve": "Approve, sign and publish",
+    "return": "Send back to draft",
+    "reason": "Reason required",
+    "confirmReturn": "Send back",
+    "checks": {
+      "handmade": "Handmade works, no artificial intelligence",
+      "files": "Images and files ready for print",
+      "texts": "Texts and prices are correct",
+      "coherence": "Consistent with writing and street art"
+    }
+  },
   "connectionBanner": {
     "warningTitle": "Store Connection Required",
     "warningText": "Your profile is not yet linked to any store products. Your sales data will not appear until an administrator links your account.",
