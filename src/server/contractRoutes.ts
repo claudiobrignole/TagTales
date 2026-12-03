@@ -142,7 +142,7 @@ async function mostraValues(db: Firestore, mostraId: string, mostra: any, agente
         ? `Tiratura fissa di ${ed.tiratura || "___"} copie`
         : "Nessuna";
   const modalitaLibro =
-    libro.modalita === "spedito" ? "Spedito da Agente o Artista" : libro.modalita === "stampa_su_richiesta" ? "Stampato su richiesta da Fourthwall" : "Nessuno";
+    libro.modalita === "spedito" ? "Spedito da Agente o Artista" : libro.modalita === "stampa_su_richiesta" ? "Stampato su richiesta da Aelle + Tag Tales Store" : "Nessuno";
   const opere: any[] = Array.isArray(mostra.opereContratto) ? mostra.opereContratto : [];
   const allegatoA = opere.length
     ? opere

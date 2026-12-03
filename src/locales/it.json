@@ -260,7 +260,7 @@
     "rejectReasonPrompt": "Please provide a reason for rejecting '{{title}}'. This will be sent to the artist.",
     "rejectReasonPlaceholder": "Reason for rejection...",
     "confirmRejection": "Confirm Rejection",
-    "artworkApproved": "Opera \"{{title}}\" approvata. Il prodotto si crea su Fourthwall.",
+    "artworkApproved": "Opera \"{{title}}\" approvata. Il prodotto si crea nello store.",
     "artworkRejected": "Artwork \"{{title}}\" rejected.",
     "adminSubtitle": "Opere dei writer e portfolio della piattaforma.",
     "uploadNew": "Carica Nuovo",
@@ -268,7 +268,7 @@
     "uploadFirst": "Carica la Tua Prima Opera",
     "approving": "Approving...",
     "edit": "Edit",
-    "approvedSuccess": "Opera \"{{title}}\" approvata. Il prodotto si crea su Fourthwall.",
+    "approvedSuccess": "Opera \"{{title}}\" approvata. Il prodotto si crea nello store.",
     "rejectedSuccess": "Artwork \"{{title}}\" rejected.",
     "approveFailed": "Failed to approve artwork",
     "statusApproved": "Approvato",
@@ -698,7 +698,7 @@
     "notify": "Avvisami",
     "notifyEmail": "La tua email",
     "notifyDone": "Ti avvisiamo alla pubblicazione.",
-    "shipping": "Il print-on-demand è spedito da Fourthwall in tutto il mondo. Stampe e libri spediti in proprio partono dall'agente o dall'artista."
+    "shipping": "Il print-on-demand è spedito da Aelle + Tag Tales Store in tutto il mondo. Stampe e libri spediti in proprio partono dall'agente o dall'artista."
   },
   "adminApproval": {
     "tab": "Da approvare",
@@ -726,10 +726,10 @@
     "warningText": "Il tuo profilo non è ancora collegato ad alcun prodotto dello store. I tuoi dati di vendita non appariranno finché un amministratore non collegherà il tuo account.",
     "successTitle": "Negozio Connesso",
     "successText": "Il tuo profilo è collegato con successo ai prodotti dello store. I tuoi dati di vendita sono in diretta.",
-    "notActiveTitle": "Collezione Fourthwall non ancora collegata.",
-    "notActiveText": "Le vendite passano dallo shop Fourthwall, una collezione per writer. Quando la pagina writer ha uno slug, la collezione è attiva.",
-    "activeTitle": "Collezione Fourthwall attiva.",
-    "activeText": "Lo slug della pagina writer coincide con la collezione Fourthwall. Le vendite arrivano da lì."
+    "notActiveTitle": "Collezione dello store non ancora collegata.",
+    "notActiveText": "Le vendite passano da Aelle + Tag Tales Store, una collezione per writer. Quando la pagina writer ha uno slug, la collezione è attiva.",
+    "activeTitle": "Collezione dello store attiva.",
+    "activeText": "Lo slug della pagina writer coincide con la collezione dello store. Le vendite arrivano da lì."
   },
   "ecwidModal": {
     "title": "Manage Ecwid Connection",

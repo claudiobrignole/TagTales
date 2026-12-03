@@ -1131,7 +1131,7 @@ Ritorna SOLO il testo Markdown strutturato con titoli ed elenchi puntati.`;
     res.json({
       success: true,
       shopProductCreated: false,
-      message: "I prodotti dello shop si creano su Fourthwall. TagTales non crea schede prodotto.",
+      message: "I prodotti si creano nello store. TagTales non crea schede prodotto.",
     });
   });
 

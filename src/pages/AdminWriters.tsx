@@ -561,7 +561,7 @@ export default function AdminWriters() {
                     />
                     {slugLocked && (
                       <p className="mt-2 text-xs text-[#59554E]">
-                        {t('adminWriters.slugLocked', "Bloccato dopo la pubblicazione: coincide con la collection Fourthwall del writer. Un cambio va fatto a mano su entrambi i lati, con un redirect.")}
+                        {t('adminWriters.slugLocked', "Bloccato dopo la pubblicazione: coincide con la collezione del writer nello store. Un cambio va fatto a mano su entrambi i lati, con un redirect.")}
                       </p>
                     )}
                   </div>
