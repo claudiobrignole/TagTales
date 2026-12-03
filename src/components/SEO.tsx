@@ -164,7 +164,7 @@ const SEO: React.FC<SEOProps> = ({
       {noIndex ? (
         <meta name="robots" content="noindex, nofollow" />
       ) : (
-        <meta name="robots" content="index, follow, max-image-preview:large" />
+        <meta name="robots" content="index, follow, max-image-preview:large, noai, noimageai" />
       )}
 
       {!noIndex && (

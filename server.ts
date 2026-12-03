@@ -474,7 +474,21 @@ async function startServer() {
     res.setHeader("Content-Type", "text/plain; charset=utf-8");
     res.setHeader("Cache-Control", "no-store");
     res.setHeader("X-TT-Robots", "express");
-    res.send(`User-agent: *
+    res.send(`# Crawler di addestramento di modelli di intelligenza artificiale: esclusi.
+# I crawler dei motori di ricerca e degli assistenti di ricerca restano ammessi.
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: anthropic-ai
+User-agent: CCBot
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: Bytespider
+User-agent: meta-externalagent
+User-agent: cohere-ai
+User-agent: Diffbot
+Disallow: /
+
+User-agent: *
 Allow: /
 Disallow: /app
 Disallow: /api/

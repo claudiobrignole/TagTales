@@ -636,7 +636,7 @@ export function composePublicSeo(input: {
   let jsonLd: Record<string, unknown>[] = [];
   let snapshot = snapshotMain(lang, title, description, baseLinks);
   let hreflang = hreflangPair(path);
-  let robots = "index, follow, max-image-preview:large";
+  let robots = "index, follow, max-image-preview:large, noai, noimageai";
   let status: 200 | 404 = 200;
   let canonicalPath = path;
 
