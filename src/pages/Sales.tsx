@@ -91,7 +91,6 @@ export default function Sales() {
     }
   }, [user, dateRange, customStartDate, customEndDate]);
 
-  // We don't need frontend filtering anymore since backend handles it via Ecwid API
   const filteredSales = sales;
 
   const totalEarnings = filteredSales.reduce((sum, sale) => sum + (sale.artistShare || 0), 0);

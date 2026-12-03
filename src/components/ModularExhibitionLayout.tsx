@@ -202,6 +202,7 @@ export default function ModularExhibitionLayout({ blocks, writerSlugs = [] }: Pr
   const lightboxActionBtnClass =
     "inline-flex bg-[#FF4F00] text-white px-8 py-4 rounded-full uppercase font-bold tracking-widest text-sm hover:bg-white hover:text-[#FF4F00] transition-colors shadow-lg";
 
+  /** Shop buttons open the writer Fourthwall collection. A legacy Ecwid link only marks the photo as for sale; without a Fourthwall collection the button stays hidden. */
   const shopHrefFor = (img: { writerSlug?: string; linkToWriterCollection?: boolean; ecwidLink?: string; ecwidLinks?: EcwidStoreLink[] }) => {
     const wantsShop = img.linkToWriterCollection || hasEcwidLinks(img);
     if (!wantsShop) return null;

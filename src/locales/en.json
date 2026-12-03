@@ -562,10 +562,10 @@
     "warningText": "Your profile is not yet linked to any store products. Your sales data will not appear until an administrator links your account.",
     "successTitle": "Store Connected",
     "successText": "Your profile is successfully linked to your store products. Your sales data is live.",
-    "notActiveTitle": "Your sales connection is not active yet.",
-    "notActiveText": "The Tag Tales team will link your artworks to the sales system shortly. You will be notified when your sales data is ready.",
-    "activeTitle": "Your sales connection is active.",
-    "activeText": "Your sales data is updated in real time."
+    "notActiveTitle": "Fourthwall collection not linked yet.",
+    "notActiveText": "Sales go through the Fourthwall shop, one collection per writer. The collection is active once the writer page has a slug.",
+    "activeTitle": "Fourthwall collection is active.",
+    "activeText": "The writer page slug matches the Fourthwall collection. Sales come from there."
   },
   "ecwidModal": {
     "title": "Manage Ecwid Connection",

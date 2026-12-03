@@ -1,14 +1,6 @@
 import { test, expect } from '@playwright/test';
 
 test.describe('API integrations', () => {
-  test('GET /api/config returns ecwid store id', async ({ request }) => {
-    const res = await request.get('/api/config');
-    expect(res.ok()).toBeTruthy();
-    const body = await res.json();
-    expect(body).toHaveProperty('ecwidStoreId');
-    expect(String(body.ecwidStoreId).length).toBeGreaterThan(0);
-  });
-
   test('POST /api/dev/admin-login returns custom token on localhost', async ({ request }) => {
     const res = await request.post('/api/dev/admin-login');
     if (res.status() === 503) {
@@ -21,15 +13,11 @@ test.describe('API integrations', () => {
     expect(body.email).toBe('claudio@brignole.ch');
   });
 
-  test('GET /api/ecwid/products returns catalog items', async ({ request }) => {
-    const res = await request.get('/api/ecwid/products');
-    if (res.status() === 500) {
-      test.skip(true, 'ECWID credentials not configured');
-    }
-    expect(res.ok()).toBeTruthy();
+  test('GET /api/fourthwall/collections/:slug/products rejects a non-writer slug', async ({ request }) => {
+    const res = await request.get('/api/fourthwall/collections/all/products');
+    expect(res.status()).toBe(404);
     const body = await res.json();
-    expect(Array.isArray(body.items)).toBe(true);
-    expect(body.items.length).toBeGreaterThan(0);
+    expect(body.items).toEqual([]);
   });
 
   test('POST /api/translate translates text', async ({ request }) => {

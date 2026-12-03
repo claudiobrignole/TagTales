@@ -540,10 +540,10 @@
     "warningText": "Il tuo profilo non è ancora collegato ad alcun prodotto dello store. I tuoi dati di vendita non appariranno finché un amministratore non collegherà il tuo account.",
     "successTitle": "Negozio Connesso",
     "successText": "Il tuo profilo è collegato con successo ai prodotti dello store. I tuoi dati di vendita sono in diretta.",
-    "notActiveTitle": "La tua connessione alle vendite non è ancora attiva.",
-    "notActiveText": "Il team di Tag Tales collegherà a breve le tue opere al sistema di vendita. Riceverai una notifica quando i tuoi dati di vendita saranno pronti.",
-    "activeTitle": "La tua connessione alle vendite è attiva.",
-    "activeText": "I tuoi dati di vendita sono aggiornati in tempo reale."
+    "notActiveTitle": "Collezione Fourthwall non ancora collegata.",
+    "notActiveText": "Le vendite passano dallo shop Fourthwall, una collezione per writer. Quando la pagina writer ha uno slug, la collezione è attiva.",
+    "activeTitle": "Collezione Fourthwall attiva.",
+    "activeText": "Lo slug della pagina writer coincide con la collezione Fourthwall. Le vendite arrivano da lì."
   },
   "ecwidModal": {
     "title": "Manage Ecwid Connection",

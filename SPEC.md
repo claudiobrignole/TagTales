@@ -38,14 +38,14 @@ flowchart LR
   Home[Homepage] --> Exhibitions[Mostre]
   Exhibitions --> Writer[Profilo Writer]
   Writer --> Magazine[Magazine]
-  Magazine --> Ecwid[Shop Ecwid]
-  Ecwid --> Purchase[Acquisto]
+  Magazine --> Fourthwall[Shop Fourthwall]
+  Fourthwall --> Purchase[Acquisto]
 ```
 
 **Criteri di successo:**
 - Ogni step è raggiungibile in max 3 click dalla home
-- Link shop Ecwid funzionante con `ECWID_STORE_ID` configurato
-- Checkout completabile su Ecwid (test manuale o ordine test)
+- I pulsanti shop aprono la collezione Fourthwall del writer (`store.aelle.hiphop/collections/{slug}`)
+- Checkout completabile su Fourthwall (test manuale o ordine test)
 
 ---
 
@@ -89,16 +89,14 @@ flowchart LR
 
 | Integrazione | Endpoint / file | Env principali |
 |--------------|-----------------|----------------|
-| Ecwid API | `server.ts` `/api/ecwid/*` | `ECWID_STORE_ID`, `ECWID_SECRET_TOKEN` |
-| Ecwid webhook | `functions/src/ecwidWebhook.ts` | Configurato in produzione |
+| Fourthwall catalogo | `server.ts` `/api/fourthwall/collections/:slug/products` | `FOURTHWALL_API_USER`, `FOURTHWALL_API_PASSWORD` |
+| Fourthwall webhook | `server.ts` `/api/fourthwall/webhook` | `FOURTHWALL_WEBHOOK_SECRET` |
 | Resend | `server.ts` `/api/send-email` | `RESEND_API_KEY`, `SMTP_FROM` |
 | SendFox | `server.ts` newsletter | `SENDFOX_ACCESS_TOKEN_BASE64`, ... |
 | Gemini | traduzioni / AI | `GEMINI_API_KEY` |
 | PageSpeed | SEO tools | `PAGESPEED_API_KEY` o fallback Gemini |
 | Meta Pixel | tracking | `META_PIXEL_ACCESS_TOKEN` (Hostinger) |
 | Firebase Admin | dev login, functions | `FIREBASE_SERVICE_ACCOUNT_BASE64` |
-
-**Nota Hostinger:** il codice legge `ECWID_SECRET_TOKEN`, non `ECWID_CLIENT_SECRET`. Se entrambi sono in Hostinger, devono avere lo stesso valore.
 
 ---
 

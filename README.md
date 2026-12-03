@@ -1,6 +1,6 @@
 # TagTales Gallery
 
-Piattaforma online per la cultura graffiti: mostre, writers, magazine e shop Ecwid.
+Piattaforma online per la cultura graffiti: mostre, writers, magazine e shop Fourthwall.
 
 - **Prodotto:** [`PRD.md`](PRD.md) | **Specifica:** [`SPEC.md`](SPEC.md) | **Roadmap:** [`ROADMAP.md`](ROADMAP.md)
 - **Deploy:** [`docs/DEPLOY.md`](docs/DEPLOY.md)
