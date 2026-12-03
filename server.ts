@@ -38,6 +38,7 @@ import { ingestFourthwallEvent } from "./src/utils/fourthwallIngest.ts";
 import { writerCollectionUrl } from "./src/utils/fourthwallStore.ts";
 import { verifyFourthwallSignature } from "./src/utils/fourthwallWebhook.ts";
 import { isPublicEmailRecipient, rateLimit, requireAdmin, requireSignedIn, userFromRequest } from "./src/utils/apiAuthServer.ts";
+import { registerContractRoutes } from "./src/server/contractRoutes.ts";
 import { translateFieldMap, translateToEnglish } from "./src/utils/geminiTranslate.ts";
 
 const CANONICAL_ORIGIN = "https://tagtalesgallery.com";
@@ -499,6 +500,7 @@ Allow: /
 Disallow: /app
 Disallow: /api/
 Disallow: /login
+Disallow: /firma/
 Disallow: /en/login
 Sitemap: https://tagtalesgallery.com/sitemap.xml
 `);
@@ -1066,6 +1068,13 @@ Ritorna SOLO il testo Markdown strutturato con titoli ed elenchi puntati.`;
       shopProductCreated: false,
       message: "I prodotti dello shop si creano su Fourthwall. TagTales non crea schede prodotto.",
     });
+  });
+
+  // Firma digitale dei contratti (fase B3).
+  registerContractRoutes(app, {
+    ...authDeps,
+    sendEmail: sendEmailThroughSmtpOrService,
+    siteOrigin: () => process.env.SITE_ORIGIN || "https://tagtalesgallery.com",
   });
 
   app.post("/api/fourthwall/webhook", (req, res) => {

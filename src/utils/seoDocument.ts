@@ -206,7 +206,8 @@ export function isNoIndexPath(pathname: string): boolean {
     path === "/login" ||
     path === "/en/login" ||
     path === "/app" ||
-    path.startsWith("/app/")
+    path.startsWith("/app/") ||
+    path.startsWith("/firma/")
   );
 }
 

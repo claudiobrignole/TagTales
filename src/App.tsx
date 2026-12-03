@@ -22,6 +22,7 @@ const PublicMagazine = React.lazy(() => import("./pages/PublicMagazine"));
 const PublicArticleDetail = React.lazy(() => import("./pages/PublicArticleDetail"));
 const PublicPage = React.lazy(() => import("./pages/PublicPage"));
 const PublicAssistance = React.lazy(() => import("./pages/PublicAssistance"));
+const PublicContractSign = React.lazy(() => import("./pages/PublicContractSign"));
 const Populate = React.lazy(() => import("./pages/Populate"));
 const Login = React.lazy(() => import("./pages/Login"));
 const Dashboard = React.lazy(() => import("./pages/Dashboard"));
@@ -358,6 +359,14 @@ export default function App() {
               element={
                 <PublicRouteWrapper>
                   <PublicArticleDetail />
+                </PublicRouteWrapper>
+              } 
+            />
+            <Route 
+              path="/firma/:token" 
+              element={
+                <PublicRouteWrapper>
+                  <PublicContractSign />
                 </PublicRouteWrapper>
               } 
             />
