@@ -195,20 +195,20 @@ describe("hreflang", () => {
 });
 
 describe("titles and descriptions", () => {
-  it("uses the Lugano home titles and mentions the current show", () => {
-    expect(HOME_TITLE.it).toBe("Tag Tales – Galleria di street art a Lugano");
-    expect(HOME_TITLE.en).toBe("Tag Tales – Street art gallery in Lugano");
+  it("uses the online gallery home titles and mentions the current show", () => {
+    expect(HOME_TITLE.it).toBe("Tag Tales – Galleria online di street art e graffiti");
+    expect(HOME_TITLE.en).toBe("Tag Tales – Online street art and graffiti gallery");
     const it = homeDescription("it", { title: "FIRST LINE", artist: "Shaone" });
     const en = homeDescription("en", { title: "FIRST LINE", artist: "Shaone" });
     expect(it).toContain("FIRST LINE");
-    expect(it).toContain("Lugano");
-    expect(it.length).toBeGreaterThanOrEqual(120);
+    expect(it).not.toContain("Lugano");
+    expect(it.length).toBeGreaterThanOrEqual(100);
     expect(it.length).toBeLessThanOrEqual(170);
     expect(en).toContain("FIRST LINE");
-    expect(en).toContain("Lugano");
+    expect(en).not.toContain("Lugano");
   });
 
-  it("builds a unique exhibition title from name, artist and city", () => {
+  it("builds a unique exhibition title from name and artist, without a city", () => {
     const meta = exhibitionMeta("it", {
       title: "FIRST LINE",
       artist: "Shaone",
@@ -216,10 +216,10 @@ describe("titles and descriptions", () => {
       intro: "Dagli anni 80, uno dei primi writer italiani",
     });
     expect(meta.title).toBe(
-      "FIRST LINE – Mostra di Shaone a Lugano | Tag Tales",
+      "FIRST LINE – Mostra di Shaone | Tag Tales",
     );
     expect(meta.description).toContain("Shaone");
-    expect(meta.description).toContain("Lugano");
+    expect(meta.description).not.toContain("Lugano");
   });
 });
 

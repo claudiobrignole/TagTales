@@ -173,7 +173,7 @@ export default function PublicExhibitionDetail() {
   const showMeta = exhibitionMeta(lang === "EN" ? "en" : "it", {
     title: showTitle,
     artist: showArtist,
-    city: exhibition.citta || exhibition.luogo || "Lugano",
+    city: "",
     start: isValidDate(exhibition.dataApertura) ? exhibition.dataApertura : "",
     end: isValidDate(exhibition.dataChiusura) ? exhibition.dataChiusura : "",
     intro:

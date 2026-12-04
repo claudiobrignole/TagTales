@@ -731,7 +731,8 @@
       "pronto_per_invio": "signed by agent, artist and Naito",
       "firmato": "signed by all",
       "annullato": "cancelled"
-    }
+    },
+    "noWriters": "No writer is linked to your profile. For agents, Tag Tales makes the link: write to us in the chat."
   },
   "templates": {
     "buy": "Buy",
@@ -1007,8 +1008,8 @@
     "backWriters": "Writers"
   },
   "seo": {
-    "homeTitle": "Tag Tales – Street art gallery in Lugano",
-    "homeH1": "Tag Tales – Street art gallery in Lugano",
+    "homeTitle": "Tag Tales – Online street art and graffiti gallery",
+    "homeH1": "Tag Tales – Online street art and graffiti gallery",
     "defaultDescription": "Tag Tales Gallery — international street art and graffiti gallery. Discover exhibitions, writers and original works: explore and visit the shows.",
     "defaultKeywords": "tag tales, graffiti, street art, writers, exhibitions, magazine, urban art",
     "writersDesc": "Discover the best writers on the international scene on Tag Tales Gallery.",
@@ -1197,5 +1198,12 @@
     "back": "BACK",
     "close": "CLOSE",
     "downloadApp": "Download App"
+  },
+  "contactPage": {
+    "title": "Write to us",
+    "online": "Tag Tales is an online gallery with no space open to the public. For exhibitions, works and collaborations, write to us by email or on Instagram.",
+    "legal": "Registered office",
+    "country": "Switzerland",
+    "support": "Support"
   }
 }

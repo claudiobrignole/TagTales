@@ -95,4 +95,6 @@ export function EditionBookSeal({
 }
 
 export const coverClass = `w-full max-h-[80vh] object-cover ${IMAGE_RADIUS.LG}`;
-export const cardClass = `w-full h-full object-cover ${IMAGE_RADIUS.MD}`;
+// h-auto, non h-full: con h-full nella griglia l'immagine prendeva l'altezza della cella
+// intera e la didascalia finiva sopra le opere della riga dopo.
+export const cardClass = `block w-full h-auto object-cover ${IMAGE_RADIUS.MD}`;
