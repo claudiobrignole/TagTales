@@ -383,7 +383,7 @@
     "custom": "Custom",
     "filtered": "Filtered",
     "artworksSold": "Artworks Sold",
-    "avgPrice": "Avg. Price",
+    "avgPrice": "Average share",
     "orderId": "Order ID",
     "exportCSV": "Export CSV",
     "startDate": "Start Date",
@@ -402,7 +402,17 @@
     "type": "Type",
     "grossSalePrice": "Gross Sale Price",
     "deductions": "Deductions",
-    "netRevenue": "Net Revenue"
+    "netRevenue": "Net Revenue",
+    "formats": {
+      "edizione_limitata": "Limited edition",
+      "pod": "Print-on-demand",
+      "libro": "Book",
+      "originale": "Original"
+    },
+    "statuses": {
+      "pending": "Pending",
+      "paid": "Paid"
+    }
   },
   "payments": {
     "title": "Payments",

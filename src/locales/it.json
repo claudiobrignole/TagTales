@@ -358,7 +358,7 @@
     "custom": "Personalizzato",
     "filtered": "Filtrato",
     "artworksSold": "Opere Vendute",
-    "avgPrice": "Prezzo Medio",
+    "avgPrice": "Quota media",
     "orderId": "ID Ordine",
     "exportCSV": "Esporta CSV",
     "startDate": "Data Inizio",
@@ -378,7 +378,17 @@
     "grossSalePrice": "Prezzo Lordo",
     "deductions": "Detrazioni",
     "netRevenue": "Ricavo Netto",
-    "searchPlaceholder": "Cerca per ID ordine o nome opera..."
+    "searchPlaceholder": "Cerca per ID ordine o nome opera...",
+    "formats": {
+      "edizione_limitata": "Edizione limitata",
+      "pod": "Print-on-demand",
+      "libro": "Libro",
+      "originale": "Originale"
+    },
+    "statuses": {
+      "pending": "In attesa",
+      "paid": "Pagata"
+    }
   },
   "payments": {
     "subtitle": "Gestisci i tuoi guadagni e richiedi pagamenti.",
