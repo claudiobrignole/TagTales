@@ -358,7 +358,7 @@
     "custom": "Personalizzato",
     "filtered": "Filtrato",
     "artworksSold": "Opere Vendute",
-    "avgPrice": "Prezzo Medio",
+    "avgPrice": "Quota media",
     "orderId": "ID Ordine",
     "exportCSV": "Esporta CSV",
     "startDate": "Data Inizio",
@@ -378,7 +378,17 @@
     "grossSalePrice": "Prezzo Lordo",
     "deductions": "Detrazioni",
     "netRevenue": "Ricavo Netto",
-    "searchPlaceholder": "Cerca per ID ordine o nome opera..."
+    "searchPlaceholder": "Cerca per ID ordine o nome opera...",
+    "formats": {
+      "edizione_limitata": "Edizione limitata",
+      "pod": "Print-on-demand",
+      "libro": "Libro",
+      "originale": "Originale"
+    },
+    "statuses": {
+      "pending": "In attesa",
+      "paid": "Pagata"
+    }
   },
   "payments": {
     "subtitle": "Gestisci i tuoi guadagni e richiedi pagamenti.",
@@ -606,7 +616,7 @@
   },
   "mostraSheet": {
     "flow": "Flusso",
-    "stepDraft": "Bozza, modifica libera",
+    "stepDraft": "Stato della mostra",
     "stepContract": "Genera il contratto",
     "stepSigns": "Firme",
     "stepSend": "Invia a Tag Tales",
@@ -693,6 +703,12 @@
       "print": "Opera {{index}}: l'immagine deve avere il lato lungo di almeno 3000 pixel.",
       "apparel-size": "Opera {{index}}: per l'abbigliamento serve un'immagine con il lato lungo di almeno 3600 pixel.",
       "apparel-png": "Opera {{index}}: per l'abbigliamento serve un file PNG con fondo trasparente."
+    },
+    "contractStatus": {
+      "in_attesa": "in attesa delle firme",
+      "pronto_per_invio": "firmato da agente, artista e Naito",
+      "firmato": "firmato da tutti",
+      "annullato": "annullato"
     }
   },
   "templates": {

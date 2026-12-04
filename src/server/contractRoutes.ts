@@ -144,9 +144,15 @@ async function mostraValues(db: Firestore, mostraId: string, mostra: any, agente
   const modalitaLibro =
     libro.modalita === "spedito" ? "Spedito da Agente o Artista" : libro.modalita === "stampa_su_richiesta" ? "Stampato su richiesta da Aelle + Tag Tales Store" : "Nessuno";
   const opere: any[] = Array.isArray(mostra.opereContratto) ? mostra.opereContratto : [];
+  const CATEGORIA_LABEL: Record<string, string> = {
+    originale: "opera originale",
+    edizione_limitata: "stampa in edizione limitata",
+    pod_grandi_formati: "print-on-demand grandi formati",
+    pod_abbigliamento: "print-on-demand abbigliamento",
+  };
   const allegatoA = opere.length
     ? opere
-        .map((o, i) => `${i + 1}. ${o.titolo || "______"} (${o.anno || "____"}), ${o.tecnica || "______"}. Categoria: ${o.categoria || "______"}${o.prezzoNettoEur ? `. Prezzo netto: ${o.prezzoNettoEur} euro` : ""}`)
+        .map((o, i) => `${i + 1}. ${o.titolo || "______"} (${o.anno || "____"}), ${o.tecnica || "______"}. Categoria: ${CATEGORIA_LABEL[String(o.categoria)] || o.categoria || "______"}${o.prezzoNettoEur ? `. Prezzo netto: ${o.prezzoNettoEur} euro` : ""}`)
         .join("\n")
     : "______";
   return {

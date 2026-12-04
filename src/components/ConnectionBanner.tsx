@@ -24,7 +24,8 @@ export default function ConnectionBanner({ showWhenActive = false }: ConnectionB
       try {
         const userDoc = await getDoc(doc(db, 'users', user.uid));
         const data = userDoc.data();
-        setIsAdmin(data?.role === 'admin' || user.email?.toLowerCase() === 'claudio@brignole.ch');
+        // Il banner riguarda le collezioni dei writer: admin e agenti non lo vedono.
+        setIsAdmin(data?.role === 'admin' || data?.role === 'agente' || user.email?.toLowerCase() === 'claudio@brignole.ch');
         const writersSnap = await getDocs(query(collection(db, 'scrittori'), where('uid', '==', user.uid)));
         const hasFourthwallCollection = writersSnap.docs.some((writerDoc) => {
           const slug = String(writerDoc.data().slug || '').trim();
