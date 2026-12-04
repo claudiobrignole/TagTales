@@ -145,7 +145,7 @@ export default function PublicMagazine() {
             </div>
           ) : filteredArticles.length === 0 ? (
             <p className="text-xl mt-12 uppercase">
-              {t("common.noResultsFound", "Nessun articolo trovato.")}
+              {t("publicExtra.noArticles", "Nessun articolo trovato.")}
             </p>
           ) : (
             <div className="w-full pb-32 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-[15px] md:gap-[25px]">

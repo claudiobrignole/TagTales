@@ -59,7 +59,8 @@
     "social": "Social",
     "login": "Accesso",
     "writersDashboard": "Dashboard Writers",
-    "more": "Altro"
+    "more": "Altro",
+    "menu": "Menu"
   },
   "settings": "Impostazioni",
   "article": {
@@ -84,7 +85,19 @@
     "searchPlaceholder": "Cerca mostre, writer, articoli...",
     "startTyping": "Inizia a digitare per cercare...",
     "noResults": "Nessun risultato trovato",
-    "language": "Lingua"
+    "language": "Lingua",
+    "languagePromptMessage": "Desideri navigare in un'altra lingua?",
+    "success": "Grazie!",
+    "error": "Errore",
+    "date": "Data",
+    "amount": "Importo",
+    "results": "Risultati",
+    "writer": "Writer",
+    "noResultsFound": "Nessun risultato trovato per",
+    "exhibition": "Mostra",
+    "article": "Articolo",
+    "close": "Chiudi",
+    "delete": "Elimina"
   },
   "search": {
     "articles": "Cerca articoli, tag, autori...",
@@ -92,7 +105,8 @@
     "artistName": "Nome Artista...",
     "exhibitionTitle": "Titolo Mostra...",
     "allYears": "Tutti gli anni",
-    "resultsCount": "{{count}} risultati"
+    "resultsCount": "{{count}} risultati",
+    "writerName": "Nome del writer..."
   },
   "sort": {
     "label": "Ordina",
@@ -127,7 +141,8 @@
     "newsletterName": "Nome",
     "newsletterEmail": "Email",
     "newsletterPrivacy": "Accetto di ricevere aggiornamenti e promozioni via e-mail.",
-    "newsletterBtn": "Iscriviti"
+    "newsletterBtn": "Iscriviti",
+    "newsletterLoading": "Invio in corso..."
   },
   "profile": {
     "title": "Impostazioni Profilo",
@@ -737,7 +752,21 @@
     "cookies": "Cookie",
     "supportTitle": "Assistenza e supporto",
     "supportDescription": "Hai domande? Il nostro assistente virtuale ti aiuta su galleria, mostre e servizi.",
-    "verified": "Writer verificati"
+    "verified": "Writer verificati",
+    "inquiry": "Richiedi informazioni",
+    "inquirySend": "Invia richiesta",
+    "inquirySent": "Richiesta inviata.",
+    "inquiryError": "Invio non riuscito.",
+    "notify": "Avvisami",
+    "notifyEmail": "La tua email",
+    "notifyDone": "Ti avvisiamo alla pubblicazione.",
+    "shipping": "I prodotti stampati su richiesta sono spediti dallo store in tutto il mondo. Le edizioni limitate e i libri spediti in proprio partono dall'agente o dall'artista.",
+    "noArticles": "Nessun articolo trovato.",
+    "noWriters": "Nessun writer trovato.",
+    "notFoundTitle": "Pagina non trovata",
+    "notFoundText": "La risorsa richiesta non è disponibile.",
+    "imageNotFound": "Immagine non trovata",
+    "visitExhibition": "Visita la mostra"
   },
   "adminApproval": {
     "tab": "Da approvare",
@@ -797,7 +826,11 @@
     "email": "Email",
     "password": "Password",
     "submit": "Login",
-    "title": "Writers Dashboard"
+    "title": "Writers Dashboard",
+    "enterEmail": "Inserisci la tua email per reimpostare la password.",
+    "resetSent": "Ti abbiamo inviato un'email per reimpostare la password.",
+    "googleNotEnabled": "L'accesso con Google non è attivo.",
+    "googleError": "Accesso con Google non riuscito."
   },
   "adminContracts": {
     "loading": "Caricamento pannello di amministrazione...",
@@ -1221,5 +1254,7 @@
     "legal": "Sede legale",
     "country": "Svizzera",
     "support": "Assistenza"
-  }
+  },
+  "newsletterSuccess": "Ti sei iscritto alla mailing list con successo.",
+  "newsletterError": "Si è verificato un errore durante l'iscrizione. Per favore riprova più tardi."
 }

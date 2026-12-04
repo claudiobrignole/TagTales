@@ -17,7 +17,16 @@ type TranslateToEnglish = (text: string) => Promise<string>;
  * Versione delle regole di traduzione: entra nell'impronta, così quando cambiano le istruzioni
  * (per esempio sui titoli) tutti i contenuti vengono ritradotti al giro successivo.
  */
-export const TRANSLATION_RULES_VERSION = "2";
+export const TRANSLATION_RULES_VERSION = "3";
+
+/**
+ * Campi che non si traducono mai: titoli delle mostre e nomi dei writer restano come in inglese
+ * (per esempio la mostra "FIRST LINE" di Shaone resta "FIRST LINE" in tutte le lingue).
+ */
+const KEEP_AS_IS: Record<string, Set<string>> = {
+  mostre: new Set(["titolo", "preTitolo"]),
+  scrittori: new Set(["nome", "nomeArte", "name", "preTitolo", "titolo"]),
+};
 
 /** Campi di testo italiani da cui si può ricavare l'inglese quando manca. */
 const ITALIAN_TEXT_KEYS = new Set([
@@ -142,7 +151,10 @@ export async function translateDocument(
       continue;
     }
     const translated: Record<string, string> = {};
-    for (const [path, text] of Object.entries(sources)) translated[path] = await translate(text, lang);
+    const keep = KEEP_AS_IS[collection];
+    for (const [path, text] of Object.entries(sources)) {
+      translated[path] = keep?.has(path) ? text : await translate(text, lang);
+    }
     await ref.update({ ...applyTranslations(data, lang, translated), [`traduzioni.${lang}`]: hash });
     result.translated.push(lang);
   }

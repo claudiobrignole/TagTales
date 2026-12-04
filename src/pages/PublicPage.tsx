@@ -516,9 +516,9 @@ export default function PublicPage({ id: propId }: { id?: string }) {
             </div>
          ) : (
              <div className="max-w-4xl mx-auto pt-32 pb-20 px-6 text-center">
-                 <SEO title="Pagina non trovata | Tag Tales" noIndex />
-                 <h1 className="text-4xl font-['Shamgod'] uppercase mb-4 text-[#121212]">Pagina non trovata</h1>
-                 <p className="font-['Karla'] text-lg">La risorsa richiesta non è disponibile.</p>
+                 <SEO title={`${t("publicExtra.notFoundTitle", "Pagina non trovata")} | Tag Tales`} noIndex />
+                 <h1 className="text-4xl font-['Shamgod'] uppercase mb-4 text-[#121212]">{t("publicExtra.notFoundTitle", "Pagina non trovata")}</h1>
+                 <p className="font-['Karla'] text-lg">{t("publicExtra.notFoundText", "La risorsa richiesta non è disponibile.")}</p>
              </div>
          )}
        </div>

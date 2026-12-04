@@ -149,7 +149,19 @@
     "searchPlaceholder": "Search exhibitions, writers, articles...",
     "startTyping": "Start typing to search...",
     "noResults": "No results found",
-    "language": "Language"
+    "language": "Language",
+    "languagePromptMessage": "Would you like to browse in another language?",
+    "success": "Thank you!",
+    "error": "Error",
+    "date": "Date",
+    "amount": "Amount",
+    "results": "Results",
+    "writer": "Writer",
+    "noResultsFound": "No results found for",
+    "exhibition": "Exhibition",
+    "article": "Article",
+    "close": "Close",
+    "delete": "Delete"
   },
   "search": {
     "articles": "Search articles, tags, authors...",
@@ -157,7 +169,8 @@
     "artistName": "Artist Name...",
     "exhibitionTitle": "Exhibition Title...",
     "allYears": "All years",
-    "resultsCount": "{{count}} results"
+    "resultsCount": "{{count}} results",
+    "writerName": "Writer name..."
   },
   "sort": {
     "label": "Sort",
@@ -192,7 +205,8 @@
     "newsletterName": "Name",
     "newsletterEmail": "Email",
     "newsletterPrivacy": "I agree to receive updates and promotions via email.",
-    "newsletterBtn": "Subscribe"
+    "newsletterBtn": "Subscribe",
+    "newsletterLoading": "Sending..."
   },
   "dashboard": {
     "welcome": "Welcome back, {{name}}",
@@ -412,7 +426,8 @@
     "statuses": {
       "pending": "Pending",
       "paid": "Paid"
-    }
+    },
+    "searchPlaceholder": "Search by order ID or artwork name..."
   },
   "payments": {
     "title": "Payments",
@@ -454,7 +469,9 @@
     "view": "View",
     "noInvoice": "No invoice",
     "minPayoutWarning": "Minimum payout amount is €{{amount}}. Your current balance is €{{balance}}.",
-    "infoInvoiceTo": "Shares are paid by Naito, which runs the store: address your invoice to Naito, sole proprietorship of Luna Naito, Via Monte Carmen 10, 6900 Lugano, Switzerland."
+    "infoInvoiceTo": "Shares are paid by Naito, which runs the store: address your invoice to Naito, sole proprietorship of Luna Naito, Via Monte Carmen 10, 6900 Lugano, Switzerland.",
+    "euro": "Euro",
+    "minPlaceholder": "Min. 500.00"
   },
   "contracts": {
     "title": "Contracts",
@@ -759,7 +776,21 @@
     "cookies": "Cookies",
     "supportTitle": "Assistance and support",
     "supportDescription": "Have questions? Our virtual assistant helps with the gallery, exhibitions and services.",
-    "verified": "Verified writers"
+    "verified": "Verified writers",
+    "inquiry": "Request information",
+    "inquirySend": "Send request",
+    "inquirySent": "Request sent.",
+    "inquiryError": "Sending failed.",
+    "notify": "Notify me",
+    "notifyEmail": "Your email",
+    "notifyDone": "We'll let you know when it's published.",
+    "shipping": "Print-on-demand products are shipped worldwide by the store. Limited editions and self-shipped books are sent by the agent or the artist.",
+    "noArticles": "No articles found.",
+    "noWriters": "No writers found.",
+    "notFoundTitle": "Page not found",
+    "notFoundText": "The requested page is not available.",
+    "imageNotFound": "Image not found",
+    "visitExhibition": "Visit the exhibition"
   },
   "adminApproval": {
     "tab": "To approve",
@@ -819,7 +850,11 @@
     "verificationSent": "Verification email sent!",
     "processing": "Processing...",
     "or": "OR",
-    "continueWithGoogle": "Continue with Google"
+    "continueWithGoogle": "Continue with Google",
+    "enterEmail": "Enter your email to reset your password.",
+    "resetSent": "We've sent you an email to reset your password.",
+    "googleNotEnabled": "Google sign-in is not enabled.",
+    "googleError": "Google sign-in failed."
   },
   "adminContracts": {
     "loading": "Loading admin panel...",
@@ -1206,5 +1241,7 @@
     "legal": "Registered office",
     "country": "Switzerland",
     "support": "Support"
-  }
+  },
+  "newsletterSuccess": "You've successfully subscribed to the mailing list.",
+  "newsletterError": "Something went wrong while subscribing. Please try again later."
 }

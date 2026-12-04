@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { getBustedUrl, isImagePreloaded, markImagePreloaded } from '../utils/cacheManager';
 
 interface LazyImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
@@ -19,6 +20,7 @@ export default function LazyImage({
   fit = 'cover',
   ...props
 }: LazyImageProps) {
+  const { t } = useTranslation();
   const bustedSrc = getBustedUrl(src);
   const alreadyPreloaded = src ? isImagePreloaded(bustedSrc) : false;
 
@@ -35,7 +37,7 @@ export default function LazyImage({
   if (error) {
     return (
       <div className={`flex items-center justify-center bg-[#EAE3D9]/30 text-[#59554E] min-h-[100px] ${className}`}>
-        <span className="text-[10px] font-bold font-['Karla'] uppercase tracking-widest opacity-60">Immagine non trovata</span>
+        <span className="text-[10px] font-bold font-['Karla'] uppercase tracking-widest opacity-60">{t("publicExtra.imageNotFound", "Immagine non trovata")}</span>
       </div>
     );
   }
