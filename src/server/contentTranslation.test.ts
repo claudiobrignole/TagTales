@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyTranslations, englishSources, sourceHash } from "./contentTranslation";
+import { applyTranslations, englishSources, missingEnglishSources, sourceHash } from "./contentTranslation";
 
 const doc = {
   titolo: "Prima linea",
@@ -30,5 +30,18 @@ describe("traduzione dei contenuti", () => {
   it("l'impronta cambia solo se cambia l'inglese", () => {
     expect(sourceHash(englishSources(doc))).toBe(sourceHash(englishSources({ ...doc, titolo: "Altro" })));
     expect(sourceHash(englishSources(doc))).not.toBe(sourceHash(englishSources({ ...doc, titolo_en: "Other" })));
+  });
+});
+
+describe("missingEnglishSources", () => {
+  it("prende l'italiano solo dove manca l'inglese, anche nei blocchi", () => {
+    const out = missingEnglishSources({
+      titolo: "Domande frequenti",
+      contenuto: "Testo",
+      contenuto_en: "Already English",
+      slug: "faq",
+      blocks: [{ type: "large_title", text: "Contattaci" }, { type: "image", url: "x.jpg" }],
+    });
+    expect(out).toEqual({ titolo: "Domande frequenti", "blocks.0.text": "Contattaci" });
   });
 });

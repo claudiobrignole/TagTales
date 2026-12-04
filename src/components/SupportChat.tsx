@@ -45,14 +45,14 @@ export default function SupportChat({ mode = 'public' }: SupportChatProps) {
           const langCode = (language || 'IT').toLowerCase();
           
           if (data.icebreakers && Array.isArray(data.icebreakers)) {
-            const texts = data.icebreakers.map(ib => langCode !== 'it' ? ib.en : ib.it).filter(text => !!text);
+            const texts = data.icebreakers.map(ib => langCode === 'it' ? ib.it : (ib[langCode] || ib.en)).filter(text => !!text);
             setIcebreakers(texts);
           }
           
           if (data.actionButtons && Array.isArray(data.actionButtons)) {
             const buttons = data.actionButtons.map(ab => ({
               id: ab.id,
-              text: langCode !== 'it' ? ab.en : ab.it,
+              text: langCode === 'it' ? ab.it : (ab[langCode] || ab.en),
               url: langCode !== 'it' ? (ab.url_en || ab.url) : ab.url
             })).filter(ab => !!ab.text && !!ab.url);
             setActionButtons(buttons);

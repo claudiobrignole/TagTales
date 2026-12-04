@@ -45,7 +45,7 @@ import { renderEmailTemplate } from "./src/server/emailTemplates.ts";
 import { checkNotify } from "./src/server/notifyPolicy.ts";
 import { SUPER_ADMIN_EMAIL } from "./src/constants/admin.ts";
 import { translateFieldMap, translateFromEnglish, translateToEnglish } from "./src/utils/geminiTranslate.ts";
-import { TRANSLATABLE_COLLECTIONS, translateDocument } from "./src/server/contentTranslation.ts";
+import { TRANSLATABLE_COLLECTIONS, translateChatConfig, translateDocument } from "./src/server/contentTranslation.ts";
 
 const CANONICAL_ORIGIN = "https://tagtalesgallery.com";
 const DEFAULT_OG_IMAGE = `${CANONICAL_ORIGIN}/og-default.jpg`;
@@ -1150,20 +1150,56 @@ Ritorna SOLO il testo Markdown strutturato con titoli ed elenchi puntati.`;
   });
 
   // Traduzione dei contenuti in francese, tedesco e spagnolo, in background dopo ogni salvataggio dell'admin.
+  /**
+   * Hostinger spegne il server dopo 5 minuti senza visite, anche a metà di un lavoro.
+   * Finché una traduzione è in corso il server visita se stesso ogni minuto passando dal sito pubblico.
+   */
+  // Risposta minima servita sempre da Node (non da file statici), usata per tenere acceso il server.
+  app.get("/api/keepalive", (_req, res) => {
+    res.set("Cache-Control", "no-store").json({ ok: true, jobs: backgroundJobs });
+  });
+  let backgroundJobs = 0;
+  let keepAliveTimer: ReturnType<typeof setInterval> | null = null;
+  async function withKeepAlive<T>(job: () => Promise<T>): Promise<T> {
+    backgroundJobs++;
+    if (!keepAliveTimer) {
+      const origin = process.env.SITE_ORIGIN || "https://tagtalesgallery.com";
+      keepAliveTimer = setInterval(() => {
+        fetch(`${origin}/api/keepalive?t=${Date.now()}`, { cache: "no-store" }).catch(() => {});
+      }, 60_000);
+    }
+    try {
+      return await job();
+    } finally {
+      backgroundJobs--;
+      if (!backgroundJobs && keepAliveTimer) {
+        clearInterval(keepAliveTimer);
+        keepAliveTimer = null;
+      }
+    }
+  }
+
+  const translateOne = (ai: ReturnType<typeof getAi>, db: ReturnType<typeof getPreviewFirestore>, collection: string, id: string) =>
+    collection === "chat_config"
+      ? translateChatConfig(db, id, (text, lang) => translateFromEnglish(ai, text, lang)).then((translated) => ({ translated, skipped: [] }))
+      : translateDocument(db, collection, id, (text, lang) => translateFromEnglish(ai, text, lang), undefined, (text) => translateToEnglish(ai, text));
+
   app.post("/api/translate-doc", adminOnly, async (req, res) => {
     const collection = String(req.body?.collection || "");
     const id = String(req.body?.id || "");
-    if (!(TRANSLATABLE_COLLECTIONS as readonly string[]).includes(collection) || !id) {
+    const allowed = (TRANSLATABLE_COLLECTIONS as readonly string[]).includes(collection) || (collection === "chat_config" && ["public", "writers"].includes(id));
+    if (!allowed || !id) {
       return res.status(400).json({ error: "Raccolta o documento non validi" });
     }
     res.status(202).json({ ok: true });
-    try {
-      const ai = getAi();
-      const result = await translateDocument(getPreviewFirestore(), collection, id, (text, lang) => translateFromEnglish(ai, text, lang));
-      console.log(`[translate-doc] ${collection}/${id}`, result);
-    } catch (error) {
-      console.error(`[translate-doc] ${collection}/${id} non tradotto:`, error);
-    }
+    await withKeepAlive(async () => {
+      try {
+        const result = await translateOne(getAi(), getPreviewFirestore(), collection, id);
+        console.log(`[translate-doc] ${collection}/${id}`, result);
+      } catch (error) {
+        console.error(`[translate-doc] ${collection}/${id} non tradotto:`, error);
+      }
+    });
   });
 
   // Traduce in fr, de, es tutti i contenuti pubblicati (si può rilanciare: salta ciò che è già fatto).
@@ -1172,7 +1208,7 @@ Ritorna SOLO il testo Markdown strutturato con titoli ed elenchi puntati.`;
     if (translateAllRunning) return res.status(409).json({ error: "Traduzione già in corso" });
     translateAllRunning = true;
     res.status(202).json({ ok: true });
-    try {
+    await withKeepAlive(async () => { try {
       const ai = getAi();
       const db = getPreviewFirestore();
       const report = { iniziatoIl: new Date().toISOString(), tradotti: [] as string[], errori: [] as string[], finitoIl: "" };
@@ -1184,7 +1220,7 @@ Ritorna SOLO il testo Markdown strutturato con titoli ed elenchi puntati.`;
           // Le pagine statiche non hanno sempre il campo published: si salta solo ciò che è esplicitamente non pubblicato.
           if (doc.data().published === false) continue;
           try {
-            const result = await translateDocument(db, collection, doc.id, (text, lang) => translateFromEnglish(ai, text, lang));
+            const result = await translateOne(ai, db, collection, doc.id);
             console.log(`[translate-all] ${collection}/${doc.id}`, result);
             if (result.translated.length) report.tradotti.push(`${collection}/${doc.id}: ${result.translated.join(",")}`);
           } catch (error) {
@@ -1194,13 +1230,21 @@ Ritorna SOLO il testo Markdown strutturato con titoli ed elenchi puntati.`;
           await log.set(report);
         }
       }
+      for (const mode of ["public", "writers"]) {
+        try {
+          const translated = await translateOne(ai, db, "chat_config", mode);
+          if (translated.translated.length) report.tradotti.push(`chat_config/${mode}: ${translated.translated.join(",")}`);
+        } catch (error) {
+          report.errori.push(`chat_config/${mode}: ${String(error instanceof Error ? error.message : error).slice(0, 300)}`);
+        }
+      }
       report.finitoIl = new Date().toISOString();
       await log.set(report);
     } catch (error) {
       console.error("[translate-all]", error);
     } finally {
       translateAllRunning = false;
-    }
+    } });
   });
 
   // Firma digitale dei contratti (fase B3).

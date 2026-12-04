@@ -10,7 +10,8 @@ function promptFor(chunk: string, target = "en", source = "Italian"): string {
     return `You translate ${source} into ${LANGUAGE_NAMES[target] || target} for Tag Tales, an online graffiti and street-art gallery.
 Return only the translated text.
 Keep every HTML tag, attribute, line break, and placeholder written as [[TT0]].
-Keep writer names, crew names, artwork titles in quotes, and the words "writer", "street art" and "graffiti" unchanged.
+Keep the words "writer", "street art" and "graffiti" unchanged.
+Keep unchanged the titles of books, magazines, albums, films, exhibitions and artworks, even without quotes (for example "Time Against Us" stays "Time Against Us"), and all proper names of people, crews and brands.
 Do not add markdown, quotes, or commentary.
 
 ${chunk}`;
@@ -18,7 +19,8 @@ ${chunk}`;
   return `You translate Italian into English for Tag Tales, a street-art magazine.
 Return only the English text.
 Keep every HTML tag, attribute, line break, and placeholder written as [[TT0]].
-Keep writer names and crew names unchanged.
+Keep the word "writer" unchanged.
+Keep unchanged the titles of books, magazines, albums, films, exhibitions and artworks, even without quotes (for example "Time Against Us" stays "Time Against Us"), and all proper names of people, crews and brands.
 Do not add markdown, quotes, or commentary.
 
 ${chunk}`;
