@@ -16,6 +16,7 @@ const testo = "Contratto per {{mostra.titolo}} tra {{agente.nome}} e {{artista.n
 function baseContract(): SignableContract & { tokens: Record<string, string> } {
   const artista = newSigningToken();
   const agente = newSigningToken();
+  const naito = newSigningToken();
   const documento = renderTemplate(testo, { "mostra.titolo": "Skinny", "agente.nome": "Giorgia", "artista.nome": "Shaone" });
   return {
     tipo: "mostra",
@@ -25,13 +26,14 @@ function baseContract(): SignableContract & { tokens: Record<string, string> } {
       { ruolo: "tagtales", nome: "Tag Tales", email: "claudio@brignole.ch" },
       { ruolo: "agente", nome: "Giorgia", email: "g@example.com", uid: "ag1", tokenHash: agente.tokenHash, tokenExpiresAt: agente.tokenExpiresAt },
       { ruolo: "artista", nome: "Shaone", email: "s@example.com", tokenHash: artista.tokenHash, tokenExpiresAt: artista.tokenExpiresAt },
+      { ruolo: "naito", nome: "Naito", email: "n@example.com", tokenHash: naito.tokenHash, tokenExpiresAt: naito.tokenExpiresAt },
     ],
     firme: {},
-    tokens: { artista: artista.token, agente: agente.token },
+    tokens: { artista: artista.token, agente: agente.token, naito: naito.token },
   };
 }
 
-const sign = (c: SignableContract, ruolo: "tagtales" | "agente" | "artista", extra: Partial<{ documentoHash: string; accetto: boolean; nome: string }> = {}) =>
+const sign = (c: SignableContract, ruolo: "tagtales" | "agente" | "artista" | "naito", extra: Partial<{ documentoHash: string; accetto: boolean; nome: string }> = {}) =>
   addSignature(
     c,
     ruolo,
@@ -59,12 +61,18 @@ describe("signing links", () => {
 });
 
 describe("addSignature", () => {
-  it("moves to pronto_per_invio after agente and artista, firmato after Tag Tales", () => {
-    let c: SignableContract = baseContract();
+  it("moves to pronto_per_invio after agente, artista and Naito, firmato after Tag Tales", () => {
+    const start = baseContract();
+    let c: SignableContract = start;
     let r = sign(c, "artista");
     expect(r.stato).toBe("in_attesa");
     c = { ...c, ...r };
     r = sign(c, "agente");
+    expect(r.stato).toBe("in_attesa");
+    c = { ...c, ...r };
+    expect(() => sign(c, "tagtales")).toThrow(/per ultima/);
+    expect(partyForToken(c, start.tokens.naito)?.ruolo).toBe("naito");
+    r = sign(c, "naito");
     expect(r.stato).toBe("pronto_per_invio");
     c = { ...c, ...r };
     r = sign(c, "tagtales");
@@ -77,7 +85,7 @@ describe("addSignature", () => {
     expect(() => sign(c, "artista", { documentoHash: sha256("altro testo") })).toThrow(SigningError);
     expect(() => sign(c, "artista", { accetto: false })).toThrow(/accettazione/);
     expect(() => sign(c, "artista", { nome: "  " })).toThrow(/nome/);
-    expect(() => sign(c, "tagtales")).toThrow(/dopo agente e artista/);
+    expect(() => sign(c, "tagtales")).toThrow(/per ultima/);
     const once = { ...c, ...sign(c, "artista") };
     expect(() => sign(once, "artista")).toThrow(/già firmato/);
   });

@@ -91,7 +91,7 @@ describe("contratto di mostra a tre firme", () => {
     expect(res.status).toBe(201);
     contractId = (await res.json()).id;
     expect((await db.collection("mostre").doc("m1").get()).data()?.contrattoMostraId).toBe(contractId);
-    expect(sent.map((m) => m.to).sort()).toEqual(["giorgia@example.com", "shaone@example.com"]);
+    expect(sent.map((m) => m.to).sort()).toEqual(["giorgia@example.com", "luna@naito.work", "shaone@example.com"]);
   });
 
   it("the artist reads the filled text from the link and signs", async () => {
@@ -115,10 +115,17 @@ describe("contratto di mostra a tre firme", () => {
     expect(res.status).toBe(409);
   });
 
-  it("the logged-in agent signs, then Tag Tales, and the PDF is available", async () => {
+  it("the logged-in agent signs, then Naito from its link, then Tag Tales, and the PDF is available", async () => {
     const view = await (await call(`/api/contracts/${contractId}`, { as: "ag1" })).json();
     const ag = await call(`/api/contracts/${contractId}/sign`, { method: "POST", as: "ag1", body: JSON.stringify({ nome: "Giorgia B.", accetto: true, documentoHash: view.documentoHash }) });
-    expect((await ag.json()).stato).toBe("pronto_per_invio");
+    expect((await ag.json()).stato).toBe("in_attesa");
+    const early = await call(`/api/contracts/${contractId}/sign`, { method: "POST", as: "admin", body: JSON.stringify({ ruolo: "tagtales", nome: "Claudio Brignole", accetto: true, documentoHash: view.documentoHash }) });
+    expect(early.status).toBe(409);
+    const naitoToken = tokenFrom(sent.find((m) => m.to === "luna@naito.work")!.html);
+    const naitoView = await (await call(`/api/contracts/token/${naitoToken}`)).json();
+    expect(naitoView.ruolo).toBe("naito");
+    const nt = await call(`/api/contracts/token/${naitoToken}/sign`, { method: "POST", body: JSON.stringify({ nome: "Luna Naito", accetto: true, documentoHash: naitoView.documentoHash }) });
+    expect((await nt.json()).stato).toBe("pronto_per_invio");
     const tt = await call(`/api/contracts/${contractId}/sign`, { method: "POST", as: "admin", body: JSON.stringify({ ruolo: "tagtales", nome: "Claudio Brignole", accetto: true, documentoHash: view.documentoHash }) });
     expect((await tt.json()).stato).toBe("firmato");
     const pdf = await call(`/api/contracts/${contractId}/pdf`, { as: "ag1" });

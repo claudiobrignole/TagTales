@@ -443,7 +443,8 @@
     "note": "Note:",
     "view": "View",
     "noInvoice": "No invoice",
-    "minPayoutWarning": "Minimum payout amount is €{{amount}}. Your current balance is €{{balance}}."
+    "minPayoutWarning": "Minimum payout amount is €{{amount}}. Your current balance is €{{balance}}.",
+    "infoInvoiceTo": "Shares are paid by Naito, which runs the store: address your invoice to Naito, sole proprietorship of Luna Naito, Via Monte Carmen 10, 6900 Lugano, Switzerland."
   },
   "contracts": {
     "title": "Contracts",

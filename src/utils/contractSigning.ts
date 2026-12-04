@@ -4,12 +4,13 @@
  * Un contratto parte da un testo versionato (contratti_testi), riempito con i dati della mostra.
  * Ogni firmatario firma lo stesso documento, identificato dalla sua impronta SHA-256: se il testo
  * cambia anche di una lettera, l'impronta cambia e la firma viene rifiutata.
- * Il contratto di mostra diventa "pronto per l'invio" quando hanno firmato agente e artista,
- * e "firmato" quando firma anche Tag Tales, all'approvazione della mostra.
+ * Il contratto di mostra diventa "pronto per l'invio" quando hanno firmato agente, artista e
+ * Naito (che gestisce lo store, vende e paga le quote), e "firmato" quando firma anche Tag Tales,
+ * all'approvazione della mostra.
  */
 import { createHash, randomBytes } from "node:crypto";
 
-export type ContractRole = "tagtales" | "agente" | "artista";
+export type ContractRole = "tagtales" | "agente" | "artista" | "naito";
 
 export type ContractType = "accordo_quadro" | "mostra" | "fai_da_te";
 
@@ -36,7 +37,7 @@ export type Signature = {
   metodo: "accesso" | "link_email";
 };
 
-/** in_attesa → pronto_per_invio (agente e artista) → firmato (anche Tag Tales). */
+/** in_attesa → pronto_per_invio (agente, artista e Naito) → firmato (anche Tag Tales). */
 export type ContractStatus = "in_attesa" | "pronto_per_invio" | "firmato" | "annullato";
 
 export type SignableContract = {
@@ -85,7 +86,7 @@ function statusAfter(contract: SignableContract, firme: SignableContract["firme"
   const required = contract.firmatari.map((p) => p.ruolo);
   const signed = (role: ContractRole) => Boolean(firme[role]);
   if (required.every(signed)) return "firmato";
-  if (contract.tipo === "mostra" && signed("agente") && signed("artista")) return "pronto_per_invio";
+  if (contract.tipo === "mostra" && required.filter((r) => r !== "tagtales").every(signed)) return "pronto_per_invio";
   return "in_attesa";
 }
 
@@ -114,8 +115,12 @@ export function addSignature(
   if (input.documentoHash !== contract.documentoHash) {
     throw new SigningError("documento_cambiato", "Il documento non corrisponde a quello da firmare: ricarica la pagina");
   }
-  if (contract.tipo === "mostra" && role === "tagtales" && !(contract.firme.agente && contract.firme.artista)) {
-    throw new SigningError("ordine", "Tag Tales firma dopo agente e artista");
+  if (
+    contract.tipo === "mostra" &&
+    role === "tagtales" &&
+    !contract.firmatari.filter((p) => p.ruolo !== "tagtales").every((p) => contract.firme[p.ruolo])
+  ) {
+    throw new SigningError("ordine", "Tag Tales firma per ultima, dopo agente, artista e Naito");
   }
   const firme = {
     ...contract.firme,

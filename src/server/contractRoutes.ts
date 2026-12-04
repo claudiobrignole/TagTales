@@ -25,7 +25,7 @@ import {
   type SignableContract,
 } from "../utils/contractSigning.ts";
 import { requireSignedIn, rateLimit, type AuthDeps, type RequestUser } from "../utils/apiAuthServer.ts";
-import { SUPER_ADMIN_EMAIL } from "../constants/admin.ts";
+import { NAITO, SUPER_ADMIN_EMAIL } from "../constants/admin.ts";
 
 export type ContractRouteDeps = AuthDeps & {
   sendEmail: (to: string, subject: string, html: string) => Promise<unknown>;
@@ -168,11 +168,15 @@ async function mostraValues(db: Firestore, mostraId: string, mostra: any, agente
     "artista.nome": artista.nome,
     "artista.nomeArte": artista.nomeArte || "",
     "artista.email": artista.email,
+    "naito.nome": NAITO.nome,
+    "naito.indirizzo": NAITO.indirizzo,
+    "naito.numeroImpresa": NAITO.numeroImpresa || "in attesa di iscrizione",
+    "naito.email": NAITO.email,
   };
 }
 
 function signingEmail(link: string, titolo: string, ruolo: ContractRole) {
-  const who = ruolo === "artista" ? "come artista" : ruolo === "agente" ? "come agente" : "";
+  const who = ruolo === "artista" ? "come artista" : ruolo === "agente" ? "come agente" : ruolo === "naito" ? "per Naito, che gestisce lo store" : "";
   return `<p>Ciao,</p>
 <p>ti chiediamo di leggere e firmare ${who} il contratto <strong>${escapeHtml(titolo)}</strong> per una mostra su Tag Tales Gallery.</p>
 <p><a href="${escapeHtml(link)}">Apri il contratto e firma</a></p>
@@ -242,6 +246,7 @@ export function registerContractRoutes(app: Express, deps: ContractRouteDeps) {
       const testo = renderTemplate(String(tpl.testo || ""), values);
       const artistaLink = newSigningToken();
       const agenteLink = newSigningToken();
+      const naitoLink = newSigningToken();
 
       const firmatari: ContractParty[] = [
         { ruolo: "tagtales", nome: "Tag Tales Gallery by Brignole", email: SUPER_ADMIN_EMAIL },
@@ -260,6 +265,14 @@ export function registerContractRoutes(app: Express, deps: ContractRouteDeps) {
           uid: writer.uid || null,
           tokenHash: artistaLink.tokenHash,
           tokenExpiresAt: artistaLink.tokenExpiresAt,
+        },
+        {
+          // Naito gestisce lo store: vende, incassa e paga le quote. Firma Luna Naito dal proprio link.
+          ruolo: "naito",
+          nome: NAITO.nome,
+          email: NAITO.email,
+          tokenHash: naitoLink.tokenHash,
+          tokenExpiresAt: naitoLink.tokenExpiresAt,
         },
       ];
 
@@ -282,13 +295,14 @@ export function registerContractRoutes(app: Express, deps: ContractRouteDeps) {
         createdAt: new Date().toISOString(),
         createdBy: user.uid,
       };
-      const ref = await contracts().add({ ...doc, tokenHashes: [agenteLink.tokenHash, artistaLink.tokenHash] });
+      const ref = await contracts().add({ ...doc, tokenHashes: [agenteLink.tokenHash, artistaLink.tokenHash, naitoLink.tokenHash] });
       await mostraRef.update({ contrattoMostraId: ref.id, updatedAt: new Date().toISOString() });
 
       const origin = deps.siteOrigin();
       await Promise.allSettled([
         deps.sendEmail(artistaEmail, `Contratto da firmare: ${titolo}`, signingEmail(`${origin}/firma/${artistaLink.token}`, titolo, "artista")),
         deps.sendEmail(firmatari[1].email, `Contratto da firmare: ${titolo}`, signingEmail(`${origin}/firma/${agenteLink.token}`, titolo, "agente")),
+        deps.sendEmail(NAITO.email, `Contratto da firmare: ${titolo}`, signingEmail(`${origin}/firma/${naitoLink.token}`, titolo, "naito")),
       ]);
       res.status(201).json({ id: ref.id, stato: doc.stato });
     } catch (error) {
