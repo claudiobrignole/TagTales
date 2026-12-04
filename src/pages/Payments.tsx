@@ -286,6 +286,7 @@ export default function Payments() {
               <li>{t('payments.infoProcessingTime')}</li>
               <li>{t('payments.infoBillingDetails')}</li>
               <li>{t('payments.infoValidInvoice')}</li>
+              <li>{t('payments.infoInvoiceTo')}</li>
             </ul>
           </div>
         </div>

@@ -11,7 +11,7 @@ type ContractView = {
   testo: string;
   testoVersione: string;
   documentoHash: string;
-  ruolo: "tagtales" | "agente" | "artista";
+  ruolo: "tagtales" | "agente" | "artista" | "naito";
   firmato: boolean;
   firmatari: { ruolo: string; nome: string }[];
   firme: Record<string, { nome: string; firmatoAt: string } | null>;
@@ -22,7 +22,7 @@ const copy = {
     seoTitle: "Firma del contratto",
     loading: "Carico il contratto…",
     invalid: "Questo link non è valido o è scaduto. Scrivi a tagtales@brignole.ch per riceverne uno nuovo.",
-    youSignAs: { artista: "Firmi come artista", agente: "Firmi come agente", tagtales: "Firmi per Tag Tales" },
+    youSignAs: { artista: "Firmi come artista", agente: "Firmi come agente", tagtales: "Firmi per Tag Tales", naito: "Firmi per Naito, che gestisce lo store" },
     version: "Versione del testo",
     fingerprint: "Impronta del documento",
     status: "Firme raccolte",
@@ -41,7 +41,7 @@ const copy = {
     seoTitle: "Contract signature",
     loading: "Loading the contract…",
     invalid: "This link is not valid or has expired. Write to tagtales@brignole.ch to receive a new one.",
-    youSignAs: { artista: "You sign as the artist", agente: "You sign as the agent", tagtales: "You sign for Tag Tales" },
+    youSignAs: { artista: "You sign as the artist", agente: "You sign as the agent", tagtales: "You sign for Tag Tales", naito: "You sign for Naito, which runs the store" },
     version: "Text version",
     fingerprint: "Document fingerprint",
     status: "Signatures collected",

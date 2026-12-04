@@ -431,7 +431,8 @@
     "euro": "Euro",
     "minPlaceholder": "Min. 500.00",
     "stripe": "Stripe",
-    "minPayoutWarning": "L'importo minimo di liquidazione è di €{{amount}}. Il tuo saldo attuale è di €{{balance}}."
+    "minPayoutWarning": "L'importo minimo di liquidazione è di €{{amount}}. Il tuo saldo attuale è di €{{balance}}.",
+    "infoInvoiceTo": "Le quote le paga Naito, che gestisce lo store: intesta la fattura a Naito, ditta individuale di Luna Naito, Via Monte Carmen 10, 6900 Lugano, Svizzera."
   },
   "contracts": {
     "title": "Contratti",
