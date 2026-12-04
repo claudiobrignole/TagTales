@@ -31,7 +31,7 @@ import { useAuth } from "../contexts/AuthContext";
 import ImageUpload from "../components/ImageUpload";
 import MultiImageUpload from "../components/MultiImageUpload";
 import AdminExhibitionBlocksEditor from "../components/AdminExhibitionBlocksEditor";
-import { translateDirtyFields, translateText } from "../utils/translate";
+import { translateDirtyFields, translateText, requestForeignTranslation } from "../utils/translate";
 import { generateSlug } from "../utils/slugify";
 import { generatePreviewToken } from "../utils/previewAccess";
 import PreviewLinkPanel from "../components/PreviewLinkPanel";
@@ -265,13 +265,15 @@ export default function AdminExhibitions() {
 
       if (editingId) {
         await updateDoc(doc(db, "mostre", editingId), payload);
+        requestForeignTranslation("mostre", editingId);
       } else {
-        await addDoc(collection(db, "mostre"), {
+        const created = await addDoc(collection(db, "mostre"), {
           ...payload,
           previewToken: formData.previewToken || generatePreviewToken(),
           previewTokenCreatedAt: new Date().toISOString(),
           createdAt: new Date().toISOString(),
         });
+        requestForeignTranslation("mostre", created.id);
       }
       setSaveProgress(100);
       setSaveStatus(t('adminExhibitions.savedSuccess', "Mostra salvata con successo!"));

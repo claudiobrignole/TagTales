@@ -5,6 +5,7 @@ import { doc, getDoc } from 'firebase/firestore';
 import { db } from '../firebase';
 import { useI18n } from '../contexts/I18nContext';
 import ReactMarkdown from 'react-markdown';
+import { isItalian } from "../utils/lang";
 
 interface Message {
   role: 'user' | 'model';
@@ -44,15 +45,15 @@ export default function SupportChat({ mode = 'public' }: SupportChatProps) {
           const langCode = (language || 'IT').toLowerCase();
           
           if (data.icebreakers && Array.isArray(data.icebreakers)) {
-            const texts = data.icebreakers.map(ib => langCode === 'en' ? ib.en : ib.it).filter(text => !!text);
+            const texts = data.icebreakers.map(ib => langCode !== 'it' ? ib.en : ib.it).filter(text => !!text);
             setIcebreakers(texts);
           }
           
           if (data.actionButtons && Array.isArray(data.actionButtons)) {
             const buttons = data.actionButtons.map(ab => ({
               id: ab.id,
-              text: langCode === 'en' ? ab.en : ab.it,
-              url: langCode === 'en' ? (ab.url_en || ab.url) : ab.url
+              text: langCode !== 'it' ? ab.en : ab.it,
+              url: langCode !== 'it' ? (ab.url_en || ab.url) : ab.url
             })).filter(ab => !!ab.text && !!ab.url);
             setActionButtons(buttons);
           }
@@ -100,12 +101,12 @@ export default function SupportChat({ mode = 'public' }: SupportChatProps) {
       if (data.success) {
         setMessages([...newMessages, { role: 'model', text: data.text }]);
       } else {
-        let errorMsg = language === 'IT' 
+        let errorMsg = isItalian(language) 
           ? 'Scusa, ho riscontrato un errore di sistema. Riprova più tardi.'
           : 'Sorry, I encountered a system error. Please try again later.';
           
         if (data.error && data.error.includes('API key not valid')) {
-            errorMsg = language === 'IT'
+            errorMsg = isItalian(language)
               ? 'La chiave API di Gemini configurata non è valida. Assicurati di aver inserito una chiave API valida nel menu Impostazioni (Settings) in alto a destra.'
               : 'The configured Gemini API key is invalid. Please ensure you have entered a valid API key in the Settings menu (top right).';
         }
@@ -114,7 +115,7 @@ export default function SupportChat({ mode = 'public' }: SupportChatProps) {
       }
     } catch (err) {
       console.error(err);
-      const connErrorMsg = language === 'IT'
+      const connErrorMsg = isItalian(language)
         ? 'Scusami, si è verificato un errore di connessione.'
         : 'Sorry, a connection error occurred.';
       setMessages([...newMessages, { role: 'model', text: connErrorMsg }]);

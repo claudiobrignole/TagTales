@@ -24,6 +24,7 @@ import { localizedDetailPath } from "../utils/paths";
 import CatalogSortControl from "../components/CatalogSortControl";
 import { exhibitionDate, sortCatalog, type CatalogSort } from "../utils/catalogSort";
 import { NotifyMe } from "../components/OriginalInquiry";
+import { langPrefixFor } from "../utils/lang";
 
 interface Exhibition {
   id: string;
@@ -47,7 +48,7 @@ interface Exhibition {
 export default function PublicExhibitions() {
   const { t, i18n } = useTranslation();
   const { language: lang } = useI18n();
-  const langPrefix = lang === 'EN' ? '/en' : '';
+  const langPrefix = langPrefixFor(lang);
   
   const [allExhibitions, setAllExhibitions] = useState<Exhibition[]>([]);
   const [filteredExhibitions, setFilteredExhibitions] = useState<Exhibition[]>(

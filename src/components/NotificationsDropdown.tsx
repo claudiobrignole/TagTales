@@ -18,11 +18,11 @@ interface Notification {
 }
 
 import { useI18n } from '../contexts/I18nContext';
-import { it, enUS } from 'date-fns/locale';
+import { it, enUS, fr, de, es } from 'date-fns/locale';
 
 export default function NotificationsDropdown() {
   const { t, language } = useI18n();
-  const locale = language === 'IT' ? it : enUS;
+  const locale = ({ IT: it, EN: enUS, FR: fr, DE: de, ES: es } as const)[language] || enUS;
   const { user } = useAuth();
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [isOpen, setIsOpen] = useState(false);

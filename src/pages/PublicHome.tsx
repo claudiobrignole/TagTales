@@ -50,6 +50,9 @@ import {
   FullPageHeroCard,
 } from "../components/FullPageHero";
 import { isVideo } from "../utils/isVideo";
+import { langPrefixFor } from "../utils/lang";
+import { localizedPath as pathFor } from "../utils/paths";
+import { isItalian } from "../utils/lang";
 
 interface Exhibition {
   id: string;
@@ -304,9 +307,9 @@ const HomeContactForm: React.FC<{ block: any }> = ({ block }) => {
 export default function PublicHome() {
   const { t, i18n } = useTranslation();
   const { language: lang } = useI18n();
-  const langPrefix = lang === "EN" ? "/en" : "";
+  const langPrefix = langPrefixFor(lang);
   const lp = (itPath: string, enPath?: string) =>
-    lang === "EN" ? `/en${enPath ?? itPath}` : itPath;
+    pathFor(lang, itPath, enPath);
 
   const [featuredExhibitions, setFeaturedExhibitions] = useState<Exhibition[]>(
     [],
@@ -1167,8 +1170,8 @@ export default function PublicHome() {
       <SEO
         pageId="home"
         artGallery
-        title={HOME_TITLE[lang === "EN" ? "en" : "it"]}
-        description={homeDescription(lang === "EN" ? "en" : "it", {
+        title={HOME_TITLE[!isItalian(lang) ? "en" : "it"]}
+        description={homeDescription(!isItalian(lang) ? "en" : "it", {
           title:
             getLocalizedField(featuredExhibitions[0], "titolo", lang) ||
             featuredExhibitions[0]?.title,
@@ -1182,7 +1185,7 @@ export default function PublicHome() {
         )}
       />
       <h1 className="sr-only">
-        {HOME_TITLE[lang === "EN" ? "en" : "it"]}
+        {HOME_TITLE[!isItalian(lang) ? "en" : "it"]}
       </h1>
       {loading ? (
         <div className="h-screen flex items-center justify-center font-['Shamgod'] text-4xl">

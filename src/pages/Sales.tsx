@@ -4,7 +4,7 @@ import { db } from '../firebase';
 import { collection, doc, getDoc, getDocs, orderBy, query, where } from 'firebase/firestore';
 import { Download, Search, Calendar, AlertCircle } from 'lucide-react';
 import { format, subDays, startOfMonth, startOfYear, parseISO, subMonths } from 'date-fns';
-import { it, enUS } from 'date-fns/locale';
+import { it, enUS, fr, de, es } from 'date-fns/locale';
 import clsx from 'clsx';
 import ConnectionBanner from '../components/ConnectionBanner';
 import { useI18n } from '../contexts/I18nContext';
@@ -13,7 +13,7 @@ import { isAgentRole } from '../utils/roles';
 
 export default function Sales() {
   const { t, language } = useI18n();
-  const dateLocale = language === 'IT' ? it : enUS;
+  const dateLocale = ({ IT: it, EN: enUS, FR: fr, DE: de, ES: es } as const)[language] || enUS;
 
   const { user } = useAuth();
   const [sales, setSales] = useState<any[]>([]);

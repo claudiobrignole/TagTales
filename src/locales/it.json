@@ -729,15 +729,14 @@
     }
   },
   "publicExtra": {
-    "verified": "Writer verificati",
-    "inquiry": "Richiedi informazioni",
-    "inquirySend": "Invia richiesta",
-    "inquirySent": "Richiesta inviata.",
-    "inquiryError": "Invio non riuscito.",
-    "notify": "Avvisami",
-    "notifyEmail": "La tua email",
-    "notifyDone": "Ti avvisiamo alla pubblicazione.",
-    "shipping": "Il print-on-demand è spedito da Aelle + Tag Tales Store in tutto il mondo. Stampe e libri spediti in proprio partono dall'agente o dall'artista."
+    "alsoRead": "Puoi leggere anche...",
+    "opening": "Inaugurazione",
+    "openUntil": "Aperta fino al",
+    "otherExhibitions": "ALTRE MOSTRE",
+    "allExhibitions": "Tutte le mostre",
+    "cookies": "Cookie",
+    "supportTitle": "Assistenza e supporto",
+    "supportDescription": "Hai domande? Il nostro assistente virtuale ti aiuta su galleria, mostre e servizi."
   },
   "adminApproval": {
     "tab": "Da approvare",

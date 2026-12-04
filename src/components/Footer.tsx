@@ -7,6 +7,9 @@ import { useI18n } from "../contexts/I18nContext";
 import { db } from '../firebase';
 import { collection, query, where, getDocs, doc, getDoc } from 'firebase/firestore';
 import { useAuth } from "../contexts/AuthContext";
+import { langPrefixFor } from "../utils/lang";
+import { localizedPath as pathFor } from "../utils/paths";
+import { isItalian } from "../utils/lang";
 
 export default function Footer() {
   const { t, i18n } = useTranslation();
@@ -15,11 +18,11 @@ export default function Footer() {
   const [dynamicPages, setDynamicPages] = useState<any[]>([]);
   const { user } = useAuth();
   const [isAdmin, setIsAdmin] = useState(false);
-  const languages = ["IT", "EN"];
+  const languages = ["IT", "EN", "FR", "DE", "ES"];
 
-  const langPrefix = currentLang === "EN" ? "/en" : "";
+  const langPrefix = langPrefixFor(currentLang);
   const localizedPath = (itPath: string, enPath?: string) =>
-    currentLang === "EN" ? `/en${enPath ?? itPath}` : itPath;
+    pathFor(currentLang, itPath, enPath);
 
   useEffect(() => {
     const fetchPages = async () => {
@@ -59,7 +62,7 @@ export default function Footer() {
   }, [user]);
 
   const handleLangChange = (lang: string) => {
-    setLanguage(lang as 'IT' | 'EN');
+    setLanguage(lang as 'IT' | 'EN' | 'FR' | 'DE' | 'ES');
     setLangDropdownOpen(false);
   };
 
@@ -121,7 +124,7 @@ export default function Footer() {
               >
                 <Shield size={20} />
                 <span className="font-bold text-sm md:text-base lg:text-lg uppercase">
-                  {currentLang === 'EN' ? 'Cookies' : 'Cookie'}
+                  {t('publicExtra.cookies')}
                 </span>
               </button>
             </div>

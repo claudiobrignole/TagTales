@@ -5,7 +5,14 @@ import { db } from '../firebase';
 import { doc, getDoc, updateDoc } from 'firebase/firestore';
 import { useNavigate, useLocation } from 'react-router-dom';
 
-type Language = 'EN' | 'IT';
+import { langFromPathname, normalizeLang, pickBrowserLang, stripLangPrefix, withLangPrefix, type SiteLangCode } from '../utils/lang';
+
+/** Codice in maiuscolo usato dai componenti: 'IT', 'EN', 'FR', 'DE', 'ES'. */
+type Language = 'IT' | 'EN' | 'FR' | 'DE' | 'ES';
+
+/** Pagine che in italiano hanno un nome diverso da quello delle altre lingue. */
+const IT_TO_FOREIGN: Record<string, string> = { '/su-di-noi': '/about', '/assistenza': '/support' };
+const FOREIGN_TO_IT: Record<string, string> = { '/about': '/su-di-noi', '/support': '/assistenza' };
 
 interface I18nContextType {
   language: Language;
@@ -27,67 +34,54 @@ const I18nContext = createContext<I18nContextType>({
 
 export const useI18n = () => useContext(I18nContext);
 
+const upper = (code: SiteLangCode) => code.toUpperCase() as Language;
+
 export const I18nProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { t, i18n } = useTranslation();
   const { user } = useAuth();
-  const [language, setLanguageState] = useState<Language>('IT');
+  const [language, setLanguageState] = useState<Language>(() => upper(langFromPathname(window.location.pathname)));
   const [showLanguagePrompt, setShowLanguagePrompt] = useState(false);
   const [proposedLang, setProposedLang] = useState('EN');
-  
+
   const navigate = useNavigate();
   const location = useLocation();
 
   useEffect(() => {
-    document.documentElement.lang = (location.pathname === "/en" || location.pathname.startsWith("/en/"))
-      ? "en"
-      : (i18n.language || "it");
+    const isDashboard = location.pathname.startsWith("/app");
+    document.documentElement.lang = isDashboard ? (i18n.language || "it") : langFromPathname(location.pathname);
   }, [i18n.language, location.pathname]);
 
   useEffect(() => {
     const path = location.pathname;
     const isDashboard = path.startsWith("/app");
-    const onEnglish = path === "/en" || path.startsWith("/en/");
 
-    // Public URLs own the language. A stored "en" preference must not
-    // render the Italian homepage in English (that made Google prefer /en).
+    // Nelle pagine pubbliche la lingua la decide l'indirizzo (una URL per lingua, come la indicizza Google).
     if (!isDashboard) {
-      const next = onEnglish ? "en" : "it";
-      setLanguageState(next.toUpperCase() as Language);
+      const next = langFromPathname(path);
+      setLanguageState(upper(next));
       if (i18n.language !== next) i18n.changeLanguage(next);
       return;
     }
 
+    // Area riservata: preferenza salvata, poi scelta nel browser, poi lingua del browser, poi inglese.
     const fetchUserLanguage = async () => {
-      let resolvedLang = "it";
-      let hasExplicitPreference = false;
-
+      let resolved: SiteLangCode | null = null;
       if (user) {
         try {
           const userDoc = await getDoc(doc(db, "users", user.uid));
-          if (userDoc.exists() && userDoc.data().language) {
-            resolvedLang = userDoc.data().language.toLowerCase();
-            hasExplicitPreference = true;
-          }
+          resolved = userDoc.exists() ? normalizeLang(userDoc.data().language) : null;
         } catch (error) {
           console.error("Error fetching user language preference:", error);
         }
       }
-
-      if (!hasExplicitPreference) {
-        const storedLang = localStorage.getItem("app_language");
-        if (storedLang && ["en", "it"].includes(storedLang)) {
-          resolvedLang = storedLang;
-        }
-      }
-
-      const langObj = String(resolvedLang).toUpperCase() as Language;
-      setLanguageState(langObj);
-      i18n.changeLanguage(resolvedLang);
+      if (!resolved) resolved = normalizeLang(localStorage.getItem("app_language"));
+      if (!resolved) resolved = pickBrowserLang(navigator.languages || [navigator.language]);
+      setLanguageState(upper(resolved));
+      if (i18n.language !== resolved) i18n.changeLanguage(resolved);
     };
 
     fetchUserLanguage();
   }, [user, location.pathname, i18n]);
-
   // Handle staggered and coordinated LanguagePrompt orchestration
   useEffect(() => {
     let timer: NodeJS.Timeout;
@@ -112,11 +106,11 @@ export const I18nProvider: React.FC<{ children: React.ReactNode }> = ({ children
         return;
       }
 
-      const browserLangFull = navigator.language.split('-')[0].toLowerCase();
-      setProposedLang(browserLangFull === 'it' ? 'IT' : 'EN');
-      if (browserLangFull === 'it') {
-        // Already Italian, skip prompt and dispatch event for PWA coordination
-        window.dispatchEvent(new CustomEvent('language-prompt-closed', { detail: { action: 'skipped_italian' } }));
+      const browserLang = pickBrowserLang(navigator.languages || [navigator.language]);
+      setProposedLang(browserLang.toUpperCase());
+      if (browserLang === langFromPathname(window.location.pathname) || window.location.pathname.startsWith('/app')) {
+        // La pagina è già nella lingua del browser: niente proposta.
+        window.dispatchEvent(new CustomEvent('language-prompt-closed', { detail: { action: 'skipped_same_language' } }));
         return;
       }
 
@@ -145,94 +139,52 @@ export const I18nProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const setLanguage = async (lang: Language, skipRedirect?: boolean) => {
-    setLanguageState(lang);
-    const langLow = lang.toLowerCase();
-    i18n.changeLanguage(langLow);
-    localStorage.setItem('app_language', langLow);
+    const target = normalizeLang(lang) || 'en';
+    setLanguageState(upper(target));
+    i18n.changeLanguage(target);
+    localStorage.setItem('app_language', target);
+    // Ricorda la scelta anche per il server, così la home non rimanda più alla lingua del browser.
+    document.cookie = `tt_lang=${target}; path=/; max-age=31536000; samesite=lax`;
 
-    if (!skipRedirect) {
+    if (!skipRedirect && !location.pathname.startsWith('/app')) {
       const currentPath = location.pathname;
-      const isAppRoute = currentPath.startsWith('/app');
+      const fromLang = langFromPathname(currentPath);
+      const bare = stripLangPrefix(currentPath);
+      const detail = bare.match(/^\/(exhibitions|writers|magazine)\/([^/]+)$/);
+      let nextBare = bare;
 
-      if (!isAppRoute) {
-        // Pattern delle pagine di dettaglio con slug traducibile
-        const slugPatterns = [
-          { it: /^\/exhibitions\/([^/]+)$/, en: /^\/en\/exhibitions\/([^/]+)$/, collection: 'mostre', itPath: '/exhibitions/', enPath: '/en/exhibitions/' },
-          { it: /^\/writers\/([^/]+)$/, en: /^\/en\/writers\/([^/]+)$/, collection: 'scrittori', itPath: '/writers/', enPath: '/en/writers/' },
-          { it: /^\/magazine\/([^/]+)$/, en: /^\/en\/magazine\/([^/]+)$/, collection: 'articoli', itPath: '/magazine/', enPath: '/en/magazine/' },
-        ];
-
-        let redirected = false;
-
-        for (const pattern of slugPatterns) {
-          const matchIt = currentPath.match(pattern.it);
-          const matchEn = currentPath.match(pattern.en);
-          const match = matchIt || matchEn;
-
-          if (match) {
-            const currentSlug = match[1];
-            try {
-              const { collection: col, query: q, where, getDocs, limit, doc, getDoc } = await import('firebase/firestore');
-              const { db: firestoreDb } = await import('../firebase');
-
-              let targetSlug = currentSlug;
-
-              if (lang === 'EN' && matchIt) {
-                // Da IT a EN: cerca il documento per slug IT, prendi slug_en
-                const snap = await getDocs(q(col(firestoreDb, pattern.collection), where('slug', '==', currentSlug), limit(1)));
-                if (!snap.empty) {
-                  const data = snap.docs[0].data();
-                  targetSlug = data.slug_en || currentSlug;
-                }
-              } else if (lang === 'IT' && matchEn) {
-                // Da EN a IT: cerca per slug_en, prendi slug
-                const snap = await getDocs(q(col(firestoreDb, pattern.collection), where('slug_en', '==', currentSlug), limit(1)));
-                if (!snap.empty) {
-                  const data = snap.docs[0].data();
-                  targetSlug = data.slug || currentSlug;
-                }
-              }
-
-              const newPath = lang === 'EN'
-                ? pattern.enPath + targetSlug
-                : pattern.itPath + targetSlug;
-
-              navigate(newPath);
-              redirected = true;
-            } catch (err) {
-              console.error('[i18n] Slug translation failed, falling back:', err);
+      if (detail) {
+        // Le pagine di dettaglio hanno lo slug italiano (slug) e quello delle altre lingue (slug_en).
+        const collectionName = { exhibitions: 'mostre', writers: 'scrittori', magazine: 'articoli' }[detail[1] as 'exhibitions' | 'writers' | 'magazine'];
+        let slug = detail[2];
+        if ((fromLang === 'it') !== (target === 'it')) {
+          try {
+            const { collection: col, query: q, where, getDocs, limit } = await import('firebase/firestore');
+            const { db: firestoreDb } = await import('../firebase');
+            const field = fromLang === 'it' ? 'slug' : 'slug_en';
+            const snap = await getDocs(q(col(firestoreDb, collectionName), where(field, '==', slug), limit(1)));
+            if (!snap.empty) {
+              const data = snap.docs[0].data();
+              slug = (target === 'it' ? data.slug : data.slug_en || data.slug) || slug;
             }
-            break;
+          } catch (err) {
+            console.error('[i18n] Slug translation failed, falling back:', err);
           }
         }
-
-        if (!redirected) {
-          // Navigazione semplice per tutte le altre pagine
-          if (lang === 'EN' && !currentPath.startsWith('/en')) {
-            const pathMap: { [key: string]: string } = {
-              '/': '/en',
-              '/su-di-noi': '/en/about',
-              '/assistenza': '/en/support',
-            };
-            const targetPath = pathMap[currentPath] || '/en' + currentPath;
-            navigate(targetPath);
-          } else if (lang === 'IT' && currentPath.startsWith('/en')) {
-            const pathMap: { [key: string]: string } = {
-              '/en': '/',
-              '/en/about': '/su-di-noi',
-              '/en/support': '/assistenza',
-            };
-            const rawPath = currentPath.replace(/\/en(\/|$)/, '/$1');
-            const targetPath = pathMap[currentPath] || (rawPath === '//' ? '/' : rawPath.replace('//', '/'));
-            navigate(targetPath);
-          }
-        }
+        nextBare = `/${detail[1]}/${slug}`;
+      } else if (fromLang === 'it' && target !== 'it') {
+        nextBare = IT_TO_FOREIGN[bare] || bare;
+      } else if (fromLang !== 'it' && target === 'it') {
+        nextBare = FOREIGN_TO_IT[bare] || bare;
       }
+
+      const nextPath = withLangPrefix(target, nextBare);
+      if (nextPath !== currentPath) navigate(nextPath + location.search);
     }
 
     if (user) {
       try {
-        await updateDoc(doc(db, 'users', user.uid), { language: langLow });
+        await updateDoc(doc(db, 'users', user.uid), { language: target });
       } catch (error) {
         console.error('Error saving language preference:', error);
       }

@@ -1,11 +1,4 @@
-export const getLocalizedField = (data: any, field: string, lang: string): string => {
-  if (!data) return "";
-  if (!lang) lang = 'it';
-  const language = lang.split('-')[0].toLowerCase() === 'en' ? 'en' : 'it';
-  
-  if (language === 'it') {
-    return data[field] || data[`${field}_it`] || "";
-  }
-  
-  return data[`${field}_${language}`] || data[field] || "";
-};
+import { localizedValue } from "./lang";
+
+/** Campo di un documento nella lingua attiva, con ripiego sull'inglese e poi sull'italiano. */
+export const getLocalizedField = (data: any, field: string, lang: string): string => localizedValue(data, field, lang);

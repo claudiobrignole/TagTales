@@ -6,11 +6,12 @@ import { useI18n } from '../contexts/I18nContext';
 import SEO from '../components/SEO';
 import PublicLayout from '../components/PublicLayout';
 import { homePath } from '../utils/paths';
+import { langPrefixFor } from "../utils/lang";
 
 export default function NotFound() {
   const { t } = useTranslation();
   const { language } = useI18n();
-  const langPrefix = language === 'EN' ? '/en' : '';
+  const langPrefix = langPrefixFor(language);
 
   return (
     <PublicLayout>

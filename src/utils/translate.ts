@@ -118,3 +118,16 @@ export async function translateDirtyFields(
   }
   return translatedData;
 }
+
+/**
+ * Chiede al server di tradurre il documento in francese, tedesco e spagnolo partendo dall'inglese.
+ * Lavora in background: non blocca il salvataggio e un errore non lo annulla.
+ */
+export function requestForeignTranslation(collection: "mostre" | "scrittori" | "articoli" | "pagine", id: string): void {
+  if (!id) return;
+  authFetch("/api/translate-doc", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ collection, id }),
+  }).catch((error) => console.warn("Traduzione in fr/de/es non avviata:", error));
+}

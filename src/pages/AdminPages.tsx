@@ -10,7 +10,7 @@ const STATIC_PAGES = [
   { id: 'su-di-noi', titolo: 'Su di noi', icon: FileText },
 ];
 
-import { translateDirtyFields, translateText, translateObjectFields } from '../utils/translate';
+import { translateDirtyFields, translateText, translateObjectFields, requestForeignTranslation } from '../utils/translate';
 import { ADMIN_MODAL } from '../constants/theme';
 import { useTranslation } from 'react-i18next';
 import clsx from 'clsx';
@@ -180,6 +180,7 @@ export default function AdminPages() {
       };
 
       await setDoc(doc(db, 'pagine', formData.id), payload, { merge: true });
+      requestForeignTranslation('pagine', formData.id);
       
       setIsModalOpen(false);
       await fetchPages();

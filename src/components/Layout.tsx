@@ -31,6 +31,7 @@ import NotificationsDropdown from "./NotificationsDropdown";
 import { getAvatarFallback } from "../utils/avatar";
 import { isAdminRole, isAgentRole } from "../utils/roles";
 import SEO from "./SEO";
+import { isItalian } from "../utils/lang";
 
 export default function Layout() {
   const { user } = useAuth();
@@ -128,17 +129,14 @@ export default function Layout() {
     { to: "/app/admin/faq", icon: HelpCircle, label: "helpFaq" },
   ];
 
-  const languages: ("EN" | "IT")[] = [
-    "EN",
-    "IT",
-  ];
+  const languages: ("IT" | "EN" | "FR" | "DE" | "ES")[] = ["IT", "EN", "FR", "DE", "ES"];
 
   return (
     <div className="min-h-screen flex bg-[#F2EEE8] text-[#121212] font-['Karla'] antialiased">
       <SEO
-        title={language === "EN" ? "Dashboard" : "Area riservata"}
+        title={!isItalian(language) ? "Dashboard" : "Area riservata"}
         description={
-          language === "EN"
+          !isItalian(language)
             ? "Private Tag Tales dashboard for artists and administrators."
             : "Area riservata Tag Tales per artisti e amministratori."
         }

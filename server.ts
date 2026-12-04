@@ -20,6 +20,7 @@ import {
 import {
   applySeoHtml,
   composePublicSeo,
+  withForeignHreflang,
   EMPTY_CATALOG,
   isNoIndexPath,
   resolvePublicRedirect,
@@ -28,6 +29,7 @@ import {
   sitemapLoc,
   type SeoCatalog,
 } from "./src/utils/seoDocument.ts";
+import { homeLanguageRedirect } from "./src/utils/lang.ts";
 import {
   createWatermarkedImage,
   isAllowedWatermarkSrc,
@@ -42,7 +44,8 @@ import { registerContractRoutes } from "./src/server/contractRoutes.ts";
 import { renderEmailTemplate } from "./src/server/emailTemplates.ts";
 import { checkNotify } from "./src/server/notifyPolicy.ts";
 import { SUPER_ADMIN_EMAIL } from "./src/constants/admin.ts";
-import { translateFieldMap, translateToEnglish } from "./src/utils/geminiTranslate.ts";
+import { translateFieldMap, translateFromEnglish, translateToEnglish } from "./src/utils/geminiTranslate.ts";
+import { TRANSLATABLE_COLLECTIONS, translateDocument } from "./src/server/contentTranslation.ts";
 
 const CANONICAL_ORIGIN = "https://tagtalesgallery.com";
 const DEFAULT_OG_IMAGE = `${CANONICAL_ORIGIN}/og-default.jpg`;
@@ -263,7 +266,13 @@ function toAbsoluteUrl(url: string | undefined): string {
   return `${CANONICAL_ORIGIN}${trimmed.startsWith("/") ? "" : "/"}${trimmed}`;
 }
 
-function resolveSeoPageId(reqPath: string): string | null {
+/** /fr/x, /de/x e /es/x seguono le pagine inglesi /en/x (stessi slug). */
+function asEnglishPath(reqPath: string): string {
+  return reqPath.replace(/^\/(fr|de|es)(?=\/|$)/, "/en");
+}
+
+function resolveSeoPageId(rawPath: string): string | null {
+  const reqPath = asEnglishPath(rawPath);
   if (reqPath === "/" || reqPath === "/en" || reqPath === "/en/") return "home";
   if (reqPath === "/writers" || reqPath === "/en/writers") return "writers";
   if (reqPath === "/exhibitions" || reqPath === "/en/exhibitions") {
@@ -307,7 +316,8 @@ type RouteResolveResult =
   | { kind: "not_found" }
   | { kind: "spa" };
 
-async function resolvePublicRoute(reqPath: string): Promise<RouteResolveResult> {
+async function resolvePublicRoute(rawPath: string): Promise<RouteResolveResult> {
+  const reqPath = asEnglishPath(rawPath);
   const pathNoSlash = reqPath.replace(/\/$/, "") || "/";
 
   if (pathNoSlash.startsWith("/app") || pathNoSlash.startsWith("/api")) {
@@ -535,13 +545,14 @@ Sitemap: https://tagtalesgallery.com/sitemap.xml
       ) => {
         const it = sitemapLoc(pathIt);
         const en = sitemapLoc(pathEn);
-        const alternates = { it, en };
+        const alternates = withForeignHreflang({ it, en });
         const write = (loc: string) => {
           xml += `  <url>\n`;
           xml += `    <loc>${loc}</loc>\n`;
           xml += `    <lastmod>${lastmod}</lastmod>\n`;
-          xml += `    <xhtml:link rel="alternate" hreflang="it" href="${alternates.it}"/>\n`;
-          xml += `    <xhtml:link rel="alternate" hreflang="en" href="${alternates.en}"/>\n`;
+          for (const code of ["it", "en", "fr", "de", "es"] as const) {
+            xml += `    <xhtml:link rel="alternate" hreflang="${code}" href="${alternates[code]}"/>\n`;
+          }
           xml += `    <xhtml:link rel="alternate" hreflang="x-default" href="${alternates.it}"/>\n`;
           xml += `    <changefreq>${changefreq}</changefreq>\n`;
           xml += `    <priority>${priority}</priority>\n`;
@@ -549,6 +560,9 @@ Sitemap: https://tagtalesgallery.com/sitemap.xml
         };
         write(it);
         write(en);
+        write(alternates.fr!);
+        write(alternates.de!);
+        write(alternates.es!);
       };
 
       addUrl("/", "/en", "1.0", "weekly", today);
@@ -1135,6 +1149,48 @@ Ritorna SOLO il testo Markdown strutturato con titoli ed elenchi puntati.`;
     });
   });
 
+  // Traduzione dei contenuti in francese, tedesco e spagnolo, in background dopo ogni salvataggio dell'admin.
+  app.post("/api/translate-doc", adminOnly, async (req, res) => {
+    const collection = String(req.body?.collection || "");
+    const id = String(req.body?.id || "");
+    if (!(TRANSLATABLE_COLLECTIONS as readonly string[]).includes(collection) || !id) {
+      return res.status(400).json({ error: "Raccolta o documento non validi" });
+    }
+    res.status(202).json({ ok: true });
+    try {
+      const ai = getAi();
+      const result = await translateDocument(getPreviewFirestore(), collection, id, (text, lang) => translateFromEnglish(ai, text, lang));
+      console.log(`[translate-doc] ${collection}/${id}`, result);
+    } catch (error) {
+      console.error(`[translate-doc] ${collection}/${id} non tradotto:`, error);
+    }
+  });
+
+  // Traduce in fr, de, es tutti i contenuti pubblicati (si può rilanciare: salta ciò che è già fatto).
+  let translateAllRunning = false;
+  app.post("/api/translate-all", adminOnly, async (_req, res) => {
+    if (translateAllRunning) return res.status(409).json({ error: "Traduzione già in corso" });
+    translateAllRunning = true;
+    res.status(202).json({ ok: true });
+    try {
+      const ai = getAi();
+      const db = getPreviewFirestore();
+      for (const collection of TRANSLATABLE_COLLECTIONS) {
+        const snap = await db.collection(collection).where("published", "==", true).get();
+        for (const doc of snap.docs) {
+          try {
+            const result = await translateDocument(db, collection, doc.id, (text, lang) => translateFromEnglish(ai, text, lang));
+            console.log(`[translate-all] ${collection}/${doc.id}`, result);
+          } catch (error) {
+            console.error(`[translate-all] ${collection}/${doc.id}:`, error);
+          }
+        }
+      }
+    } finally {
+      translateAllRunning = false;
+    }
+  });
+
   // Firma digitale dei contratti (fase B3).
   registerContractRoutes(app, {
     ...authDeps,
@@ -1325,8 +1381,18 @@ systemInstruction += "\n\n=== KNOWLEDGE BASE ===\nUse EXACTLY and ONLY this info
           path.join(distPath, 'index.html'),
           'utf8',
         );
+        // Home: senza una scelta salvata si va alla lingua del browser, altrimenti all'inglese.
+        // I motori di ricerca restano sulla home italiana e trovano le altre lingue con hreflang.
+        if (req.path === '/') {
+          const target = homeLanguageRedirect(req);
+          if (target) {
+            res.setHeader('Vary', 'Accept-Language, Cookie');
+            return res.redirect(302, target);
+          }
+        }
+        const foreignLang = /^\/(fr|de|es)(\/|$)/.test(req.path);
         const lang: "it" | "en" =
-          req.path.startsWith('/en/') || req.path === '/en' ? 'en' : 'it';
+          req.path.startsWith('/en/') || req.path === '/en' || foreignLang ? 'en' : 'it';
         const resolved = await resolvePublicRoute(req.path);
         let catalog: SeoCatalog = EMPTY_CATALOG;
         try {
@@ -1335,7 +1401,9 @@ systemInstruction += "\n\n=== KNOWLEDGE BASE ===\nUse EXACTLY and ONLY this info
           console.warn("SEO catalog unavailable", err);
         }
 
-        const slugRedirect = resolveSlugLanguageRedirect(req.path, catalog);
+        const foreignPrefix = foreignLang ? req.path.split('/')[1] : '';
+        const enRedirect = resolveSlugLanguageRedirect(asEnglishPath(req.path), catalog);
+        const slugRedirect = enRedirect && foreignPrefix ? enRedirect.replace(/^\/en(?=\/|$)/, `/${foreignPrefix}`) : enRedirect;
         if (slugRedirect) {
           const qs = req.url.includes("?") ? req.url.slice(req.url.indexOf("?")) : "";
           return res.redirect(301, `${slugRedirect}${qs}`);
@@ -1353,7 +1421,8 @@ systemInstruction += "\n\n=== KNOWLEDGE BASE ===\nUse EXACTLY and ONLY this info
           resolved.kind === "ok" && !entity && !isNoIndexPath(req.path)
             ? resolveSeoPageId(req.path)
             : null;
-        const seoData = pageId ? await getSeoConfig(pageId) : null;
+        // I testi SEO dell'admin esistono in italiano e inglese: per le altre lingue valgono i modelli tradotti.
+        const seoData = pageId && !foreignLang ? await getSeoConfig(pageId) : null;
         const listingTitle = seoData
           ? String((lang === "en" ? seoData.titleEN : seoData.titleIT) || "")
           : "";

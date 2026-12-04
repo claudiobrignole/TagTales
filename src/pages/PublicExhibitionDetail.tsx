@@ -25,6 +25,8 @@ import LazyImage from "../components/LazyImage";
 import FullPageHero from "../components/FullPageHero";
 import { usePublicData } from "../contexts/PublicDataContext";
 import OriginalInquiry, { ShippingNote } from "../components/OriginalInquiry";
+import { langPrefixFor, localeFor } from "../utils/lang";
+import { isItalian } from "../utils/lang";
 
 export default function PublicExhibitionDetail() {
   const { slug } = useParams();
@@ -34,7 +36,7 @@ export default function PublicExhibitionDetail() {
   const { t } = useTranslation();
   const { language: lang } = useI18n();
   const { writers, exhibitions: allExhibitions } = usePublicData();
-  const langPrefix = lang === "EN" ? "/en" : "";
+  const langPrefix = langPrefixFor(lang);
   const exhibitionsListPath = `${langPrefix}/exhibitions`;
 
   const [rawExhibitionData, setRawExhibitionData] = useState<any>(null);
@@ -156,7 +158,7 @@ export default function PublicExhibitionDetail() {
     .filter(Boolean);
 
   const exhibitionSlug =
-    lang === "EN"
+    !isItalian(lang)
       ? exhibition.slug_en || exhibition.slug || exhibition.id
       : exhibition.slug || exhibition.id;
   const italianSlug = exhibition.slug || exhibition.id;
@@ -170,7 +172,7 @@ export default function PublicExhibitionDetail() {
       .join(", ") ||
     exhibition.preTitolo ||
     "";
-  const showMeta = exhibitionMeta(lang === "EN" ? "en" : "it", {
+  const showMeta = exhibitionMeta(!isItalian(lang) ? "en" : "it", {
     title: showTitle,
     artist: showArtist,
     city: "",
@@ -288,12 +290,12 @@ export default function PublicExhibitionDetail() {
               transition={{ delay: 0.5 }}
               className="mt-4 font-['Karla'] text-sm font-bold uppercase tracking-widest text-[#FF4F00]"
             >
-              {lang === 'EN' ? 'Opening ' : 'Inaugurazione '}
-              {new Date(exhibition.dataApertura).toLocaleDateString(lang === 'EN' ? 'en-US' : 'it-IT', { month: 'long', day: 'numeric', year: 'numeric' })}
+              {t('publicExtra.opening')}{' '}
+              {new Date(exhibition.dataApertura).toLocaleDateString(localeFor(lang), { month: 'long', day: 'numeric', year: 'numeric' })}
               {isValidDate(exhibition.dataChiusura) && (
                 <>
-                  {lang === 'EN' ? ' - Open until ' : ' - Aperta fino al '}
-                  {new Date(exhibition.dataChiusura).toLocaleDateString(lang === 'EN' ? 'en-US' : 'it-IT', { month: 'long', day: 'numeric', year: 'numeric' })}
+                  {` - ${t('publicExtra.openUntil')} `}
+                  {new Date(exhibition.dataChiusura).toLocaleDateString(localeFor(lang), { month: 'long', day: 'numeric', year: 'numeric' })}
                 </>
               )}
             </motion.p>
@@ -443,7 +445,7 @@ export default function PublicExhibitionDetail() {
           {linkedWriters.length > 0 && (
             <div className="mb-12">
               <h2 className="mb-6 font-['Shamgod'] text-[30px] uppercase leading-none text-[#121212] md:text-[40px]">
-                {lang === "EN" ? "WRITERS" : "WRITERS"}
+                {!isItalian(lang) ? "WRITERS" : "WRITERS"}
               </h2>
               <ul className="flex flex-col gap-3">
                 {linkedWriters.map((writer: any) => (
@@ -460,7 +462,7 @@ export default function PublicExhibitionDetail() {
             </div>
           )}
           <h2 className="mb-6 font-['Shamgod'] text-[30px] uppercase leading-none text-[#121212] md:text-[40px]">
-            {lang === "EN" ? "OTHER EXHIBITIONS" : "ALTRE MOSTRE"}
+            {t('publicExtra.otherExhibitions')}
           </h2>
           <ul className="flex flex-col gap-3">
             {otherExhibitions.length === 0 ? (
@@ -469,7 +471,7 @@ export default function PublicExhibitionDetail() {
                   to={exhibitionsListPath}
                   className="font-['Karla'] text-lg font-bold uppercase tracking-wider text-[#121212] hover:text-[#FF4F00]"
                 >
-                  {lang === "EN" ? "All exhibitions" : "Tutte le mostre"}
+                  {t('publicExtra.allExhibitions')}
                 </Link>
               </li>
             ) : (

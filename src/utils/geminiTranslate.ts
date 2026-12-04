@@ -1,9 +1,20 @@
 import { GoogleGenAI } from "@google/genai";
-import { translateMarkup } from "./translateContent";
+import { translateMarkup } from "./translateContent.ts";
 
 const MODELS = ["gemini-3.8-flash", "gemini-3.5-flash", "gemini-flash-latest"];
 
-function promptFor(chunk: string): string {
+const LANGUAGE_NAMES: Record<string, string> = { en: "English", fr: "French", de: "German", es: "Spanish" };
+
+function promptFor(chunk: string, target = "en", source = "Italian"): string {
+  if (target !== "en") {
+    return `You translate ${source} into ${LANGUAGE_NAMES[target] || target} for Tag Tales, an online graffiti and street-art gallery.
+Return only the translated text.
+Keep every HTML tag, attribute, line break, and placeholder written as [[TT0]].
+Keep writer names, crew names, artwork titles in quotes, and the words "writer", "street art" and "graffiti" unchanged.
+Do not add markdown, quotes, or commentary.
+
+${chunk}`;
+  }
   return `You translate Italian into English for Tag Tales, a street-art magazine.
 Return only the English text.
 Keep every HTML tag, attribute, line break, and placeholder written as [[TT0]].
@@ -13,7 +24,7 @@ Do not add markdown, quotes, or commentary.
 ${chunk}`;
 }
 
-async function translateChunk(ai: GoogleGenAI, chunk: string): Promise<string> {
+async function translateChunk(ai: GoogleGenAI, chunk: string, target = "en", source = "Italian"): Promise<string> {
   let lastError: unknown;
   for (const model of MODELS) {
     for (const disableThinking of [true, false]) {
@@ -24,7 +35,7 @@ async function translateChunk(ai: GoogleGenAI, chunk: string): Promise<string> {
             temperature: 0,
             ...(disableThinking ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
           },
-          contents: promptFor(chunk),
+          contents: promptFor(chunk, target, source),
         });
         const text = response.text?.trim();
         if (!text) throw new Error("Empty translation");
@@ -61,4 +72,10 @@ export async function translateFieldMap(
     translated[key] = await translateToEnglish(ai, value);
   }
   return translated;
+}
+
+/** Traduce dall'inglese in francese, tedesco o spagnolo (le pagine non italiane partono dal testo inglese). */
+export async function translateFromEnglish(ai: GoogleGenAI, source: string, target: "fr" | "de" | "es"): Promise<string> {
+  if (!source.trim()) return source;
+  return translateMarkup(source, (chunk) => translateChunk(ai, chunk, target, "English"));
 }

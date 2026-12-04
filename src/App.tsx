@@ -52,7 +52,7 @@ const AgentProfile = React.lazy(() => import("./pages/AgentProfile"));
 const AdminAgents = React.lazy(() => import("./pages/AdminAgents"));
 const NotFound = React.lazy(() => import("./pages/NotFound"));
 
-import EnRouteWrapper from "./components/EnRouteWrapper";
+import { PREFIXED_LANGS } from "./utils/lang";
 
 import LanguagePrompt from "./components/LanguagePrompt";
 import PWAInstallBanner from "./components/PWAInstallBanner";
@@ -211,106 +211,19 @@ export default function App() {
           }>
             <Routes>
             <Route path="/coming-soon" element={<Navigate to="/" replace />} />
-            <Route 
-              path="/en" 
-              element={
-                <PublicRouteWrapper>
-                  <EnRouteWrapper>
-                    <PublicHome />
-                  </EnRouteWrapper>
-                </PublicRouteWrapper>
-              } 
-            />
-            <Route 
-              path="/en/writers" 
-              element={
-                <PublicRouteWrapper>
-                  <EnRouteWrapper>
-                    <PublicWriters />
-                  </EnRouteWrapper>
-                </PublicRouteWrapper>
-              } 
-            />
-            <Route 
-              path="/en/writers/:slug" 
-              element={
-                <PublicRouteWrapper>
-                  <EnRouteWrapper>
-                    <PublicWriterDetail />
-                  </EnRouteWrapper>
-                </PublicRouteWrapper>
-              } 
-            />
-            <Route 
-              path="/en/exhibitions" 
-              element={
-                <PublicRouteWrapper>
-                  <EnRouteWrapper>
-                    <PublicExhibitions />
-                  </EnRouteWrapper>
-                </PublicRouteWrapper>
-              } 
-            />
-            <Route 
-              path="/en/exhibitions/:slug" 
-              element={
-                <PublicRouteWrapper>
-                  <EnRouteWrapper>
-                    <PublicExhibitionDetail />
-                  </EnRouteWrapper>
-                </PublicRouteWrapper>
-              } 
-            />
-            <Route 
-              path="/en/magazine" 
-              element={
-                <PublicRouteWrapper>
-                  <EnRouteWrapper>
-                    <PublicMagazine />
-                  </EnRouteWrapper>
-                </PublicRouteWrapper>
-              } 
-            />
-            <Route 
-              path="/en/magazine/:slug" 
-              element={
-                <PublicRouteWrapper>
-                  <EnRouteWrapper>
-                    <PublicArticleDetail />
-                  </EnRouteWrapper>
-                </PublicRouteWrapper>
-              } 
-            />
-            <Route
-              path="/en/support"
-              element={
-                <PublicRouteWrapper>
-                  <EnRouteWrapper>
-                    <PublicAssistance />
-                  </EnRouteWrapper>
-                </PublicRouteWrapper>
-              }
-            />
-            <Route
-              path="/en/about"
-              element={
-                <PublicRouteWrapper>
-                  <EnRouteWrapper>
-                    <PublicPage id="su-di-noi" />
-                  </EnRouteWrapper>
-                </PublicRouteWrapper>
-              }
-            />
-            <Route
-              path="/en/info/:id"
-              element={
-                <PublicRouteWrapper>
-                  <EnRouteWrapper>
-                    <PublicPage id="dynamic" />
-                  </EnRouteWrapper>
-                </PublicRouteWrapper>
-              }
-            />
+            {PREFIXED_LANGS.flatMap((lang) => [
+              <Route key={`${lang}-home`} path={`/${lang}`} element={<PublicRouteWrapper><PublicHome /></PublicRouteWrapper>} />,
+              <Route key={`${lang}-writers`} path={`/${lang}/writers`} element={<PublicRouteWrapper><PublicWriters /></PublicRouteWrapper>} />,
+              <Route key={`${lang}-writer`} path={`/${lang}/writers/:slug`} element={<PublicRouteWrapper><PublicWriterDetail /></PublicRouteWrapper>} />,
+              <Route key={`${lang}-exhibitions`} path={`/${lang}/exhibitions`} element={<PublicRouteWrapper><PublicExhibitions /></PublicRouteWrapper>} />,
+              <Route key={`${lang}-exhibition`} path={`/${lang}/exhibitions/:slug`} element={<PublicRouteWrapper><PublicExhibitionDetail /></PublicRouteWrapper>} />,
+              <Route key={`${lang}-magazine`} path={`/${lang}/magazine`} element={<PublicRouteWrapper><PublicMagazine /></PublicRouteWrapper>} />,
+              <Route key={`${lang}-article`} path={`/${lang}/magazine/:slug`} element={<PublicRouteWrapper><PublicArticleDetail /></PublicRouteWrapper>} />,
+              <Route key={`${lang}-support`} path={`/${lang}/support`} element={<PublicRouteWrapper><PublicAssistance /></PublicRouteWrapper>} />,
+              <Route key={`${lang}-about`} path={`/${lang}/about`} element={<PublicRouteWrapper><PublicPage id="su-di-noi" /></PublicRouteWrapper>} />,
+              <Route key={`${lang}-info`} path={`/${lang}/info/:id`} element={<PublicRouteWrapper><PublicPage id="dynamic" /></PublicRouteWrapper>} />,
+              <Route key={`${lang}-login`} path={`/${lang}/login`} element={<Login />} />,
+            ])}
             <Route 
               path="/" 
               element={
@@ -401,7 +314,6 @@ export default function App() {
             />
             <Route path="/populate" element={<Populate />} />
             <Route path="/login" element={<Login />} />
-            <Route path="/en/login" element={<Login />} />
             <Route
               path="/app"
               element={

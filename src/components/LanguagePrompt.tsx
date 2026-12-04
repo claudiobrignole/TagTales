@@ -20,8 +20,11 @@ export default function LanguagePrompt() {
   };
 
   const langList = [
-    { id: 'IT', label: 'Italiano (Italian)' },
+    { id: 'IT', label: 'Italiano' },
     { id: 'EN', label: 'English' },
+    { id: 'FR', label: 'Français' },
+    { id: 'DE', label: 'Deutsch' },
+    { id: 'ES', label: 'Español' },
   ];
 
   const sortedLangs = [...langList].sort((a, b) => {

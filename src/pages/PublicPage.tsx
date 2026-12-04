@@ -128,6 +128,7 @@ const ContactFormBlock: React.FC<{ block: any }> = ({ block }) => {
 };
 
 import { useParams } from 'react-router-dom';
+import { isItalian } from "../utils/lang";
 
 export default function PublicPage({ id: propId }: { id?: string }) {
   const { id: paramId } = useParams();
@@ -146,7 +147,7 @@ export default function PublicPage({ id: propId }: { id?: string }) {
       try {
         let snap: any = null;
 
-        if (lang === 'EN' || lang === 'en') {
+        if (!isItalian(lang)) {
           const qEn = query(collection(db, 'pagine'), where('slug_en', '==', id), limit(1));
           const snapEn = await getDocs(qEn);
           if (!snapEn.empty) {

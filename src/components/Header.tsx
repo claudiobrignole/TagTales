@@ -13,6 +13,8 @@ import { useI18n } from "../contexts/I18nContext";
 import { db } from "../firebase";
 import { collection, query, where, getDocs, limit } from "firebase/firestore";
 import { getLocalizedField } from "../utils/localization";
+import { langPrefixFor, isItalian } from "../utils/lang";
+import { localizedPath as pathFor } from "../utils/paths";
 
 export default function Header() {
   const { t, i18n } = useTranslation();
@@ -26,9 +28,9 @@ export default function Header() {
   const [searchResults, setSearchResults] = useState<any[]>([]);
   const [dynamicPages, setDynamicPages] = useState<any[]>([]);
 
-  const langPrefix = currentLang === "EN" ? "/en" : "";
+  const langPrefix = langPrefixFor(currentLang);
   const localizedPath = (itPath: string, enPath?: string) =>
-    currentLang === "EN" ? `/en${enPath ?? itPath}` : itPath;
+    pathFor(currentLang, itPath, enPath);
 
   useEffect(() => {
     const fetchPages = async () => {
@@ -49,7 +51,7 @@ export default function Header() {
     fetchPages();
   }, []);
 
-  const languages = ["IT", "EN"];
+  const languages = ["IT", "EN", "FR", "DE", "ES"];
 
   useMotionValueEvent(scrollY, "change", (latest) => {
     const previous = scrollY.getPrevious() || 0;
@@ -98,7 +100,7 @@ export default function Header() {
               title: localizedTitle,
               type: t("common.exhibition", "Mostra"),
               image: data.bannerHero,
-              link: `${langPrefix}/exhibitions/${currentLang === "EN" ? data.slug_en || data.slug || doc.id : data.slug || doc.id}`,
+              link: `${langPrefix}/exhibitions/${!isItalian(currentLang) ? data.slug_en || data.slug || doc.id : data.slug || doc.id}`,
             });
           }
         });
@@ -128,7 +130,7 @@ export default function Header() {
               title: localizedNickname,
               type: t("common.writer", "Writer"),
               image: data.fotoProfilo,
-              link: `${langPrefix}/writers/${currentLang === "EN" ? data.slug_en || data.slug || doc.id : data.slug || doc.id}`,
+              link: `${langPrefix}/writers/${!isItalian(currentLang) ? data.slug_en || data.slug || doc.id : data.slug || doc.id}`,
             });
           }
         });
@@ -156,7 +158,7 @@ export default function Header() {
               title: localizedTitle,
               type: t("common.article", "Articolo"),
               image: data.immagineCopertina || data.coverImageUrl || data.coverImage,
-              link: `${langPrefix}/magazine/${currentLang === "EN" ? data.slug_en || data.slug || doc.id : data.slug || doc.id}`,
+              link: `${langPrefix}/magazine/${!isItalian(currentLang) ? data.slug_en || data.slug || doc.id : data.slug || doc.id}`,
             });
           }
         });
@@ -247,7 +249,7 @@ export default function Header() {
                     <button
                       key={lang}
                       onClick={() => {
-                        setLanguage(lang as "IT" | "EN");
+                        setLanguage(lang as "IT" | "EN" | "FR" | "DE" | "ES");
                         setLangDropdownOpen(false);
                       }}
                       className={clsx(
@@ -359,7 +361,7 @@ export default function Header() {
                     <button
                       key={lang}
                       onClick={() => {
-                        setLanguage(lang as "IT" | "EN");
+                        setLanguage(lang as "IT" | "EN" | "FR" | "DE" | "ES");
                         setMobileMenuOpen(false);
                       }}
                       className={clsx(

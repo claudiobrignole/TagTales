@@ -1,39 +1,42 @@
 /**
- * IT/EN public path helpers for crawlable internal links.
- * Keep new public routes wired through these so EN never points at IT URLs.
+ * Percorsi pubblici per lingua. L'italiano è alla radice, le altre lingue hanno un prefisso.
+ * Le pagine di dettaglio usano lo slug inglese per tutte le lingue diverse dall'italiano.
  */
+import { toLang, withLangPrefix, type SiteLangCode } from "./lang";
 
-export type SiteLang = "IT" | "EN" | "it" | "en" | string;
+export type SiteLang = string;
 
 export function isEnglish(lang: SiteLang): boolean {
-  return String(lang).toLowerCase() === "en";
+  return toLang(lang) === "en";
 }
 
-/** Map an Italian path to the correct URL for the active language. */
-export function localizedPath(
-  lang: SiteLang,
-  itPath: string,
-  enPath?: string,
-): string {
-  const path = itPath.startsWith("/") ? itPath : `/${itPath}`;
-  if (!isEnglish(lang)) return path;
-  const en = enPath ?? path;
-  if (en === "/" || en === "") return "/en";
-  return en.startsWith("/en") ? en : `/en${en.startsWith("/") ? en : `/${en}`}`;
+/** Vero per ogni lingua che non è l'italiano (usa testi e slug inglesi come base). */
+export function isForeign(lang: SiteLang): boolean {
+  return String(lang || "").toLowerCase().split("-")[0] !== "it";
 }
 
-/** Home for the active language. */
+function codeOf(lang: SiteLang): SiteLangCode {
+  return String(lang || "").toLowerCase().startsWith("it") ? "it" : toLang(lang);
+}
+
+/** Percorso per la lingua attiva. enPath è la variante non italiana (slug inglese). */
+export function localizedPath(lang: SiteLang, itPath: string, enPath?: string): string {
+  const code = codeOf(lang);
+  const base = code === "it" ? itPath : (enPath ?? itPath);
+  const clean = base.replace(/^\/(en|fr|de|es)(?=\/|$)/, "") || "/";
+  return withLangPrefix(code, clean.startsWith("/") ? clean : `/${clean}`);
+}
+
 export function homePath(lang: SiteLang): string {
-  return isEnglish(lang) ? "/en" : "/";
+  return withLangPrefix(codeOf(lang), "/");
 }
 
-/** Detail URL with optional EN slug. */
 export function localizedDetailPath(
   lang: SiteLang,
   collectionPath: "/exhibitions" | "/writers" | "/magazine" | "/info",
   slugIt: string,
   slugEn?: string,
 ): string {
-  const slug = isEnglish(lang) ? slugEn || slugIt : slugIt;
+  const slug = codeOf(lang) === "it" ? slugIt : slugEn || slugIt;
   return localizedPath(lang, `${collectionPath}/${slug}`);
 }

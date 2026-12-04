@@ -12,6 +12,7 @@ import { cleanHtml } from '../utils/cleanHtml';
 import { hasEcwidLinks, type EcwidStoreLink } from '../utils/ecwidStoreLinks';
 import { exhibitionCollectionHref } from '../utils/fourthwallStore';
 import { X, ChevronLeft, ChevronRight } from 'lucide-react';
+import { isItalian } from "../utils/lang";
 
 interface Props {
   blocks: ExhibitionBlock[];
@@ -182,7 +183,7 @@ export default function ModularExhibitionLayout({ blocks, writerSlugs = [] }: Pr
       const qty = img.limitedEditionQuantity !== undefined ? img.limitedEditionQuantity : 0;
       return t('exhibition.limitedEdition', {
         qty,
-        defaultValue: lang && lang.toUpperCase() === 'EN'
+        defaultValue: lang && !isItalian(lang)
           ? `Limited edition: ${qty} available`
           : `Edizione Limitata: ${qty} disponibili`,
       });

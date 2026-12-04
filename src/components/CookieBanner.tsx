@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useI18n } from '../contexts/I18nContext';
 import { Shield, Settings, Check, X, ShieldAlert, ShieldCheck } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
+import { isItalian } from "../utils/lang";
 
 // Cookie consent structure
 interface CookiePreferences {
@@ -135,7 +136,7 @@ export default function CookieBanner() {
   };
 
   // Content helper based on language
-  const isIt = language === 'IT';
+  const isIt = isItalian(language);
 
   return (
     <>
