@@ -706,7 +706,7 @@
     },
     "contractStatus": {
       "in_attesa": "in attesa delle firme",
-      "pronto_per_invio": "firmato da agente e artista",
+      "pronto_per_invio": "firmato da agente, artista e Naito",
       "firmato": "firmato da tutti",
       "annullato": "annullato"
     }

@@ -728,7 +728,7 @@
     },
     "contractStatus": {
       "in_attesa": "waiting for signatures",
-      "pronto_per_invio": "signed by agent and artist",
+      "pronto_per_invio": "signed by agent, artist and Naito",
       "firmato": "signed by all",
       "annullato": "cancelled"
     }
