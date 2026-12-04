@@ -736,7 +736,8 @@
     "allExhibitions": "Tutte le mostre",
     "cookies": "Cookie",
     "supportTitle": "Assistenza e supporto",
-    "supportDescription": "Hai domande? Il nostro assistente virtuale ti aiuta su galleria, mostre e servizi."
+    "supportDescription": "Hai domande? Il nostro assistente virtuale ti aiuta su galleria, mostre e servizi.",
+    "verified": "Writer verificati"
   },
   "adminApproval": {
     "tab": "Da approvare",

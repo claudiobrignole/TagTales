@@ -758,7 +758,8 @@
     "allExhibitions": "Toutes les expositions",
     "cookies": "Cookies",
     "supportTitle": "Aide et assistance",
-    "supportDescription": "Des questions ? Notre assistant virtuel t’aide sur la galerie, les expositions et les services."
+    "supportDescription": "Des questions ? Notre assistant virtuel t’aide sur la galerie, les expositions et les services.",
+    "verified": "Writers vérifiés"
   },
   "adminApproval": {
     "tab": "À approuver",

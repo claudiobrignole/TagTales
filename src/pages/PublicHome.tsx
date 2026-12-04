@@ -39,7 +39,7 @@ import { IMAGE_RADIUS } from "../constants/theme";
 import PublicLayout from "../components/PublicLayout";
 import { notifyByTemplate } from "../utils/emailService";
 import SEO from "../components/SEO";
-import { HOME_TITLE, homeDescription } from "../utils/seoDocument";
+import { HOME_TITLE, homeDescription, localizeSeoText } from "../utils/seoDocument";
 import VideoEmbed from "../components/VideoEmbed";
 import LazyImage from "../components/LazyImage";
 import {
@@ -1185,7 +1185,7 @@ export default function PublicHome() {
         )}
       />
       <h1 className="sr-only">
-        {HOME_TITLE[!isItalian(lang) ? "en" : "it"]}
+        {localizeSeoText(String(lang).toLowerCase(), HOME_TITLE[!isItalian(lang) ? "en" : "it"])}
       </h1>
       {loading ? (
         <div className="h-screen flex items-center justify-center font-['Shamgod'] text-4xl">
