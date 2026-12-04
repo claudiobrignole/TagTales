@@ -314,14 +314,34 @@ export default function ExhibitionSheet() {
       setBusy(false);
       return;
     }
+    if (formula === "fai_da_te" && (!accepted || !signName.trim())) {
+      setMessage(t("mostraSheet.needConfirm"));
+      setBusy(false);
+      return;
+    }
     try {
       if (!contentLocked) await save();
-      const now = new Date().toISOString();
-      await updateDoc(doc(db, "mostre", id), {
-        statoFlusso: "inviata",
-        inviataAt: now,
-        updatedAt: now,
-      });
+      if (formula === "fai_da_te") {
+        // Fai da te: l'invio passa dal server, che registra la conferma dell'elenco delle opere
+        // come allegato del contratto artista (data, ora, indirizzo, impronta del documento).
+        const res = await authFetch(`/api/mostre/${id}/invia-fai-da-te`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ nome: signName.trim(), accetto: accepted }),
+        });
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          setMessage(data?.code === "quadro" ? t("mostraSheet.needQuadro") : data?.error || t("mostraSheet.sendError"));
+          return;
+        }
+      } else {
+        const now = new Date().toISOString();
+        await updateDoc(doc(db, "mostre", id), {
+          statoFlusso: "inviata",
+          inviataAt: now,
+          updatedAt: now,
+        });
+      }
       setStato("inviata");
       setMessage(t("mostraSheet.sent"));
     } catch (error) {
@@ -384,6 +404,18 @@ export default function ExhibitionSheet() {
                 </button>
               </div>
             )}
+          </div>
+        )}
+        {formula === "fai_da_te" && !locked && (
+          <div className="space-y-3 bg-[#F2EEE8] rounded-2xl p-4">
+            <p className="text-sm">{t("mostraSheet.confirmIntro")}</p>
+            <div className="flex flex-col md:flex-row gap-3 md:items-center">
+              <input className={inputClass} placeholder={t("mostraSheet.signName")} value={signName} onChange={(e) => setSignName(e.target.value)} />
+              <label className="flex items-start gap-2 text-sm">
+                <input type="checkbox" className="mt-1" checked={accepted} onChange={(e) => setAccepted(e.target.checked)} />
+                {t("mostraSheet.confirmWorks")}
+              </label>
+            </div>
           </div>
         )}
         {!locked && (

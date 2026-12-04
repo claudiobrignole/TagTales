@@ -12,9 +12,13 @@ beforeEach(async () => {
   await env.clearFirestore();
   await env.withSecurityRulesDisabled(async (ctx) => {
     const db = ctx.firestore();
-    await setDoc(doc(db, "users/ag1"), { role: "agente" });
+    await setDoc(doc(db, "users/ag1"), { role: "agente", contrattoQuadroId: "qAg1" });
     await setDoc(doc(db, "users/ag2"), { role: "agente" });
-    await setDoc(doc(db, "users/w1"), { role: "writer" });
+    await setDoc(doc(db, "users/w1"), { role: "writer", esenteContrattoQuadro: true });
+    await setDoc(doc(db, "users/w3"), { role: "artist", contrattoQuadroId: "qW3" });
+    await setDoc(doc(db, "contratti/qAg1"), { tipo: "accordo_quadro", stato: "firmato", titolareUid: "ag1", agenteId: "ag1" });
+    await setDoc(doc(db, "contratti/qW3"), { tipo: "fai_da_te", stato: "pronto_per_invio", titolareUid: "w3", artistaId: "w3" });
+    await setDoc(doc(db, "mostre/fdt"), { published: false, statoFlusso: "bozza", formula: "fai_da_te", creatoDa: "w1", titolo: "D" });
     await setDoc(doc(db, "agenti/ag1"), { nome: "Giorgia", stato: "attivo", fiducia: false });
     await setDoc(doc(db, "scrittori/w1"), { slug: "shaone", slugLocked: true, published: true, bioBreve: "x" });
     await setDoc(doc(db, "scrittori/w2"), { slug: "nuovo", published: false, agenteId: "ag1" });
@@ -51,6 +55,14 @@ describe("mostre", () => {
     await assertFails(setDoc(doc(as("ag1"), "mostre/n2"), { creatoDa: "ag1", agenteId: "ag1", formula: "agente", statoFlusso: "bozza", published: true }));
     await assertFails(setDoc(doc(as("ag1"), "mostre/n3"), { creatoDa: "ag1", agenteId: "ag2", formula: "agente", statoFlusso: "bozza", published: false }));
     await assertFails(setDoc(doc(as("ag1"), "mostre/n4"), { creatoDa: "ag1", formula: "fai_da_te", statoFlusso: "bozza", published: false }));
+  });
+  it("senza contratto quadro firmato non si crea una mostra", async () => {
+    await assertFails(setDoc(doc(as("ag2"), "mostre/q1"), { creatoDa: "ag2", agenteId: "ag2", formula: "agente", statoFlusso: "bozza", published: false }));
+    await assertFails(setDoc(doc(as("w3"), "mostre/q2"), { creatoDa: "w3", formula: "fai_da_te", statoFlusso: "bozza", published: false }));
+  });
+  it("la mostra fai da te si invia solo dal server", async () => {
+    await assertSucceeds(updateDoc(doc(as("w1"), "mostre/fdt"), { titolo: "D2" }));
+    await assertFails(updateDoc(doc(as("w1"), "mostre/fdt"), { statoFlusso: "inviata", inviataAt: "x", updatedAt: "x" }));
   });
   it("writer creates only fai da te drafts", async () => {
     await assertSucceeds(setDoc(doc(as("w1"), "mostre/n5"), { creatoDa: "w1", formula: "fai_da_te", statoFlusso: "bozza", published: false }));
@@ -110,6 +122,21 @@ describe("royalties and agenti", () => {
   });
   it("a user cannot make itself an agent", async () => {
     await assertFails(updateDoc(doc(as("w1"), "users/w1"), { role: "agente" }));
+  });
+  it("profili: ruolo, contratto quadro ed esenzione li imposta solo il server", async () => {
+    await assertFails(setDoc(doc(as("nuovo"), "users/nuovo"), { email: "x@x.com", role: "artist" }));
+    await assertFails(setDoc(doc(as("nuovo"), "users/nuovo"), { email: "x@x.com", esenteContrattoQuadro: true }));
+    await assertSucceeds(setDoc(doc(as("nuovo"), "users/nuovo"), { email: "x@x.com", language: "it" }));
+    await assertFails(updateDoc(doc(as("w3"), "users/w3"), { contrattoQuadroId: "qAg1" }));
+    await assertFails(updateDoc(doc(as("ag2"), "users/ag2"), { esenteContrattoQuadro: true }));
+    await assertSucceeds(updateDoc(doc(as("w3"), "users/w3"), { fullName: "W3" }));
+  });
+});
+
+describe("candidature", () => {
+  it("si creano solo dal server", async () => {
+    await assertFails(addDoc(collection(anon(), "candidature"), { nome: "x" }));
+    await assertFails(getDocs(collection(as("w1"), "candidature")));
   });
 });
 

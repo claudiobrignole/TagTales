@@ -41,6 +41,7 @@ import { writerCollectionUrl } from "./src/utils/fourthwallStore.ts";
 import { verifyFourthwallSignature } from "./src/utils/fourthwallWebhook.ts";
 import { isPublicEmailRecipient, rateLimit, requireAdmin, requireSignedIn, userFromRequest } from "./src/utils/apiAuthServer.ts";
 import { registerContractRoutes } from "./src/server/contractRoutes.ts";
+import { registerOnboardingRoutes } from "./src/server/onboardingRoutes.ts";
 import { renderEmailTemplate } from "./src/server/emailTemplates.ts";
 import { checkNotify } from "./src/server/notifyPolicy.ts";
 import { SUPER_ADMIN_EMAIL } from "./src/constants/admin.ts";
@@ -1249,6 +1250,13 @@ Ritorna SOLO il testo Markdown strutturato con titoli ed elenchi puntati.`;
 
   // Firma digitale dei contratti (fase B3).
   registerContractRoutes(app, {
+    ...authDeps,
+    sendEmail: sendEmailThroughSmtpOrService,
+    siteOrigin: () => process.env.SITE_ORIGIN || "https://tagtalesgallery.com",
+  });
+
+  // Candidature, inviti, contratti quadro e invio delle mostre fai da te.
+  registerOnboardingRoutes(app, {
     ...authDeps,
     sendEmail: sendEmailThroughSmtpOrService,
     siteOrigin: () => process.env.SITE_ORIGIN || "https://tagtalesgallery.com",

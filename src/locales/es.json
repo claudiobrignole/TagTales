@@ -45,7 +45,9 @@
     "privacy": "Privacidad",
     "terms": "Términos",
     "cookies": "Cookies",
-    "assistenza": "SOPORTE"
+    "assistenza": "SOPORTE",
+    "apply": "Expón en Tag Tales",
+    "applications": "Candidaturas"
   },
   "footer": {
     "description": "La historia de cada writer empieza con un tag. Tag Tales Gallery conecta graffiti writers y coleccionistas a través de exposiciones: obras originales, láminas en edición limitada, print-on-demand. Cero IA, solo estilo original.",
@@ -750,7 +752,11 @@
       "firmato": "firmado por todos",
       "annullato": "anulado"
     },
-    "noWriters": "No hay ningún writer vinculado a tu perfil. Para los agentes, el vínculo lo hace Tag Tales: escríbenos en el chat."
+    "noWriters": "No hay ningún writer vinculado a tu perfil. Para los agentes, el vínculo lo hace Tag Tales: escríbenos en el chat.",
+    "needConfirm": "Escribe tu nombre y confirma la lista de obras.",
+    "needQuadro": "Primero hace falta el contrato de artista firmado por todos.",
+    "confirmIntro": "Al enviar confirmas electrónicamente la ficha y la lista de obras: pasan a ser el anexo A de tu contrato de artista para esta exposición.",
+    "confirmWorks": "Confirmo que las obras son mías, hechas a mano sin inteligencia artificial, y concedo las licencias del contrato de artista para esta exposición."
   },
   "templates": {
     "buy": "Comprar",
@@ -854,7 +860,9 @@
     "enterEmail": "Introduce tu email para restablecer la contraseña.",
     "resetSent": "Te hemos enviado un email para restablecer la contraseña.",
     "googleNotEnabled": "El acceso con Google no está activado.",
-    "googleError": "No se pudo acceder con Google."
+    "googleError": "No se pudo acceder con Google.",
+    "applyTab": "Postúlate",
+    "inviteOnly": "Las cuentas se crean desde el enlace de invitación, después de que se apruebe tu candidatura."
   },
   "adminContracts": {
     "loading": "Cargando el panel de administración...",
@@ -1243,5 +1251,105 @@
     "support": "Ayuda"
   },
   "newsletterSuccess": "Te has suscrito correctamente a la lista de correo.",
-  "newsletterError": "Se produjo un error durante la suscripción. Inténtalo de nuevo más tarde."
+  "newsletterError": "Se produjo un error durante la suscripción. Inténtalo de nuevo más tarde.",
+  "apply": {
+    "seoTitle": "Expón en Tag Tales Gallery",
+    "seoDescription": "Postúlate gratis como writer o como galería, crew o colectivo: exposiciones online, láminas y productos vendidos en todo el mundo.",
+    "title": "Expón en Tag Tales",
+    "intro": "Exponer es gratis. Enséñanos tu trabajo: si encaja con la galería, te enviamos un enlace para registrarte, firmar el contrato y subir tus obras.",
+    "step1": "Rellenas la candidatura con enlaces a tu trabajo.",
+    "step2": "Revisamos tu trabajo y te respondemos por email.",
+    "step3": "Si es que sí, te registras desde el enlace y firmas el contrato online.",
+    "step4": "Subes tus obras y preparas tu exposición.",
+    "whoAreYou": "¿Quién eres?",
+    "type": {
+      "writer": "Soy writer",
+      "agente": "Galería, crew o colectivo"
+    },
+    "typeHint": {
+      "writer": "Expones tu propio trabajo, con la fórmula hazlo tú mismo.",
+      "agente": "Presentas exposiciones de writers con los que colaboras, como agente."
+    },
+    "fields": {
+      "nome": "Nombre y apellidos",
+      "nomeArte": "Nombre artístico (tag)",
+      "realta": "Nombre de la galería, crew o colectivo",
+      "email": "Email",
+      "paese": "País",
+      "citta": "Ciudad",
+      "links": "Dónde vemos tu trabajo",
+      "messaggio": "Algo sobre ti"
+    },
+    "linksHint": {
+      "writer": "Tu Instagram u otra red, tu web o un portafolio online. Al menos un enlace.",
+      "agente": "El perfil o la web de tu galería, crew o colectivo y, si puedes, los writers con los que trabajas. Al menos un enlace."
+    },
+    "linkPlaceholder": "Otro enlace (opcional)",
+    "messageHint": {
+      "writer": "Desde cuándo pintas, dónde, qué te gustaría exponer.",
+      "agente": "Quiénes sois, con qué writers trabajáis, cuántas exposiciones pensáis traer."
+    },
+    "consent": "Acepto que Tag Tales use estos datos para valorar mi candidatura y responderme, como se describe en la política de privacidad.",
+    "submit": "Enviar candidatura",
+    "free": "Postularse y exponer no cuesta nada.",
+    "sentTitle": "Candidatura enviada",
+    "sentText": "Te hemos enviado un email de confirmación. Revisamos tu trabajo y te respondemos pronto.",
+    "errorDuplicate": "Ya tienes una candidatura en revisión con este email.",
+    "errorFields": "Revisa estos campos: {{fields}}.",
+    "errorGeneric": "No se pudo enviar. Inténtalo de nuevo en un momento."
+  },
+  "invite": {
+    "seoTitle": "Invitación a Tag Tales Gallery",
+    "welcome": "Bienvenido, {{name}}",
+    "intro": {
+      "writer": "Tu candidatura ha sido aceptada. Crea tu cuenta para firmar el contrato de artista.",
+      "agente": "Vuestra candidatura ha sido aceptada. Crea la cuenta para firmar el acuerdo marco de agente."
+    },
+    "step1": "Crea tu cuenta con email y contraseña, o con Google.",
+    "step2": {
+      "writer": "Recibes el contrato de artista por email y lo firmas online.",
+      "agente": "Recibes el acuerdo marco por email y lo firmas online."
+    },
+    "step3": {
+      "writer": "Cuando Naito y Tag Tales también hayan firmado, subes tus obras y preparas la exposición.",
+      "agente": "Cuando Naito y Tag Tales también hayan firmado, preparas las exposiciones de tus writers."
+    },
+    "mode": {
+      "register": "Cuenta nueva",
+      "login": "Ya tengo cuenta"
+    },
+    "password": "Contraseña (al menos 8 caracteres)",
+    "submit": {
+      "register": "Crear cuenta",
+      "login": "Entrar y continuar"
+    },
+    "google": "Continuar con Google",
+    "doneTitle": "Cuenta creada",
+    "doneText": "Te hemos enviado el contrato para firmar a {{email}}. También lo encuentras en tu área privada.",
+    "goDashboard": "Ir a mi área",
+    "invalidTitle": "Invitación no válida",
+    "invalidText": "El enlace ha caducado o ya se ha usado. Escribe a tagtales@brignole.ch y te enviamos uno nuevo.",
+    "errorExists": "Ya existe una cuenta con este email: entra con tu contraseña.",
+    "errorWeak": "La contraseña es demasiado débil.",
+    "errorLogin": "Email o contraseña incorrectos.",
+    "errorGeneric": "Algo no ha funcionado. Inténtalo de nuevo o escribe a tagtales@brignole.ch."
+  },
+  "quadro": {
+    "title": "Contrato por firmar",
+    "signFromEmail": "Te hemos enviado el enlace para firmar a {{email}}. Cuando firmen Naito y Tag Tales podrás subir tus obras.",
+    "waitingOthers": "Has firmado. Esperamos las firmas de Naito y Tag Tales: te avisamos por email.",
+    "role": {
+      "artista": "Tú",
+      "agente": "Tú",
+      "naito": "Naito",
+      "tagtales": "Tag Tales"
+    },
+    "signed": "firmado",
+    "pending": "pendiente",
+    "resend": "Envíame el enlace otra vez",
+    "resent": "Enlace enviado a {{email}}.",
+    "resendError": "No se pudo enviar.",
+    "missingTitle": "Contrato aún no activo",
+    "missingText": "Para subir obras necesitas el contrato firmado. Escribe a tagtales@brignole.ch y lo activamos."
+  }
 }

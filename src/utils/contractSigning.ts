@@ -86,7 +86,8 @@ function statusAfter(contract: SignableContract, firme: SignableContract["firme"
   const required = contract.firmatari.map((p) => p.ruolo);
   const signed = (role: ContractRole) => Boolean(firme[role]);
   if (required.every(signed)) return "firmato";
-  if (contract.tipo === "mostra" && required.filter((r) => r !== "tagtales").every(signed)) return "pronto_per_invio";
+  // Tag Tales firma sempre per ultima: prima firmano tutte le altre parti.
+  if (required.includes("tagtales") && required.filter((r) => r !== "tagtales").every(signed)) return "pronto_per_invio";
   return "in_attesa";
 }
 
@@ -115,12 +116,11 @@ export function addSignature(
   if (input.documentoHash !== contract.documentoHash) {
     throw new SigningError("documento_cambiato", "Il documento non corrisponde a quello da firmare: ricarica la pagina");
   }
-  if (
-    contract.tipo === "mostra" &&
-    role === "tagtales" &&
-    !contract.firmatari.filter((p) => p.ruolo !== "tagtales").every((p) => contract.firme[p.ruolo])
-  ) {
-    throw new SigningError("ordine", "Tag Tales firma per ultima, dopo agente, artista e Naito");
+  if (role === "tagtales" && !contract.firmatari.filter((p) => p.ruolo !== "tagtales").every((p) => contract.firme[p.ruolo])) {
+    throw new SigningError(
+      "ordine",
+      contract.tipo === "mostra" ? "Tag Tales firma per ultima, dopo agente, artista e Naito" : "Tag Tales firma per ultima, dopo le altre parti",
+    );
   }
   const firme = {
     ...contract.firme,

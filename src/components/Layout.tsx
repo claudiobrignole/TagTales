@@ -121,6 +121,7 @@ export default function Layout() {
     { to: "/app/admin/writers", icon: User, label: "manageWriters" },
     { to: "/app/admin/exhibitions", icon: LayoutDashboard, label: "manageExhibitions" },
     { to: "/app/admin/exhibitions?coda=inviata", icon: Bell, label: "exhibitionsToApprove", badge: pendingShows },
+    { to: "/app/admin/candidature", icon: Mail, label: "applications" },
     { to: "/app/admin/agenti", icon: User, label: "manageAgents" },
     { to: "/app/admin/articles", icon: FileText, label: "manageMagazine" },
     { to: "/app/admin/pages", icon: FileText, label: "managePages" },
