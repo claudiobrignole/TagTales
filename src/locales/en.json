@@ -751,15 +751,14 @@
     }
   },
   "publicExtra": {
-    "verified": "Verified writers",
-    "inquiry": "Request information",
-    "inquirySend": "Send request",
-    "inquirySent": "Request sent.",
-    "inquiryError": "Could not send.",
-    "notify": "Notify me",
-    "notifyEmail": "Your email",
-    "notifyDone": "We will tell you when it opens.",
-    "shipping": "Print-on-demand is shipped by Aelle + Tag Tales Store worldwide. Prints and books shipped by the gallery leave from the agent or the artist."
+    "alsoRead": "You might also read...",
+    "opening": "Opening",
+    "openUntil": "Open until",
+    "otherExhibitions": "OTHER EXHIBITIONS",
+    "allExhibitions": "All exhibitions",
+    "cookies": "Cookies",
+    "supportTitle": "Assistance and support",
+    "supportDescription": "Have questions? Our virtual assistant helps with the gallery, exhibitions and services."
   },
   "adminApproval": {
     "tab": "To approve",

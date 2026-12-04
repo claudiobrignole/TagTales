@@ -3,17 +3,14 @@ import { useI18n } from '../contexts/I18nContext';
 import SupportChat from '../components/SupportChat';
 import SEO from '../components/SEO';
 import PublicLayout from '../components/PublicLayout';
+import { isItalian } from "../utils/lang";
 
 export default function PublicAssistance() {
   const { t, language } = useI18n();
 
-  const title = language === 'IT' 
-    ? "Assistenza e Supporto" 
-    : "Assistance and Support";
+  const title = t('publicExtra.supportTitle');
   
-  const description = language === 'IT'
-    ? "Hai domande? Il nostro assistente virtuale è pronto a darti tutto il supporto di cui hai bisogno sulla nostra galleria e i nostri servizi."
-    : "Have questions? Our virtual assistant is ready to give you all the support you need regarding our gallery and services.";
+  const description = t('publicExtra.supportDescription');
 
   return (
     <PublicLayout>
@@ -21,7 +18,7 @@ export default function PublicAssistance() {
         title={title}
         description={description}
         keywords={
-          language === "IT"
+          isItalian(language)
             ? "assistenza tag tales, supporto galleria, help desk graffiti"
             : "tag tales support, gallery help, graffiti assistance"
         }

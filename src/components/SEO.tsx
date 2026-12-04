@@ -7,8 +7,10 @@ import {
   canonicalUrl,
   CANONICAL_ORIGIN,
   hreflangPair,
-  langFromPath,
+  localizeSeoText,
+  withForeignHreflang,
 } from "../utils/seoDocument";
+import { langFromPathname, stripLangPrefix } from "../utils/lang";
 
 export interface SEOProps {
   /** Page title without site suffix (suffix added automatically unless already present). */
@@ -84,14 +86,18 @@ const SEO: React.FC<SEOProps> = ({
   const { config } = useSeoConfig(pageId);
   const pathname =
     typeof window !== "undefined" ? window.location.pathname : "/";
-  const lang = langFromPath(pathname);
+  const pageLang = langFromPathname(pathname);
+  // Francese, tedesco e spagnolo seguono le pagine inglesi (stessi slug e testi di base).
+  const lang = pageLang === "it" ? "it" : "en";
+  const enEquivalentPath = pageLang === "it" || pageLang === "en" ? pathname : `/en${stripLangPrefix(pathname) === "/" ? "" : stripLangPrefix(pathname)}`;
 
   const baseUrl = CANONICAL_ORIGIN;
   const defaultImage = `${baseUrl}/og-default.jpg`;
   const canonicalHref = canonicalUrl(pathname);
-  const alternates = hreflangPair(pathname);
+  const alternates = hreflangPair(enEquivalentPath);
   const itUrl = alternateIt || alternates?.it || baseUrl;
   const enUrl = alternateEn || alternates?.en || `${baseUrl}/en`;
+  const allAlternates = withForeignHreflang({ it: itUrl, en: enUrl });
 
   const resolved = useMemo(() => {
     const cfgTitle =
@@ -127,7 +133,10 @@ const SEO: React.FC<SEOProps> = ({
     };
   }, [config, description, image, keywords, lang, t, title, defaultImage, baseUrl]);
 
-  const locale = lang === "en" ? "en_US" : "it_IT";
+  const OG_LOCALE = { it: "it_IT", en: "en_US", fr: "fr_FR", de: "de_DE", es: "es_ES" } as const;
+  const locale = OG_LOCALE[pageLang];
+  const pageTitle = localizeSeoText(pageLang, resolved.title);
+  const metaDescription = localizeSeoText(pageLang, resolved.description);
   const jsonLdPayload = useMemo(() => {
     const graph: Record<string, unknown>[] = artGallery
       ? [artGalleryJsonLd()]
@@ -154,9 +163,9 @@ const SEO: React.FC<SEOProps> = ({
 
   return (
     <Helmet>
-      <html lang={lang} />
-      <title>{resolved.title}</title>
-      <meta name="description" content={resolved.description} />
+      <html lang={pageLang} />
+      <title>{pageTitle}</title>
+      <meta name="description" content={metaDescription} />
       {resolved.keywords && (
         <meta name="keywords" content={resolved.keywords} />
       )}
@@ -169,8 +178,9 @@ const SEO: React.FC<SEOProps> = ({
 
       {!noIndex && (
         <>
-          <link rel="alternate" hrefLang="it" href={itUrl || baseUrl} />
-          <link rel="alternate" hrefLang="en" href={enUrl} />
+          {(["it", "en", "fr", "de", "es"] as const).map((code) => (
+            <link key={code} rel="alternate" hrefLang={code} href={allAlternates[code] || baseUrl} />
+          ))}
           <link rel="alternate" hrefLang="x-default" href={itUrl || baseUrl} />
         </>
       )}
@@ -178,25 +188,26 @@ const SEO: React.FC<SEOProps> = ({
 
       <meta property="og:site_name" content={SITE_NAME_LONG} />
       <meta property="og:locale" content={locale} />
-      <meta
-        property="og:locale:alternate"
-        content={lang === "en" ? "it_IT" : "en_US"}
-      />
+      {Object.entries(OG_LOCALE)
+        .filter(([code]) => code !== pageLang)
+        .map(([code, value]) => (
+          <meta key={code} property="og:locale:alternate" content={value} />
+        ))}
       <meta property="og:url" content={canonicalHref} />
       <meta
         property="og:type"
         content={article ? "article" : "website"}
       />
-      <meta property="og:title" content={resolved.title} />
-      <meta property="og:description" content={resolved.description} />
+      <meta property="og:title" content={pageTitle} />
+      <meta property="og:description" content={metaDescription} />
       <meta property="og:image" content={resolved.image} />
       <meta property="og:image:alt" content={resolved.imageAlt} />
       <meta property="og:image:width" content="1200" />
       <meta property="og:image:height" content="630" />
 
       <meta name="twitter:card" content="summary_large_image" />
-      <meta name="twitter:title" content={resolved.title} />
-      <meta name="twitter:description" content={resolved.description} />
+      <meta name="twitter:title" content={pageTitle} />
+      <meta name="twitter:description" content={metaDescription} />
       <meta name="twitter:image" content={resolved.image} />
 
       <script type="application/ld+json">

@@ -20,7 +20,7 @@ import clsx from "clsx";
 import { useAuth } from "../contexts/AuthContext";
 import ImageUpload from "../components/ImageUpload";
 import AdminExhibitionBlocksEditor from "../components/AdminExhibitionBlocksEditor";
-import { translateDirtyFields, translateText } from "../utils/translate";
+import { translateDirtyFields, translateText, requestForeignTranslation } from "../utils/translate";
 import { generateSlug } from "../utils/slugify";
 import { generatePreviewToken } from "../utils/previewAccess";
 import PreviewLinkPanel from "../components/PreviewLinkPanel";
@@ -263,13 +263,15 @@ export default function AdminWriters() {
 
       if (editingId) {
         await updateDoc(doc(db, "scrittori", editingId), payload);
+        requestForeignTranslation("scrittori", editingId);
         alert(t('adminWriters.updatedMsg', "Writer aggiornato con successo!"));
       } else {
-        await addDoc(collection(db, "scrittori"), {
+        const created = await addDoc(collection(db, "scrittori"), {
           ...payload,
           previewTokenCreatedAt: new Date().toISOString(),
           createdAt: new Date().toISOString(),
         });
+        requestForeignTranslation("scrittori", created.id);
         alert(t('adminWriters.createdMsg', "Writer creato con successo!"));
       }
       handleCloseModal();

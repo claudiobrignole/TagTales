@@ -5,7 +5,7 @@ import { collection, query, where, getDocs, orderBy, addDoc, doc, getDoc } from 
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { CreditCard, FileText, Upload, Check, AlertCircle, Receipt, Wallet, Download } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
-import { it, enUS } from 'date-fns/locale';
+import { it, enUS, fr, de, es } from 'date-fns/locale';
 import clsx from 'clsx';
 import { notifyByTemplate } from '../utils/emailService';
 import { useI18n } from '../contexts/I18nContext';
@@ -15,7 +15,7 @@ import { isAgentRole } from '../utils/roles';
 export default function Payments() {
   const { user } = useAuth();
   const { t, language } = useI18n();
-  const dateLocale = language === 'IT' ? it : enUS;
+  const dateLocale = ({ IT: it, EN: enUS, FR: fr, DE: de, ES: es } as const)[language] || enUS;
   const [payments, setPayments] = useState<any[]>([]);
   const [totalEarnings, setTotalEarnings] = useState(0);
   const [pendingBalance, setPendingBalance] = useState(0);

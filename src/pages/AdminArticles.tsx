@@ -24,7 +24,7 @@ import ImageUpload from "../components/ImageUpload";
 import MultiImageUpload from "../components/MultiImageUpload";
 import ReactQuill from "react-quill-new";
 import "react-quill-new/dist/quill.snow.css";
-import { translateDirtyFields } from "../utils/translate";
+import { translateDirtyFields, requestForeignTranslation } from "../utils/translate";
 import { shieldArticleImages, unshieldArticleImages } from "../utils/articleBodyImages";
 import { replaceEmbeddedDataImages, uploadImageFile } from "../utils/uploadStorageImage";
 import { compressImage } from "../utils/imageCompressor";
@@ -339,12 +339,14 @@ export default function AdminArticles() {
 
       if (editingId) {
         await updateDoc(doc(db, "articoli", editingId), payload);
+        requestForeignTranslation("articoli", editingId);
       } else {
-        await addDoc(collection(db, "articoli"), {
+        const created = await addDoc(collection(db, "articoli"), {
           ...payload,
           previewTokenCreatedAt: new Date().toISOString(),
           createdAt: new Date().toISOString(),
         });
+        requestForeignTranslation("articoli", created.id);
       }
       setSaveProgress(100);
       setSaveStatus(t('adminArticles.saved', 'Salvato!'));

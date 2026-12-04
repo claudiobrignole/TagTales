@@ -23,6 +23,8 @@ import { IMAGE_RADIUS } from "../constants/theme";
 import LazyImage from "../components/LazyImage";
 import FullPageHero from "../components/FullPageHero";
 import ImageSlideshow from "../components/ImageSlideshow";
+import { langPrefixFor } from "../utils/lang";
+import { isItalian } from "../utils/lang";
 
 export default function PublicArticleDetail() {
   const { slug } = useParams();
@@ -31,7 +33,7 @@ export default function PublicArticleDetail() {
   const { isAdmin, loading: adminLoading } = useIsAdmin();
   const { t } = useTranslation();
   const { language: lang } = useI18n();
-  const langPrefix = lang === "EN" ? "/en" : "";
+  const langPrefix = langPrefixFor(lang);
   const magazineListPath = `${langPrefix}/magazine`;
 
   const [rawData, setRawData] = useState<any>(null);
@@ -138,7 +140,7 @@ export default function PublicArticleDetail() {
     );
   }
 
-  const articleSeo = articleMeta(lang === "EN" ? "en" : "it", {
+  const articleSeo = articleMeta(!isItalian(lang) ? "en" : "it", {
     title: getLocalizedField(article, "titolo", lang) || article.titolo,
     author: article.autore,
     excerpt:
@@ -318,7 +320,7 @@ export default function PublicArticleDetail() {
           {relatedArticles.length > 0 && (
             <div className="mt-12 md:mt-16">
               <h2 className="font-['Shamgod'] text-[50px] md:text-[75px] leading-[0.9] uppercase mb-8 md:mb-10 text-[#121212]">
-                {lang === 'EN' ? 'You might also read...' : 'Puoi leggere anche...'}
+                {t('publicExtra.alsoRead')}
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-[15px] md:gap-[25px]">
                 {relatedArticles.map((relArticle: any, i) => (

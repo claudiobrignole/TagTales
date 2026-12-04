@@ -28,6 +28,7 @@ import ModularExhibitionLayout from "../components/ModularExhibitionLayout";
 import LazyImage from "../components/LazyImage";
 import { IMAGE_RADIUS } from "../constants/theme";
 import { ShippingNote } from "../components/OriginalInquiry";
+import { langPrefixFor, isItalian } from "../utils/lang";
 
 export default function PublicWriterDetail() {
   const { slug } = useParams();
@@ -36,7 +37,7 @@ export default function PublicWriterDetail() {
   const { isAdmin, loading: adminLoading } = useIsAdmin();
   const { t } = useTranslation();
   const { language: lang } = useI18n();
-  const langPrefix = lang === "EN" ? "/en" : "";
+  const langPrefix = langPrefixFor(lang);
   const writersListPath = `${langPrefix}/writers`;
 
   const [rawWriterData, setRawWriterData] = useState<any>(null);
@@ -174,11 +175,11 @@ export default function PublicWriterDetail() {
     );
   }
 
-  const writerSlug = lang === "EN"
+  const writerSlug = !isItalian(lang)
     ? writer.slug_en || writer.slug || writer.id
     : writer.slug || writer.id;
   const writerCanonical = `${CANONICAL_ORIGIN}${langPrefix}/writers/${writerSlug}`;
-  const writerSeo = writerMeta(lang === "EN" ? "en" : "it", {
+  const writerSeo = writerMeta(!isItalian(lang) ? "en" : "it", {
     name: writer.nickname || getLocalizedField(writer, "nomeDarte", lang),
     city: writer.citta,
     country: writer.paese,
@@ -186,7 +187,7 @@ export default function PublicWriterDetail() {
   });
   const writerSameAs = [
     writer.linkInstagram,
-    lang === "EN" ? writer.linkInstagram_en : undefined,
+    !isItalian(lang) ? writer.linkInstagram_en : undefined,
   ].filter((u): u is string => typeof u === "string" && u.trim().length > 0);
 
   return (
@@ -329,7 +330,7 @@ export default function PublicWriterDetail() {
               </h2>
               <div className="flex flex-col gap-8">
                 {exhibitions.map((ex) => {
-                  const exSlug = lang === "EN" ? ex.slug_en || ex.slug || ex.id : ex.slug || ex.id;
+                  const exSlug = !isItalian(lang) ? ex.slug_en || ex.slug || ex.id : ex.slug || ex.id;
                   const exPreviewToken =
                     !isPublished(ex) && typeof ex.previewToken === "string"
                       ? ex.previewToken

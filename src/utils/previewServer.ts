@@ -169,6 +169,27 @@ function localizedBlockText(block: Record<string, unknown>, field: string, en: b
 }
 
 /** Flatten CMS page blocks into H1 + body plain text for the SEO snapshot. */
+/** Lingue con traduzioni proprie nei documenti (campo_fr, campo_de, campo_es). */
+const FOREIGN_SEO = ['fr', 'de', 'es'] as const;
+
+/** Copia i campi `_fr` (o de, es) sopra quelli `_en`, anche dentro i blocchi: così i costruttori inglesi danno il testo nella lingua. */
+function overlayLang(value: any, lang: string): any {
+  if (Array.isArray(value)) return value.map((entry) => overlayLang(entry, lang));
+  if (!value || typeof value !== 'object' || typeof value.toDate === 'function') return value;
+  const out: Record<string, any> = {};
+  for (const [key, entry] of Object.entries(value)) out[key] = overlayLang(entry, lang);
+  for (const [key, entry] of Object.entries(value)) {
+    if (key.endsWith(`_${lang}`) && typeof entry === 'string' && entry.trim()) {
+      out[`${key.slice(0, -lang.length - 1)}_en`] = entry;
+    }
+  }
+  return out;
+}
+
+function hasLang(value: any, lang: string): boolean {
+  return JSON.stringify(value || {}).includes(`_${lang}"`);
+}
+
 export function pageBlocksToSeoText(
   blocks: unknown,
   lang: 'it' | 'en',
@@ -229,8 +250,20 @@ export async function fetchSeoCatalog(db: Firestore): Promise<SeoCatalog> {
     db.collection('pagine').where('published', '==', true).get(),
   ]);
 
-  const writers: SeoCatalogItem[] = writersSnap.docs.map((doc) => {
+  // Ogni voce porta anche i testi francesi, tedeschi e spagnoli, quando esistono.
+  function withForeign(doc: any, build: (doc: any, data: any) => SeoCatalogItem): SeoCatalogItem {
     const data = doc.data();
+    const item = build(doc, data);
+    const i18n: SeoCatalogItem['i18n'] = {};
+    for (const lang of FOREIGN_SEO) {
+      if (!hasLang(data, lang)) continue;
+      const tr = build(doc, overlayLang(data, lang));
+      i18n[lang] = { title: tr.titleEn, intro: tr.introEn, body: tr.bodyEn };
+    }
+    return { ...item, i18n };
+  }
+
+  const buildWriter = (doc: any, data: any): SeoCatalogItem => {
     const name = String(data.nickname || data.nomeDarte || data.artistName || 'Writer');
     const bodyIt = textOf(data.bio || data.bioBreve);
     const bodyEn = textOf(data.bio_en || data.bioBreve_en || data.bio || data.bioBreve);
@@ -252,12 +285,12 @@ export async function fetchSeoCatalog(db: Firestore): Promise<SeoCatalog> {
       lastmod: lastmodFrom(data, doc.updateTime),
       featured: false,
     };
-  });
+  };
+  const writers: SeoCatalogItem[] = writersSnap.docs.map((doc) => withForeign(doc, buildWriter));
 
   const writerName = new Map(writers.map((writer) => [writer.id, writer.titleIt]));
 
-  const exhibitions: SeoCatalogItem[] = exhibitionsSnap.docs.map((doc) => {
-    const data = doc.data();
+  const buildExhibition = (doc: any, data: any): SeoCatalogItem => {
     const ids = [
       ...(Array.isArray(data.artistaIds) ? data.artistaIds : []),
       ...(Array.isArray(data.writerIds) ? data.writerIds : []),
@@ -298,10 +331,10 @@ export async function fetchSeoCatalog(db: Firestore): Promise<SeoCatalog> {
       lastmod: lastmodFrom(data, doc.updateTime),
       featured: data.featured === true || data.isFeatured === true,
     };
-  });
+  };
+  const exhibitions: SeoCatalogItem[] = exhibitionsSnap.docs.map((doc) => withForeign(doc, buildExhibition));
 
-  const articles: SeoCatalogItem[] = articlesSnap.docs.map((doc) => {
-    const data = doc.data();
+  const buildArticle = (doc: any, data: any): SeoCatalogItem => {
     const bodyIt = textOf(data.contenuto || data.estratto || data.sottotitolo);
     const bodyEn = textOf(
       data.contenuto_en || data.estratto_en || data.sottotitolo_en || data.contenuto || data.estratto,
@@ -324,10 +357,10 @@ export async function fetchSeoCatalog(db: Firestore): Promise<SeoCatalog> {
       lastmod: lastmodFrom(data, doc.updateTime),
       featured: false,
     };
-  });
+  };
+  const articles: SeoCatalogItem[] = articlesSnap.docs.map((doc) => withForeign(doc, buildArticle));
 
-  const pages: SeoPageItem[] = pagesSnap.docs.map((doc) => {
-    const data = doc.data();
+  const buildPage = (doc: any, data: any): SeoPageItem => {
     const fromIt = pageBlocksToSeoText(data.blocks, 'it');
     const fromEn = pageBlocksToSeoText(data.blocks, 'en');
     const contenutoIt = textOf(data.contenuto);
@@ -347,6 +380,17 @@ export async function fetchSeoCatalog(db: Firestore): Promise<SeoCatalog> {
       bodyEn: fromEn.body || contenutoEn,
       lastmod: lastmodFrom(data, doc.updateTime),
     };
+  };
+  const pages: SeoPageItem[] = pagesSnap.docs.map((doc) => {
+    const data = doc.data();
+    const item = buildPage(doc, data);
+    const i18n: SeoPageItem['i18n'] = {};
+    for (const lang of FOREIGN_SEO) {
+      if (!hasLang(data, lang)) continue;
+      const tr = buildPage(doc, overlayLang(data, lang));
+      i18n[lang] = { title: tr.titleEn, h1: tr.h1En, description: tr.descriptionEn, body: tr.bodyEn };
+    }
+    return { ...item, i18n };
   });
 
   return { writers, exhibitions, articles, pages };

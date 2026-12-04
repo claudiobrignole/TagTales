@@ -3,6 +3,8 @@ import { useParams } from "react-router-dom";
 import PublicLayout from "../components/PublicLayout";
 import SEO from "../components/SEO";
 import { useI18n } from "../contexts/I18nContext";
+import { localeFor } from "../utils/lang";
+import { isItalian } from "../utils/lang";
 
 type ContractView = {
   id: string;
@@ -61,7 +63,7 @@ const copy = {
 export default function PublicContractSign() {
   const { token = "" } = useParams();
   const { language } = useI18n();
-  const t = copy[language === "EN" ? "EN" : "IT"];
+  const t = copy[!isItalian(language) ? "EN" : "IT"];
   const [contract, setContract] = useState<ContractView | null>(null);
   const [state, setState] = useState<"loading" | "ready" | "invalid">("loading");
   const [nome, setNome] = useState("");
@@ -138,7 +140,7 @@ export default function PublicContractSign() {
                   <p key={p.ruolo}>
                     {p.ruolo}: {p.nome}{" "}
                     {contract.firme[p.ruolo]
-                      ? `(${new Date(contract.firme[p.ruolo]!.firmatoAt).toLocaleString(language === "EN" ? "en-GB" : "it-CH")})`
+                      ? `(${new Date(contract.firme[p.ruolo]!.firmatoAt).toLocaleString(localeFor(language))})`
                       : `(${t.notYet})`}
                   </p>
                 ))}

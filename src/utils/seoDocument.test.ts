@@ -286,7 +286,7 @@ describe("initial HTML", () => {
       pathname: "/en/magazine/veleno-time-against-us",
       catalog,
     });
-    expect(en.hreflang).toEqual({
+    expect(en.hreflang).toMatchObject({
       it: "https://tagtalesgallery.com/magazine/time-against-us",
       en: "https://tagtalesgallery.com/en/magazine/veleno-time-against-us",
     });

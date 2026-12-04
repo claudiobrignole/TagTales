@@ -10,6 +10,7 @@ import { Eye, EyeOff } from 'lucide-react';
 import clsx from 'clsx';
 import { notifyByTemplate } from '../utils/emailService';
 import SEO from '../components/SEO';
+import { isItalian } from "../utils/lang";
 
 export default function Login() {
   const [isLogin, setIsLogin] = useState(true);
@@ -207,9 +208,9 @@ export default function Login() {
   return (
     <div className="min-h-screen flex flex-col items-center justify-center p-6 antialiased bg-[#F2EEE8] font-['Karla']">
       <SEO
-        title={language === 'EN' ? 'Login' : 'Accedi'}
+        title={!isItalian(language) ? 'Login' : 'Accedi'}
         description={
-          language === 'EN'
+          !isItalian(language)
             ? 'Sign in to the Tag Tales artist dashboard.'
             : 'Accedi alla dashboard artisti di Tag Tales.'
         }

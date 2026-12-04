@@ -16,11 +16,12 @@ import LazyImage from "../components/LazyImage";
 import { localizedDetailPath } from "../utils/paths";
 import CatalogSortControl from "../components/CatalogSortControl";
 import { articleDate, sortCatalog, type CatalogSort } from "../utils/catalogSort";
+import { langPrefixFor } from "../utils/lang";
 
 export default function PublicMagazine() {
   const { t, i18n } = useTranslation();
   const { language: lang } = useI18n();
-  const langPrefix = lang === 'EN' ? '/en' : '';
+  const langPrefix = langPrefixFor(lang);
   const [articles, setArticles] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 

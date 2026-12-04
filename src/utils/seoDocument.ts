@@ -27,6 +27,8 @@ export const HOME_TITLE = {
 } as const;
 
 export type SeoLang = "it" | "en";
+export type ForeignSeoLang = "fr" | "de" | "es";
+export const FOREIGN_SEO_LANGS: ForeignSeoLang[] = ["fr", "de", "es"];
 
 export type SeoLink = { href: string; text: string };
 
@@ -48,6 +50,8 @@ export type SeoCatalogItem = {
   author: string;
   lastmod?: string;
   featured: boolean;
+  /** Testi francesi, tedeschi e spagnoli, quando esistono. */
+  i18n?: Partial<Record<ForeignSeoLang, { title?: string; intro?: string; body?: string }>>;
 };
 
 export type SeoPageItem = {
@@ -61,6 +65,7 @@ export type SeoPageItem = {
   bodyIt: string;
   bodyEn: string;
   lastmod?: string;
+  i18n?: Partial<Record<ForeignSeoLang, { title?: string; h1?: string; description?: string; body?: string }>>;
 };
 
 /** Path → Firestore `pagine` doc id for institutional CMS pages. */
@@ -201,7 +206,7 @@ export function isNoIndexPath(pathname: string): boolean {
   const path = normalizePath(pathname);
   return (
     path === "/login" ||
-    path === "/en/login" ||
+    /^\/(en|fr|de|es)\/login$/.test(path) ||
     path === "/app" ||
     path.startsWith("/app/") ||
     path.startsWith("/firma/")
@@ -571,13 +576,15 @@ function pageMetaTitle(lang: SeoLang, h1: string, pageTitle: string): string {
   return `${base} | Tag Tales`;
 }
 
+export type HreflangSet = { it: string; en: string; fr?: string; de?: string; es?: string };
+
 export type PublicSeo = {
   htmlLang: SeoLang;
   title: string;
   description: string;
   keywords: string;
   canonical: string;
-  hreflang: { it: string; en: string } | null;
+  hreflang: HreflangSet | null;
   robots: string;
   jsonLd: Record<string, unknown>[];
   snapshot: string;
@@ -586,7 +593,7 @@ export type PublicSeo = {
   status: 200 | 404;
 };
 
-export function composePublicSeo(input: {
+function composePublicSeoBase(input: {
   pathname: string;
   catalog?: SeoCatalog;
   notFound?: boolean;
@@ -999,8 +1006,14 @@ export function composePublicSeo(input: {
 }
 
 export function applySeoHtml(html: string, seo: PublicSeo): string {
-  const hreflangTags = seo.hreflang
-    ? `<link rel="alternate" hreflang="it" href="${escapeHtml(seo.hreflang.it)}">\n    <link rel="alternate" hreflang="en" href="${escapeHtml(seo.hreflang.en)}">\n    <link rel="alternate" hreflang="x-default" href="${escapeHtml(seo.hreflang.it)}">`
+  const hreflang = seo.hreflang ? withForeignHreflang(seo.hreflang) : null;
+  const hreflangTags = hreflang
+    ? [
+        ...(["it", "en", "fr", "de", "es"] as const).map(
+          (code) => `<link rel="alternate" hreflang="${code}" href="${escapeHtml(hreflang[code] || "")}">`,
+        ),
+        `<link rel="alternate" hreflang="x-default" href="${escapeHtml(hreflang.it)}">`,
+      ].join("\n    ")
     : "";
   const titleTag = `<title>${escapeHtml(seo.title)}</title>\n    <meta property="og:title" content="${escapeHtml(seo.title)}">\n    <meta name="robots" content="${escapeHtml(seo.robots)}">\n    <link rel="canonical" href="${escapeHtml(seo.canonical)}">\n    ${hreflangTags}`;
   const descTag = seo.description
@@ -1029,4 +1042,216 @@ export function applySeoHtml(html: string, seo: PublicSeo): string {
 
 export function sitemapLoc(pathname: string): string {
   return canonicalUrl(pathname);
+}
+
+
+/* ---------- Francese, tedesco e spagnolo ----------
+ * Le pagine /fr, /de e /es seguono la versione inglese (stessi slug), con i testi del documento
+ * nella lingua quando esistono e le frasi fisse dei meta tradotte qui sotto.
+ */
+
+/** Aggiunge le URL francese, tedesca e spagnola, ricavate da quella inglese. */
+export function withForeignHreflang(set: HreflangSet): HreflangSet {
+  const out: HreflangSet = { ...set };
+  for (const lang of FOREIGN_SEO_LANGS) out[lang] = out[lang] || swapEnUrl(set.en, lang);
+  return out;
+}
+
+function swapEnUrl(url: string, lang: ForeignSeoLang): string {
+  return url.replace(`${CANONICAL_ORIGIN}/en/`, `${CANONICAL_ORIGIN}/${lang}/`).replace(new RegExp(`^${CANONICAL_ORIGIN}/en$`), `${CANONICAL_ORIGIN}/${lang}`);
+}
+
+export function foreignLangOfPath(pathname: string): ForeignSeoLang | null {
+  const first = normalizePath(pathname).split("/")[1] || "";
+  return (FOREIGN_SEO_LANGS as string[]).includes(first) ? (first as ForeignSeoLang) : null;
+}
+
+const MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const MONTHS: Record<ForeignSeoLang, string[]> = {
+  fr: ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"],
+  de: ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"],
+  es: ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"],
+};
+
+/** Frasi fisse dei meta in inglese e la loro traduzione. Le più lunghe vengono prima. */
+const PHRASES: Record<ForeignSeoLang, Array<[string, string]>> = {
+  fr: [
+    ["Tag Tales – Online street art and graffiti gallery", "Tag Tales – Galerie en ligne de street art et de graffiti"],
+    ["Tag Tales is the online street art gallery. Exhibitions, writers, original works and the magazine.", "Tag Tales est la galerie de street art en ligne. Expositions, writers, œuvres originales et le magazine."],
+    ["Tag Tales is the online street art gallery. Now showing ", "Tag Tales est la galerie de street art en ligne. Actuellement à l'affiche : "],
+    [": writers, original works and stories from the magazine.", ". Writers, œuvres originales et histoires du magazine."],
+    ["This page does not exist on Tag Tales, the online street art gallery.", "Cette page n'existe pas sur Tag Tales, la galerie de street art en ligne."],
+    ["Writers exhibiting at Tag Tales, the online street art gallery.", "Les writers exposés sur Tag Tales, la galerie de street art en ligne."],
+    ["Exhibitions at Tag Tales, the online street art gallery.", "Les expositions de Tag Tales, la galerie de street art en ligne."],
+    ["Stories and interviews from the Tag Tales street art magazine.", "Histoires et interviews du magazine de street art Tag Tales."],
+    ["Have questions? Our virtual assistant is ready to help with the gallery and our services.", "Des questions ? Notre assistant virtuel répond sur la galerie et nos services."],
+    ["Contact Tag Tales, the online street art gallery: ", "Contacte Tag Tales, la galerie de street art en ligne : "],
+    ["Story from the Tag Tales street art magazine.", "Un article du magazine de street art Tag Tales."],
+    ["Sign in to the Tag Tales artist dashboard.", "Connecte-toi à l'espace artistes de Tag Tales."],
+    ["Street art writer at Tag Tales Gallery.", "Writer de street art sur Tag Tales Gallery."],
+    ["Online street art exhibitions | Tag Tales", "Expositions de street art en ligne | Tag Tales"],
+    ["Assistance and Support | Tag Tales", "Aide et assistance | Tag Tales"],
+    [", online street art exhibition", ", exposition de street art en ligne"],
+    [" – Tag Tales, online street art gallery.", " – Tag Tales, galerie de street art en ligne."],
+    [" – Street art exhibition", " – Exposition de street art"],
+    [" – Street art writer", " – Writer de street art"],
+    [" – Street art magazine | Tag Tales", " – Magazine de street art | Tag Tales"],
+    ["Street art writers | Tag Tales", "Writers de street art | Tag Tales"],
+    ["Street art magazine | Tag Tales", "Magazine de street art | Tag Tales"],
+    ["Page not found | Tag Tales", "Page introuvable | Tag Tales"],
+    ["Contact | Tag Tales", "Contact | Tag Tales"],
+    ["Page not found", "Page introuvable"],
+    ["Terms and conditions", "Conditions générales"],
+    ["Privacy Policy", "Politique de confidentialité"],
+    ["Cookie policy", "Politique de cookies"],
+    ["On this site", "Sur ce site"],
+    ["About us", "À propos"],
+    ["Exhibitions", "Expositions"],
+    ["Support", "Aide"],
+    [" by ", " de "],
+  ],
+  de: [
+    ["Tag Tales – Online street art and graffiti gallery", "Tag Tales – Online-Galerie für Street Art und Graffiti"],
+    ["Tag Tales is the online street art gallery. Exhibitions, writers, original works and the magazine.", "Tag Tales ist die Online-Galerie für Street Art. Ausstellungen, Writer, Originalwerke und das Magazin."],
+    ["Tag Tales is the online street art gallery. Now showing ", "Tag Tales ist die Online-Galerie für Street Art. Aktuell zu sehen: "],
+    [": writers, original works and stories from the magazine.", ". Writer, Originalwerke und Geschichten aus dem Magazin."],
+    ["This page does not exist on Tag Tales, the online street art gallery.", "Diese Seite gibt es auf Tag Tales, der Online-Galerie für Street Art, nicht."],
+    ["Writers exhibiting at Tag Tales, the online street art gallery.", "Writer, die auf Tag Tales ausstellen, der Online-Galerie für Street Art."],
+    ["Exhibitions at Tag Tales, the online street art gallery.", "Ausstellungen auf Tag Tales, der Online-Galerie für Street Art."],
+    ["Stories and interviews from the Tag Tales street art magazine.", "Geschichten und Interviews aus dem Street-Art-Magazin von Tag Tales."],
+    ["Have questions? Our virtual assistant is ready to help with the gallery and our services.", "Fragen? Unser virtueller Assistent hilft dir zur Galerie und zu unseren Diensten."],
+    ["Contact Tag Tales, the online street art gallery: ", "Kontakt zu Tag Tales, der Online-Galerie für Street Art: "],
+    ["Story from the Tag Tales street art magazine.", "Ein Beitrag aus dem Street-Art-Magazin von Tag Tales."],
+    ["Sign in to the Tag Tales artist dashboard.", "Melde dich im Künstlerbereich von Tag Tales an."],
+    ["Street art writer at Tag Tales Gallery.", "Street-Art-Writer auf Tag Tales Gallery."],
+    ["Online street art exhibitions | Tag Tales", "Online-Ausstellungen für Street Art | Tag Tales"],
+    ["Assistance and Support | Tag Tales", "Hilfe und Support | Tag Tales"],
+    [", online street art exhibition", ", Online-Ausstellung für Street Art"],
+    [" – Tag Tales, online street art gallery.", " – Tag Tales, Online-Galerie für Street Art."],
+    [" – Street art exhibition", " – Street-Art-Ausstellung"],
+    [" – Street art writer", " – Street-Art-Writer"],
+    [" – Street art magazine | Tag Tales", " – Street-Art-Magazin | Tag Tales"],
+    ["Street art writers | Tag Tales", "Street-Art-Writer | Tag Tales"],
+    ["Street art magazine | Tag Tales", "Street-Art-Magazin | Tag Tales"],
+    ["Page not found | Tag Tales", "Seite nicht gefunden | Tag Tales"],
+    ["Contact | Tag Tales", "Kontakt | Tag Tales"],
+    ["Page not found", "Seite nicht gefunden"],
+    ["Terms and conditions", "Allgemeine Geschäftsbedingungen"],
+    ["Privacy Policy", "Datenschutzerklärung"],
+    ["Cookie policy", "Cookie-Richtlinie"],
+    ["On this site", "Auf dieser Website"],
+    ["About us", "Über uns"],
+    ["Exhibitions", "Ausstellungen"],
+    ["Support", "Hilfe"],
+    [" by ", " von "],
+  ],
+  es: [
+    ["Tag Tales – Online street art and graffiti gallery", "Tag Tales – Galería online de street art y graffiti"],
+    ["Tag Tales is the online street art gallery. Exhibitions, writers, original works and the magazine.", "Tag Tales es la galería online de street art. Exposiciones, writers, obras originales y el magazine."],
+    ["Tag Tales is the online street art gallery. Now showing ", "Tag Tales es la galería online de street art. Ahora en exposición: "],
+    [": writers, original works and stories from the magazine.", ". Writers, obras originales e historias del magazine."],
+    ["This page does not exist on Tag Tales, the online street art gallery.", "Esta página no existe en Tag Tales, la galería online de street art."],
+    ["Writers exhibiting at Tag Tales, the online street art gallery.", "Writers que exponen en Tag Tales, la galería online de street art."],
+    ["Exhibitions at Tag Tales, the online street art gallery.", "Exposiciones de Tag Tales, la galería online de street art."],
+    ["Stories and interviews from the Tag Tales street art magazine.", "Historias y entrevistas del magazine de street art Tag Tales."],
+    ["Have questions? Our virtual assistant is ready to help with the gallery and our services.", "¿Tienes preguntas? Nuestro asistente virtual te ayuda con la galería y nuestros servicios."],
+    ["Contact Tag Tales, the online street art gallery: ", "Contacta con Tag Tales, la galería online de street art: "],
+    ["Story from the Tag Tales street art magazine.", "Un artículo del magazine de street art Tag Tales."],
+    ["Sign in to the Tag Tales artist dashboard.", "Accede al área de artistas de Tag Tales."],
+    ["Street art writer at Tag Tales Gallery.", "Writer de street art en Tag Tales Gallery."],
+    ["Online street art exhibitions | Tag Tales", "Exposiciones online de street art | Tag Tales"],
+    ["Assistance and Support | Tag Tales", "Ayuda y soporte | Tag Tales"],
+    [", online street art exhibition", ", exposición online de street art"],
+    [" – Tag Tales, online street art gallery.", " – Tag Tales, galería online de street art."],
+    [" – Street art exhibition", " – Exposición de street art"],
+    [" – Street art writer", " – Writer de street art"],
+    [" – Street art magazine | Tag Tales", " – Magazine de street art | Tag Tales"],
+    ["Street art writers | Tag Tales", "Writers de street art | Tag Tales"],
+    ["Street art magazine | Tag Tales", "Magazine de street art | Tag Tales"],
+    ["Page not found | Tag Tales", "Página no encontrada | Tag Tales"],
+    ["Contact | Tag Tales", "Contacto | Tag Tales"],
+    ["Page not found", "Página no encontrada"],
+    ["Terms and conditions", "Términos y condiciones"],
+    ["Privacy Policy", "Política de privacidad"],
+    ["Cookie policy", "Política de cookies"],
+    ["On this site", "En este sitio"],
+    ["About us", "Sobre nosotros"],
+    ["Exhibitions", "Exposiciones"],
+    ["Support", "Ayuda"],
+    [" by ", " de "],
+  ],
+};
+
+/** Traduce le frasi fisse inglesi dei meta per francese, tedesco e spagnolo; le altre lingue restano invariate. */
+export function localizeSeoText(lang: string, text: string): string {
+  const code = String(lang || "").toLowerCase() as ForeignSeoLang;
+  return (FOREIGN_SEO_LANGS as string[]).includes(code) ? translatePhrases(text, code) : text;
+}
+
+function translatePhrases(text: string, lang: ForeignSeoLang): string {
+  let out = text;
+  for (const [en, tr] of PHRASES[lang]) out = out.split(en).join(tr);
+  MONTHS_EN.forEach((month, index) => {
+    out = out.replace(new RegExp(`\\b${month}\\b`, "g"), MONTHS[lang][index]);
+  });
+  return out;
+}
+
+function localizeCatalog(catalog: SeoCatalog, lang: ForeignSeoLang): SeoCatalog {
+  const items = (list: SeoCatalogItem[]) =>
+    list.map((item) => {
+      const tr = item.i18n?.[lang];
+      if (!tr) return item;
+      return { ...item, titleEn: tr.title || item.titleEn, introEn: tr.intro || item.introEn, bodyEn: tr.body || item.bodyEn };
+    });
+  return {
+    exhibitions: items(catalog.exhibitions),
+    writers: items(catalog.writers),
+    articles: items(catalog.articles),
+    pages: catalog.pages.map((page) => {
+      const tr = page.i18n?.[lang];
+      if (!tr) return page;
+      return {
+        ...page,
+        titleEn: tr.title || page.titleEn,
+        h1En: tr.h1 || page.h1En,
+        descriptionEn: tr.description || page.descriptionEn,
+        bodyEn: tr.body || page.bodyEn,
+      };
+    }),
+  };
+}
+
+function swapLinks(text: string, lang: ForeignSeoLang): string {
+  return text
+    .split(`${CANONICAL_ORIGIN}/en/`).join(`${CANONICAL_ORIGIN}/${lang}/`)
+    .replace(new RegExp(`${CANONICAL_ORIGIN.replace(/[.]/g, "\\.")}/en(?=["'\\s<]|$)`, "g"), `${CANONICAL_ORIGIN}/${lang}`)
+    .split('href="/en/').join(`href="/${lang}/`)
+    .split('href="/en"').join(`href="/${lang}"`);
+}
+
+export function composePublicSeo(input: Parameters<typeof composePublicSeoBase>[0]): PublicSeo {
+  const lang = foreignLangOfPath(input.pathname);
+  if (!lang) {
+    const seo = composePublicSeoBase(input);
+    return seo.hreflang ? { ...seo, hreflang: withForeignHreflang(seo.hreflang) } : seo;
+  }
+  const enPath = `/en${normalizePath(input.pathname).slice(lang.length + 1)}`;
+  const base = composePublicSeoBase({
+    ...input,
+    pathname: enPath,
+    catalog: input.catalog ? localizeCatalog(input.catalog, lang) : input.catalog,
+  });
+  const fix = (text: string) => translatePhrases(swapLinks(text, lang), lang);
+  return {
+    ...base,
+    htmlLang: lang as unknown as SeoLang,
+    title: translatePhrases(base.title, lang),
+    description: translatePhrases(base.description, lang),
+    canonical: swapLinks(base.canonical, lang),
+    hreflang: base.hreflang ? withForeignHreflang(base.hreflang) : null,
+    snapshot: fix(base.snapshot),
+    jsonLd: JSON.parse(swapLinks(JSON.stringify(base.jsonLd), lang)),
+    ogImageAlt: translatePhrases(base.ogImageAlt, lang),
+  };
 }
