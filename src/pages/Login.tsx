@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signInWithCustomToken, sendEmailVerification, signOut, type User } from 'firebase/auth';
 import { auth, db } from '../firebase';
 import { isLocalDev } from '../utils/isLocalDev';
@@ -11,6 +11,7 @@ import clsx from 'clsx';
 import { notifyByTemplate } from '../utils/emailService';
 import SEO from '../components/SEO';
 import { isItalian } from "../utils/lang";
+import { localizedPath } from "../utils/paths";
 
 export default function Login() {
   const [isLogin, setIsLogin] = useState(true);
@@ -29,9 +30,10 @@ export default function Login() {
     const userDoc = await getDoc(userDocRef);
 
     if (!userDoc.exists()) {
-      if (!isSuperAdminEmail(user.email) && !options?.isNewGoogleUser) {
+      if (!isSuperAdminEmail(user.email)) {
+        // Senza profilo non si entra: gli account nascono dal link di invito dopo la candidatura.
         await signOut(auth);
-        throw new Error('Account non trovato, eliminato o sospeso.');
+        throw new Error(options?.isNewGoogleUser ? t('login.inviteOnly') : 'Account non trovato, eliminato o sospeso.');
       }
 
       await setDoc(userDocRef, {
@@ -243,15 +245,13 @@ export default function Login() {
           >
             {t('login.signIn')}
           </button>
-          <button 
-            onClick={() => setIsLogin(false)}
-            className={clsx(
-              "flex-1 py-5 text-center transition-all",
-              !isLogin ? "font-bold text-[#FF4F00] border-b-2 border-[#FF4F00]" : "font-medium text-[#59554E] hover:text-[#121212]"
-            )}
+          {/* La registrazione avviene solo dal link di invito, dopo l'approvazione della candidatura. */}
+          <Link
+            to={localizedPath(language, "/candidati", "/apply")}
+            className="flex-1 py-5 text-center transition-all font-medium text-[#59554E] hover:text-[#121212]"
           >
-            {t('login.createAccount')}
-          </button>
+            {t('login.applyTab')}
+          </Link>
         </nav>
 
         <div className="p-8 md:p-10">

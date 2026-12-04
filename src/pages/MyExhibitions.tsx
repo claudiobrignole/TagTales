@@ -6,6 +6,7 @@ import { useAuth } from "../contexts/AuthContext";
 import { useI18n } from "../contexts/I18nContext";
 import { db } from "../firebase";
 import { isAdminRole, isAgentRole } from "../utils/roles";
+import QuadroStatus, { quadroOk, useQuadro } from "../components/QuadroStatus";
 
 type MostraRow = {
   id: string;
@@ -23,6 +24,10 @@ export default function MyExhibitions() {
   const [loading, setLoading] = useState(true);
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState("");
+  const [isAdmin, setIsAdmin] = useState(false);
+  const quadro = useQuadro(Boolean(user));
+  // Si caricano opere solo con il contratto quadro firmato da tutti (lo impongono anche le regole del database).
+  const canCreate = isAdmin || quadroOk(quadro);
 
   useEffect(() => {
     const load = async () => {
@@ -30,6 +35,7 @@ export default function MyExhibitions() {
       try {
         const userDoc = await getDoc(doc(db, "users", user.uid));
         const admin = isAdminRole(userDoc.data()?.role, user.email);
+        setIsAdmin(admin);
         // L'admin vede anche le bozze di agenti e writer, per fissare la quota sul libro prima del contratto.
         const snap = await getDocs(
           admin
@@ -67,6 +73,7 @@ export default function MyExhibitions() {
         updatedAt: now,
       };
       if (agent) payload.agenteId = user.uid;
+      else payload.scrittoreId = user.uid;
       const created = await addDoc(collection(db, "mostre"), payload);
       navigate(`/app/mostre/${created.id}`);
     } catch (err) {
@@ -88,13 +95,15 @@ export default function MyExhibitions() {
         <button
           type="button"
           onClick={createDraft}
-          disabled={creating}
+          disabled={creating || !canCreate}
           className="inline-flex items-center justify-center gap-2 bg-[#FF4F00] text-white font-['Karla'] font-bold uppercase tracking-wider py-3 px-6 rounded-full hover:bg-[#e04600] disabled:opacity-60"
         >
           <Plus size={18} />
           {creating ? t("common.loading") : t("myExhibitions.create")}
         </button>
       </header>
+
+      {!isAdmin && <QuadroStatus info={quadro} />}
 
       {error && <p className="text-red-700 font-medium">{error}</p>}
 

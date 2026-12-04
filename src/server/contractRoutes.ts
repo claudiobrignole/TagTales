@@ -26,6 +26,7 @@ import {
 } from "../utils/contractSigning.ts";
 import { requireSignedIn, rateLimit, type AuthDeps, type RequestUser } from "../utils/apiAuthServer.ts";
 import { NAITO, SUPER_ADMIN_EMAIL } from "../constants/admin.ts";
+import { notifyQuadroStatus } from "./onboardingRoutes.ts";
 
 export type ContractRouteDeps = AuthDeps & {
   sendEmail: (to: string, subject: string, html: string) => Promise<unknown>;
@@ -233,6 +234,10 @@ export function registerContractRoutes(app: Express, deps: ContractRouteDeps) {
 
       const agenteSnap = await db.collection("agenti").doc(String(mostra.agenteId)).get();
       const agente = agenteSnap.data() || {};
+      if (!user.isAdmin && agente.accordoQuadroId) {
+        const quadro = (await db.collection("contratti").doc(String(agente.accordoQuadroId)).get()).data();
+        if (!quadro || quadro.stato !== "firmato") return res.status(409).json({ error: "Prima serve l'accordo quadro firmato da tutte le parti", code: "quadro" });
+      }
       const agenteUser = await (await deps.getAuth()).getUser(String(mostra.agenteId));
 
       let writer: any = {};
@@ -363,6 +368,7 @@ export function registerContractRoutes(app: Express, deps: ContractRouteDeps) {
         tx.update(ref, { firme: next.firme, stato: next.stato, updatedAt: new Date().toISOString() });
         return next;
       });
+      if (result.stato !== found.contract.stato) await notifyQuadroStatus(deps, found.contract, result.stato);
       res.json({ stato: result.stato });
     } catch (error) {
       sendError(res, error);
@@ -416,6 +422,7 @@ export function registerContractRoutes(app: Express, deps: ContractRouteDeps) {
         tx.update(found.ref, { firme: next.firme, stato: next.stato, updatedAt: new Date().toISOString() });
         return next;
       });
+      if (result.stato !== found.contract.stato) await notifyQuadroStatus(deps, found.contract, result.stato);
       res.json({ stato: result.stato });
     } catch (error) {
       sendError(res, error);

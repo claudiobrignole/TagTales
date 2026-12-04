@@ -45,7 +45,9 @@
     "privacy": "Confidentialité",
     "terms": "Conditions d'utilisation",
     "cookies": "Cookies",
-    "assistenza": "ASSISTANCE"
+    "assistenza": "ASSISTANCE",
+    "apply": "Exposer sur Tag Tales",
+    "applications": "Candidatures"
   },
   "footer": {
     "description": "L'histoire de chaque writer commence par un tag. Tag Tales Gallery connecte graffiti writers et collectionneurs à travers des expositions : œuvres originales, tirages en édition limitée, print-on-demand. Zéro IA, uniquement du style original.",
@@ -750,7 +752,11 @@
       "firmato": "signé par tous",
       "annullato": "annulé"
     },
-    "noWriters": "Aucun writer n'est lié à ton profil. Pour les agents, c'est Tag Tales qui fait le lien : écris-nous dans le chat."
+    "noWriters": "Aucun writer n'est lié à ton profil. Pour les agents, c'est Tag Tales qui fait le lien : écris-nous dans le chat.",
+    "needConfirm": "Écris ton nom et confirme la liste des œuvres.",
+    "needQuadro": "Il faut d'abord le contrat d'artiste signé par tous.",
+    "confirmIntro": "En envoyant, tu confirmes électroniquement la fiche et la liste des œuvres : elles deviennent l'annexe A de ton contrat d'artiste pour cette exposition.",
+    "confirmWorks": "Je confirme que les œuvres sont les miennes, faites à la main sans intelligence artificielle, et j'accorde les licences du contrat d'artiste pour cette exposition."
   },
   "templates": {
     "buy": "Acheter",
@@ -854,7 +860,9 @@
     "enterEmail": "Saisis ton e-mail pour réinitialiser ton mot de passe.",
     "resetSent": "Nous t'avons envoyé un e-mail pour réinitialiser ton mot de passe.",
     "googleNotEnabled": "La connexion avec Google n'est pas activée.",
-    "googleError": "La connexion avec Google a échoué."
+    "googleError": "La connexion avec Google a échoué.",
+    "applyTab": "Postuler",
+    "inviteOnly": "Les comptes se créent depuis le lien d'invitation, après l'acceptation de ta candidature."
   },
   "adminContracts": {
     "loading": "Chargement du panneau d'administration...",
@@ -1243,5 +1251,105 @@
     "support": "Assistance"
   },
   "newsletterSuccess": "Ton inscription à la liste de diffusion est confirmée.",
-  "newsletterError": "Une erreur s'est produite lors de l'inscription. Réessaie plus tard."
+  "newsletterError": "Une erreur s'est produite lors de l'inscription. Réessaie plus tard.",
+  "apply": {
+    "seoTitle": "Expose sur Tag Tales Gallery",
+    "seoDescription": "Postule gratuitement comme writer ou comme galerie, crew ou collectif : expositions en ligne, tirages et produits vendus dans le monde entier.",
+    "title": "Expose sur Tag Tales",
+    "intro": "Exposer est gratuit. Montre-nous ton travail : s'il correspond à la galerie, on t'envoie un lien pour t'inscrire, signer le contrat et charger tes œuvres.",
+    "step1": "Tu remplis la candidature avec les liens vers ton travail.",
+    "step2": "On regarde ton travail et on te répond par e-mail.",
+    "step3": "Si c'est oui, tu t'inscris depuis le lien et tu signes le contrat en ligne.",
+    "step4": "Tu charges tes œuvres et tu prépares ton exposition.",
+    "whoAreYou": "Qui es-tu ?",
+    "type": {
+      "writer": "Je suis writer",
+      "agente": "Galerie, crew ou collectif"
+    },
+    "typeHint": {
+      "writer": "Tu exposes ton travail toi-même, avec la formule autonome.",
+      "agente": "Tu présentes des expositions de writers avec qui tu travailles, comme agent."
+    },
+    "fields": {
+      "nome": "Nom et prénom",
+      "nomeArte": "Nom de writer (tag)",
+      "realta": "Nom de la galerie, du crew ou du collectif",
+      "email": "E-mail",
+      "paese": "Pays",
+      "citta": "Ville",
+      "links": "Où voir ton travail",
+      "messaggio": "Quelques mots sur toi"
+    },
+    "linksHint": {
+      "writer": "Ton Instagram ou un autre réseau, ton site ou un portfolio en ligne. Au moins un lien.",
+      "agente": "Le profil ou le site de ta structure et, si possible, les writers avec qui tu travailles. Au moins un lien."
+    },
+    "linkPlaceholder": "Autre lien (facultatif)",
+    "messageHint": {
+      "writer": "Depuis quand tu peins, où, ce que tu aimerais exposer.",
+      "agente": "Qui vous êtes, avec quels writers vous travaillez, combien d'expositions vous pensez proposer."
+    },
+    "consent": "J'accepte que Tag Tales utilise ces données pour évaluer ma candidature et me répondre, comme décrit dans la politique de confidentialité.",
+    "submit": "Envoyer la candidature",
+    "free": "Postuler et exposer ne coûte rien.",
+    "sentTitle": "Candidature envoyée",
+    "sentText": "On t'a envoyé un e-mail de confirmation. On regarde ton travail et on te répond vite.",
+    "errorDuplicate": "Tu as déjà une candidature en cours avec cet e-mail.",
+    "errorFields": "Vérifie ces champs : {{fields}}.",
+    "errorGeneric": "L'envoi a échoué. Réessaie dans un instant."
+  },
+  "invite": {
+    "seoTitle": "Invitation à Tag Tales Gallery",
+    "welcome": "Bienvenue, {{name}}",
+    "intro": {
+      "writer": "Ta candidature a été acceptée. Crée ton compte pour signer le contrat d'artiste.",
+      "agente": "Votre candidature a été acceptée. Crée le compte pour signer l'accord-cadre d'agent."
+    },
+    "step1": "Crée ton compte avec e-mail et mot de passe, ou avec Google.",
+    "step2": {
+      "writer": "Tu reçois le contrat d'artiste par e-mail et tu le signes en ligne.",
+      "agente": "Tu reçois l'accord-cadre par e-mail et tu le signes en ligne."
+    },
+    "step3": {
+      "writer": "Quand Naito et Tag Tales ont signé aussi, tu charges tes œuvres et tu prépares l'exposition.",
+      "agente": "Quand Naito et Tag Tales ont signé aussi, tu prépares les expositions de tes writers."
+    },
+    "mode": {
+      "register": "Nouveau compte",
+      "login": "J'ai déjà un compte"
+    },
+    "password": "Mot de passe (au moins 8 caractères)",
+    "submit": {
+      "register": "Créer le compte",
+      "login": "Se connecter et continuer"
+    },
+    "google": "Continuer avec Google",
+    "doneTitle": "Compte créé",
+    "doneText": "On t'a envoyé le contrat à signer à {{email}}. Tu le retrouves aussi dans ton espace.",
+    "goDashboard": "Aller à mon espace",
+    "invalidTitle": "Invitation non valide",
+    "invalidText": "Le lien a expiré ou a déjà été utilisé. Écris à tagtales@brignole.ch et on t'en envoie un nouveau.",
+    "errorExists": "Un compte existe déjà avec cet e-mail : connecte-toi avec ton mot de passe.",
+    "errorWeak": "Le mot de passe est trop faible.",
+    "errorLogin": "E-mail ou mot de passe incorrect.",
+    "errorGeneric": "Quelque chose n'a pas marché. Réessaie ou écris à tagtales@brignole.ch."
+  },
+  "quadro": {
+    "title": "Contrat à signer",
+    "signFromEmail": "On t'a envoyé le lien de signature à {{email}}. Après les signatures de Naito et Tag Tales, tu pourras charger tes œuvres.",
+    "waitingOthers": "Tu as signé. On attend les signatures de Naito et Tag Tales : on te prévient par e-mail.",
+    "role": {
+      "artista": "Toi",
+      "agente": "Toi",
+      "naito": "Naito",
+      "tagtales": "Tag Tales"
+    },
+    "signed": "signé",
+    "pending": "en attente",
+    "resend": "Renvoie-moi le lien",
+    "resent": "Lien envoyé à {{email}}.",
+    "resendError": "L'envoi a échoué.",
+    "missingTitle": "Contrat pas encore actif",
+    "missingText": "Il faut un contrat signé pour charger des œuvres. Écris à tagtales@brignole.ch et on l'active."
+  }
 }

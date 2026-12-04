@@ -23,6 +23,9 @@ const PublicArticleDetail = React.lazy(() => import("./pages/PublicArticleDetail
 const PublicPage = React.lazy(() => import("./pages/PublicPage"));
 const PublicAssistance = React.lazy(() => import("./pages/PublicAssistance"));
 const PublicContractSign = React.lazy(() => import("./pages/PublicContractSign"));
+const PublicApply = React.lazy(() => import("./pages/PublicApply"));
+const InviteAccept = React.lazy(() => import("./pages/InviteAccept"));
+const AdminCandidature = React.lazy(() => import("./pages/AdminCandidature"));
 const Populate = React.lazy(() => import("./pages/Populate"));
 const Login = React.lazy(() => import("./pages/Login"));
 const Dashboard = React.lazy(() => import("./pages/Dashboard"));
@@ -223,6 +226,7 @@ export default function App() {
               <Route key={`${lang}-about`} path={`/${lang}/about`} element={<PublicRouteWrapper><PublicPage id="su-di-noi" /></PublicRouteWrapper>} />,
               <Route key={`${lang}-info`} path={`/${lang}/info/:id`} element={<PublicRouteWrapper><PublicPage id="dynamic" /></PublicRouteWrapper>} />,
               <Route key={`${lang}-login`} path={`/${lang}/login`} element={<Login />} />,
+              <Route key={`${lang}-apply`} path={`/${lang}/apply`} element={<PublicRouteWrapper><PublicApply /></PublicRouteWrapper>} />,
             ])}
             <Route 
               path="/" 
@@ -280,6 +284,8 @@ export default function App() {
                 </PublicRouteWrapper>
               } 
             />
+            <Route path="/candidati" element={<PublicRouteWrapper><PublicApply /></PublicRouteWrapper>} />
+            <Route path="/invito/:token" element={<PublicRouteWrapper><InviteAccept /></PublicRouteWrapper>} />
             <Route 
               path="/firma/:token" 
               element={
@@ -342,6 +348,7 @@ export default function App() {
               <Route path="admin/writers" element={<AdminWriters />} />
               <Route path="admin/exhibitions" element={<AdminExhibitions />} />
               <Route path="admin/agenti" element={<AdminAgents />} />
+              <Route path="admin/candidature" element={<AdminCandidature />} />
               <Route path="admin/articles" element={<AdminArticles />} />
               <Route path="admin/pages" element={<AdminPages />} />
               <Route path="admin/seo" element={<AdminSEO />} />
