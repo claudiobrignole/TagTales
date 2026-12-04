@@ -149,7 +149,19 @@
     "searchPlaceholder": "Buscar exposiciones, writers, artículos...",
     "startTyping": "Empieza a escribir para buscar...",
     "noResults": "No se encontraron resultados",
-    "language": "Idioma"
+    "language": "Idioma",
+    "languagePromptMessage": "¿Te gustaría navegar en otro idioma?",
+    "success": "¡Gracias!",
+    "error": "Error",
+    "date": "Fecha",
+    "amount": "Monto",
+    "results": "Resultados",
+    "writer": "Writer",
+    "noResultsFound": "No se encontraron resultados para",
+    "exhibition": "Exposición",
+    "article": "Artículo",
+    "close": "Cerrar",
+    "delete": "Eliminar"
   },
   "search": {
     "articles": "Buscar artículos, etiquetas, autores...",
@@ -157,7 +169,8 @@
     "artistName": "Nombre del artista...",
     "exhibitionTitle": "Título de la exposición...",
     "allYears": "Todos los años",
-    "resultsCount": "{{count}} resultados"
+    "resultsCount": "{{count}} resultados",
+    "writerName": "Nombre del writer..."
   },
   "sort": {
     "label": "Ordenar",
@@ -192,7 +205,8 @@
     "newsletterName": "Nombre",
     "newsletterEmail": "Correo electrónico",
     "newsletterPrivacy": "Acepto recibir novedades y promociones por correo electrónico.",
-    "newsletterBtn": "Suscribirse"
+    "newsletterBtn": "Suscribirse",
+    "newsletterLoading": "Enviando..."
   },
   "dashboard": {
     "welcome": "Bienvenido/a de nuevo, {{name}}",
@@ -412,7 +426,8 @@
     "statuses": {
       "pending": "Pendiente",
       "paid": "Pagada"
-    }
+    },
+    "searchPlaceholder": "Buscar por ID de pedido o nombre de la obra..."
   },
   "payments": {
     "title": "Pagos",
@@ -454,7 +469,9 @@
     "view": "Ver",
     "noInvoice": "Sin factura",
     "minPayoutWarning": "El monto mínimo de pago es de €{{amount}}. Tu saldo actual es de €{{balance}}.",
-    "infoInvoiceTo": "Las comisiones las paga Naito, que gestiona la tienda: emite tu factura a nombre de Naito, empresa individual de Luna Naito, Via Monte Carmen 10, 6900 Lugano, Suiza."
+    "infoInvoiceTo": "Las comisiones las paga Naito, que gestiona la tienda: emite tu factura a nombre de Naito, empresa individual de Luna Naito, Via Monte Carmen 10, 6900 Lugano, Suiza.",
+    "euro": "Euro",
+    "minPlaceholder": "Mín. 500,00"
   },
   "contracts": {
     "title": "Contratos",
@@ -759,7 +776,21 @@
     "cookies": "Cookies",
     "supportTitle": "Ayuda y soporte",
     "supportDescription": "¿Tienes preguntas? Nuestro asistente virtual te ayuda con la galería, las exposiciones y los servicios.",
-    "verified": "Writers verificados"
+    "verified": "Writers verificados",
+    "inquiry": "Solicitar información",
+    "inquirySend": "Enviar solicitud",
+    "inquirySent": "Solicitud enviada.",
+    "inquiryError": "No se pudo enviar.",
+    "notify": "Avísame",
+    "notifyEmail": "Tu email",
+    "notifyDone": "Te avisaremos cuando se publique.",
+    "shipping": "Los productos impresos bajo demanda los envía la tienda a todo el mundo. Las ediciones limitadas y los libros enviados directamente los envía el agente o el artista.",
+    "noArticles": "No se encontraron artículos.",
+    "noWriters": "No se encontraron writers.",
+    "notFoundTitle": "Página no encontrada",
+    "notFoundText": "La página solicitada no está disponible.",
+    "imageNotFound": "Imagen no encontrada",
+    "visitExhibition": "Visitar la exposición"
   },
   "adminApproval": {
     "tab": "Por aprobar",
@@ -819,7 +850,11 @@
     "verificationSent": "¡Correo de verificación enviado!",
     "processing": "Procesando...",
     "or": "O",
-    "continueWithGoogle": "Continuar con Google"
+    "continueWithGoogle": "Continuar con Google",
+    "enterEmail": "Introduce tu email para restablecer la contraseña.",
+    "resetSent": "Te hemos enviado un email para restablecer la contraseña.",
+    "googleNotEnabled": "El acceso con Google no está activado.",
+    "googleError": "No se pudo acceder con Google."
   },
   "adminContracts": {
     "loading": "Cargando el panel de administración...",
@@ -1206,5 +1241,7 @@
     "legal": "Domicilio social",
     "country": "Suiza",
     "support": "Ayuda"
-  }
+  },
+  "newsletterSuccess": "Te has suscrito correctamente a la lista de correo.",
+  "newsletterError": "Se produjo un error durante la suscripción. Inténtalo de nuevo más tarde."
 }

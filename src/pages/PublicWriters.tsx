@@ -164,7 +164,7 @@ export default function PublicWriters() {
             </div>
           ) : filteredWriters.length === 0 ? (
             <p className="text-xl mt-12 uppercase">
-              {t("common.noResultsFound", "Nessun writer trovato.")}
+              {t("publicExtra.noWriters", "Nessun writer trovato.")}
             </p>
           ) : (
             <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-[15px] md:gap-[25px]">

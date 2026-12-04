@@ -149,7 +149,19 @@
     "searchPlaceholder": "Rechercher des expositions, writers, articles...",
     "startTyping": "Commence à taper pour rechercher...",
     "noResults": "Aucun résultat trouvé",
-    "language": "Langue"
+    "language": "Langue",
+    "languagePromptMessage": "Tu souhaites naviguer dans une autre langue ?",
+    "success": "Merci !",
+    "error": "Erreur",
+    "date": "Date",
+    "amount": "Montant",
+    "results": "Résultats",
+    "writer": "Writer",
+    "noResultsFound": "Aucun résultat trouvé pour",
+    "exhibition": "Exposition",
+    "article": "Article",
+    "close": "Fermer",
+    "delete": "Supprimer"
   },
   "search": {
     "articles": "Rechercher des articles, tags, auteurs...",
@@ -157,7 +169,8 @@
     "artistName": "Nom de l'artiste...",
     "exhibitionTitle": "Titre de l'exposition...",
     "allYears": "Toutes les années",
-    "resultsCount": "{{count}} résultats"
+    "resultsCount": "{{count}} résultats",
+    "writerName": "Nom du writer..."
   },
   "sort": {
     "label": "Trier",
@@ -192,7 +205,8 @@
     "newsletterName": "Nom",
     "newsletterEmail": "Email",
     "newsletterPrivacy": "J'accepte de recevoir des actualités et des promotions par e-mail.",
-    "newsletterBtn": "S'inscrire"
+    "newsletterBtn": "S'inscrire",
+    "newsletterLoading": "Envoi en cours..."
   },
   "dashboard": {
     "welcome": "Ravi de te revoir, {{name}}",
@@ -412,7 +426,8 @@
     "statuses": {
       "pending": "En attente",
       "paid": "Payée"
-    }
+    },
+    "searchPlaceholder": "Rechercher par numéro de commande ou nom d'œuvre..."
   },
   "payments": {
     "title": "Paiements",
@@ -454,7 +469,9 @@
     "view": "Voir",
     "noInvoice": "Aucune facture",
     "minPayoutWarning": "Le montant minimum de versement est de €{{amount}}. Ton solde actuel est de €{{balance}}.",
-    "infoInvoiceTo": "Les parts sont payées par Naito, qui gère la boutique : adresse ta facture à Naito, entreprise individuelle de Luna Naito, Via Monte Carmen 10, 6900 Lugano, Suisse."
+    "infoInvoiceTo": "Les parts sont payées par Naito, qui gère la boutique : adresse ta facture à Naito, entreprise individuelle de Luna Naito, Via Monte Carmen 10, 6900 Lugano, Suisse.",
+    "euro": "Euro",
+    "minPlaceholder": "Min. 500,00"
   },
   "contracts": {
     "title": "Contrats",
@@ -759,7 +776,21 @@
     "cookies": "Cookies",
     "supportTitle": "Aide et assistance",
     "supportDescription": "Des questions ? Notre assistant virtuel t’aide sur la galerie, les expositions et les services.",
-    "verified": "Writers vérifiés"
+    "verified": "Writers vérifiés",
+    "inquiry": "Demander des informations",
+    "inquirySend": "Envoyer la demande",
+    "inquirySent": "Demande envoyée.",
+    "inquiryError": "L'envoi a échoué.",
+    "notify": "Préviens-moi",
+    "notifyEmail": "Ton e-mail",
+    "notifyDone": "On te prévient dès la publication.",
+    "shipping": "Les produits imprimés à la demande sont expédiés par la boutique dans le monde entier. Les éditions limitées et les livres expédiés directement partent de l'agent ou de l'artiste.",
+    "noArticles": "Aucun article trouvé.",
+    "noWriters": "Aucun writer trouvé.",
+    "notFoundTitle": "Page introuvable",
+    "notFoundText": "La page demandée n'est pas disponible.",
+    "imageNotFound": "Image introuvable",
+    "visitExhibition": "Visiter l'exposition"
   },
   "adminApproval": {
     "tab": "À approuver",
@@ -819,7 +850,11 @@
     "verificationSent": "E-mail de vérification envoyé !",
     "processing": "Traitement en cours...",
     "or": "OU",
-    "continueWithGoogle": "Continuer avec Google"
+    "continueWithGoogle": "Continuer avec Google",
+    "enterEmail": "Saisis ton e-mail pour réinitialiser ton mot de passe.",
+    "resetSent": "Nous t'avons envoyé un e-mail pour réinitialiser ton mot de passe.",
+    "googleNotEnabled": "La connexion avec Google n'est pas activée.",
+    "googleError": "La connexion avec Google a échoué."
   },
   "adminContracts": {
     "loading": "Chargement du panneau d'administration...",
@@ -1206,5 +1241,7 @@
     "legal": "Siège",
     "country": "Suisse",
     "support": "Assistance"
-  }
+  },
+  "newsletterSuccess": "Ton inscription à la liste de diffusion est confirmée.",
+  "newsletterError": "Une erreur s'est produite lors de l'inscription. Réessaie plus tard."
 }

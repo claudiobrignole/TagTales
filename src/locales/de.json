@@ -59,7 +59,7 @@
     "legal": "Rechtliches",
     "social": "Social",
     "login": "Login",
-    "writersDashboard": "Writers Dashboard",
+    "writersDashboard": "Writer-Dashboard",
     "more": "Mehr"
   },
   "settings": "Einstellungen",
@@ -149,7 +149,19 @@
     "searchPlaceholder": "Ausstellungen, Writer, Artikel suchen...",
     "startTyping": "Tippen, um zu suchen...",
     "noResults": "Keine Ergebnisse gefunden",
-    "language": "Sprache"
+    "language": "Sprache",
+    "languagePromptMessage": "Möchtest du in einer anderen Sprache browsen?",
+    "success": "Danke!",
+    "error": "Fehler",
+    "date": "Datum",
+    "amount": "Betrag",
+    "results": "Ergebnisse",
+    "writer": "Writer",
+    "noResultsFound": "Keine Ergebnisse gefunden für",
+    "exhibition": "Ausstellung",
+    "article": "Artikel",
+    "close": "Schließen",
+    "delete": "Löschen"
   },
   "search": {
     "articles": "Artikel, Tags, Autoren suchen...",
@@ -157,7 +169,8 @@
     "artistName": "Künstlername...",
     "exhibitionTitle": "Ausstellungstitel...",
     "allYears": "Alle Jahre",
-    "resultsCount": "{{count}} Ergebnisse"
+    "resultsCount": "{{count}} Ergebnisse",
+    "writerName": "Name des Writers..."
   },
   "sort": {
     "label": "Sortieren",
@@ -192,7 +205,8 @@
     "newsletterName": "Name",
     "newsletterEmail": "E-Mail",
     "newsletterPrivacy": "Ich stimme zu, Updates und Angebote per E-Mail zu erhalten.",
-    "newsletterBtn": "Abonnieren"
+    "newsletterBtn": "Abonnieren",
+    "newsletterLoading": "Wird gesendet..."
   },
   "dashboard": {
     "welcome": "Willkommen zurück, {{name}}",
@@ -412,7 +426,8 @@
     "statuses": {
       "pending": "Ausstehend",
       "paid": "Bezahlt"
-    }
+    },
+    "searchPlaceholder": "Nach Bestellnummer oder Werkname suchen..."
   },
   "payments": {
     "title": "Zahlungen",
@@ -454,7 +469,9 @@
     "view": "Ansehen",
     "noInvoice": "Keine Rechnung",
     "minPayoutWarning": "Der Mindestbetrag für Auszahlungen beträgt €{{amount}}. Dein aktuelles Guthaben beträgt €{{balance}}.",
-    "infoInvoiceTo": "Die Anteile zahlt Naito, das den Shop betreibt: Stelle deine Rechnung an Naito aus, Einzelunternehmen von Luna Naito, Via Monte Carmen 10, 6900 Lugano, Schweiz."
+    "infoInvoiceTo": "Die Anteile zahlt Naito, das den Shop betreibt: Stelle deine Rechnung an Naito aus, Einzelunternehmen von Luna Naito, Via Monte Carmen 10, 6900 Lugano, Schweiz.",
+    "euro": "Euro",
+    "minPlaceholder": "Min. 500,00"
   },
   "contracts": {
     "title": "Verträge",
@@ -759,7 +776,21 @@
     "cookies": "Cookies",
     "supportTitle": "Hilfe und Support",
     "supportDescription": "Fragen? Unser virtueller Assistent hilft dir zur Galerie, zu Ausstellungen und Diensten.",
-    "verified": "Verifizierte Writer"
+    "verified": "Verifizierte Writer",
+    "inquiry": "Informationen anfragen",
+    "inquirySend": "Anfrage senden",
+    "inquirySent": "Anfrage gesendet.",
+    "inquiryError": "Senden fehlgeschlagen.",
+    "notify": "Benachrichtige mich",
+    "notifyEmail": "Deine E-Mail",
+    "notifyDone": "Wir benachrichtigen dich bei der Veröffentlichung.",
+    "shipping": "Print-on-Demand-Produkte werden vom Store weltweit versendet. Limitierte Editionen und selbst versendete Bücher verschickt der Agent oder der Künstler.",
+    "noArticles": "Keine Artikel gefunden.",
+    "noWriters": "Keine Writer gefunden.",
+    "notFoundTitle": "Seite nicht gefunden",
+    "notFoundText": "Die angeforderte Seite ist nicht verfügbar.",
+    "imageNotFound": "Bild nicht gefunden",
+    "visitExhibition": "Ausstellung besuchen"
   },
   "adminApproval": {
     "tab": "Zur Genehmigung",
@@ -809,7 +840,7 @@
     "password": "Passwort",
     "forgot": "Passwort vergessen?",
     "submit": "Anmelden",
-    "title": "Writers Dashboard",
+    "title": "Writer-Dashboard",
     "subtitle": "Melde dich an, um deine Kunstwerke, Verkäufe und Verträge zu verwalten.",
     "signInWithGoogle": "Mit Google anmelden",
     "verifyEmailTitle": "Bestätige deine E-Mail",
@@ -819,7 +850,11 @@
     "verificationSent": "Bestätigungs-E-Mail gesendet!",
     "processing": "Wird verarbeitet...",
     "or": "ODER",
-    "continueWithGoogle": "Weiter mit Google"
+    "continueWithGoogle": "Weiter mit Google",
+    "enterEmail": "Gib deine E-Mail ein, um dein Passwort zurückzusetzen.",
+    "resetSent": "Wir haben dir eine E-Mail zum Zurücksetzen deines Passworts geschickt.",
+    "googleNotEnabled": "Die Anmeldung mit Google ist nicht aktiviert.",
+    "googleError": "Die Anmeldung mit Google ist fehlgeschlagen."
   },
   "adminContracts": {
     "loading": "Lade Admin-Panel...",
@@ -1023,9 +1058,9 @@
     "writerKeywords": "graffiti writer, street artist, tag tales writers"
   },
   "legal": {
-    "privacyTitle": "Privacy Policy",
+    "privacyTitle": "Datenschutzerklärung",
     "termsTitle": "Terms of Service",
-    "cookiesTitle": "Cookie Policy"
+    "cookiesTitle": "Cookie-Richtlinie"
   },
   "notifications": {
     "title": "Benachrichtigungen",
@@ -1206,5 +1241,7 @@
     "legal": "Sitz",
     "country": "Schweiz",
     "support": "Hilfe"
-  }
+  },
+  "newsletterSuccess": "Du hast dich erfolgreich für die Mailingliste angemeldet.",
+  "newsletterError": "Bei der Anmeldung ist ein Fehler aufgetreten. Bitte versuche es später erneut."
 }
