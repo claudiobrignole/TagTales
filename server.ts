@@ -1175,17 +1175,29 @@ Ritorna SOLO il testo Markdown strutturato con titoli ed elenchi puntati.`;
     try {
       const ai = getAi();
       const db = getPreviewFirestore();
+      const report = { iniziatoIl: new Date().toISOString(), tradotti: [] as string[], errori: [] as string[], finitoIl: "" };
+      const log = db.collection("sistema").doc("traduzioni");
+      await log.set(report);
       for (const collection of TRANSLATABLE_COLLECTIONS) {
-        const snap = await db.collection(collection).where("published", "==", true).get();
+        const snap = await db.collection(collection).get();
         for (const doc of snap.docs) {
+          // Le pagine statiche non hanno sempre il campo published: si salta solo ciò che è esplicitamente non pubblicato.
+          if (doc.data().published === false) continue;
           try {
             const result = await translateDocument(db, collection, doc.id, (text, lang) => translateFromEnglish(ai, text, lang));
             console.log(`[translate-all] ${collection}/${doc.id}`, result);
+            if (result.translated.length) report.tradotti.push(`${collection}/${doc.id}: ${result.translated.join(",")}`);
           } catch (error) {
             console.error(`[translate-all] ${collection}/${doc.id}:`, error);
+            report.errori.push(`${collection}/${doc.id}: ${String(error instanceof Error ? error.message : error).slice(0, 300)}`);
           }
+          await log.set(report);
         }
       }
+      report.finitoIl = new Date().toISOString();
+      await log.set(report);
+    } catch (error) {
+      console.error("[translate-all]", error);
     } finally {
       translateAllRunning = false;
     }

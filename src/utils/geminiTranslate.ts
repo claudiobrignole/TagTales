@@ -24,7 +24,27 @@ Do not add markdown, quotes, or commentary.
 ${chunk}`;
 }
 
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** Errori temporanei di Gemini (troppe richieste, servizio occupato): si riprova con attese crescenti. */
+function isTransient(message: string): boolean {
+  return /429|RESOURCE_EXHAUSTED|rate|quota|503|UNAVAILABLE|overloaded|500|INTERNAL|deadline|timeout|ECONNRESET|fetch failed/i.test(message);
+}
+
 async function translateChunk(ai: GoogleGenAI, chunk: string, target = "en", source = "Italian"): Promise<string> {
+  const waits = [2000, 8000, 20000, 45000];
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await translateChunkOnce(ai, chunk, target, source);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      if (attempt >= waits.length || !isTransient(message)) throw error;
+      await sleep(waits[attempt]);
+    }
+  }
+}
+
+async function translateChunkOnce(ai: GoogleGenAI, chunk: string, target = "en", source = "Italian"): Promise<string> {
   let lastError: unknown;
   for (const model of MODELS) {
     for (const disableThinking of [true, false]) {
