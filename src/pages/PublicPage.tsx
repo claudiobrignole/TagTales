@@ -490,13 +490,14 @@ export default function PublicPage({ id: propId }: { id?: string }) {
                   <section className="bg-[#F2EEE8] px-[25px] py-16 text-[#121212] md:px-[50px]">
                     <div className="mx-auto max-w-3xl min-w-0">
                       <h2 className="mb-6 font-['Shamgod'] text-[40px] uppercase leading-none md:text-[60px]">
-                        {lang.toLowerCase().startsWith('en') ? 'VISIT' : 'VIENI A TROVARCI'}
+                        {t('contactPage.title')}
                       </h2>
                       <p className="font-['Karla'] text-lg leading-relaxed md:text-xl">
-                        Tag Tales Gallery<br />
-                        {GALLERY.streetAddress}<br />
-                        {GALLERY.postalCode} {GALLERY.addressLocality}, {GALLERY.addressRegion}<br />
-                        {lang.toLowerCase().startsWith('en') ? GALLERY.visitNoteEn : GALLERY.visitNoteIt}
+                        {t('contactPage.online')}
+                      </p>
+                      <p className="mt-4 font-['Karla'] text-sm leading-relaxed text-[#59554E]">
+                        {t('contactPage.legal')}<br />
+                        Tag Tales Gallery by Brignole, {GALLERY.streetAddress}, {GALLERY.postalCode} {GALLERY.addressLocality}, {t('contactPage.country')}
                       </p>
                       <p className="mt-6 font-['Karla'] text-lg">
                         <a className="font-bold uppercase tracking-wider text-[#FF4F00]" href={`mailto:${GALLERY.email}`}>{GALLERY.email}</a>
@@ -504,8 +505,8 @@ export default function PublicPage({ id: propId }: { id?: string }) {
                       <p className="mt-4 font-['Karla'] text-lg">
                         <a className="font-bold uppercase tracking-wider hover:text-[#FF4F00]" href={GALLERY.sameAs[0]}>Instagram</a>
                         {' · '}
-                        <a className="font-bold uppercase tracking-wider hover:text-[#FF4F00]" href={lang.toLowerCase().startsWith('en') ? '/en/support' : '/assistenza'}>
-                          {lang.toLowerCase().startsWith('en') ? 'Support' : 'Assistenza'}
+                        <a className="font-bold uppercase tracking-wider hover:text-[#FF4F00]" href={lang.toLowerCase().startsWith('it') ? '/assistenza' : '/en/support'}>
+                          {t('contactPage.support')}
                         </a>
                       </p>
                     </div>

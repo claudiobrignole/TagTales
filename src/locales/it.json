@@ -693,7 +693,8 @@
       "print": "Opera {{index}}: l'immagine deve avere il lato lungo di almeno 3000 pixel.",
       "apparel-size": "Opera {{index}}: per l'abbigliamento serve un'immagine con il lato lungo di almeno 3600 pixel.",
       "apparel-png": "Opera {{index}}: per l'abbigliamento serve un file PNG con fondo trasparente."
-    }
+    },
+    "noWriters": "Nessun writer collegato al tuo profilo. Per un agente il collegamento lo fa Tag Tales: scrivici in chat."
   },
   "templates": {
     "buy": "Acquista",
@@ -1006,8 +1007,8 @@
     "backWriters": "Writers"
   },
   "seo": {
-    "homeTitle": "Tag Tales – Galleria di street art a Lugano",
-    "homeH1": "Tag Tales – Galleria di street art a Lugano",
+    "homeTitle": "Tag Tales – Galleria online di street art e graffiti",
+    "homeH1": "Tag Tales – Galleria online di street art e graffiti",
     "defaultDescription": "Tag Tales Gallery — galleria internazionale di street art e graffiti. Scopri mostre, writers e opere originali: esplora e visita le esposizioni.",
     "defaultKeywords": "tag tales, graffiti, street art, writers, mostre, magazine, urban art, mini mostre",
     "writersDesc": "Scopri i migliori writer della scena internazionale su Tag Tales Gallery.",
@@ -1196,5 +1197,12 @@
     "back": "INDIETRO",
     "close": "CHIUDI",
     "downloadApp": "Scarica l'App"
+  },
+  "contactPage": {
+    "title": "Scrivici",
+    "online": "Tag Tales è una galleria online: non ha uno spazio aperto al pubblico. Per mostre, opere e collaborazioni scrivici per email o su Instagram.",
+    "legal": "Sede legale",
+    "country": "Svizzera",
+    "support": "Assistenza"
   }
 }

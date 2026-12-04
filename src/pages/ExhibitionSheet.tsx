@@ -117,9 +117,13 @@ export default function ExhibitionSheet() {
       setDataPubblicazione(String(data.dataPubblicazione || "").slice(0, 10));
       setContractId(String(data.contrattoMostraId || ""));
 
-      const writerQuery = agent
-        ? query(collection(db, "scrittori"), where("agenteId", "==", user.uid))
-        : query(collection(db, "scrittori"), where("uid", "==", user.uid));
+      // L'admin vede tutti i writer: prima la lista era vuota e il menu sembrava non funzionare.
+      const admin = isAdminRole(userSnap.data()?.role, user.email);
+      const writerQuery = admin
+        ? collection(db, "scrittori")
+        : agent
+          ? query(collection(db, "scrittori"), where("agenteId", "==", user.uid))
+          : query(collection(db, "scrittori"), where("uid", "==", user.uid));
       const writerSnap = await getDocs(writerQuery);
       const list = writerSnap.docs.map((item) => {
         const row = item.data();
@@ -130,6 +134,7 @@ export default function ExhibitionSheet() {
           nome: String(row.nomeCompleto || row.nickname || ""),
         };
       });
+      list.sort((x, y) => x.label.localeCompare(y.label));
       setWriters(list);
       if (!data.scrittoreId && list.length === 1) setScrittoreId(list[0].id);
       setLoading(false);
@@ -428,6 +433,9 @@ export default function ExhibitionSheet() {
               <option key={writer.id} value={writer.id}>{writer.label}</option>
             ))}
           </select>
+          {!loading && writers.length === 0 && (
+            <span className="mt-1 block text-xs text-[#59554E]">{t("mostraSheet.noWriters")}</span>
+          )}
         </label>
         <label className="block">
           <span className="text-xs font-bold uppercase tracking-wider">{t("mostraSheet.template")}</span>

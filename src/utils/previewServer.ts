@@ -291,7 +291,7 @@ export async function fetchSeoCatalog(db: Firestore): Promise<SeoCatalog> {
       bodyIt,
       bodyEn,
       artist,
-      city: String(data.citta || data.luogo || data.location || 'Lugano'),
+      city: String(data.citta || data.luogo || data.location || ''),
       start: String(data.dataApertura || ''),
       end: String(data.dataChiusura || ''),
       author: '',

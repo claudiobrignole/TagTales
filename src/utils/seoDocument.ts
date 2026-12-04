@@ -12,9 +12,6 @@ export const GALLERY = {
   addressLocality: "Lugano",
   addressRegion: "Ticino",
   addressCountry: "CH",
-  /** No public timetable is published. Visits are by appointment. */
-  visitNoteIt: "Visite su appuntamento",
-  visitNoteEn: "Visits by appointment",
   email: "tagtales@brignole.ch",
   sameAs: [
     "https://www.instagram.com/tagtales.gallery/",
@@ -25,8 +22,8 @@ export const GALLERY = {
 } as const;
 
 export const HOME_TITLE = {
-  it: "Tag Tales – Galleria di street art a Lugano",
-  en: "Tag Tales – Street art gallery in Lugano",
+  it: "Tag Tales – Galleria online di street art e graffiti",
+  en: "Tag Tales – Online street art and graffiti gallery",
 } as const;
 
 export type SeoLang = "it" | "en";
@@ -333,23 +330,23 @@ export function homeDescription(
     if (title) {
       const by = artist ? ` by ${artist}` : "";
       return clampDescription(
-        `Tag Tales is the street art gallery in Lugano. Now showing ${title}${by}: writers, original works and stories from the magazine. Visits by appointment.`,
+        `Tag Tales is the online street art gallery. Now showing ${title}${by}: writers, original works and stories from the magazine.`,
         168,
       );
     }
     return clampDescription(
-      "Tag Tales is the street art gallery in Lugano. Exhibitions, writers, original works and the magazine.",
+      "Tag Tales is the online street art gallery. Exhibitions, writers, original works and the magazine.",
     );
   }
   if (title) {
     const by = artist ? ` di ${artist}` : "";
       return clampDescription(
-        `Tag Tales è la galleria di street art a Lugano. Ora in mostra ${title}${by}: writers, opere originali e storie dal magazine. Visite su appuntamento.`,
+        `Tag Tales è la galleria online di street art. Ora in mostra ${title}${by}: writers, opere originali e storie dal magazine.`,
         168,
       );
   }
   return clampDescription(
-    "Tag Tales è la galleria di street art a Lugano. Mostre, writers, opere originali e il magazine.",
+    "Tag Tales è la galleria online di street art. Mostre, writers, opere originali e il magazine.",
   );
 }
 
@@ -365,21 +362,20 @@ export function exhibitionMeta(
   },
 ): { title: string; description: string } {
   const name = item.title.trim() || (lang === "en" ? "Exhibition" : "Mostra");
-  const city = item.city?.trim() || "Lugano";
   const artist = item.artist?.trim();
   const when = dateRange(lang, item.start, item.end);
   const title =
     lang === "en"
-      ? `${name} – Street art exhibition${artist ? ` by ${artist}` : ""} in ${city}${when ? `, ${when}` : ""} | Tag Tales`
-      : `${name} – Mostra${artist ? ` di ${artist}` : ""} a ${city}${when ? `, ${when}` : ""} | Tag Tales`;
+      ? `${name} – Street art exhibition${artist ? ` by ${artist}` : ""}${when ? `, ${when}` : ""} | Tag Tales`
+      : `${name} – Mostra${artist ? ` di ${artist}` : ""}${when ? `, ${when}` : ""} | Tag Tales`;
   const intro = plainText(item.intro);
   const description =
     lang === "en"
       ? clampDescription(
-          `${name}${artist ? ` by ${artist}` : ""}, street art exhibition in ${city}${when ? ` (${when})` : ""}. ${intro || "Tag Tales Gallery, Lugano."}`,
+          `${name}${artist ? ` by ${artist}` : ""}, online street art exhibition${when ? ` (${when})` : ""}. ${intro || "Tag Tales Gallery."}`,
         )
       : clampDescription(
-          `${name}${artist ? ` di ${artist}` : ""}, mostra di street art a ${city}${when ? ` (${when})` : ""}. ${intro || "Tag Tales Gallery, Lugano."}`,
+          `${name}${artist ? ` di ${artist}` : ""}, mostra online di street art${when ? ` (${when})` : ""}. ${intro || "Tag Tales Gallery."}`,
         );
   return { title, description };
 }
@@ -398,10 +394,10 @@ export function writerMeta(
   const description =
     lang === "en"
       ? clampDescription(
-          `${name}${place ? `, ${place}` : ""}. ${bio || "Street art writer at Tag Tales Gallery in Lugano."}`,
+          `${name}${place ? `, ${place}` : ""}. ${bio || "Street art writer at Tag Tales Gallery."}`,
         )
       : clampDescription(
-          `${name}${place ? `, ${place}` : ""}. ${bio || "Writer di street art alla galleria Tag Tales di Lugano."}`,
+          `${name}${place ? `, ${place}` : ""}. ${bio || "Writer di street art su Tag Tales Gallery."}`,
         );
   return { title, description };
 }
@@ -448,7 +444,7 @@ export function artGalleryJsonLd(): Record<string, unknown> {
     url: CANONICAL_ORIGIN,
     image: `${CANONICAL_ORIGIN}/og-default.jpg`,
     logo: `${CANONICAL_ORIGIN}/pwa-512x512.png`,
-    description: `Galleria di street art a Lugano. ${GALLERY.visitNoteIt}.`,
+    description: "Galleria online di street art e graffiti.",
     email: GALLERY.email,
     address: galleryAddressJsonLd(),
     sameAs: [...GALLERY.sameAs],
@@ -469,13 +465,9 @@ export function exhibitionJsonLd(input: {
     "@type": "ExhibitionEvent",
     name: input.name,
     url: input.url,
-    eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+    eventAttendanceMode: "https://schema.org/OnlineEventAttendanceMode",
     eventStatus: "https://schema.org/EventScheduled",
-    location: {
-      "@type": "Place",
-      name: GALLERY.name,
-      address: galleryAddressJsonLd(),
-    },
+    location: { "@type": "VirtualLocation", url: input.url },
     organizer: { "@id": `${CANONICAL_ORIGIN}/#gallery` },
   };
   if (input.description) data.description = input.description;
@@ -645,8 +637,8 @@ export function composePublicSeo(input: {
     title = lang === "en" ? "Page not found | Tag Tales" : "Pagina non trovata | Tag Tales";
     description =
       lang === "en"
-        ? "This page does not exist on Tag Tales, the street art gallery in Lugano."
-        : "Questa pagina non esiste su Tag Tales, galleria di street art a Lugano.";
+        ? "This page does not exist on Tag Tales, the online street art gallery."
+        : "Questa pagina non esiste su Tag Tales, galleria online di street art.";
     robots = "noindex, nofollow";
     status = 404;
     snapshot = snapshotMain(
@@ -723,12 +715,12 @@ export function composePublicSeo(input: {
     }));
     snapshot = snapshotMain(lang, title, description, [...baseLinks, ...showLinks]);
   } else if (path === "/exhibitions" || path === "/en/exhibitions") {
-    title = input.listingTitle || (lang === "en" ? "Street art exhibitions in Lugano | Tag Tales" : "Mostre di street art a Lugano | Tag Tales");
+    title = input.listingTitle || (lang === "en" ? "Online street art exhibitions | Tag Tales" : "Mostre online di street art | Tag Tales");
     description =
       input.listingDescription ||
       (lang === "en"
-        ? "Exhibitions at Tag Tales, the street art gallery in Lugano."
-        : "Mostre di Tag Tales, galleria di street art a Lugano.");
+        ? "Exhibitions at Tag Tales, the online street art gallery."
+        : "Mostre di Tag Tales, galleria online di street art.");
     const links = catalog.exhibitions.map((item) => ({
       href: detailPath("exhibitions", lang, item),
       text: itemTitle(lang, item),
@@ -742,8 +734,8 @@ export function composePublicSeo(input: {
     description =
       input.listingDescription ||
       (lang === "en"
-        ? "Writers exhibiting at Tag Tales, the street art gallery in Lugano."
-        : "Writers in mostra da Tag Tales, galleria di street art a Lugano.");
+        ? "Writers exhibiting at Tag Tales, the online street art gallery."
+        : "Writers in mostra su Tag Tales, galleria online di street art.");
     const links = catalog.writers.map((item) => ({
       href: detailPath("writers", lang, item),
       text: itemTitle(lang, item),
@@ -794,12 +786,12 @@ export function composePublicSeo(input: {
     if (pageId === "contatti") {
       title =
         lang === "en"
-          ? "Contact Tag Tales, Lugano | Tag Tales"
-          : "Contatti Tag Tales, Lugano | Tag Tales";
+          ? "Contact | Tag Tales"
+          : "Contatti | Tag Tales";
       description =
         lang === "en"
-          ? `Contact Tag Tales at ${GALLERY.streetAddress}, ${GALLERY.postalCode} Lugano. ${GALLERY.visitNoteEn}.`
-          : `Contatta Tag Tales in ${GALLERY.streetAddress}, ${GALLERY.postalCode} Lugano. ${GALLERY.visitNoteIt}.`;
+          ? `Contact Tag Tales, the online street art gallery: ${GALLERY.email}.`
+          : `Contatta Tag Tales, la galleria online di street art: ${GALLERY.email}.`;
       // CMS has only the IT blurb; never leak it onto /en.
       const contactBlurb =
         lang === "en"
@@ -836,8 +828,8 @@ export function composePublicSeo(input: {
         clampDescription(pageDescription || body) ||
         clampDescription(
           lang === "en"
-            ? `${h1} – Tag Tales, street art gallery in Lugano.`
-            : `${h1} – Tag Tales, galleria di street art a Lugano.`,
+            ? `${h1} – Tag Tales, online street art gallery.`
+            : `${h1} – Tag Tales, galleria online di street art.`,
         );
       snapshot = snapshotMain(lang, h1, description, baseLinks, body);
     }
@@ -855,7 +847,7 @@ export function composePublicSeo(input: {
         const meta = exhibitionMeta(lang, {
           title: itemTitle(lang, item),
           artist: item.artist,
-          city: item.city || "Lugano",
+          city: item.city || "",
           start: item.start,
           end: item.end,
           intro,
