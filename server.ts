@@ -1166,6 +1166,31 @@ Ritorna SOLO il testo Markdown strutturato con titoli ed elenchi puntati.`;
     }
   });
 
+  // Traduce in fr, de, es tutti i contenuti pubblicati (si può rilanciare: salta ciò che è già fatto).
+  let translateAllRunning = false;
+  app.post("/api/translate-all", adminOnly, async (_req, res) => {
+    if (translateAllRunning) return res.status(409).json({ error: "Traduzione già in corso" });
+    translateAllRunning = true;
+    res.status(202).json({ ok: true });
+    try {
+      const ai = getAi();
+      const db = getPreviewFirestore();
+      for (const collection of TRANSLATABLE_COLLECTIONS) {
+        const snap = await db.collection(collection).where("published", "==", true).get();
+        for (const doc of snap.docs) {
+          try {
+            const result = await translateDocument(db, collection, doc.id, (text, lang) => translateFromEnglish(ai, text, lang));
+            console.log(`[translate-all] ${collection}/${doc.id}`, result);
+          } catch (error) {
+            console.error(`[translate-all] ${collection}/${doc.id}:`, error);
+          }
+        }
+      }
+    } finally {
+      translateAllRunning = false;
+    }
+  });
+
   // Firma digitale dei contratti (fase B3).
   registerContractRoutes(app, {
     ...authDeps,
