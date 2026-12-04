@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { requestForeignTranslation } from '../utils/translate';
 import { db } from '../firebase';
 import { useI18n } from '../contexts/I18nContext';
 import { Save, Loader2, Plus, Trash2, GripVertical } from 'lucide-react';
@@ -133,6 +134,8 @@ export default function AdminHelp() {
       } else {
         await setDoc(doc(db, 'chat_config', 'writers'), writersData);
       }
+      // Domande suggerite e pulsanti in francese, tedesco e spagnolo, partendo dall'inglese.
+      requestForeignTranslation('chat_config', activeTab === 'public' ? 'public' : 'writers');
       alert('Configurazione salvata con successo!');
     } catch (e) {
       console.error(e);

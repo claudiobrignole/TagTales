@@ -123,7 +123,7 @@ export async function translateDirtyFields(
  * Chiede al server di tradurre il documento in francese, tedesco e spagnolo partendo dall'inglese.
  * Lavora in background: non blocca il salvataggio e un errore non lo annulla.
  */
-export function requestForeignTranslation(collection: "mostre" | "scrittori" | "articoli" | "pagine", id: string): void {
+export function requestForeignTranslation(collection: "mostre" | "scrittori" | "articoli" | "pagine" | "chat_config", id: string): void {
   if (!id) return;
   authFetch("/api/translate-doc", {
     method: "POST",
