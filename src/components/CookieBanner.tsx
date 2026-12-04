@@ -43,7 +43,8 @@ export default function CookieBanner() {
         
         // Update Meta Pixel Consent
         if (anyWindow.fbq) {
-          if (prefs.marketing || prefs.analytical) {
+          // Il pixel Meta e' marketing: lo attiva solo il consenso al marketing, non le statistiche.
+          if (prefs.marketing) {
             anyWindow.fbq('consent', 'grant');
           } else {
             anyWindow.fbq('consent', 'revoke');
