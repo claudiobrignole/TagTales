@@ -227,7 +227,7 @@ export default function Sales() {
             <table className="w-full text-left border-collapse min-w-[800px]">
               <thead>
                 <tr className="bg-[#F2EEE8]/50 text-[10px] uppercase tracking-widest text-[#59554E]">
-                  <th className="p-6 font-bold border-b border-[#EAE3D9]">{t('common.date')}</th>
+                  <th className="p-6 font-bold border-b border-[#EAE3D9]">{t('sales.date')}</th>
                   <th className="p-6 font-bold border-b border-[#EAE3D9]">{t('sales.artwork')}</th>
                   <th className="p-6 font-bold border-b border-[#EAE3D9]">{t('sales.format')}</th>
                   <th className="p-6 font-bold border-b border-[#EAE3D9] text-right">{t('sales.net')}</th>
@@ -252,7 +252,7 @@ export default function Sales() {
                       )}
                       </div>
                     </td>
-                    <td className="p-6 text-sm text-[#59554E]">{sale.format}</td>
+                    <td className="p-6 text-sm text-[#59554E]">{t(`sales.formats.${sale.format}`, sale.format)}</td>
                     <td className="p-6 text-sm text-[#59554E] text-right">{sale.price?.toLocaleString()} {t('sales.euro')}</td>
                     <td className="p-6 text-sm text-[#59554E] text-right">{sale.fxRate ?? '—'}</td>
                     <td className="p-6 font-black text-[#121212] text-right text-lg">
@@ -267,7 +267,7 @@ export default function Sales() {
                         "px-3 py-1 text-[10px] font-bold uppercase tracking-widest rounded-full",
                         sale.status === 'PAID' ? "bg-green-100 text-green-700" : "bg-yellow-100 text-yellow-700"
                       )}>
-                        {sale.status}
+                        {t(`sales.statuses.${String(sale.status).toLowerCase()}`, sale.status)}
                       </span>
                     </td>
                   </tr>
