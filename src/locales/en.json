@@ -47,7 +47,8 @@
     "cookies": "Cookies",
     "assistenza": "SUPPORT",
     "apply": "Exhibit on Tag Tales",
-    "applications": "Applications"
+    "applications": "Applications",
+    "applyCta": "Exhibit for free"
   },
   "footer": {
     "description": "Every writer's history begins with a tag. Tag Tales Gallery connects graffiti writers and collectors through exhibitions: original works, limited edition prints, print-on-demand. Zero AI, just original style.",
@@ -1351,5 +1352,157 @@
     "resendError": "Sending failed.",
     "missingTitle": "Contract not active yet",
     "missingText": "You need a signed contract to upload work. Write to tagtales@brignole.ch and we'll set it up."
+  },
+  "home2": {
+    "marquee1": "Graffiti writing only",
+    "marquee2": "Worldwide shipping",
+    "marquee3": "Handmade, zero artificial intelligence",
+    "marquee4": "Support independent writers",
+    "kicker": "Online graffiti writing gallery",
+    "title1": "Every writer's story begins with",
+    "title2": "a tag",
+    "lead": "Original works, limited editions and products by writers, chosen by people who have been telling the story of writing since 1991.",
+    "ctaShows": "Discover the exhibitions",
+    "ctaApplyLink": "Are you a writer or a gallery? Exhibit for free",
+    "trust1": "\"Handmade\" seal",
+    "trust2": "Worldwide shipping",
+    "trust3": "Secure payment",
+    "nowShowing": "Now showing",
+    "visitShow": "Visit the exhibition",
+    "onlyTitle": "Writing only. Nothing else.",
+    "onlyText": "Other online galleries put writing next to landscapes, portraits and decor art. Here you only find writers: tags, pieces, styles and the people who made them.",
+    "takeHomeTitle": "What you can take home",
+    "take": {
+      "originals": {
+        "title": "Originals",
+        "text": "One-of-a-kind pieces. Ask about them from the exhibition and buy directly from the writer, who receives the full price."
+      },
+      "limited": {
+        "title": "Limited editions",
+        "text": "Numbered copies, from 20 to 100, with a digital certificate of authenticity."
+      },
+      "pod": {
+        "title": "Prints and apparel",
+        "text": "Canvases, posters, t-shirts and hoodies printed on demand and shipped anywhere."
+      }
+    },
+    "ctaStore": "Go to the store",
+    "realTitle": "Real writers",
+    "real1": {
+      "title": "Handmade, verified",
+      "text": "Every exhibition gets the \"Handmade\" seal with a verification number. No artificial intelligence."
+    },
+    "real2": {
+      "title": "The money goes to the painter",
+      "text": "The gallery keeps nothing on originals. On prints and products the writer earns a fixed, stated fee."
+    },
+    "real3": {
+      "title": "Chosen by people who were there",
+      "text": "Every exhibition is approved by hand by people who have been telling the story of writing since 1991."
+    },
+    "real4": {
+      "title": "Buy with confidence",
+      "text": "Worldwide shipping, secure payment, returns under the law of your country."
+    },
+    "writersTitle": "The writers",
+    "allWriters": "All writers",
+    "proKicker": "For writers and agents",
+    "proTitle": "0% on your originals",
+    "proText": "Exhibiting is free and Tag Tales takes nothing on original works: you sell them, at the price you set, and keep it all. On prints and products there is no percentage, only fixed amounts stated upfront.",
+    "table": {
+      "feature": "Feature",
+      "online": "Online art galleries",
+      "traditional": "Traditional galleries",
+      "note": "Commissions published by the main online galleries and usual rates of traditional galleries, December 2026.",
+      "originals": {
+        "label": "Commission on originals",
+        "us": "0%",
+        "online": "40% to 50%",
+        "traditional": "40% to 60%, usually 50%"
+      },
+      "cost": {
+        "label": "Cost to exhibit",
+        "us": "Free",
+        "online": "monthly subscription on some",
+        "traditional": "varies"
+      },
+      "products": {
+        "label": "Prints and products",
+        "us": "Fixed amounts, no percentage",
+        "online": "percentage of the sale",
+        "traditional": "rarely"
+      },
+      "what": {
+        "label": "What they show",
+        "us": "Graffiti writing only",
+        "online": "every genre, writing mixed with the rest",
+        "traditional": "depends on the gallery"
+      },
+      "exclusive": {
+        "label": "Exclusivity",
+        "us": "No",
+        "online": "depends on the platform",
+        "traditional": "often required"
+      }
+    },
+    "writerCard": {
+      "kicker": "You're a writer",
+      "title": "Your exhibition, free",
+      "text": "You bring the work. Exhibition page, store, printing, product shipping, payments and VAT are not your problem. The rights stay yours and you can sell elsewhere too.",
+      "cta": "Apply as a writer"
+    },
+    "agentCard": {
+      "kicker": "You're an agent: gallery, crew, collective or curator",
+      "title": "Bring your writers",
+      "text": "You present exhibitions by the writers you work with, on your own terms and with no exclusivity. Payments come to you, and both you and your writers see the reports. We ask, with no obligation, for at least two exhibitions a year.",
+      "cta": "Apply as an agent"
+    },
+    "howTitle": "How it works",
+    "how1": "Apply with a link to your Instagram or website.",
+    "how2": "We look at your work and reply by email.",
+    "how3": "You register from the link and sign the contract online.",
+    "how4": "You prepare the works and images to upload.",
+    "how5": "You upload the works yourself and the exhibition goes live.",
+    "faqTitle": "Quick questions",
+    "faq1": {
+      "q": "What does Tag Tales take on originals?",
+      "a": "Nothing. Collectors contact you from the exhibition and the sale is yours."
+    },
+    "faq2": {
+      "q": "How much do I earn on products?",
+      "a": "7 euros per t-shirt, 19 per poster, up to 164 per canvas. On limited editions, the price you set minus 90 euros per copy."
+    },
+    "faq3": {
+      "q": "How many works do I need?",
+      "a": "5 or 6 works are enough for a mini exhibition."
+    },
+    "faq4": {
+      "q": "When do I get paid?",
+      "a": "Every 30 days, once your balance is over 500 euros. You always see your sales in your dashboard."
+    },
+    "magazineTitle": "From the magazine",
+    "readMagazine": "Read the magazine",
+    "newsTitle": "New exhibitions, before everyone else",
+    "newsText": "One email when an exhibition opens or a limited edition comes out. Nothing else.",
+    "newsEmail": "Your email",
+    "newsCta": "Subscribe",
+    "newsConsent": "I agree to receive Tag Tales emails under the privacy policy. I can unsubscribe at any time.",
+    "close": {
+      "collect": {
+        "title": "I collect",
+        "text": "Discover the exhibitions and the store.",
+        "cta": "Discover the exhibitions"
+      },
+      "paint": {
+        "title": "I paint",
+        "text": "Your exhibition for free, 0% on originals.",
+        "cta": "Apply as a writer"
+      },
+      "represent": {
+        "title": "I represent writers",
+        "text": "Bring their exhibitions, with no exclusivity.",
+        "cta": "Apply as an agent"
+      }
+    }
   }
 }

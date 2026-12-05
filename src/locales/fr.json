@@ -47,7 +47,8 @@
     "cookies": "Cookies",
     "assistenza": "ASSISTANCE",
     "apply": "Exposer sur Tag Tales",
-    "applications": "Candidatures"
+    "applications": "Candidatures",
+    "applyCta": "Expose gratuitement"
   },
   "footer": {
     "description": "L'histoire de chaque writer commence par un tag. Tag Tales Gallery connecte graffiti writers et collectionneurs à travers des expositions : œuvres originales, tirages en édition limitée, print-on-demand. Zéro IA, uniquement du style original.",
@@ -1351,5 +1352,157 @@
     "resendError": "L'envoi a échoué.",
     "missingTitle": "Contrat pas encore actif",
     "missingText": "Il faut un contrat signé pour charger des œuvres. Écris à tagtales@brignole.ch et on l'active."
+  },
+  "home2": {
+    "marquee1": "Uniquement du graffiti writing",
+    "marquee2": "Livraison dans le monde entier",
+    "marquee3": "Fait main, zéro intelligence artificielle",
+    "marquee4": "Soutiens les writers indépendants",
+    "kicker": "Galerie en ligne de graffiti writing",
+    "title1": "L'histoire de chaque writer commence par",
+    "title2": "un tag",
+    "lead": "Œuvres originales, éditions limitées et produits des writers, choisis par ceux qui racontent le writing depuis 1991.",
+    "ctaShows": "Découvrir les expositions",
+    "ctaApplyLink": "Tu es writer ou galerie ? Expose gratuitement",
+    "trust1": "Sceau « Fait main »",
+    "trust2": "Livraison dans le monde entier",
+    "trust3": "Paiement sécurisé",
+    "nowShowing": "En ce moment",
+    "visitShow": "Visiter l'exposition",
+    "onlyTitle": "Que du writing. Rien d'autre.",
+    "onlyText": "Les autres galeries en ligne mettent le writing à côté des paysages, des portraits et des tableaux déco. Ici, il n'y a que des writers : tags, pièces, styles et les personnes qui les ont faits.",
+    "takeHomeTitle": "Ce que tu peux emporter",
+    "take": {
+      "originals": {
+        "title": "Originaux",
+        "text": "Pièces uniques. Demande des informations depuis l'exposition et achète directement au writer, qui reçoit tout le prix."
+      },
+      "limited": {
+        "title": "Éditions limitées",
+        "text": "Exemplaires numérotés, de 20 à 100, avec certificat d'authenticité numérique."
+      },
+      "pod": {
+        "title": "Tirages et vêtements",
+        "text": "Toiles, posters, t-shirts et sweats imprimés à la demande et livrés partout."
+      }
+    },
+    "ctaStore": "Aller à la boutique",
+    "realTitle": "De vrais writers",
+    "real1": {
+      "title": "Fait main, vérifié",
+      "text": "Chaque exposition reçoit le sceau « Fait main » avec un numéro de vérification. Pas d'intelligence artificielle."
+    },
+    "real2": {
+      "title": "L'argent va à celui qui peint",
+      "text": "La galerie ne garde rien sur les originaux. Sur les tirages et produits, le writer touche un montant fixe et annoncé."
+    },
+    "real3": {
+      "title": "Choisis par ceux qui y étaient",
+      "text": "Chaque exposition est validée à la main par ceux qui racontent le writing depuis 1991."
+    },
+    "real4": {
+      "title": "Achète en confiance",
+      "text": "Livraison dans le monde entier, paiement sécurisé, retours selon la loi de ton pays."
+    },
+    "writersTitle": "Les writers",
+    "allWriters": "Tous les writers",
+    "proKicker": "Pour writers et agents",
+    "proTitle": "0 % sur tes originaux",
+    "proText": "Exposer est gratuit et Tag Tales ne prend rien sur les œuvres originales : tu les vends, au prix que tu fixes, et tu encaisses tout. Sur les tirages et produits, aucun pourcentage, seulement des montants fixes annoncés à l'avance.",
+    "table": {
+      "feature": "Critère",
+      "online": "Galeries d'art en ligne",
+      "traditional": "Galeries traditionnelles",
+      "note": "Commissions publiées par les principales galeries en ligne et taux habituels des galeries traditionnelles, décembre 2026.",
+      "originals": {
+        "label": "Commission sur les originaux",
+        "us": "0 %",
+        "online": "de 40 % à 50 %",
+        "traditional": "de 40 % à 60 %, souvent 50 %"
+      },
+      "cost": {
+        "label": "Coût pour exposer",
+        "us": "Gratuit",
+        "online": "abonnement mensuel sur certaines",
+        "traditional": "variable"
+      },
+      "products": {
+        "label": "Tirages et produits",
+        "us": "Montants fixes, aucun pourcentage",
+        "online": "pourcentage sur la vente",
+        "traditional": "rarement"
+      },
+      "what": {
+        "label": "Ce qu'elles exposent",
+        "us": "Uniquement du graffiti writing",
+        "online": "tous les genres, le writing au milieu du reste",
+        "traditional": "dépend de la galerie"
+      },
+      "exclusive": {
+        "label": "Exclusivité",
+        "us": "Non",
+        "online": "dépend de la plateforme",
+        "traditional": "souvent exigée"
+      }
+    },
+    "writerCard": {
+      "kicker": "Tu es writer",
+      "title": "Ton exposition, gratuite",
+      "text": "Tu apportes les œuvres. Page d'exposition, boutique, impression, livraison des produits, paiements et TVA ne sont pas ton problème. Les droits restent à toi et tu peux vendre ailleurs aussi.",
+      "cta": "Postuler comme writer"
+    },
+    "agentCard": {
+      "kicker": "Tu es agent : galerie, crew, collectif ou curateur",
+      "title": "Amène tes writers",
+      "text": "Tu présentes les expositions des writers avec qui tu travailles, selon tes accords et sans exclusivité. Les parts te sont versées, toi et tes writers voyez les relevés. On te demande, sans engagement, au moins deux expositions par an.",
+      "cta": "Postuler comme agent"
+    },
+    "howTitle": "Comment ça marche",
+    "how1": "Postule avec le lien vers ton Instagram ou ton site.",
+    "how2": "On regarde ton travail et on te répond par e-mail.",
+    "how3": "Tu t'inscris depuis le lien et tu signes le contrat en ligne.",
+    "how4": "Tu prépares les œuvres et les images à charger.",
+    "how5": "Tu charges toi-même les œuvres et l'exposition est en ligne.",
+    "faqTitle": "Questions rapides",
+    "faq1": {
+      "q": "Que prend Tag Tales sur les originaux ?",
+      "a": "Rien. Le collectionneur te contacte depuis l'exposition et la vente est à toi."
+    },
+    "faq2": {
+      "q": "Combien je gagne sur les produits ?",
+      "a": "7 euros par t-shirt, 19 par poster, jusqu'à 164 par toile. Sur les éditions limitées, le prix que tu fixes moins 90 euros par exemplaire."
+    },
+    "faq3": {
+      "q": "Combien d'œuvres faut-il ?",
+      "a": "5 ou 6 œuvres suffisent pour une mini-exposition."
+    },
+    "faq4": {
+      "q": "Quand suis-je payé ?",
+      "a": "Tous les 30 jours, dès que ton solde dépasse 500 euros. Tu vois toujours tes ventes dans ton espace."
+    },
+    "magazineTitle": "Du magazine",
+    "readMagazine": "Lire le magazine",
+    "newsTitle": "Les nouvelles expositions, avant tout le monde",
+    "newsText": "Un e-mail quand une exposition ouvre ou qu'une édition limitée sort. Rien d'autre.",
+    "newsEmail": "Ton e-mail",
+    "newsCta": "S'inscrire",
+    "newsConsent": "J'accepte de recevoir les e-mails de Tag Tales selon la politique de confidentialité. Je peux me désinscrire à tout moment.",
+    "close": {
+      "collect": {
+        "title": "Je collectionne",
+        "text": "Découvre les expositions et la boutique.",
+        "cta": "Découvrir les expositions"
+      },
+      "paint": {
+        "title": "Je peins",
+        "text": "Ton exposition gratuite, 0 % sur les originaux.",
+        "cta": "Postuler comme writer"
+      },
+      "represent": {
+        "title": "Je représente des writers",
+        "text": "Amène leurs expositions, sans exclusivité.",
+        "cta": "Postuler comme agent"
+      }
+    }
   }
 }
