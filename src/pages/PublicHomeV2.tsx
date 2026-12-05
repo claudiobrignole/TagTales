@@ -102,10 +102,10 @@ export default function PublicHomeV2() {
         <div className={`relative ${container} ${PAGE.SECTION_Y} grid gap-10 lg:gap-16 lg:grid-cols-2 items-center lg:items-stretch lg:min-h-[calc(100svh-75px-44px)]`}>
           <div className="flex flex-col justify-center gap-6 min-w-0">
             {/* Firma scritta a mano, uguale in tutte le lingue: "Tag Tales, every writer's story begins with a tag". */}
-            {/* Accanto alla firma, uno spruzzo beige: sta nella stessa riga, quindi non tocca mai il titolo sotto. */}
+            {/* Accanto alla firma, uno spruzzo arancio: sta nella stessa riga, quindi non tocca mai il titolo sotto. */}
             <div className="flex items-center gap-4 md:gap-6 mb-3 md:mb-5">
               <img src="/TagTales-tagline-bianco-medium.png" alt={t("home2.taglineAlt")} width={1000} height={521} className="w-[220px] md:w-[340px] xl:w-[400px] h-auto shrink min-w-0" />
-              <img src="/spruzzo-beige.webp" alt="" aria-hidden="true" width={465} height={549} className="h-[120px] md:h-[180px] xl:h-[210px] w-auto shrink-0" />
+              <img src="/spruzzo-arancio.webp" alt="" aria-hidden="true" width={465} height={549} className="h-[120px] md:h-[180px] xl:h-[210px] w-auto shrink-0" />
             </div>
             {/* Il titolo è almeno del 20% più grande degli altri titoli della pagina. */}
             <h1 className={`${shamgod} text-[80px] md:text-[125px] xl:text-[160px]`}>
