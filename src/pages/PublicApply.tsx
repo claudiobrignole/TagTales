@@ -14,7 +14,7 @@ const inputClass =
  */
 export default function PublicApply() {
   const { t, language } = useI18n();
-  const [tipo, setTipo] = useState<Tipo>("writer");
+  const [tipo, setTipo] = useState<Tipo>(() => (typeof window !== "undefined" && new URLSearchParams(window.location.search).get("tipo") === "agente" ? "agente" : "writer"));
   const [form, setForm] = useState({ nome: "", nomeArte: "", realta: "", email: "", paese: "", citta: "", link1: "", link2: "", link3: "", messaggio: "", sitoWeb2: "" });
   const [consenso, setConsenso] = useState(false);
   const [busy, setBusy] = useState(false);

@@ -47,7 +47,8 @@
     "cookies": "Cookies",
     "assistenza": "ASSISTENZA",
     "apply": "Esponi su Tag Tales",
-    "applications": "Candidature"
+    "applications": "Candidature",
+    "applyCta": "Esponi gratis"
   },
   "footer": {
     "description": "La storia di ogni writer inizia con una tag. Tag Tales Gallery connette graffiti writers e collezionisti attraverso mini mostre: opere originali, stampe in edizione limitata, print-on-demand. Zero intelligenza artificiale, solo stile originale.",
@@ -1364,5 +1365,157 @@
     "resendError": "Invio non riuscito.",
     "missingTitle": "Contratto non ancora attivo",
     "missingText": "Per caricare le opere serve il contratto firmato. Scrivi a tagtales@brignole.ch e lo attiviamo."
+  },
+  "home2": {
+    "marquee1": "Solo graffiti writing",
+    "marquee2": "Spedizione in tutto il mondo",
+    "marquee3": "Fatto a mano, zero intelligenza artificiale",
+    "marquee4": "Sostieni i writer indipendenti",
+    "kicker": "Galleria online di graffiti writing",
+    "title1": "La storia di ogni writer inizia con",
+    "title2": "una tag",
+    "lead": "Opere originali, edizioni limitate e prodotti dei writer, scelti da chi racconta il writing dal 1991.",
+    "ctaShows": "Scopri le mostre",
+    "ctaApplyLink": "Sei un writer o una galleria? Esponi gratis",
+    "trust1": "Sigillo \"Fatto a mano\"",
+    "trust2": "Spedizioni in tutto il mondo",
+    "trust3": "Pagamento protetto",
+    "nowShowing": "In mostra ora",
+    "visitShow": "Visita la mostra",
+    "onlyTitle": "Solo writing. Niente altro.",
+    "onlyText": "Le altre gallerie online mettono il writing accanto a paesaggi, ritratti e quadri da arredo. Qui trovi solo writer: tag, pezzi, stili e le persone che li hanno fatti.",
+    "takeHomeTitle": "Cosa puoi portare a casa",
+    "take": {
+      "originals": {
+        "title": "Originali",
+        "text": "Pezzi unici. Chiedi informazioni dalla mostra e compri direttamente dal writer, che riceve tutto il prezzo."
+      },
+      "limited": {
+        "title": "Edizioni limitate",
+        "text": "Copie numerate, da 20 a 100, con certificato di autenticità digitale."
+      },
+      "pod": {
+        "title": "Stampe e abbigliamento",
+        "text": "Tele, poster, t-shirt e felpe stampati su richiesta e spediti ovunque."
+      }
+    },
+    "ctaStore": "Vai allo store",
+    "realTitle": "Veri writer",
+    "real1": {
+      "title": "Fatto a mano, verificato",
+      "text": "Ogni mostra riceve il sigillo \"Fatto a mano\" con un numero di verifica. Niente intelligenza artificiale."
+    },
+    "real2": {
+      "title": "Il prezzo va a chi dipinge",
+      "text": "Sugli originali la galleria non trattiene nulla. Su stampe e prodotti il writer ha un compenso fisso e dichiarato."
+    },
+    "real3": {
+      "title": "Scelti da chi c'era",
+      "text": "Ogni mostra è approvata a mano da chi racconta il writing dal 1991."
+    },
+    "real4": {
+      "title": "Compra tranquillo",
+      "text": "Spedizione in tutto il mondo, pagamento protetto, resi secondo la legge del tuo Paese."
+    },
+    "writersTitle": "I writer",
+    "allWriters": "Tutti i writer",
+    "proKicker": "Per writer e agenti",
+    "proTitle": "0% sui tuoi originali",
+    "proText": "Esporre è gratis e sulle opere originali Tag Tales non prende nulla: le vendi tu, al prezzo che decidi tu, e incassi tutto. Su stampe e prodotti nessuna percentuale, solo importi fissi dichiarati prima.",
+    "table": {
+      "feature": "Caratteristica",
+      "online": "Gallerie d'arte online",
+      "traditional": "Gallerie tradizionali",
+      "note": "Commissioni pubblicate dalle principali gallerie online e valori abituali delle gallerie tradizionali, dicembre 2026.",
+      "originals": {
+        "label": "Commissione sugli originali",
+        "us": "0%",
+        "online": "dal 40% al 50%",
+        "traditional": "dal 40% al 60%, di solito il 50%"
+      },
+      "cost": {
+        "label": "Costo per esporre",
+        "us": "Gratis",
+        "online": "su alcune, abbonamento mensile",
+        "traditional": "variabile"
+      },
+      "products": {
+        "label": "Stampe e prodotti",
+        "us": "Importi fissi, nessuna percentuale",
+        "online": "percentuale sulla vendita",
+        "traditional": "di rado"
+      },
+      "what": {
+        "label": "Cosa espongono",
+        "us": "Solo graffiti writing",
+        "online": "ogni genere, writing in mezzo al resto",
+        "traditional": "dipende dalla galleria"
+      },
+      "exclusive": {
+        "label": "Esclusiva",
+        "us": "No",
+        "online": "dipende dalla piattaforma",
+        "traditional": "spesso richiesta"
+      }
+    },
+    "writerCard": {
+      "kicker": "Sei un writer",
+      "title": "La tua mostra, gratis",
+      "text": "Tu porti le opere. Pagina della mostra, store, stampa, spedizioni dei prodotti, pagamenti e IVA non sono un tuo problema. I diritti restano tuoi e puoi vendere anche altrove.",
+      "cta": "Candidati come writer"
+    },
+    "agentCard": {
+      "kicker": "Sei un agente: galleria, crew, collettivo o curatore",
+      "title": "Porta i tuoi writer",
+      "text": "Presenti le mostre dei writer con cui lavori, con i tuoi accordi e senza esclusiva. Le quote arrivano a te, i rendiconti li vedete tu e i tuoi writer. Ti chiediamo, senza impegno, almeno due mostre l'anno.",
+      "cta": "Candidati come agente"
+    },
+    "howTitle": "Come funziona",
+    "how1": "Candidati con il link al tuo Instagram o al tuo sito.",
+    "how2": "Guardiamo i lavori e ti rispondiamo via email.",
+    "how3": "Ti registri dal link e firmi il contratto online.",
+    "how4": "Prepari le opere e le immagini da caricare.",
+    "how5": "Fai da te il caricamento delle opere e la mostra va online.",
+    "faqTitle": "Domande veloci",
+    "faq1": {
+      "q": "Cosa prende Tag Tales sugli originali?",
+      "a": "Niente. Il collezionista ti contatta dalla mostra e la vendita è tua."
+    },
+    "faq2": {
+      "q": "Quanto guadagno sui prodotti?",
+      "a": "7 euro per t-shirt, 19 per poster, fino a 164 per tela. Sulle edizioni limitate il prezzo che fissi meno 90 euro a copia."
+    },
+    "faq3": {
+      "q": "Quante opere servono?",
+      "a": "Bastano 5 o 6 opere per una mini mostra."
+    },
+    "faq4": {
+      "q": "Quando mi pagate?",
+      "a": "Ogni 30 giorni, quando il credito supera 500 euro. Le vendite le vedi sempre nella tua area riservata."
+    },
+    "magazineTitle": "Dal magazine",
+    "readMagazine": "Leggi il magazine",
+    "newsTitle": "Le nuove mostre, prima degli altri",
+    "newsText": "Una email quando apre una mostra o esce un'edizione limitata. Niente altro.",
+    "newsEmail": "La tua email",
+    "newsCta": "Iscriviti",
+    "newsConsent": "Accetto di ricevere le email di Tag Tales secondo l'informativa sulla privacy. Mi posso disiscrivere quando voglio.",
+    "close": {
+      "collect": {
+        "title": "Colleziono",
+        "text": "Scopri le mostre e lo store.",
+        "cta": "Scopri le mostre"
+      },
+      "paint": {
+        "title": "Dipingo",
+        "text": "La tua mostra gratis, 0% sugli originali.",
+        "cta": "Candidati come writer"
+      },
+      "represent": {
+        "title": "Rappresento writer",
+        "text": "Porta le loro mostre, senza esclusiva.",
+        "cta": "Candidati come agente"
+      }
+    }
   }
 }

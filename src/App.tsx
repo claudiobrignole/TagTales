@@ -11,7 +11,6 @@ import { PublicDataProvider } from "./contexts/PublicDataContext";
 import Layout from "./components/Layout";
 import { trackPageView } from "./utils/analytics";
 import { initCacheVersion } from "./utils/cacheManager";
-import PublicHome from "./pages/PublicHome";
 
 // Lazy-loaded pages to reduce initial bundle size and boost performance
 const PublicWriters = React.lazy(() => import("./pages/PublicWriters"));
@@ -24,6 +23,7 @@ const PublicPage = React.lazy(() => import("./pages/PublicPage"));
 const PublicAssistance = React.lazy(() => import("./pages/PublicAssistance"));
 const PublicContractSign = React.lazy(() => import("./pages/PublicContractSign"));
 const PublicApply = React.lazy(() => import("./pages/PublicApply"));
+const PublicHomeV2 = React.lazy(() => import("./pages/PublicHomeV2"));
 const InviteAccept = React.lazy(() => import("./pages/InviteAccept"));
 const AdminCandidature = React.lazy(() => import("./pages/AdminCandidature"));
 const Populate = React.lazy(() => import("./pages/Populate"));
@@ -215,7 +215,7 @@ export default function App() {
             <Routes>
             <Route path="/coming-soon" element={<Navigate to="/" replace />} />
             {PREFIXED_LANGS.flatMap((lang) => [
-              <Route key={`${lang}-home`} path={`/${lang}`} element={<PublicRouteWrapper><PublicHome /></PublicRouteWrapper>} />,
+              <Route key={`${lang}-home`} path={`/${lang}`} element={<PublicRouteWrapper><PublicHomeV2 /></PublicRouteWrapper>} />,
               <Route key={`${lang}-writers`} path={`/${lang}/writers`} element={<PublicRouteWrapper><PublicWriters /></PublicRouteWrapper>} />,
               <Route key={`${lang}-writer`} path={`/${lang}/writers/:slug`} element={<PublicRouteWrapper><PublicWriterDetail /></PublicRouteWrapper>} />,
               <Route key={`${lang}-exhibitions`} path={`/${lang}/exhibitions`} element={<PublicRouteWrapper><PublicExhibitions /></PublicRouteWrapper>} />,
@@ -232,7 +232,7 @@ export default function App() {
               path="/" 
               element={
                 <PublicRouteWrapper>
-                  <PublicHome />
+                  <PublicHomeV2 />
                 </PublicRouteWrapper>
               } 
             />

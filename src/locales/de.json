@@ -47,7 +47,8 @@
     "cookies": "Cookies",
     "assistenza": "SUPPORT",
     "apply": "Auf Tag Tales ausstellen",
-    "applications": "Bewerbungen"
+    "applications": "Bewerbungen",
+    "applyCta": "Kostenlos ausstellen"
   },
   "footer": {
     "description": "Die Geschichte jedes Writers beginnt mit einem Tag. Tag Tales Gallery verbindet Graffiti-Writers und Sammler durch Ausstellungen: Originalwerke, limitierte Kunstdrucke, Print-on-Demand. Zero KI, nur originaler Style.",
@@ -1351,5 +1352,157 @@
     "resendError": "Senden fehlgeschlagen.",
     "missingTitle": "Vertrag noch nicht aktiv",
     "missingText": "Zum Hochladen brauchst du einen unterschriebenen Vertrag. Schreib an tagtales@brignole.ch und wir richten ihn ein."
+  },
+  "home2": {
+    "marquee1": "Nur Graffiti-Writing",
+    "marquee2": "Weltweiter Versand",
+    "marquee3": "Handgemacht, null künstliche Intelligenz",
+    "marquee4": "Unterstütze unabhängige Writer",
+    "kicker": "Online-Galerie für Graffiti-Writing",
+    "title1": "Die Geschichte jedes Writers beginnt mit",
+    "title2": "einem Tag",
+    "lead": "Originalwerke, limitierte Editionen und Produkte von Writern, ausgewählt von Leuten, die seit 1991 über Writing berichten.",
+    "ctaShows": "Ausstellungen entdecken",
+    "ctaApplyLink": "Writer oder Galerie? Kostenlos ausstellen",
+    "trust1": "Siegel „Handgemacht“",
+    "trust2": "Weltweiter Versand",
+    "trust3": "Sichere Zahlung",
+    "nowShowing": "Jetzt zu sehen",
+    "visitShow": "Ausstellung besuchen",
+    "onlyTitle": "Nur Writing. Sonst nichts.",
+    "onlyText": "Andere Online-Galerien stellen Writing neben Landschaften, Porträts und Deko-Bilder. Hier findest du nur Writer: Tags, Pieces, Styles und die Menschen dahinter.",
+    "takeHomeTitle": "Was du mit nach Hause nehmen kannst",
+    "take": {
+      "originals": {
+        "title": "Originale",
+        "text": "Unikate. Frag über die Ausstellung an und kauf direkt beim Writer, der den ganzen Preis bekommt."
+      },
+      "limited": {
+        "title": "Limitierte Editionen",
+        "text": "Nummerierte Exemplare, 20 bis 100, mit digitalem Echtheitszertifikat."
+      },
+      "pod": {
+        "title": "Drucke und Kleidung",
+        "text": "Leinwände, Poster, T-Shirts und Hoodies, auf Bestellung gedruckt und überallhin verschickt."
+      }
+    },
+    "ctaStore": "Zum Store",
+    "realTitle": "Echte Writer",
+    "real1": {
+      "title": "Handgemacht, geprüft",
+      "text": "Jede Ausstellung erhält das Siegel „Handgemacht“ mit Prüfnummer. Keine künstliche Intelligenz."
+    },
+    "real2": {
+      "title": "Das Geld geht an die, die malen",
+      "text": "Bei Originalen behält die Galerie nichts. Bei Drucken und Produkten bekommt der Writer einen festen, offen genannten Betrag."
+    },
+    "real3": {
+      "title": "Ausgewählt von Leuten, die dabei waren",
+      "text": "Jede Ausstellung wird von Hand geprüft, von Leuten, die seit 1991 über Writing berichten."
+    },
+    "real4": {
+      "title": "Kauf mit gutem Gefühl",
+      "text": "Weltweiter Versand, sichere Zahlung, Rückgabe nach dem Recht deines Landes."
+    },
+    "writersTitle": "Die Writer",
+    "allWriters": "Alle Writer",
+    "proKicker": "Für Writer und Agenten",
+    "proTitle": "0 % auf deine Originale",
+    "proText": "Ausstellen ist kostenlos und bei Originalwerken nimmt Tag Tales nichts: Du verkaufst sie zu deinem Preis und behältst alles. Bei Drucken und Produkten gibt es keine Prozente, nur feste, vorher genannte Beträge.",
+    "table": {
+      "feature": "Merkmal",
+      "online": "Online-Kunstgalerien",
+      "traditional": "Klassische Galerien",
+      "note": "Von den großen Online-Galerien veröffentlichte Provisionen und übliche Sätze klassischer Galerien, Dezember 2026.",
+      "originals": {
+        "label": "Provision auf Originale",
+        "us": "0 %",
+        "online": "40 % bis 50 %",
+        "traditional": "40 % bis 60 %, meist 50 %"
+      },
+      "cost": {
+        "label": "Kosten fürs Ausstellen",
+        "us": "Kostenlos",
+        "online": "bei manchen Monatsabo",
+        "traditional": "unterschiedlich"
+      },
+      "products": {
+        "label": "Drucke und Produkte",
+        "us": "Feste Beträge, keine Prozente",
+        "online": "Prozent vom Verkauf",
+        "traditional": "selten"
+      },
+      "what": {
+        "label": "Was sie zeigen",
+        "us": "Nur Graffiti-Writing",
+        "online": "jedes Genre, Writing zwischen allem anderen",
+        "traditional": "je nach Galerie"
+      },
+      "exclusive": {
+        "label": "Exklusivität",
+        "us": "Nein",
+        "online": "je nach Plattform",
+        "traditional": "oft verlangt"
+      }
+    },
+    "writerCard": {
+      "kicker": "Du bist Writer",
+      "title": "Deine Ausstellung, kostenlos",
+      "text": "Du bringst die Werke. Ausstellungsseite, Store, Druck, Produktversand, Zahlungen und Mehrwertsteuer sind nicht dein Problem. Die Rechte bleiben bei dir und du kannst auch woanders verkaufen.",
+      "cta": "Als Writer bewerben"
+    },
+    "agentCard": {
+      "kicker": "Du bist Agent: Galerie, Crew, Kollektiv oder Kurator",
+      "title": "Bring deine Writer mit",
+      "text": "Du präsentierst Ausstellungen der Writer, mit denen du arbeitest, zu deinen Bedingungen und ohne Exklusivität. Die Anteile gehen an dich, die Abrechnungen sehen du und deine Writer. Wir bitten unverbindlich um mindestens zwei Ausstellungen im Jahr.",
+      "cta": "Als Agent bewerben"
+    },
+    "howTitle": "So funktioniert's",
+    "how1": "Bewirb dich mit dem Link zu deinem Instagram oder deiner Website.",
+    "how2": "Wir sehen uns deine Arbeiten an und antworten per E-Mail.",
+    "how3": "Du registrierst dich über den Link und unterschreibst den Vertrag online.",
+    "how4": "Du bereitest die Werke und Bilder zum Hochladen vor.",
+    "how5": "Du lädst die Werke selbst hoch und die Ausstellung geht online.",
+    "faqTitle": "Kurze Fragen",
+    "faq1": {
+      "q": "Was nimmt Tag Tales bei Originalen?",
+      "a": "Nichts. Sammler kontaktieren dich über die Ausstellung und der Verkauf gehört dir."
+    },
+    "faq2": {
+      "q": "Wie viel verdiene ich an Produkten?",
+      "a": "7 Euro pro T-Shirt, 19 pro Poster, bis zu 164 pro Leinwand. Bei limitierten Editionen dein Preis minus 90 Euro pro Exemplar."
+    },
+    "faq3": {
+      "q": "Wie viele Werke brauche ich?",
+      "a": "5 oder 6 Werke reichen für eine Mini-Ausstellung."
+    },
+    "faq4": {
+      "q": "Wann werde ich bezahlt?",
+      "a": "Alle 30 Tage, sobald dein Guthaben über 500 Euro liegt. Deine Verkäufe siehst du jederzeit in deinem Bereich."
+    },
+    "magazineTitle": "Aus dem Magazin",
+    "readMagazine": "Magazin lesen",
+    "newsTitle": "Neue Ausstellungen, vor allen anderen",
+    "newsText": "Eine E-Mail, wenn eine Ausstellung startet oder eine limitierte Edition erscheint. Sonst nichts.",
+    "newsEmail": "Deine E-Mail",
+    "newsCta": "Anmelden",
+    "newsConsent": "Ich bin einverstanden, E-Mails von Tag Tales gemäß der Datenschutzerklärung zu erhalten. Ich kann mich jederzeit abmelden.",
+    "close": {
+      "collect": {
+        "title": "Ich sammle",
+        "text": "Entdecke die Ausstellungen und den Store.",
+        "cta": "Ausstellungen entdecken"
+      },
+      "paint": {
+        "title": "Ich male",
+        "text": "Deine Ausstellung kostenlos, 0 % auf Originale.",
+        "cta": "Als Writer bewerben"
+      },
+      "represent": {
+        "title": "Ich vertrete Writer",
+        "text": "Bring ihre Ausstellungen, ohne Exklusivität.",
+        "cta": "Als Agent bewerben"
+      }
+    }
   }
 }
