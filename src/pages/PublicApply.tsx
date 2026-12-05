@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useI18n } from "../contexts/I18nContext";
 import PublicLayout from "../components/PublicLayout";
 import SEO from "../components/SEO";
+import { PAGE } from "../constants/theme";
 
 type Tipo = "writer" | "agente";
 
@@ -66,7 +67,7 @@ export default function PublicApply() {
   return (
     <PublicLayout>
       <SEO title={t("apply.seoTitle")} description={t("apply.seoDescription")} />
-      <div className="bg-[#F2EEE8] min-h-[calc(100vh-65px)] px-4 md:px-[25px] py-10">
+      <div className={`bg-[#F2EEE8] min-h-[calc(100vh-65px)] ${PAGE.GUTTER} ${PAGE.SECTION_Y}`}>
         <div className="max-w-3xl mx-auto space-y-8">
           <header className="space-y-4">
             <h1 className="font-['Shamgod'] uppercase leading-[0.8] tracking-normal text-[60px] md:text-[100px] text-[#121212]">{t("apply.title")}</h1>

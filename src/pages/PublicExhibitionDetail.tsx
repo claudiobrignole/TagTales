@@ -27,6 +27,7 @@ import { usePublicData } from "../contexts/PublicDataContext";
 import OriginalInquiry, { ShippingNote } from "../components/OriginalInquiry";
 import { langPrefixFor, localeFor } from "../utils/lang";
 import { isItalian } from "../utils/lang";
+import { PAGE } from "../constants/theme";
 
 export default function PublicExhibitionDetail() {
   const { slug } = useParams();
@@ -302,7 +303,7 @@ export default function PublicExhibitionDetail() {
           )}
         </FullPageHero>
 
-        <div className="max-w-6xl mx-auto px-[25px] md:px-[50px] mt-10 space-y-4">
+        <div className={`max-w-6xl mx-auto ${PAGE.GUTTER} mt-10 space-y-4`}>
           <ShippingNote />
           <OriginalInquiry mostraId={exhibition.id} />
         </div>
@@ -317,7 +318,7 @@ export default function PublicExhibitionDetail() {
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="max-w-6xl mx-auto px-[25px] md:px-[50px] mt-16"
+            className={`max-w-6xl mx-auto ${PAGE.GUTTER} mt-16`}
           >
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
               <div className="lg:col-span-8 min-w-0">
@@ -380,7 +381,7 @@ export default function PublicExhibitionDetail() {
         <motion.div
            initial={{ opacity: 0, y: 20 }}
            animate={{ opacity: 1, y: 0 }}
-           className="max-w-6xl mx-auto px-[25px] md:px-[50px]"
+           className={`max-w-6xl mx-auto ${PAGE.GUTTER}`}
         >
           {artworks.length > 0 && (
             <div className="mt-16 pt-16 border-t border-[#121212]/10">
@@ -441,7 +442,7 @@ export default function PublicExhibitionDetail() {
           )}
         </motion.div>
 
-        <section className="max-w-6xl mx-auto mt-16 border-t border-[#121212]/10 px-[25px] pb-16 pt-16 md:px-[50px]">
+        <section className={`max-w-6xl mx-auto mt-16 border-t border-[#121212]/10 ${PAGE.GUTTER} pb-16 pt-16`}>
           {linkedWriters.length > 0 && (
             <div className="mb-12">
               <h2 className="mb-6 font-['Shamgod'] text-[30px] uppercase leading-none text-[#121212] md:text-[40px]">

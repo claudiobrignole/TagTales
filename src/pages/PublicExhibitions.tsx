@@ -25,6 +25,7 @@ import CatalogSortControl from "../components/CatalogSortControl";
 import { exhibitionDate, sortCatalog, type CatalogSort } from "../utils/catalogSort";
 import { NotifyMe } from "../components/OriginalInquiry";
 import { langPrefixFor } from "../utils/lang";
+import { PAGE } from "../constants/theme";
 
 interface Exhibition {
   id: string;
@@ -179,7 +180,7 @@ export default function PublicExhibitions() {
           y: hiddenFilterBar ? -100 : 0,
         }}
         transition={{ duration: 0.2 }}
-        className="fixed top-[65px] lg:top-[75px] w-full z-40 bg-[#121212] border-b border-white/10 px-4 py-3 md:px-8 shadow-xl"
+        className="fixed top-[65px] lg:top-[75px] w-full z-40 bg-[#121212] border-b border-white/10 px-[15px] md:px-[25px] py-3 shadow-xl"
       >
         {/* Mobile toggle */}
         <div className="md:hidden flex justify-between items-center text-white">
@@ -372,7 +373,7 @@ export default function PublicExhibitions() {
               </FullPageHero>
             )})
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-[15px] md:gap-[25px] px-[25px]">
+            <div className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-[15px] md:gap-[25px] ${PAGE.GUTTER}`}>
               {visibleExhibitions.map((ex, i) => {
                 const titolo = getLocalizedField(ex, 'titolo', lang) || getLocalizedField(ex, 'title', lang) || "MOSTRA";
                 return (

@@ -126,15 +126,20 @@ const STATIC_PAIRS: Array<[string, string]> = [
   ["/writers", "/en/writers"],
   ["/exhibitions", "/en/exhibitions"],
   ["/magazine", "/en/magazine"],
-  ["/assistenza", "/en/support"],
   ["/su-di-noi", "/en/about"],
 ];
 
 /** 301 targets. Keys are paths without a trailing slash. */
 export const PUBLIC_REDIRECTS: Record<string, string> = {
-  "/en/assistenza": "/en/support",
+  // La pagina assistenza non esiste più: l'assistenza è il bollino della chat su ogni pagina.
+  "/assistenza": "/",
+  "/en/assistenza": "/en",
+  "/en/support": "/en",
+  "/fr/support": "/fr",
+  "/de/support": "/de",
+  "/es/support": "/es",
   "/en/su-di-noi": "/en/about",
-  "/support": "/assistenza",
+  "/support": "/",
   "/about": "/su-di-noi",
   "/en/about-us": "/en/about",
   "/info/home": "/",
@@ -817,10 +822,6 @@ function composePublicSeoBase(input: {
       snapshot = snapshotMain(lang, h1, description, [
         { href: `mailto:${GALLERY.email}`, text: GALLERY.email },
         { href: GALLERY.sameAs[0], text: "Instagram" },
-        {
-          href: lang === "en" ? "/en/support" : "/assistenza",
-          text: lang === "en" ? "Support" : "Assistenza",
-        },
       ], contactBody);
     } else {
       const titleOverride = PAGE_TITLE_FALLBACK[pageId];

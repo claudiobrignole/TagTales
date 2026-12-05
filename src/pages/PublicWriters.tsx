@@ -11,7 +11,7 @@ import { collection, query, where, getDocs, orderBy } from "firebase/firestore";
 import PublicLayout from "../components/PublicLayout";
 import SEO from "../components/SEO";
 import { getLocalizedField } from "../utils/localization";
-import { IMAGE_RADIUS } from "../constants/theme";
+import { IMAGE_RADIUS, PAGE } from "../constants/theme";
 import LazyImage from "../components/LazyImage";
 import { localizedDetailPath } from "../utils/paths";
 import CatalogSortControl from "../components/CatalogSortControl";
@@ -103,7 +103,7 @@ export default function PublicWriters() {
           y: hiddenFilterBar ? -100 : 0,
         }}
         transition={{ duration: 0.2 }}
-        className="fixed top-[65px] lg:top-[75px] w-full z-40 bg-[#121212] border-b border-white/10 px-4 py-3 md:px-8 shadow-xl"
+        className="fixed top-[65px] lg:top-[75px] w-full z-40 bg-[#121212] border-b border-white/10 px-[15px] md:px-[25px] py-3 shadow-xl"
       >
         {/* Mobile toggle */}
         <div className="md:hidden flex justify-between items-center text-white">
@@ -152,7 +152,7 @@ export default function PublicWriters() {
         </div>
       </motion.div>
 
-      <div className="pt-[96px] px-[15px] md:px-[25px] pb-32 bg-[#121212] min-h-[100svh] text-white">
+      <div className={`pt-[96px] ${PAGE.GUTTER} pb-32 bg-[#121212] min-h-[100svh] text-white`}>
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}

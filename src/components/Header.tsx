@@ -210,12 +210,6 @@ export default function Header() {
           >
             {t("nav.magazine", "MAGAZINE")}
           </Link>
-          <Link
-            to={localizedPath('/assistenza', '/support')}
-            className="hover:text-[#FF4F00] transition-colors"
-          >
-            {t("nav.assistenza", "ASSISTENZA")}
-          </Link>
           {dynamicPages.map((p) => {
             const l = currentLang.toLowerCase();
             return (
@@ -342,13 +336,6 @@ export default function Header() {
                 className="hover:text-[#FF4F00]"
               >
                 {t("nav.magazine", "MAGAZINE")}
-              </Link>
-              <Link
-                to={localizedPath('/assistenza', '/support')}
-                onClick={() => setMobileMenuOpen(false)}
-                className="hover:text-[#FF4F00]"
-              >
-                {t("nav.assistenza", "ASSISTENZA")}
               </Link>
               <Link
                 to={localizedPath("/candidati", "/apply")}

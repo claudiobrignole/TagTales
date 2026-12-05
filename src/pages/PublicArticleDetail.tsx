@@ -19,7 +19,7 @@ import PublicLayout from "../components/PublicLayout";
 import SEO, { CANONICAL_ORIGIN } from "../components/SEO";
 import { articleMeta } from "../utils/seoDocument";
 import PreviewBanner from "../components/PreviewBanner";
-import { IMAGE_RADIUS } from "../constants/theme";
+import { IMAGE_RADIUS, PAGE } from "../constants/theme";
 import LazyImage from "../components/LazyImage";
 import FullPageHero from "../components/FullPageHero";
 import ImageSlideshow from "../components/ImageSlideshow";
@@ -247,7 +247,7 @@ export default function PublicArticleDetail() {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="max-w-[950px] mx-auto px-4 md:px-[25px] mt-16 md:mt-24 w-full flex flex-col min-w-0"
+          className={`max-w-[950px] mx-auto ${PAGE.GUTTER} mt-16 md:mt-24 w-full flex flex-col min-w-0`}
         >
           <div
             className={clsx(

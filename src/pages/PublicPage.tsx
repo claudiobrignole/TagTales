@@ -13,6 +13,7 @@ import { cleanHtml } from '../utils/cleanHtml';
 import SEO from '../components/SEO';
 import { GALLERY } from '../utils/seoDocument';
 import LazyImage from '../components/LazyImage';
+import { PAGE } from "../constants/theme";
 
 interface PageData {
   titolo: string;
@@ -463,7 +464,7 @@ export default function PublicPage({ id: propId }: { id?: string }) {
            }
          />
          {loading ? (
-           <div className="pb-20 px-[25px]">
+           <div className={`pb-20 ${PAGE.GUTTER}`}>
              <div className="animate-pulse flex flex-col gap-4 max-w-4xl mx-auto mt-20">
                  <div className="h-20 bg-gray-300 rounded w-1/2"></div>
                  <div className="h-6 bg-gray-300 rounded w-full"></div>
@@ -488,7 +489,7 @@ export default function PublicPage({ id: propId }: { id?: string }) {
                   </div>
                 )}
                 {id === 'contatti' && (
-                  <section className="bg-[#F2EEE8] px-[25px] py-16 text-[#121212] md:px-[50px]">
+                  <section className={`bg-[#F2EEE8] ${PAGE.GUTTER} py-16 text-[#121212]`}>
                     <div className="mx-auto max-w-3xl min-w-0">
                       <h2 className="mb-6 font-['Shamgod'] text-[40px] uppercase leading-none md:text-[60px]">
                         {t('contactPage.title')}
