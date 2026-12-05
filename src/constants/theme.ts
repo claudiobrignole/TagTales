@@ -24,3 +24,14 @@ export const ADMIN_MODAL = {
     "w-full max-w-[min(96rem,100%)] max-h-[90vh]",
   panelConfirm: "w-full max-w-sm",
 } as const;
+
+/**
+ * Misure delle pagine pubbliche (dicembre 2026). Riferimento: la hero delle mostre.
+ * GUTTER: distanza dai bordi laterali, uguale in tutte le pagine pubbliche.
+ * SECTION_Y: spazio sopra e sotto ogni sezione; HEADER_OFFSET: spazio sotto l'header fisso.
+ */
+export const PAGE = {
+  GUTTER: "px-[15px] md:px-[25px] lg:px-20",
+  SECTION_Y: "py-16 md:py-20",
+  HEADER_OFFSET: "pt-12 md:pt-16",
+} as const;

@@ -994,7 +994,9 @@
     "italian": "Italiano",
     "french": "Francés",
     "german": "Alemán",
-    "spanish": "Español"
+    "spanish": "Español",
+    "bubbleSubtitle": "Responde al momento, en todos los idiomas",
+    "bubbleOpen": "Abrir la asistencia"
   },
   "adminNotify": {
     "title": "Enviar notificación",

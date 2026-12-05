@@ -11,10 +11,12 @@ import { localizedDetailPath, localizedPath } from "../utils/paths";
 import { isItalian } from "../utils/lang";
 import { FOURTHWALL_STORE_ORIGIN } from "../utils/fourthwallStore";
 import { HOME_TITLE, homeDescription } from "../utils/seoDocument";
+import { PAGE } from "../constants/theme";
 
 const shamgod = "font-['Shamgod'] uppercase leading-[0.8] tracking-normal";
 const label = "font-['Karla'] font-bold uppercase tracking-wider";
-const container = "max-w-[1280px] mx-auto px-5 md:px-[25px] lg:px-12";
+// Larghezza piena con le stesse distanze dai bordi della hero delle mostre (PAGE.GUTTER).
+const container = PAGE.GUTTER;
 const pill = `${label} inline-flex items-center justify-center rounded-full px-7 py-4 text-sm transition-colors`;
 
 /**
@@ -74,7 +76,7 @@ export default function PublicHomeV2() {
 
       <div className="bg-[#F2EEE8] text-[#121212] font-['Karla']">
         {/* Striscia scorrevole: due copie identiche in fila, l'animazione sposta del 50% e riparte senza salti. */}
-        <div className="bg-[#121212] text-[#F2EEE8] overflow-hidden py-3" aria-label={marquee.join(" · ")}>
+        <div className="bg-[#FF4F00] text-[#121212] overflow-hidden py-3" aria-label={marquee.join(" · ")}>
           <div className="flex w-max animate-[marquee_45s_linear_infinite] motion-reduce:animate-none" aria-hidden="true">
             {[0, 1].map((copy) => (
               <div key={copy} className="flex shrink-0">
@@ -82,7 +84,7 @@ export default function PublicHomeV2() {
                   marquee.map((item, i) => (
                     <span key={`${copy}-${round}-${i}`} className={`${label} text-sm whitespace-nowrap flex items-center`}>
                       <span className="px-6">{item}</span>
-                      <span className="text-[#FF4F00]">●</span>
+                      <span aria-hidden="true">●</span>
                     </span>
                   )),
                 )}
@@ -91,10 +93,11 @@ export default function PublicHomeV2() {
           </div>
         </div>
 
-        {/* Apertura */}
-        <section className={`${container} py-12 md:py-16 grid gap-12 lg:grid-cols-2 items-center`}>
-          <div className="flex flex-col gap-6 min-w-0">
-            <p className={`${label} text-sm text-[#59554E]`}>{t("home2.kicker")}</p>
+        {/* Apertura: a tutta larghezza su fondo nero, testi e mostra partono dai bordi come nella hero delle mostre */}
+        <section className="bg-[#121212] text-[#F2EEE8]">
+        <div className={`${container} ${PAGE.SECTION_Y} grid gap-10 lg:gap-16 lg:grid-cols-2 items-center lg:items-stretch lg:min-h-[calc(100svh-75px-44px)]`}>
+          <div className="flex flex-col justify-center gap-6 min-w-0">
+            <p className={`${label} text-sm text-[#FF4F00]`}>{t("home2.kicker")}</p>
             <h1 className={`${shamgod} text-[64px] md:text-[100px] xl:text-[128px]`}>
               {t("home2.title1")}
               <br />
@@ -102,27 +105,27 @@ export default function PublicHomeV2() {
             </h1>
             <p className="text-xl leading-relaxed max-w-[34ch]">{t("home2.lead")}</p>
             <div className="flex flex-wrap items-center gap-6">
-              <Link to={localizedPath(lang, "/exhibitions")} className={`${pill} bg-[#FF4F00] text-[#121212] hover:bg-[#121212] hover:text-[#F2EEE8]`}>
+              <Link to={localizedPath(lang, "/exhibitions")} className={`${pill} bg-[#FF4F00] text-[#121212] hover:bg-[#F2EEE8]`}>
                 {t("home2.ctaShows")}
               </Link>
-              <Link to={apply} className="font-bold underline underline-offset-4 hover:text-[#FF4F00]">
+              <Link to={apply} className="font-bold underline underline-offset-4 text-[#F2EEE8] hover:text-[#FF4F00]">
                 {t("home2.ctaApplyLink")}
               </Link>
             </div>
-            <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm font-bold text-[#59554E]">
+            <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm font-bold text-[#B8B1A7]">
               <li>{t("home2.trust1")}</li>
               <li>{t("home2.trust2")}</li>
               <li>{t("home2.trust3")}</li>
             </ul>
           </div>
-          <div className="relative aspect-[4/5] rounded-[28px] overflow-hidden bg-[#121212] flex items-end p-5 md:p-7">
+          <div className="relative aspect-[4/5] lg:aspect-auto lg:h-full lg:min-h-[560px] rounded-[28px] overflow-hidden bg-[#1F1F1F] flex items-end p-5 md:p-7">
             {featured?.image && (
               <div className="absolute inset-0">
                 <LazyImage src={featured.image} alt={featured.title || ""} wrapperClassName="w-full h-full" className="w-full h-full object-cover" />
               </div>
             )}
             {featured && (
-              <div className="relative bg-[#F2EEE8] rounded-[20px] p-5 flex flex-col gap-2 w-full">
+              <div className="relative bg-[#F2EEE8] text-[#121212] rounded-[20px] p-5 flex flex-col gap-2 w-full">
                 <span className={`${label} text-xs text-[#B83800]`}>{t("home2.nowShowing")}</span>
                 <span className={`${shamgod} text-[40px]`}>
                   {getLocalizedField(featured, "preTitolo", lang) || featured.preTitolo || featured.owner} · {getLocalizedField(featured, "titolo", lang) || featured.title}
@@ -134,11 +137,12 @@ export default function PublicHomeV2() {
               </div>
             )}
           </div>
+        </div>
         </section>
 
         {/* Solo writing */}
         <section className="bg-[#FF4F00]">
-          <div className={`${container} py-14 grid gap-8 lg:grid-cols-2 items-center`}>
+          <div className={`${container} ${PAGE.SECTION_Y} grid gap-8 lg:grid-cols-2 items-center`}>
             <h2 className={`${shamgod} text-[56px] md:text-[88px] xl:text-[112px]`}>{t("home2.onlyTitle")}</h2>
             <p className="text-xl leading-relaxed">{t("home2.onlyText")}</p>
           </div>
@@ -146,7 +150,7 @@ export default function PublicHomeV2() {
 
         {/* Cosa puoi portare a casa */}
         <section className="bg-white border-b border-[#EAE3D9]">
-          <div className={`${container} py-16 md:py-[72px] flex flex-col gap-9`}>
+          <div className={`${container} ${PAGE.SECTION_Y} flex flex-col gap-9`}>
             <h2 className={`${shamgod} text-[48px] md:text-[72px] xl:text-[96px]`}>{t("home2.takeHomeTitle")}</h2>
             <div className="grid gap-6 md:grid-cols-3">
               {(["originals", "limited", "pod"] as const).map((key) => (
@@ -163,7 +167,7 @@ export default function PublicHomeV2() {
         </section>
 
         {/* Veri writer */}
-        <section className={`${container} py-16 md:py-[72px] flex flex-col gap-9`}>
+        <section className={`${container} ${PAGE.SECTION_Y} flex flex-col gap-9`}>
           <h2 className={`${shamgod} text-[48px] md:text-[72px] xl:text-[96px]`}>{t("home2.realTitle")}</h2>
           <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
             {[1, 2, 3, 4].map((n) => (
@@ -177,7 +181,7 @@ export default function PublicHomeV2() {
 
         {/* I writer */}
         {writerList.length > 0 && (
-          <section className={`${container} pb-16 md:pb-[72px] flex flex-col gap-7`}>
+          <section className={`${container} pb-16 md:pb-20 flex flex-col gap-7`}>
             <div className="flex flex-wrap justify-between items-end gap-4">
               <h2 className={`${shamgod} text-[48px] md:text-[72px] xl:text-[96px]`}>{t("home2.writersTitle")}</h2>
               <Link to={localizedPath(lang, "/writers")} className={`${label} text-sm hover:text-[#FF4F00]`}>
@@ -200,7 +204,7 @@ export default function PublicHomeV2() {
 
         {/* Per writer e agenti */}
         <section className="bg-[#121212] text-[#F2EEE8]">
-          <div className={`${container} py-20 md:py-[88px] flex flex-col gap-14`}>
+          <div className={`${container} ${PAGE.SECTION_Y} flex flex-col gap-14`}>
             <div className="grid gap-12 lg:grid-cols-2 items-end">
               <div className="flex flex-col gap-5">
                 <p className={`${label} text-sm text-[#FF4F00]`}>{t("home2.proKicker")}</p>
@@ -277,7 +281,7 @@ export default function PublicHomeV2() {
         {/* Dal magazine */}
         {articleList.length > 0 && (
           <section className="bg-white border-b border-[#EAE3D9]">
-            <div className={`${container} py-16 md:py-[72px] flex flex-col gap-7`}>
+            <div className={`${container} ${PAGE.SECTION_Y} flex flex-col gap-7`}>
               <div className="flex flex-wrap justify-between items-end gap-4">
                 <h2 className={`${shamgod} text-[48px] md:text-[72px] xl:text-[96px]`}>{t("home2.magazineTitle")}</h2>
                 <Link to={localizedPath(lang, "/magazine")} className={`${label} text-sm hover:text-[#FF4F00]`}>
@@ -300,7 +304,7 @@ export default function PublicHomeV2() {
         )}
 
         {/* Lista prioritaria */}
-        <section className={`${container} py-16 md:py-[72px] grid gap-8 lg:grid-cols-2 items-center`}>
+        <section className={`${container} ${PAGE.SECTION_Y} grid gap-8 lg:grid-cols-2 items-center`}>
           <div className="flex flex-col gap-3">
             <h2 className={`${shamgod} text-[44px] md:text-[64px] xl:text-[80px]`}>{t("home2.newsTitle")}</h2>
             <p className="text-lg leading-relaxed">{t("home2.newsText")}</p>
@@ -334,7 +338,7 @@ export default function PublicHomeV2() {
         </section>
 
         {/* Chiusura per i tre pubblici */}
-        <section className={`${container} pb-20 md:pb-[88px] grid gap-6 md:grid-cols-3`}>
+        <section className={`${container} pb-16 md:pb-20 grid gap-6 md:grid-cols-3`}>
           {([
             { key: "collect", to: localizedPath(lang, "/exhibitions"), box: "bg-white border border-[#EAE3D9]", btn: "bg-[#121212] text-[#F2EEE8]" },
             { key: "paint", to: apply, box: "bg-[#FF4F00]", btn: "bg-[#121212] text-[#F2EEE8]" },

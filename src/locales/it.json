@@ -970,7 +970,9 @@
     "italian": "Italian",
     "french": "French",
     "german": "German",
-    "spanish": "Spanish"
+    "spanish": "Spanish",
+    "bubbleSubtitle": "Risponde subito, in tutte le lingue",
+    "bubbleOpen": "Apri l'assistenza"
   },
   "chat": {
     "withAdmin": "Chat con l'Amministrazione",

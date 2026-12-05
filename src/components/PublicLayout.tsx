@@ -4,6 +4,7 @@ import Footer from "./Footer";
 import LanguagePrompt from "./LanguagePrompt";
 import BackToTop from "./BackToTop";
 import CookieBanner from "./CookieBanner";
+import SupportBubble from "./SupportBubble";
 
 interface PublicLayoutProps {
   children: React.ReactNode;
@@ -29,6 +30,7 @@ export default function PublicLayout({ children }: PublicLayoutProps) {
       </main>
       
       <BackToTop />
+      <SupportBubble />
       <CookieBanner />
       <Footer />
     </div>

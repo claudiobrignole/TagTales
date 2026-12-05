@@ -20,7 +20,6 @@ const PublicExhibitionDetail = React.lazy(() => import("./pages/PublicExhibition
 const PublicMagazine = React.lazy(() => import("./pages/PublicMagazine"));
 const PublicArticleDetail = React.lazy(() => import("./pages/PublicArticleDetail"));
 const PublicPage = React.lazy(() => import("./pages/PublicPage"));
-const PublicAssistance = React.lazy(() => import("./pages/PublicAssistance"));
 const PublicContractSign = React.lazy(() => import("./pages/PublicContractSign"));
 const PublicApply = React.lazy(() => import("./pages/PublicApply"));
 const PublicHomeV2 = React.lazy(() => import("./pages/PublicHomeV2"));
@@ -222,7 +221,7 @@ export default function App() {
               <Route key={`${lang}-exhibition`} path={`/${lang}/exhibitions/:slug`} element={<PublicRouteWrapper><PublicExhibitionDetail /></PublicRouteWrapper>} />,
               <Route key={`${lang}-magazine`} path={`/${lang}/magazine`} element={<PublicRouteWrapper><PublicMagazine /></PublicRouteWrapper>} />,
               <Route key={`${lang}-article`} path={`/${lang}/magazine/:slug`} element={<PublicRouteWrapper><PublicArticleDetail /></PublicRouteWrapper>} />,
-              <Route key={`${lang}-support`} path={`/${lang}/support`} element={<PublicRouteWrapper><PublicAssistance /></PublicRouteWrapper>} />,
+              <Route key={`${lang}-support`} path={`/${lang}/support`} element={<Navigate to={`/${lang}`} replace />} />,
               <Route key={`${lang}-about`} path={`/${lang}/about`} element={<PublicRouteWrapper><PublicPage id="su-di-noi" /></PublicRouteWrapper>} />,
               <Route key={`${lang}-info`} path={`/${lang}/info/:id`} element={<PublicRouteWrapper><PublicPage id="dynamic" /></PublicRouteWrapper>} />,
               <Route key={`${lang}-login`} path={`/${lang}/login`} element={<Login />} />,
@@ -294,14 +293,7 @@ export default function App() {
                 </PublicRouteWrapper>
               } 
             />
-            <Route 
-              path="/assistenza" 
-              element={
-                <PublicRouteWrapper>
-                  <PublicAssistance />
-                </PublicRouteWrapper>
-              } 
-            />
+            <Route path="/assistenza" element={<Navigate to="/" replace />} />
             <Route 
               path="/su-di-noi" 
               element={

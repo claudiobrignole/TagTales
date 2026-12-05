@@ -5,6 +5,7 @@ import SEO from "../components/SEO";
 import { useI18n } from "../contexts/I18nContext";
 import { localeFor } from "../utils/lang";
 import { isItalian } from "../utils/lang";
+import { PAGE } from "../constants/theme";
 
 type ContractView = {
   id: string;
@@ -113,7 +114,7 @@ export default function PublicContractSign() {
   return (
     <PublicLayout>
       <SEO title={t.seoTitle} description={t.seoTitle} noIndex />
-      <div className="bg-[#F8F6F3] min-h-[calc(100vh-65px)] px-4 md:px-[25px] py-10">
+      <div className={`bg-[#F8F6F3] min-h-[calc(100vh-65px)] ${PAGE.GUTTER} ${PAGE.SECTION_Y}`}>
         <div className="max-w-3xl mx-auto w-full min-w-0 space-y-8">
           {state === "loading" && <p className="font-['Karla'] text-lg">{t.loading}</p>}
           {state === "invalid" && <p className="font-['Karla'] text-lg text-[#121212]">{t.invalid}</p>}

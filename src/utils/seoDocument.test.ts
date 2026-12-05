@@ -136,7 +136,8 @@ describe("canonical URLs", () => {
   });
 
   it("redirects the discarded slash-sensitive and legacy URLs", () => {
-    expect(resolvePublicRedirect("/en/assistenza")).toBe("/en/support");
+    expect(resolvePublicRedirect("/en/assistenza")).toBe("/en");
+    expect(resolvePublicRedirect("/assistenza")).toBe("/");
     expect(resolvePublicRedirect("/en/su-di-noi")).toBe("/en/about");
     expect(resolvePublicRedirect("/info/home")).toBe("/");
     expect(resolvePublicRedirect("/info/contatti")).toBeNull();
@@ -178,14 +179,14 @@ describe("canonical URLs", () => {
 });
 
 describe("hreflang", () => {
-  it("points x-default at Italian and pairs assistenza with support", () => {
-    expect(hreflangPair("/assistenza")).toEqual({
-      it: "https://tagtalesgallery.com/assistenza",
-      en: "https://tagtalesgallery.com/en/support",
+  it("points x-default at Italian and pairs su-di-noi with about", () => {
+    expect(hreflangPair("/su-di-noi")).toEqual({
+      it: "https://tagtalesgallery.com/su-di-noi",
+      en: "https://tagtalesgallery.com/en/about",
     });
-    expect(hreflangPair("/en/support")).toEqual({
-      it: "https://tagtalesgallery.com/assistenza",
-      en: "https://tagtalesgallery.com/en/support",
+    expect(hreflangPair("/en/about")).toEqual({
+      it: "https://tagtalesgallery.com/su-di-noi",
+      en: "https://tagtalesgallery.com/en/about",
     });
     expect(hreflangPair("/")).toEqual({
       it: "https://tagtalesgallery.com",

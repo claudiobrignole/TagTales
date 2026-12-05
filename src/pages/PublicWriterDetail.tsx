@@ -26,7 +26,7 @@ import { personJsonLd, writerMeta } from "../utils/seoDocument";
 import PreviewBanner from "../components/PreviewBanner";
 import ModularExhibitionLayout from "../components/ModularExhibitionLayout";
 import LazyImage from "../components/LazyImage";
-import { IMAGE_RADIUS } from "../constants/theme";
+import { IMAGE_RADIUS, PAGE } from "../constants/theme";
 import { ShippingNote } from "../components/OriginalInquiry";
 import { langPrefixFor, isItalian } from "../utils/lang";
 
@@ -231,7 +231,7 @@ export default function PublicWriterDetail() {
             <div className="absolute inset-0 bg-black/70"></div>
           </div>
         )}
-        <div className="relative z-10 w-full px-[25px] md:px-[50px] flex flex-col items-center justify-center text-center mt-auto mb-auto">
+        <div className={`relative z-10 w-full ${PAGE.GUTTER} flex flex-col items-center justify-center text-center mt-auto mb-auto`}>
           <h1 className="font-['Shamgod'] text-[80px] md:text-[150px] lg:text-[200px] leading-[0.8] tracking-tight text-white uppercase mb-4 px-4 w-full break-words">
             {writer.nickname}
           </h1>
@@ -272,7 +272,7 @@ export default function PublicWriterDetail() {
         </div>
       </div>
 
-      <div className="px-[25px] md:px-[50px] pb-32 pt-16">
+      <div className={`${PAGE.GUTTER} pb-32 pt-16`}>
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}

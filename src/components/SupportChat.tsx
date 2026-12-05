@@ -14,9 +14,13 @@ interface Message {
 
 interface SupportChatProps {
   mode?: 'public' | 'writers';
+  /** Finestra del bollino: riempie il contenitore, niente banner newsletter, domande suggerite dentro la chat. */
+  compact?: boolean;
+  /** Quante domande suggerite mostrare al massimo. */
+  maxIcebreakers?: number;
 }
 
-export default function SupportChat({ mode = 'public' }: SupportChatProps) {
+export default function SupportChat({ mode = 'public', compact = false, maxIcebreakers }: SupportChatProps) {
   const { t, language } = useI18n();
   
   const getGreeting = () => {
@@ -46,7 +50,7 @@ export default function SupportChat({ mode = 'public' }: SupportChatProps) {
           
           if (data.icebreakers && Array.isArray(data.icebreakers)) {
             const texts = data.icebreakers.map(ib => langCode === 'it' ? ib.it : (ib[langCode] || ib.en)).filter(text => !!text);
-            setIcebreakers(texts);
+            setIcebreakers(typeof maxIcebreakers === 'number' ? texts.slice(0, maxIcebreakers) : texts);
           }
           
           if (data.actionButtons && Array.isArray(data.actionButtons)) {
@@ -63,7 +67,7 @@ export default function SupportChat({ mode = 'public' }: SupportChatProps) {
       }
     }
     fetchConfig();
-  }, [mode, language]);
+  }, [mode, language, maxIcebreakers]);
 
   const scrollToBottom = () => {
     if (chatContainerRef.current) {
@@ -130,8 +134,8 @@ export default function SupportChat({ mode = 'public' }: SupportChatProps) {
   };
 
   return (
-    <div className="flex flex-col gap-4 w-full">
-      {actionButtons.length > 0 && (
+    <div className={clsx("flex flex-col w-full", compact ? "h-full" : "gap-4")}>
+      {!compact && actionButtons.length > 0 && (
         <div className="flex flex-wrap gap-3 items-center justify-start shrink-0 mb-2">
           {actionButtons.map((btn, idx) => (
             <a 
@@ -150,9 +154,12 @@ export default function SupportChat({ mode = 'public' }: SupportChatProps) {
         </div>
       )}
 
-      <div className="flex flex-col h-[calc(100dvh-350px)] lg:h-[calc(100dvh-370px)] min-h-[400px] w-full bg-white rounded-[32px] border border-[#EAE3D9] overflow-hidden shadow-none">
+      <div className={clsx(
+        "flex flex-col w-full bg-white overflow-hidden shadow-none",
+        compact ? "h-full min-h-0" : "h-[calc(100dvh-350px)] lg:h-[calc(100dvh-370px)] min-h-[400px] rounded-[32px] border border-[#EAE3D9]"
+      )}>
         
-        {showChatNewsletter && (
+        {!compact && showChatNewsletter && (
           <div className="bg-[#EAE3D9] border-b border-[#C8C0B5] p-4 flex flex-col md:flex-row items-center justify-between gap-4 shrink-0 transition-all duration-300 relative">
              <div className="text-left w-full md:w-auto pr-6">
                 <h4 className="font-['Shamgod'] text-[24px] leading-tight text-[#FF4F00] uppercase mb-1">
@@ -219,7 +226,7 @@ export default function SupportChat({ mode = 'public' }: SupportChatProps) {
           </div>
         )}
 
-        <div ref={chatContainerRef} className="flex-1 overflow-y-auto p-6 space-y-6 bg-[#F8F6F3]">
+        <div ref={chatContainerRef} className={clsx("flex-1 overflow-y-auto bg-[#F8F6F3]", compact ? "p-4 space-y-4" : "p-6 space-y-6")}>
           {messages.map((msg, index) => (
             <div
               key={index}
@@ -244,6 +251,21 @@ export default function SupportChat({ mode = 'public' }: SupportChatProps) {
               </ReactMarkdown>
             </div>
           ))}
+          {compact && messages.length === 1 && icebreakers.length > 0 && (
+            <div className="flex flex-col items-start gap-2">
+              {icebreakers.map((question, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() => sendMessage(question)}
+                  disabled={loading}
+                  className="bg-white border text-left border-[#EAE3D9] text-[#121212] px-4 py-2 rounded-2xl font-['Karla'] font-bold text-[13px] uppercase tracking-wider hover:border-[#FF4F00] transition-colors"
+                >
+                  {question}
+                </button>
+              ))}
+            </div>
+          )}
           {loading && (
             <div className="mr-auto bg-white border border-[#EAE3D9] p-4 rounded-2xl rounded-bl-sm">
                <Loader2 className="w-5 h-5 animate-spin text-[#FF4F00]" />
@@ -258,7 +280,8 @@ export default function SupportChat({ mode = 'public' }: SupportChatProps) {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               disabled={loading}
-              className="flex-1 bg-[#F8F6F3] border-none rounded-full px-6 py-4 font-['Karla'] text-[#121212] focus:ring-2 focus:ring-[#FF4F00] outline-none placeholder:text-[#121212]/50 text-lg"
+              aria-label={t('help.inputPlaceholder', 'Scrivi qui la tua richiesta')}
+              className={clsx("flex-1 min-w-0 bg-[#F8F6F3] border-none rounded-full font-['Karla'] text-[#121212] focus:ring-2 focus:ring-[#FF4F00] outline-none placeholder:text-[#121212]/50", compact ? "px-4 py-3 text-base" : "px-6 py-4 text-lg")}
               placeholder={t('help.inputPlaceholder', 'Scrivi qui la tua richiesta')}
             />
             <button
@@ -273,7 +296,7 @@ export default function SupportChat({ mode = 'public' }: SupportChatProps) {
       </div>
       
       {/* Icebreakers Esterni */}
-      {icebreakers.length > 0 && (
+      {!compact && icebreakers.length > 0 && (
          <div className="flex flex-wrap gap-2 shrink-0 justify-start">
            {icebreakers.map((question, i) => (
              <button
