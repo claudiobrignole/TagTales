@@ -6,6 +6,7 @@ import { usePublicData } from "../contexts/PublicDataContext";
 import PublicLayout from "../components/PublicLayout";
 import SEO from "../components/SEO";
 import LazyImage from "../components/LazyImage";
+import FitText from "../components/FitText";
 import { getLocalizedField } from "../utils/localization";
 import { localizedDetailPath, localizedPath } from "../utils/paths";
 import { isItalian } from "../utils/lang";
@@ -107,18 +108,12 @@ export default function PublicHomeV2() {
               <img src="/TagTales-tagline-bianco-medium.png" alt={t("home2.taglineAlt")} width={1000} height={521} className="w-[220px] md:w-[340px] xl:w-[400px] h-auto shrink min-w-0" />
               <img src="/spruzzo-arancio.webp" alt="" aria-hidden="true" width={465} height={549} className="h-[120px] md:h-[180px] xl:h-[210px] w-auto shrink-0" />
             </div>
-            {/* Il titolo è almeno del 20% più grande degli altri titoli della pagina. */}
-            <h1 className={`${shamgod} text-[80px] md:text-[125px] xl:text-[160px]`}>
-              {/* Ogni frase resta su una riga sua quando lo spazio lo permette. */}
-              {String(t("home2.heroTitle"))
-                .split(/(?<=\.)\s+/)
-                .map((part, i, all) => (
-                  <span key={i} className="inline-block">
-                    {part}
-                    {i < all.length - 1 ? "\u00a0" : ""}
-                  </span>
-                ))}
-            </h1>
+            {/* Il titolo riempie in larghezza la colonna su computer (metà dello spazio, compreso mezzo spazio tra le colonne), l'80% su tablet e tutta la larghezza su telefono. */}
+            <div className="w-full md:w-[80%] lg:w-[calc(100%+2rem)]">
+              <FitText as="h1" className={`${shamgod} text-[22vw] md:text-[17vw] lg:text-[11vw]`}>
+                {String(t("home2.heroTitle"))}
+              </FitText>
+            </div>
             <p className="text-xl leading-relaxed">{t("home2.heroLead")}</p>
             <div className="flex flex-wrap items-center gap-6">
               <Link to={localizedPath(lang, "/exhibitions")} className={`${pill} bg-[#FF4F00] text-white hover:bg-[#F2EEE8] hover:text-[#121212]`}>
