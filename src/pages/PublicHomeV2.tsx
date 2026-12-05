@@ -98,14 +98,26 @@ export default function PublicHomeV2() {
         </div>
 
         {/* Apertura: a tutta larghezza su fondo nero, testi e mostra partono dai bordi come nella hero delle mostre */}
-        <section className="bg-[#121212] text-[#F2EEE8]">
-        <div className={`${container} ${PAGE.SECTION_Y} grid gap-10 lg:gap-16 lg:grid-cols-2 items-center lg:items-stretch lg:min-h-[calc(100svh-75px-44px)]`}>
+        <section className="relative bg-[#121212] text-[#F2EEE8] overflow-hidden">
+        {/* Texture spray sul nero: immagine in scala di grigi fusa con "screen", solo i puntini chiari restano visibili. */}
+        <div aria-hidden="true" className="absolute inset-0 bg-[url('/spray-texture-1.jpg')] bg-cover bg-center mix-blend-screen opacity-40 pointer-events-none" />
+        <div className={`relative ${container} ${PAGE.SECTION_Y} grid gap-10 lg:gap-16 lg:grid-cols-2 items-center lg:items-stretch lg:min-h-[calc(100svh-75px-44px)]`}>
           <div className="flex flex-col justify-center gap-6 min-w-0">
-            <p className={`${label} text-sm text-[#FF4F00]`}>{t("home2.kicker")}</p>
-            <h1 className={`${shamgod} text-[64px] md:text-[100px] xl:text-[128px]`}>
-              {`${t("home2.title1")} ${t("home2.title2")}`}
+            {/* Firma scritta a mano, uguale in tutte le lingue: "Tag Tales, every writer's story begins with a tag". */}
+            <img src="/TagTales-tagline-bianco-medium.png" alt={t("home2.taglineAlt")} width={1000} height={524} className="w-[260px] md:w-[340px] xl:w-[400px] h-auto" />
+            {/* Il titolo è almeno del 20% più grande degli altri titoli della pagina. */}
+            <h1 className={`${shamgod} text-[80px] md:text-[125px] xl:text-[160px]`}>
+              {/* Ogni frase resta su una riga sua quando lo spazio lo permette. */}
+              {String(t("home2.heroTitle"))
+                .split(/(?<=\.)\s+/)
+                .map((part, i, all) => (
+                  <span key={i} className="inline-block">
+                    {part}
+                    {i < all.length - 1 ? "\u00a0" : ""}
+                  </span>
+                ))}
             </h1>
-            <p className="text-xl leading-relaxed">{t("home2.lead")}</p>
+            <p className="text-xl leading-relaxed">{t("home2.heroLead")}</p>
             <div className="flex flex-wrap items-center gap-6">
               <Link to={localizedPath(lang, "/exhibitions")} className={`${pill} bg-[#FF4F00] text-white hover:bg-[#F2EEE8] hover:text-[#121212]`}>
                 {t("home2.ctaShows")}
