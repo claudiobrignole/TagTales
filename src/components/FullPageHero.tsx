@@ -112,8 +112,8 @@ export function FullPageHeroCard({
     "h-[100px] w-[100px] shrink-0 overflow-hidden rounded-full border-4 border-[#121212]/90 bg-[#121212] shadow-lg";
 
   return (
-    <div className="relative w-full overflow-visible">
-      <div className={clsx("hero-content-card relative w-full text-left", className)}>
+    <div className="relative w-fit max-w-full overflow-visible">
+      <div className={clsx("hero-content-card relative w-fit max-w-full text-left", className)}>
         {hasTag && (
           <div className={clsx("-mt-[88px] mb-2", tagBadgeClass)}>
             <LazyImage

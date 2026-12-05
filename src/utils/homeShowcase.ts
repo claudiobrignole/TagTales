@@ -15,6 +15,24 @@ function sectionOf(text: string): keyof Showcase | null {
   return undefined as any;
 }
 
+/** Le tre immagini scelte a mano dall'amministratore nella scheda della mostra. */
+export type HomeImmagini = { originali?: string; edizioneLimitata?: string; abbigliamento?: string };
+
+/** Tutte le immagini della mostra, senza doppioni né video: tra queste si scelgono quelle della home. */
+export function collectExhibitionImages(mostra: any): string[] {
+  const urls: string[] = [];
+  const add = (u: unknown) => {
+    const url = String(u || "").trim();
+    if (url && !/\.(mp4|webm|mov|m4v)(\?|$)/i.test(url) && !urls.includes(url)) urls.push(url);
+  };
+  for (const o of Array.isArray(mostra?.opereContratto) ? mostra.opereContratto : []) add(o?.immagine);
+  for (const block of Array.isArray(mostra?.blocks) ? mostra.blocks : []) {
+    for (const image of Array.isArray(block?.images) ? block.images : []) add(image?.url);
+  }
+  add(mostra?.bannerHero);
+  return urls;
+}
+
 export function pickShowcaseImages(mostra: any): Showcase {
   const out: Showcase = {};
   if (!mostra) return out;
@@ -44,5 +62,10 @@ export function pickShowcaseImages(mostra: any): Showcase {
     }
   }
   out.originals ||= firstContact;
+  // La scelta a mano vince sempre su quella automatica.
+  const manual: HomeImmagini = mostra.homeImmagini || {};
+  if (manual.originali) out.originals = manual.originali;
+  if (manual.edizioneLimitata) out.limited = manual.edizioneLimitata;
+  if (manual.abbigliamento) out.apparel = manual.abbigliamento;
   return out;
 }

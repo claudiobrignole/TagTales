@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { pickShowcaseImages } from "./homeShowcase";
+import { collectExhibitionImages, pickShowcaseImages } from "./homeShowcase";
 
 describe("pickShowcaseImages", () => {
   it("usa le opere del contratto nelle mostre nuove", () => {
@@ -26,5 +26,14 @@ describe("pickShowcaseImages", () => {
       ],
     };
     expect(pickShowcaseImages(mostra)).toEqual({ originals: "orig.jpg", limited: "lim.jpg", apparel: "tee.jpg" });
+  });
+
+  it("la scelta a mano vince su quella automatica", () => {
+    const mostra = { opereContratto: [{ categoria: "originale", immagine: "o.jpg" }], homeImmagini: { originali: "scelta.jpg" } };
+    expect(pickShowcaseImages(mostra).originals).toBe("scelta.jpg");
+  });
+
+  it("raccoglie le immagini senza doppioni e senza video", () => {
+    expect(collectExhibitionImages({ bannerHero: "v.mp4", blocks: [{ images: [{ url: "a.jpg" }, { url: "a.jpg" }, { url: "b.jpg" }] }] })).toEqual(["a.jpg", "b.jpg"]);
   });
 });

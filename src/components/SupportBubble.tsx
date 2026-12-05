@@ -48,7 +48,7 @@ export default function SupportBubble() {
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
         aria-label={open ? t("common.close", "Chiudi") : t("help.bubbleOpen", "Apri l'assistenza")}
-        className="fixed z-[60] bottom-6 right-6 h-14 w-14 rounded-full bg-[#FF4F00] text-[#121212] shadow-xl flex items-center justify-center hover:bg-[#121212] hover:text-[#F2EEE8] transition-colors"
+        className="fixed z-[60] bottom-6 right-6 h-14 w-14 rounded-full bg-[#FF4F00] text-white shadow-xl flex items-center justify-center hover:bg-[#121212] hover:text-[#F2EEE8] transition-colors"
       >
         {open ? <X size={26} /> : <MessageCircle size={26} />}
       </button>

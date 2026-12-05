@@ -80,7 +80,7 @@ export default function PublicHomeV2() {
 
       <div className="bg-[#F2EEE8] text-[#121212] font-['Karla']">
         {/* Striscia scorrevole: due copie identiche in fila, l'animazione sposta del 50% e riparte senza salti. */}
-        <div className="bg-[#FF4F00] text-[#121212] overflow-hidden py-3" aria-label={marquee.join(" · ")}>
+        <div className="bg-[#FF4F00] text-white overflow-hidden py-3" aria-label={marquee.join(" · ")}>
           <div className="flex w-max animate-[marquee_45s_linear_infinite] motion-reduce:animate-none" aria-hidden="true">
             {[0, 1].map((copy) => (
               <div key={copy} className="flex shrink-0">
@@ -107,7 +107,7 @@ export default function PublicHomeV2() {
             </h1>
             <p className="text-xl leading-relaxed">{t("home2.lead")}</p>
             <div className="flex flex-wrap items-center gap-6">
-              <Link to={localizedPath(lang, "/exhibitions")} className={`${pill} bg-[#FF4F00] text-[#121212] hover:bg-[#F2EEE8]`}>
+              <Link to={localizedPath(lang, "/exhibitions")} className={`${pill} bg-[#FF4F00] text-white hover:bg-[#F2EEE8] hover:text-[#121212]`}>
                 {t("home2.ctaShows")}
               </Link>
               <Link to={apply} className="font-bold underline underline-offset-4 text-[#F2EEE8] hover:text-[#FF4F00]">
@@ -122,13 +122,12 @@ export default function PublicHomeV2() {
               </div>
             )}
             {featured && (
-              <div className="relative bg-[#F2EEE8] text-[#121212] rounded-[20px] p-5 flex flex-col gap-2 w-full">
-                <span className={`${label} text-xs text-[#B83800]`}>{t("home2.nowShowing")}</span>
-                <span className={`${shamgod} text-[40px]`}>
-                  {getLocalizedField(featured, "preTitolo", lang) || featured.preTitolo || featured.owner} · {getLocalizedField(featured, "titolo", lang) || featured.title}
-                </span>
-                <span className="text-[15px]">{getLocalizedField(featured, "intro", lang) || featured.subtitle}</span>
-                <Link to={featuredPath} className={`${label} text-sm hover:text-[#FF4F00]`}>
+              <div className="relative bg-[#121212]/65 backdrop-blur-md text-white rounded-[20px] p-5 md:p-6 flex flex-col gap-2 w-fit max-w-full">
+                <span className={`${label} text-xs text-white/70`}>{t("home2.nowShowing")}</span>
+                <span className={`${label} text-sm text-[#FF4F00]`}>{getLocalizedField(featured, "preTitolo", lang) || featured.preTitolo || featured.owner}</span>
+                <span className={`${shamgod} text-[40px] md:text-[52px] text-white`}>{getLocalizedField(featured, "titolo", lang) || featured.title}</span>
+                <span className="text-[15px] text-white/90">{getLocalizedField(featured, "intro", lang) || featured.subtitle}</span>
+                <Link to={featuredPath} className={`${label} text-sm text-white hover:text-[#FF4F00]`}>
                   {t("home2.visitShow")}
                 </Link>
               </div>
@@ -138,7 +137,7 @@ export default function PublicHomeV2() {
         </section>
 
         {/* Solo writing */}
-        <section className="bg-[#FF4F00]">
+        <section className="bg-[#FF4F00] text-white">
           <div className={`${container} ${PAGE.SECTION_Y} grid gap-8 lg:grid-cols-2 items-center`}>
             <h2 className={`${shamgod} text-[56px] md:text-[88px] xl:text-[112px]`}>{t("home2.onlyTitle")}</h2>
             <p className="text-xl leading-relaxed">{t("home2.onlyText")}</p>
@@ -169,7 +168,7 @@ export default function PublicHomeV2() {
                 </article>
               ))}
             </div>
-            <a href={FOURTHWALL_STORE_ORIGIN} target="_blank" rel="noopener noreferrer" className={`${pill} self-start bg-[#121212] text-[#F2EEE8] hover:bg-[#FF4F00] hover:text-[#121212]`}>
+            <a href={FOURTHWALL_STORE_ORIGIN} target="_blank" rel="noopener noreferrer" className={`${pill} self-start bg-[#121212] text-[#F2EEE8] hover:bg-[#FF4F00] hover:text-white`}>
               {t("home2.ctaStore")}
             </a>
           </div>
@@ -196,10 +195,10 @@ export default function PublicHomeV2() {
                       <LazyImage src={show.image} alt={show.title || ""} wrapperClassName="w-full h-full" className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500" />
                     </div>
                   )}
-                  <div className="relative bg-[#F2EEE8] rounded-[20px] p-5 flex flex-col gap-2 w-full">
-                    <span className={`${label} text-xs text-[#B83800]`}>{getLocalizedField(show, "preTitolo", lang) || show.preTitolo || show.owner}</span>
-                    <span className={`${shamgod} text-[36px] md:text-[44px] group-hover:text-[#FF4F00]`}>{getLocalizedField(show, "titolo", lang) || show.title}</span>
-                    <span className="text-[15px]">{getLocalizedField(show, "intro", lang) || show.subtitle}</span>
+                  <div className="relative bg-[#121212]/65 backdrop-blur-md text-white rounded-[20px] p-5 md:p-6 flex flex-col gap-2 w-fit max-w-full">
+                    <span className={`${label} text-xs text-[#FF4F00]`}>{getLocalizedField(show, "preTitolo", lang) || show.preTitolo || show.owner}</span>
+                    <span className={`${shamgod} text-[36px] md:text-[44px] text-white group-hover:text-[#FF4F00]`}>{getLocalizedField(show, "titolo", lang) || show.title}</span>
+                    <span className="text-[15px] text-white/90">{getLocalizedField(show, "intro", lang) || show.subtitle}</span>
                   </div>
                 </Link>
               ))}
@@ -260,7 +259,7 @@ export default function PublicHomeV2() {
                 <thead>
                   <tr className="text-left">
                     <th scope="col" className="p-5 border-b border-[#3A3A3A]"><span className="sr-only">{t("home2.table.feature")}</span></th>
-                    <th scope="col" className={`${label} text-[13px] p-5 border-b border-[#3A3A3A] bg-[#FF4F00] text-[#121212]`}>Tag Tales</th>
+                    <th scope="col" className={`${label} text-[13px] p-5 border-b border-[#3A3A3A] bg-[#FF4F00] text-white`}>Tag Tales</th>
                     <th scope="col" className={`${label} text-[13px] p-5 border-b border-[#3A3A3A] text-[#B8B1A7]`}>{t("home2.table.online")}</th>
                     <th scope="col" className={`${label} text-[13px] p-5 border-b border-[#3A3A3A] text-[#B8B1A7]`}>{t("home2.table.traditional")}</th>
                   </tr>
@@ -280,8 +279,8 @@ export default function PublicHomeV2() {
 
             <div className="grid gap-6 lg:grid-cols-2">
               {([
-                { key: "writer", to: apply, btn: "bg-[#FF4F00] text-[#121212] hover:bg-[#F2EEE8]" },
-                { key: "agent", to: applyAgent, btn: "bg-[#F2EEE8] text-[#121212] hover:bg-[#FF4F00]" },
+                { key: "writer", to: apply, btn: "bg-[#FF4F00] text-white hover:bg-[#F2EEE8] hover:text-[#121212]" },
+                { key: "agent", to: applyAgent, btn: "bg-[#F2EEE8] text-[#121212] hover:bg-[#FF4F00] hover:text-white" },
               ] as const).map((card) => (
                 <div key={card.key} className="bg-[#1F1F1F] rounded-[28px] p-8 flex flex-col gap-4">
                   <p className={`${label} text-[13px] text-[#FF4F00]`}>{t(`home2.${card.key}Card.kicker`)}</p>
@@ -365,7 +364,7 @@ export default function PublicHomeV2() {
                   placeholder={t("home2.newsEmail")}
                   className="flex-1 basis-64 min-h-14 rounded-full border border-[#BDB5A9] bg-white px-6 text-[17px]"
                 />
-                <button type="submit" disabled={status === "loading" || !consent} className={`${pill} bg-[#121212] text-[#F2EEE8] hover:bg-[#FF4F00] hover:text-[#121212] disabled:opacity-50`}>
+                <button type="submit" disabled={status === "loading" || !consent} className={`${pill} bg-[#121212] text-[#F2EEE8] hover:bg-[#FF4F00] hover:text-white disabled:opacity-50`}>
                   {status === "loading" ? t("home.newsletterLoading") : t("home2.newsCta")}
                 </button>
               </div>
@@ -382,7 +381,7 @@ export default function PublicHomeV2() {
         <section className={`${container} pb-16 md:pb-20 grid gap-6 md:grid-cols-3`}>
           {([
             { key: "collect", to: localizedPath(lang, "/exhibitions"), box: "bg-white border border-[#EAE3D9]", btn: "bg-[#121212] text-[#F2EEE8]" },
-            { key: "paint", to: apply, box: "bg-[#FF4F00]", btn: "bg-[#121212] text-[#F2EEE8]" },
+            { key: "paint", to: apply, box: "bg-[#FF4F00] text-white", btn: "bg-[#121212] text-[#F2EEE8]" },
             { key: "represent", to: applyAgent, box: "bg-[#121212] text-[#F2EEE8]", btn: "bg-[#F2EEE8] text-[#121212]" },
           ] as const).map((box) => (
             <div key={box.key} className={`${box.box} rounded-[28px] p-8 flex flex-col gap-4`}>
