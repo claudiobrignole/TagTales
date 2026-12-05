@@ -1376,8 +1376,6 @@
     "trust3": "Sichere Zahlung",
     "nowShowing": "Jetzt zu sehen",
     "visitShow": "Ausstellung besuchen",
-    "onlyTitle": "Nur Writing",
-    "onlyText": "Andere Online-Galerien stellen Writing neben Landschaften, Porträts und Deko-Bilder. Hier findest du nur Writer: Tags, Pieces, Styles und die Menschen dahinter.",
     "takeHomeTitle": "Was du mit nach Hause nehmen kannst",
     "take": {
       "originals": {
@@ -1514,7 +1512,7 @@
     "moreShowsTitle": "Weitere Ausstellungen",
     "allShows": "Alle Ausstellungen",
     "heroTitle": "Nur Graffiti. Nur von Hand.",
-    "heroLead": "Reine Online-Galerie für Graffiti-Writing mit Originalwerken, limitierten Editionen, Drucken und Kleidung auf Bestellung.",
+    "heroLead": "Reine Online-Galerie für Graffiti-Writing mit Originalwerken, limitierten Editionen, Drucken und Kleidung auf Bestellung. Andere Galerien stellen Writing neben Street Art, Landschaften, Porträts und Deko-Bilder. Hier findest du nur echte Writer, mit ihren Pieces und ihrem eigenen Style.",
     "taglineAlt": "Tag Tales: Die Geschichte jedes Writers beginnt mit einem Tag"
   }
 }

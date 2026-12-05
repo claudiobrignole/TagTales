@@ -99,12 +99,14 @@ export default function PublicHomeV2() {
 
         {/* Apertura: a tutta larghezza su fondo nero, testi e mostra partono dai bordi come nella hero delle mostre */}
         <section className="relative bg-[#121212] text-[#F2EEE8] overflow-hidden">
-        {/* Texture spray sul nero: immagine in scala di grigi fusa con "screen", solo i puntini chiari restano visibili. */}
-        <div aria-hidden="true" className="absolute inset-0 bg-[url('/spray-texture-1.jpg')] bg-cover bg-center mix-blend-screen opacity-40 pointer-events-none" />
         <div className={`relative ${container} ${PAGE.SECTION_Y} grid gap-10 lg:gap-16 lg:grid-cols-2 items-center lg:items-stretch lg:min-h-[calc(100svh-75px-44px)]`}>
           <div className="flex flex-col justify-center gap-6 min-w-0">
             {/* Firma scritta a mano, uguale in tutte le lingue: "Tag Tales, every writer's story begins with a tag". */}
-            <img src="/TagTales-tagline-bianco-medium.png" alt={t("home2.taglineAlt")} width={1000} height={524} className="w-[260px] md:w-[340px] xl:w-[400px] h-auto" />
+            {/* Accanto alla firma, uno spruzzo beige: sta nella stessa riga, quindi non tocca mai il titolo sotto. */}
+            <div className="flex items-center gap-4 md:gap-6 mb-3 md:mb-5">
+              <img src="/TagTales-tagline-bianco-medium.png" alt={t("home2.taglineAlt")} width={1000} height={521} className="w-[220px] md:w-[340px] xl:w-[400px] h-auto shrink min-w-0" />
+              <img src="/spruzzo-beige.webp" alt="" aria-hidden="true" width={465} height={549} className="h-[120px] md:h-[180px] xl:h-[210px] w-auto shrink-0" />
+            </div>
             {/* Il titolo è almeno del 20% più grande degli altri titoli della pagina. */}
             <h1 className={`${shamgod} text-[80px] md:text-[125px] xl:text-[160px]`}>
               {/* Ogni frase resta su una riga sua quando lo spazio lo permette. */}
@@ -148,13 +150,6 @@ export default function PublicHomeV2() {
         </div>
         </section>
 
-        {/* Solo writing */}
-        <section className="bg-[#FF4F00] text-white">
-          <div className={`${container} ${PAGE.SECTION_Y} grid gap-8 lg:grid-cols-2 items-center`}>
-            <h2 className={`${shamgod} text-[56px] md:text-[88px] xl:text-[112px]`}>{t("home2.onlyTitle")}</h2>
-            <p className="text-xl leading-relaxed">{t("home2.onlyText")}</p>
-          </div>
-        </section>
 
         {/* Cosa puoi portare a casa */}
         <section className="bg-white border-b border-[#EAE3D9]">
