@@ -1514,5 +1514,24 @@
     "heroTitle": "Only graffiti. Only by hand.",
     "heroLead": "Online-only graffiti writing gallery with original works, limited editions, prints and on-demand apparel. Other galleries put writing next to street art, landscapes, portraits and decor pieces. Here you only find real writers, with their pieces and their original style.",
     "taglineAlt": "Tag Tales: every writer's story begins with a tag"
+  },
+  "cookieBanner": {
+    "title": "Cookie and privacy settings",
+    "text": "Analytical, functional and third-party cookies are only installed with your explicit consent. We use them to improve your experience and analyze site traffic. By accepting, you consent to their use. You can withdraw consent or change your preferences at any time from the page footer.",
+    "customize": "Customize preferences",
+    "options": "Preferences",
+    "decline": "Decline",
+    "acceptAll": "Accept all",
+    "modalTitle": "Cookie preferences",
+    "modalText": "Your privacy choices matter. Here you can turn on each type of cookie used on the site one by one. Technical cookies cannot be turned off because the site needs them to work.",
+    "necessaryTitle": "Technical cookies (necessary)",
+    "alwaysActive": "Always active",
+    "necessaryText": "They are essential to browse the site and use its basic features, such as keeping your session or your cart.",
+    "analyticsTitle": "Analytical and statistical cookies",
+    "analyticsText": "They let us count visits and where they come from anonymously, so we can measure and improve the site and see which pages are viewed most.",
+    "marketingTitle": "Third-party and marketing cookies",
+    "marketingText": "They cover external services (Meta Pixel, Aelle + Tag Tales Store, YouTube, social sharing). They enable advanced features and tailored promotions.",
+    "rejectAll": "Reject all",
+    "save": "Save preferences"
   }
 }

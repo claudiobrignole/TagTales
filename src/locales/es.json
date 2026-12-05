@@ -1514,5 +1514,24 @@
     "heroTitle": "Solo graffiti. Solo a mano.",
     "heroLead": "Galería de graffiti writing solo online con obras originales, ediciones limitadas, láminas y ropa bajo demanda. Las demás galerías ponen el writing junto al street art, paisajes, retratos y cuadros decorativos. Aquí solo hay writers de verdad, con sus piezas y su estilo original.",
     "taglineAlt": "Tag Tales: la historia de cada writer empieza con un tag"
+  },
+  "cookieBanner": {
+    "title": "Gestión de cookies y privacidad",
+    "text": "Las cookies analíticas, funcionales y de terceros solo se instalan con tu consentimiento explícito. Las usamos para mejorar tu experiencia y analizar el tráfico del sitio. Al aceptar, consientes su uso. Puedes retirar el consentimiento o cambiar tus preferencias en cualquier momento desde el pie de página.",
+    "customize": "Personalizar preferencias",
+    "options": "Opciones",
+    "decline": "Rechazar",
+    "acceptAll": "Aceptar todas",
+    "modalTitle": "Preferencias de cookies",
+    "modalText": "Tus decisiones sobre privacidad importan. Aquí puedes activar una a una los distintos tipos de cookies que usa el sitio. Las cookies técnicas no se pueden desactivar porque son necesarias para que funcione.",
+    "necessaryTitle": "Cookies técnicas (necesarias)",
+    "alwaysActive": "Siempre activas",
+    "necessaryText": "Son imprescindibles para navegar por el sitio y usar sus funciones básicas, como la sesión o el carrito.",
+    "analyticsTitle": "Cookies analíticas y estadísticas",
+    "analyticsText": "Nos permiten contar de forma anónima las visitas y su procedencia, para medir y mejorar el sitio viendo qué páginas se ven más.",
+    "marketingTitle": "Cookies de terceros y de perfilado",
+    "marketingText": "Se refieren a servicios externos (píxel de Meta, Aelle + Tag Tales Store, YouTube, compartir en redes sociales). Permiten funciones avanzadas y promociones a medida.",
+    "rejectAll": "Rechazar todas",
+    "save": "Guardar preferencias"
   }
 }

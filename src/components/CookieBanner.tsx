@@ -1,9 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useI18n } from '../contexts/I18nContext';
 import { Shield, Settings, Check, X, ShieldAlert, ShieldCheck } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
-import { isItalian } from "../utils/lang";
 
 // Cookie consent structure
 interface CookiePreferences {
@@ -14,7 +12,6 @@ interface CookiePreferences {
 
 export default function CookieBanner() {
   const { t } = useTranslation();
-  const { language } = useI18n();
   const [showBanner, setShowBanner] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   
@@ -135,8 +132,6 @@ export default function CookieBanner() {
     window.dispatchEvent(new CustomEvent('cookie-banner-closed', { detail: { action: 'saved' } }));
   };
 
-  // Content helper based on language
-  const isIt = isItalian(language);
 
   return (
     <>
@@ -155,15 +150,11 @@ export default function CookieBanner() {
                 <div className="flex items-center gap-2">
                   <Shield size={20} className="text-[#FF4F00]" />
                   <h4 className="font-['Shamgod'] text-xl md:text-2xl tracking-normal text-white uppercase leading-none">
-                    {isIt ? 'Gestione Cookie & Privacy' : 'Cookie & Privacy Preference'}
+                    {t('cookieBanner.title')}
                   </h4>
                 </div>
                 <p className="text-sm md:text-base font-['Karla'] text-[#EAE3D9]/90 leading-relaxed font-normal">
-                  {isIt ? (
-                    'I cookie analitici, funzionali e di terze parti vengono installati solo previo tuo consenso esplicito. Utilizziamo questi strumenti per migliorare l\'esperienza e analizzare il traffico del sito. Continuando o accettando acconsenti al loro utilizzo. Puoi revocare il consenso o modificare le tue preferenze in qualsiasi momento dal footer del sito.'
-                  ) : (
-                    'Analytical, functional and third-party cookies are only installed with your explicit consent. We use these tools to improve your browsing experience and analyze site traffic. By accepting, you consent to their use. You can revoke consent or change preferences at any time in the footer.'
-                  )}
+                  {t('cookieBanner.text')}
                 </p>
               </div>
 
@@ -171,22 +162,22 @@ export default function CookieBanner() {
                 <button
                   onClick={() => setIsSettingsOpen(true)}
                   className="flex-1 md:flex-none flex items-center justify-center gap-2 border border-white/20 hover:border-white text-white text-xs font-bold uppercase tracking-wider px-4 py-3 rounded-lg transition-all font-['Karla']"
-                  title={isIt ? 'Personalizza preferenze' : 'Customize preferences'}
+                  title={t('cookieBanner.customize')}
                 >
                   <Settings size={14} />
-                  {isIt ? 'Opzioni' : 'Preferences'}
+                  {t('cookieBanner.options')}
                 </button>
                 <button
                   onClick={handleDeclineAll}
                   className="flex-1 md:flex-none border border-white/15 bg-white/5 hover:bg-white/10 text-white text-xs font-bold uppercase tracking-wider px-4 py-3 rounded-lg transition-all font-['Karla']"
                 >
-                  {isIt ? 'Rifiuta' : 'Decline'}
+                  {t('cookieBanner.decline')}
                 </button>
                 <button
                   onClick={handleAcceptAll}
                   className="w-full md:w-auto bg-[#FF4F00] hover:bg-[#FF4F00]/90 text-white text-xs font-bold uppercase tracking-wider px-6 py-3 rounded-lg transition-all font-['Karla'] shadow-[0_4px_12px_rgba(255,79,0,0.25)]"
                 >
-                  {isIt ? 'Accetta Tutti' : 'Accept All'}
+                  {t('cookieBanner.acceptAll')}
                 </button>
               </div>
             </div>
@@ -220,7 +211,7 @@ export default function CookieBanner() {
                 <div className="flex items-center gap-3">
                   <ShieldAlert size={24} className="text-[#FF4F00]" />
                   <h3 className="font-['Shamgod'] text-xl sm:text-2xl md:text-3xl leading-none text-[#121212] uppercase">
-                    {isIt ? 'Centro Preferenze Cookie' : 'Cookie Preferences'}
+                    {t('cookieBanner.modalTitle')}
                   </h3>
                 </div>
                 <button
@@ -233,11 +224,7 @@ export default function CookieBanner() {
 
               {/* Description */}
               <p className="text-xs sm:text-sm font-['Karla'] text-[#59554E] leading-relaxed mb-4 font-normal shrink-0">
-                {isIt ? (
-                  'Le tue scelte sulla privacy sono importanti. Di seguito puoi configurare e abilitare in modo granulare i diversi tipi di cookie utilizzati sul nostro portale. I cookie tecnici essenziali non possono essere disattivati in quanto necessari al funzionamento.'
-                ) : (
-                  'Your privacy choices are important. Below you can configure and enable different types of cookies used on our portal. Technical necessary cookies cannot be disabled as they are required for proper operation.'
-                )}
+                {t('cookieBanner.modalText')}
               </p>
 
               {/* Preferences List */}
@@ -250,18 +237,14 @@ export default function CookieBanner() {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-2 mb-1">
                       <span className="font-['Karla'] font-bold text-xs sm:text-sm tracking-wider uppercase text-[#121212] truncate">
-                        {isIt ? 'Cookie Tecnici (Necessari)' : 'Technical Cookies (Necessary)'}
+                        {t('cookieBanner.necessaryTitle')}
                       </span>
                       <span className="text-[9px] sm:text-[10px] bg-gray-100 text-gray-500 font-bold font-['Karla'] uppercase tracking-widest px-2 py-0.5 rounded shrink-0">
-                        {isIt ? 'Sempre Attivi' : 'Always Active'}
+                        {t('cookieBanner.alwaysActive')}
                       </span>
                     </div>
                     <p className="text-[11px] sm:text-xs font-['Karla'] text-[#59554E] leading-relaxed">
-                      {isIt ? (
-                        'Questi cookie sono essenziali per navigare sul sito e utilizzare le sue funzionalità base (come ad esempio la gestione delle sessioni o il salvataggio dei carrelli di acquisto).'
-                      ) : (
-                        'These cookies are essential for navigating the site and using its basic features (such as secure session tokens or maintaining shopping carts).'
-                      )}
+                      {t('cookieBanner.necessaryText')}
                     </p>
                   </div>
                 </div>
@@ -274,7 +257,7 @@ export default function CookieBanner() {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-2 mb-1">
                       <span className="font-['Karla'] font-bold text-xs sm:text-sm tracking-wider uppercase text-[#121212] truncate">
-                        {isIt ? 'Cookie Analitici & Statistici' : 'Analytical & Statistical Cookies'}
+                        {t('cookieBanner.analyticsTitle')}
                       </span>
                       <label className="relative inline-flex items-center cursor-pointer shrink-0">
                         <input
@@ -287,11 +270,7 @@ export default function CookieBanner() {
                       </label>
                     </div>
                     <p className="text-[11px] sm:text-xs font-['Karla'] text-[#59554E] leading-relaxed">
-                      {isIt ? (
-                        'Ci consentono di contare le visite e le fonti di traffico in modo anonimo, al fine di misurare e migliorare le prestazioni del nostro sito web, identificando le pagine più visualizzate.'
-                      ) : (
-                        'Allow us to count visits and traffic sources anonymously so we can measure and improve the performance of our website, identifying the most and least popular pages.'
-                      )}
+                      {t('cookieBanner.analyticsText')}
                     </p>
                   </div>
                 </div>
@@ -304,7 +283,7 @@ export default function CookieBanner() {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-2 mb-1">
                       <span className="font-['Karla'] font-bold text-xs sm:text-sm tracking-wider uppercase text-[#121212] truncate">
-                        {isIt ? 'Cookie di Terze Parti & Profilazione' : 'Third-Party & Marketing Cookies'}
+                        {t('cookieBanner.marketingTitle')}
                       </span>
                       <label className="relative inline-flex items-center cursor-pointer shrink-0">
                         <input
@@ -317,11 +296,7 @@ export default function CookieBanner() {
                       </label>
                     </div>
                     <p className="text-[11px] sm:text-xs font-['Karla'] text-[#59554E] leading-relaxed">
-                      {isIt ? (
-                        'Riguardano l\'integrazione di servizi esterni (Pixel Meta, Aelle + Tag Tales Store, Youtube, o strumenti di social sharing). Consentono di personalizzare funzionalità avanzate ed eventuali promozioni.'
-                      ) : (
-                        'Involves the integration of external services (Meta Pixel, Aelle + Tag Tales Store, embedded videos, or social sharing components), enabling features tailored to your interests.'
-                      )}
+                      {t('cookieBanner.marketingText')}
                     </p>
                   </div>
                 </div>
@@ -333,19 +308,19 @@ export default function CookieBanner() {
                   onClick={handleDeclineAll}
                   className="w-full sm:w-auto text-[#59554E] hover:text-[#121212] hover:bg-[#EAE3D9]/50 text-xs font-bold uppercase tracking-wider px-4 py-2.5 rounded-lg transition-all font-['Karla']"
                 >
-                  {isIt ? 'Rifiuta Tutti' : 'Reject All'}
+                  {t('cookieBanner.rejectAll')}
                 </button>
                 <button
                   onClick={handleSavePreferences}
                   className="w-full sm:w-auto border border-[#FF4F00] text-[#FF4F00] hover:bg-[#FF4F00]/5 text-xs font-bold uppercase tracking-wider px-4 py-2.5 rounded-lg transition-all font-['Karla']"
                 >
-                  {isIt ? 'Salva Preferenze' : 'Save Preferences'}
+                  {t('cookieBanner.save')}
                 </button>
                 <button
                   onClick={handleAcceptAll}
                   className="w-full sm:w-auto bg-[#FF4F00] hover:bg-[#FF4F00]/90 text-white text-xs font-bold uppercase tracking-wider px-5 py-2.5 rounded-lg transition-all font-['Karla'] shadow-[0_4px_12px_rgba(255,79,0,0.25)]"
                 >
-                  {isIt ? 'Accetta Tutti' : 'Accept All'}
+                  {t('cookieBanner.acceptAll')}
                 </button>
               </div>
             </motion.div>

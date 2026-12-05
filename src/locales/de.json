@@ -1514,5 +1514,24 @@
     "heroTitle": "Nur Graffiti. Nur von Hand.",
     "heroLead": "Reine Online-Galerie für Graffiti-Writing mit Originalwerken, limitierten Editionen, Drucken und Kleidung auf Bestellung. Andere Galerien stellen Writing neben Street Art, Landschaften, Porträts und Deko-Bilder. Hier findest du nur echte Writer, mit ihren Pieces und ihrem eigenen Style.",
     "taglineAlt": "Tag Tales: Die Geschichte jedes Writers beginnt mit einem Tag"
+  },
+  "cookieBanner": {
+    "title": "Cookie- und Datenschutzeinstellungen",
+    "text": "Analyse-, Funktions- und Drittanbieter-Cookies werden nur mit deiner ausdrücklichen Zustimmung gesetzt. Wir nutzen sie, um dein Erlebnis zu verbessern und den Traffic der Website zu analysieren. Mit dem Akzeptieren stimmst du ihrer Nutzung zu. Du kannst deine Zustimmung jederzeit im Seitenfuss widerrufen oder deine Einstellungen ändern.",
+    "customize": "Einstellungen anpassen",
+    "options": "Optionen",
+    "decline": "Ablehnen",
+    "acceptAll": "Alle akzeptieren",
+    "modalTitle": "Cookie-Einstellungen",
+    "modalText": "Deine Datenschutzentscheidungen sind wichtig. Hier kannst du die verschiedenen Cookie-Arten der Website einzeln aktivieren. Technische Cookies lassen sich nicht deaktivieren, weil die Website sie zum Funktionieren braucht.",
+    "necessaryTitle": "Technische Cookies (notwendig)",
+    "alwaysActive": "Immer aktiv",
+    "necessaryText": "Sie sind nötig, um die Website zu nutzen und ihre Grundfunktionen zu verwenden, etwa die Sitzung oder den Warenkorb.",
+    "analyticsTitle": "Analyse- und Statistik-Cookies",
+    "analyticsText": "Damit zählen wir anonym die Besuche und woher sie kommen, um die Website zu messen und zu verbessern und zu sehen, welche Seiten am meisten aufgerufen werden.",
+    "marketingTitle": "Drittanbieter- und Marketing-Cookies",
+    "marketingText": "Sie betreffen externe Dienste (Meta-Pixel, Aelle + Tag Tales Store, YouTube, Teilen in sozialen Netzwerken). Sie ermöglichen erweiterte Funktionen und passende Angebote.",
+    "rejectAll": "Alle ablehnen",
+    "save": "Einstellungen speichern"
   }
 }

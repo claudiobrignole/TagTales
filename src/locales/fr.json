@@ -1514,5 +1514,24 @@
     "heroTitle": "Que du graffiti. Que du fait main.",
     "heroLead": "Galerie de graffiti writing uniquement en ligne : œuvres originales, éditions limitées, tirages et vêtements à la demande. Les autres galeries mettent le writing à côté du street art, des paysages, des portraits et des tableaux déco. Ici, il n'y a que de vrais writers, avec leurs pièces et leur style original.",
     "taglineAlt": "Tag Tales : l'histoire de chaque writer commence par un tag"
+  },
+  "cookieBanner": {
+    "title": "Gestion des cookies et de la confidentialité",
+    "text": "Les cookies analytiques, fonctionnels et tiers ne sont installés qu'avec ton consentement explicite. Nous les utilisons pour améliorer ton expérience et analyser le trafic du site. En acceptant, tu consens à leur utilisation. Tu peux retirer ton consentement ou modifier tes préférences à tout moment depuis le bas de page.",
+    "customize": "Personnaliser les préférences",
+    "options": "Options",
+    "decline": "Refuser",
+    "acceptAll": "Tout accepter",
+    "modalTitle": "Préférences cookies",
+    "modalText": "Tes choix de confidentialité comptent. Ici, tu peux activer un par un les différents types de cookies utilisés sur le site. Les cookies techniques ne peuvent pas être désactivés car ils sont nécessaires au fonctionnement.",
+    "necessaryTitle": "Cookies techniques (nécessaires)",
+    "alwaysActive": "Toujours actifs",
+    "necessaryText": "Ils sont indispensables pour naviguer sur le site et utiliser ses fonctions de base, comme la session ou le panier.",
+    "analyticsTitle": "Cookies analytiques et statistiques",
+    "analyticsText": "Ils nous permettent de compter de façon anonyme les visites et leur provenance, pour mesurer et améliorer le site en voyant quelles pages sont les plus consultées.",
+    "marketingTitle": "Cookies tiers et de profilage",
+    "marketingText": "Ils concernent des services externes (pixel Meta, Aelle + Tag Tales Store, YouTube, partage sur les réseaux sociaux). Ils permettent des fonctions avancées et des promotions sur mesure.",
+    "rejectAll": "Tout refuser",
+    "save": "Enregistrer les préférences"
   }
 }
