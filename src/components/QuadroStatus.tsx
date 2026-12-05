@@ -42,10 +42,36 @@ export default function QuadroStatus({ info }: { info: QuadroInfo | null }) {
   if (!info || info.stato === "firmato" || info.stato === "esente") return null;
 
   if (info.stato === "assente") {
+    // Account nati prima delle candidature: il contratto si richiede da qui e arriva via email.
+    const request = async () => {
+      setBusy(true);
+      setMessage("");
+      try {
+        const res = await authFetch("/api/quadro/richiedi", { method: "POST" });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok) {
+          setMessage(t("quadro.requested", { email: data.email }));
+          setTimeout(() => window.location.reload(), 2500);
+        } else {
+          setMessage(data?.error || t("quadro.resendError"));
+        }
+      } finally {
+        setBusy(false);
+      }
+    };
     return (
-      <section className="bg-white border border-[#EAE3D9] rounded-3xl p-5 font-['Karla'] space-y-2">
+      <section className="bg-white border border-[#FF4F00] rounded-3xl p-5 font-['Karla'] space-y-3">
         <p className="text-xs font-bold uppercase tracking-wider text-[#FF4F00]">{t("quadro.missingTitle")}</p>
-        <p>{t("quadro.missingText")}</p>
+        <p className="text-lg">{t("quadro.missingText")}</p>
+        <ol className="text-sm text-[#59554E] space-y-1">
+          <li>1. {t("quadro.step1")}</li>
+          <li>2. {t("quadro.step2")}</li>
+          <li>3. {t("quadro.step3")}</li>
+        </ol>
+        <button type="button" disabled={busy} onClick={request} className="bg-[#FF4F00] text-[#121212] font-bold uppercase tracking-wider rounded-full px-5 py-3 text-xs disabled:opacity-50">
+          {t("quadro.request")}
+        </button>
+        {message && <p className="text-sm">{message}</p>}
       </section>
     );
   }

@@ -1350,8 +1350,13 @@
     "resend": "Envíame el enlace otra vez",
     "resent": "Enlace enviado a {{email}}.",
     "resendError": "No se pudo enviar.",
-    "missingTitle": "Contrato aún no activo",
-    "missingText": "Para subir obras necesitas el contrato firmado. Escribe a tagtales@brignole.ch y lo activamos."
+    "missingTitle": "Antes de exponer: el contrato",
+    "missingText": "Para subir tus obras necesitas el contrato firmado. Es sencillo y online.",
+    "step1": "Pulsa el botón: recibirás el contrato por email.",
+    "step2": "Lo lees y lo firmas online desde el enlace.",
+    "step3": "Cuando también firmen Naito y Tag Tales, subes tus obras.",
+    "request": "Recibir el contrato",
+    "requested": "Te hemos enviado el contrato a {{email}}."
   },
   "home2": {
     "marquee1": "Solo graffiti writing",

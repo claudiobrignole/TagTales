@@ -9,11 +9,14 @@ import ConnectionBanner from '../components/ConnectionBanner';
 import DirectChat from '../components/DirectChat';
 import clsx from 'clsx';
 import { isAgentRole } from '../utils/roles';
+import QuadroStatus, { useQuadro } from '../components/QuadroStatus';
 
 export default function Dashboard() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const { t } = useI18n();
+  // Contratto quadro: chi non l'ha ancora firmato lo vede appena entra, con il pulsante per riceverlo.
+  const quadro = useQuadro(Boolean(user));
   const [stats, setStats] = useState({
     totalArtworks: 0,
     totalSales: 0,
@@ -139,6 +142,7 @@ export default function Dashboard() {
   return (
     <div className="w-full space-y-8 font-['Karla']">
       <ConnectionBanner />
+      <QuadroStatus info={quadro} />
       <header className="mb-10">
         <h1 className="text-4xl md:text-6xl font-['Shamgod'] leading-[0.8] tracking-tight text-[#121212] mb-4 uppercase">
           {t('dashboard.welcome', { name: user?.email?.split('@')[0] })}

@@ -1350,8 +1350,13 @@
     "resend": "Send me the link again",
     "resent": "Link sent to {{email}}.",
     "resendError": "Sending failed.",
-    "missingTitle": "Contract not active yet",
-    "missingText": "You need a signed contract to upload work. Write to tagtales@brignole.ch and we'll set it up."
+    "missingTitle": "Before you exhibit: the contract",
+    "missingText": "You need a signed contract to upload your work. It's quick and online.",
+    "step1": "Press the button: you'll receive the contract by email.",
+    "step2": "Read it and sign it online from the link.",
+    "step3": "Once Naito and Tag Tales have signed too, you upload your work.",
+    "request": "Get the contract",
+    "requested": "We've sent the contract to {{email}}."
   },
   "home2": {
     "marquee1": "Graffiti writing only",
