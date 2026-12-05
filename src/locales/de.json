@@ -1350,8 +1350,13 @@
     "resend": "Link erneut senden",
     "resent": "Link an {{email}} gesendet.",
     "resendError": "Senden fehlgeschlagen.",
-    "missingTitle": "Vertrag noch nicht aktiv",
-    "missingText": "Zum Hochladen brauchst du einen unterschriebenen Vertrag. Schreib an tagtales@brignole.ch und wir richten ihn ein."
+    "missingTitle": "Vor dem Ausstellen: der Vertrag",
+    "missingText": "Zum Hochladen deiner Werke brauchst du einen unterschriebenen Vertrag. Das geht einfach und online.",
+    "step1": "Drück den Button: Du bekommst den Vertrag per E-Mail.",
+    "step2": "Lies ihn und unterschreib online über den Link.",
+    "step3": "Sobald auch Naito und Tag Tales unterschrieben haben, lädst du deine Werke hoch.",
+    "request": "Vertrag erhalten",
+    "requested": "Wir haben dir den Vertrag an {{email}} geschickt."
   },
   "home2": {
     "marquee1": "Nur Graffiti-Writing",

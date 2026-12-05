@@ -494,6 +494,41 @@ ${data.messaggio ? `<p>${escapeHtml(data.messaggio).replace(/\n/g, "<br>")}</p>`
     }
   });
 
+  /**
+   * Account nati prima delle candidature (writer o agenti già presenti): chiedono da soli il contratto
+   * quadro dall'area riservata. Il contratto arriva via email come per i nuovi iscritti.
+   */
+  app.post("/api/quadro/richiedi", signedIn, rateLimit(5, 60 * 60 * 1000), async (_req, res) => {
+    try {
+      const user = res.locals.user as RequestUser;
+      const usersRef = db().collection("users").doc(user.uid);
+      const u = (await usersRef.get()).data() || {};
+      if (u.contrattoQuadroId) return res.json({ ok: true, contrattoId: u.contrattoQuadroId, email: user.email });
+      if (u.esenteContrattoQuadro === true) return res.status(409).json({ error: "Account già abilitato" });
+      const role = String(u.role || "");
+      const agente = ["agente", "agent"].includes(role);
+      if (!agente && !["artist", "artista", "writer"].includes(role)) return res.status(403).json({ error: "Ruolo non previsto" });
+      const writer = agente ? {} : (await db().collection("scrittori").doc(user.uid).get()).data() || {};
+      const scheda = agente ? (await db().collection("agenti").doc(user.uid).get()).data() || {} : {};
+      const nome = String(scheda.nome || u.fullName || [u.firstName, u.lastName].filter(Boolean).join(" ") || writer.nomeCompleto || user.email);
+      const c = {
+        tipo: agente ? "agente" : "writer",
+        nome,
+        nomeArte: String(u.artistName || writer.nickname || ""),
+        realta: String(scheda.nomeRealta || ""),
+        paese: String(scheda.paese || u.country || writer.paese || ""),
+        citta: String(scheda.citta || u.city || writer.citta || ""),
+        lingua: String(u.language || "it").toLowerCase(),
+      };
+      const contrattoId = await createQuadro(user.uid, user.email, c, "");
+      await usersRef.update({ contrattoQuadroId: contrattoId });
+      if (agente) await db().collection("agenti").doc(user.uid).set({ accordoQuadroId: contrattoId }, { merge: true });
+      res.status(201).json({ ok: true, contrattoId, email: user.email });
+    } catch (error) {
+      fail(res, error, "richiesta contratto quadro");
+    }
+  });
+
   app.post("/api/quadro/reinvia-link", signedIn, rateLimit(5, 60 * 60 * 1000), async (_req, res) => {
     try {
       const user = res.locals.user as RequestUser;
