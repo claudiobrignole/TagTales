@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from "react";
+import HomeImagesPicker from "../components/HomeImagesPicker";
+import { collectExhibitionImages, type HomeImmagini } from "../utils/homeShowcase";
 import { motion, AnimatePresence } from "motion/react";
 import { db, storage, handleFirestoreError, OperationType } from "../firebase";
 import {
@@ -78,6 +80,7 @@ export default function AdminExhibitions() {
     featured: false,
     artistaIds: [] as string[],
     previewToken: "",
+    homeImmagini: {} as HomeImmagini,
   });
 
   const fetchData = async () => {
@@ -175,6 +178,7 @@ export default function AdminExhibitions() {
         featured: exhibition.featured || false,
         artistaIds: exhibition.artistaIds || [],
         previewToken: exhibition.previewToken || generatePreviewToken(),
+        homeImmagini: exhibition.homeImmagini || {},
       });
     } else {
       setEditingId(null);
@@ -194,6 +198,7 @@ export default function AdminExhibitions() {
         featured: false,
         artistaIds: [],
         previewToken: generatePreviewToken(),
+        homeImmagini: {},
       });
     }
     setIsModalOpen(true);
@@ -739,6 +744,14 @@ export default function AdminExhibitions() {
                   />
 
 
+                </div>
+
+                <div className="pt-4 border-t border-[#EAE3D9]">
+                  <HomeImagesPicker
+                    images={collectExhibitionImages(formData)}
+                    value={formData.homeImmagini}
+                    onChange={(homeImmagini) => setFormData({ ...formData, homeImmagini })}
+                  />
                 </div>
 
                 <div className="space-y-4 pt-4 border-t border-[#EAE3D9]">

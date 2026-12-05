@@ -225,7 +225,7 @@ export default function Header() {
 
           <Link
             to={localizedPath("/candidati", "/apply")}
-            className="rounded-full bg-[#FF4F00] text-[#121212] px-4 xl:px-5 py-2 xl:py-3 hover:bg-[#121212] hover:text-[#F2EEE8] transition-colors"
+            className="rounded-full bg-[#FF4F00] text-white px-4 xl:px-5 py-2 xl:py-3 hover:bg-[#121212] hover:text-[#F2EEE8] transition-colors"
           >
             {t("nav.applyCta", "Esponi gratis")}
           </Link>
@@ -279,7 +279,7 @@ export default function Header() {
         <div className="lg:hidden flex items-center gap-4 relative z-50">
           <Link
             to={localizedPath("/candidati", "/apply")}
-            className="hidden sm:inline-flex rounded-full bg-[#FF4F00] text-[#121212] px-3 py-2 text-[0.7rem] font-bold uppercase tracking-wider whitespace-nowrap"
+            className="hidden sm:inline-flex rounded-full bg-[#FF4F00] text-white px-3 py-2 text-[0.7rem] font-bold uppercase tracking-wider whitespace-nowrap"
           >
             {t("nav.applyCta", "Esponi gratis")}
           </Link>

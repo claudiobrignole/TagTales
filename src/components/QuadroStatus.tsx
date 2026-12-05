@@ -68,7 +68,7 @@ export default function QuadroStatus({ info }: { info: QuadroInfo | null }) {
           <li>2. {t("quadro.step2")}</li>
           <li>3. {t("quadro.step3")}</li>
         </ol>
-        <button type="button" disabled={busy} onClick={request} className="bg-[#FF4F00] text-[#121212] font-bold uppercase tracking-wider rounded-full px-5 py-3 text-xs disabled:opacity-50">
+        <button type="button" disabled={busy} onClick={request} className="bg-[#FF4F00] text-white font-bold uppercase tracking-wider rounded-full px-5 py-3 text-xs disabled:opacity-50">
           {t("quadro.request")}
         </button>
         {message && <p className="text-sm">{message}</p>}
