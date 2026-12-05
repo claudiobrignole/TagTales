@@ -1389,8 +1389,6 @@
     "trust3": "Pagamento protetto",
     "nowShowing": "In mostra ora",
     "visitShow": "Visita la mostra",
-    "onlyTitle": "Solo writing",
-    "onlyText": "Le altre gallerie online mettono il writing accanto a paesaggi, ritratti e quadri da arredo. Qui trovi solo writer: tag, pezzi, stili e le persone che li hanno fatti.",
     "takeHomeTitle": "Cosa puoi portare a casa",
     "take": {
       "originals": {
@@ -1527,7 +1525,26 @@
     "moreShowsTitle": "Altre mostre",
     "allShows": "Tutte le mostre",
     "heroTitle": "Solo graffiti. Solo a mano.",
-    "heroLead": "Galleria solo online di graffiti writing con opere originali, edizioni limitate, stampe e abbigliamento on-demand.",
+    "heroLead": "Galleria solo online di graffiti writing con opere originali, edizioni limitate, stampe e abbigliamento on-demand. Le altre gallerie mettono il writing accanto a street art, paesaggi, ritratti e quadri d'arredo. Qui trovi solo veri writer con i loro pezzi e il loro stile originale.",
     "taglineAlt": "Tag Tales: la storia di ogni writer inizia con una tag"
+  },
+  "cookieBanner": {
+    "title": "Gestione cookie e privacy",
+    "text": "I cookie analitici, funzionali e di terze parti vengono installati solo con il tuo consenso esplicito. Li usiamo per migliorare l'esperienza e analizzare il traffico del sito. Accettando acconsenti al loro utilizzo. Puoi revocare il consenso o cambiare le preferenze in qualsiasi momento dal fondo pagina.",
+    "customize": "Personalizza preferenze",
+    "options": "Opzioni",
+    "decline": "Rifiuta",
+    "acceptAll": "Accetta tutti",
+    "modalTitle": "Preferenze cookie",
+    "modalText": "Le tue scelte sulla privacy sono importanti. Qui puoi attivare uno per uno i diversi tipi di cookie usati sul sito. I cookie tecnici non si possono disattivare perché servono al funzionamento.",
+    "necessaryTitle": "Cookie tecnici (necessari)",
+    "alwaysActive": "Sempre attivi",
+    "necessaryText": "Sono indispensabili per navigare sul sito e usarne le funzioni di base, come la gestione della sessione o il carrello.",
+    "analyticsTitle": "Cookie analitici e statistici",
+    "analyticsText": "Ci permettono di contare in forma anonima le visite e da dove arrivano, per misurare e migliorare il sito capendo quali pagine sono le più viste.",
+    "marketingTitle": "Cookie di terze parti e profilazione",
+    "marketingText": "Riguardano servizi esterni (Pixel di Meta, Aelle + Tag Tales Store, YouTube, condivisione sui social). Permettono funzioni avanzate e promozioni su misura.",
+    "rejectAll": "Rifiuta tutti",
+    "save": "Salva preferenze"
   }
 }
