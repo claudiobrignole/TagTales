@@ -1376,7 +1376,7 @@
     "trust3": "Secure payment",
     "nowShowing": "Now showing",
     "visitShow": "Visit the exhibition",
-    "onlyTitle": "Writing only. Nothing else.",
+    "onlyTitle": "Writing only",
     "onlyText": "Other online galleries put writing next to landscapes, portraits and decor art. Here you only find writers: tags, pieces, styles and the people who made them.",
     "takeHomeTitle": "What you can take home",
     "take": {
@@ -1512,6 +1512,9 @@
       }
     },
     "moreShowsTitle": "More exhibitions",
-    "allShows": "All exhibitions"
+    "allShows": "All exhibitions",
+    "heroTitle": "Only graffiti. Only by hand.",
+    "heroLead": "Online-only graffiti writing gallery with original works, limited editions, prints and on-demand apparel.",
+    "taglineAlt": "Tag Tales: every writer's story begins with a tag"
   }
 }
