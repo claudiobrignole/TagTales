@@ -12,6 +12,7 @@ import { isItalian } from "../utils/lang";
 import { FOURTHWALL_STORE_ORIGIN } from "../utils/fourthwallStore";
 import { HOME_TITLE, homeDescription } from "../utils/seoDocument";
 import { PAGE } from "../constants/theme";
+import { pickShowcaseImages } from "../utils/homeShowcase";
 
 const shamgod = "font-['Shamgod'] uppercase leading-[0.8] tracking-normal";
 const label = "font-['Karla'] font-bold uppercase tracking-wider";
@@ -33,6 +34,9 @@ export default function PublicHomeV2() {
 
   const featured = exhibitions[0];
   const featuredPath = featured ? localizedDetailPath(lang, "/exhibitions", featured.slug || featured.id, featured.slug_en) : localizedPath(lang, "/exhibitions");
+  const showcase = useMemo(() => pickShowcaseImages(featured), [featured]);
+  // Altre due mostre dopo quella in evidenza: compaiono solo quando esistono.
+  const moreShows = exhibitions.slice(1, 3);
   const writerList = writers.slice(0, 4);
   const articleList = articles.slice(0, 3);
 
@@ -99,11 +103,9 @@ export default function PublicHomeV2() {
           <div className="flex flex-col justify-center gap-6 min-w-0">
             <p className={`${label} text-sm text-[#FF4F00]`}>{t("home2.kicker")}</p>
             <h1 className={`${shamgod} text-[64px] md:text-[100px] xl:text-[128px]`}>
-              {t("home2.title1")}
-              <br />
-              {t("home2.title2")}
+              {`${t("home2.title1")} ${t("home2.title2")}`}
             </h1>
-            <p className="text-xl leading-relaxed max-w-[34ch]">{t("home2.lead")}</p>
+            <p className="text-xl leading-relaxed">{t("home2.lead")}</p>
             <div className="flex flex-wrap items-center gap-6">
               <Link to={localizedPath(lang, "/exhibitions")} className={`${pill} bg-[#FF4F00] text-[#121212] hover:bg-[#F2EEE8]`}>
                 {t("home2.ctaShows")}
@@ -112,11 +114,6 @@ export default function PublicHomeV2() {
                 {t("home2.ctaApplyLink")}
               </Link>
             </div>
-            <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm font-bold text-[#B8B1A7]">
-              <li>{t("home2.trust1")}</li>
-              <li>{t("home2.trust2")}</li>
-              <li>{t("home2.trust3")}</li>
-            </ul>
           </div>
           <div className="relative aspect-[4/5] lg:aspect-auto lg:h-full lg:min-h-[560px] rounded-[28px] overflow-hidden bg-[#1F1F1F] flex items-end p-5 md:p-7">
             {featured?.image && (
@@ -153,10 +150,22 @@ export default function PublicHomeV2() {
           <div className={`${container} ${PAGE.SECTION_Y} flex flex-col gap-9`}>
             <h2 className={`${shamgod} text-[48px] md:text-[72px] xl:text-[96px]`}>{t("home2.takeHomeTitle")}</h2>
             <div className="grid gap-6 md:grid-cols-3">
-              {(["originals", "limited", "pod"] as const).map((key) => (
-                <article key={key} className="border border-[#EAE3D9] rounded-3xl p-6 flex flex-col gap-3">
-                  <h3 className={`${shamgod} text-[44px] text-[#FF4F00]`}>{t(`home2.take.${key}.title`)}</h3>
-                  <p className="text-[17px] leading-relaxed">{t(`home2.take.${key}.text`)}</p>
+              {([
+                { key: "originals", img: showcase.originals },
+                { key: "limited", img: showcase.limited },
+                { key: "pod", img: showcase.apparel },
+              ] as const).map(({ key, img }) => (
+                <article key={key} className="border border-[#EAE3D9] rounded-3xl overflow-hidden flex flex-col">
+                  {/* Immagini di proporzioni diverse, ritagliate al centro nello stesso riquadro. */}
+                  {img && (
+                    <div className="aspect-[4/3] overflow-hidden bg-[#EAE3D9]">
+                      <LazyImage src={img} alt={t(`home2.take.${key}.title`)} wrapperClassName="w-full h-full" className="w-full h-full object-cover object-center" />
+                    </div>
+                  )}
+                  <div className="p-6 flex flex-col gap-3">
+                    <h3 className={`${shamgod} text-[44px] text-[#FF4F00]`}>{t(`home2.take.${key}.title`)}</h3>
+                    <p className="text-[17px] leading-relaxed">{t(`home2.take.${key}.text`)}</p>
+                  </div>
                 </article>
               ))}
             </div>
@@ -165,6 +174,38 @@ export default function PublicHomeV2() {
             </a>
           </div>
         </section>
+
+        {/* Altre mostre: due riquadri affiancati */}
+        {moreShows.length > 0 && (
+          <section className={`${container} ${PAGE.SECTION_Y} flex flex-col gap-9`}>
+            <div className="flex flex-wrap justify-between items-end gap-4">
+              <h2 className={`${shamgod} text-[48px] md:text-[72px] xl:text-[96px]`}>{t("home2.moreShowsTitle")}</h2>
+              <Link to={localizedPath(lang, "/exhibitions")} className={`${label} text-sm hover:text-[#FF4F00]`}>
+                {t("home2.allShows")}
+              </Link>
+            </div>
+            <div className="grid gap-6 md:grid-cols-2">
+              {moreShows.map((show: any) => (
+                <Link
+                  key={show.id}
+                  to={localizedDetailPath(lang, "/exhibitions", show.slug || show.id, show.slug_en)}
+                  className="group relative aspect-[4/3] rounded-[28px] overflow-hidden bg-[#121212] flex items-end p-5 md:p-6"
+                >
+                  {show.image && (
+                    <div className="absolute inset-0">
+                      <LazyImage src={show.image} alt={show.title || ""} wrapperClassName="w-full h-full" className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500" />
+                    </div>
+                  )}
+                  <div className="relative bg-[#F2EEE8] rounded-[20px] p-5 flex flex-col gap-2 w-full">
+                    <span className={`${label} text-xs text-[#B83800]`}>{getLocalizedField(show, "preTitolo", lang) || show.preTitolo || show.owner}</span>
+                    <span className={`${shamgod} text-[36px] md:text-[44px] group-hover:text-[#FF4F00]`}>{getLocalizedField(show, "titolo", lang) || show.title}</span>
+                    <span className="text-[15px]">{getLocalizedField(show, "intro", lang) || show.subtitle}</span>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* Veri writer */}
         <section className={`${container} ${PAGE.SECTION_Y} flex flex-col gap-9`}>
