@@ -1389,8 +1389,6 @@
     "trust3": "Pagamento protetto",
     "nowShowing": "In mostra ora",
     "visitShow": "Visita la mostra",
-    "onlyTitle": "Solo writing",
-    "onlyText": "Le altre gallerie online mettono il writing accanto a paesaggi, ritratti e quadri da arredo. Qui trovi solo writer: tag, pezzi, stili e le persone che li hanno fatti.",
     "takeHomeTitle": "Cosa puoi portare a casa",
     "take": {
       "originals": {
@@ -1527,7 +1525,7 @@
     "moreShowsTitle": "Altre mostre",
     "allShows": "Tutte le mostre",
     "heroTitle": "Solo graffiti. Solo a mano.",
-    "heroLead": "Galleria solo online di graffiti writing con opere originali, edizioni limitate, stampe e abbigliamento on-demand.",
+    "heroLead": "Galleria solo online di graffiti writing con opere originali, edizioni limitate, stampe e abbigliamento on-demand. Le altre gallerie mettono il writing accanto a street art, paesaggi, ritratti e quadri d'arredo. Qui trovi solo veri writer con i loro pezzi e il loro stile originale.",
     "taglineAlt": "Tag Tales: la storia di ogni writer inizia con una tag"
   }
 }

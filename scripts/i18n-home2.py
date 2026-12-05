@@ -26,14 +26,6 @@ T = {
     "home2.trust3": ["Pagamento protetto", "Secure payment", "Paiement sécurisé", "Sichere Zahlung", "Pago seguro"],
     "home2.nowShowing": ["In mostra ora", "Now showing", "En ce moment", "Jetzt zu sehen", "En exposición"],
     "home2.visitShow": ["Visita la mostra", "Visit the exhibition", "Visiter l'exposition", "Ausstellung besuchen", "Visitar la exposición"],
-    "home2.onlyTitle": ["Solo writing. Niente altro.", "Writing only. Nothing else.", "Que du writing. Rien d'autre.", "Nur Writing. Sonst nichts.", "Solo writing. Nada más."],
-    "home2.onlyText": [
-        "Le altre gallerie online mettono il writing accanto a paesaggi, ritratti e quadri da arredo. Qui trovi solo writer: tag, pezzi, stili e le persone che li hanno fatti.",
-        "Other online galleries put writing next to landscapes, portraits and decor art. Here you only find writers: tags, pieces, styles and the people who made them.",
-        "Les autres galeries en ligne mettent le writing à côté des paysages, des portraits et des tableaux déco. Ici, il n'y a que des writers : tags, pièces, styles et les personnes qui les ont faits.",
-        "Andere Online-Galerien stellen Writing neben Landschaften, Porträts und Deko-Bilder. Hier findest du nur Writer: Tags, Pieces, Styles und die Menschen dahinter.",
-        "Las demás galerías online ponen el writing junto a paisajes, retratos y cuadros decorativos. Aquí solo hay writers: tags, piezas, estilos y las personas que los hicieron.",
-    ],
     "home2.takeHomeTitle": ["Cosa puoi portare a casa", "What you can take home", "Ce que tu peux emporter", "Was du mit nach Hause nehmen kannst", "Lo que puedes llevarte a casa"],
     "home2.take.originals.title": ["Originali", "Originals", "Originaux", "Originale", "Originales"],
     "home2.take.originals.text": [
