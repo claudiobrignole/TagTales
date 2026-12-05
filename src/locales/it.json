@@ -1234,7 +1234,8 @@
     "sendMessage": "Invia Messaggio",
     "sending": "Invio in corso...",
     "sent": "Messaggio inoltrato!",
-    "gdprAlert": "Devi accettare l'informativa sulla privacy."
+    "gdprAlert": "Devi accettare l'informativa sulla privacy.",
+    "error": "Invio non riuscito. Riprova tra un momento."
   },
   "pwa": {
     "installTitle": "INSTALLA TAG TALES APP",

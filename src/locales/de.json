@@ -1221,7 +1221,8 @@
     "sendMessage": "Nachricht senden",
     "sending": "Wird gesendet...",
     "sent": "Nachricht gesendet!",
-    "gdprAlert": "Du musst die Datenschutzerklärung akzeptieren."
+    "gdprAlert": "Du musst die Datenschutzerklärung akzeptieren.",
+    "error": "Senden fehlgeschlagen. Bitte versuch es gleich noch einmal."
   },
   "pwa": {
     "installTitle": "TAG TALES APP INSTALLIEREN",
