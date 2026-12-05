@@ -1221,7 +1221,8 @@
     "sendMessage": "Enviar mensaje",
     "sending": "Enviando...",
     "sent": "¡Mensaje enviado!",
-    "gdprAlert": "Debes aceptar la política de privacidad."
+    "gdprAlert": "Debes aceptar la política de privacidad.",
+    "error": "No se pudo enviar. Inténtalo de nuevo en un momento."
   },
   "pwa": {
     "installTitle": "INSTALAR APP TAG TALES",

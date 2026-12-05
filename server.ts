@@ -39,7 +39,8 @@ import { listWriterCollectionProducts } from "./src/utils/fourthwallCatalog.ts";
 import { ingestFourthwallEvent } from "./src/utils/fourthwallIngest.ts";
 import { writerCollectionUrl } from "./src/utils/fourthwallStore.ts";
 import { verifyFourthwallSignature } from "./src/utils/fourthwallWebhook.ts";
-import { isPublicEmailRecipient, rateLimit, requireAdmin, requireSignedIn, userFromRequest } from "./src/utils/apiAuthServer.ts";
+import { rateLimit, requireAdmin, requireSignedIn, userFromRequest } from "./src/utils/apiAuthServer.ts";
+import { HONEYPOT_FIELD, checkFormToken, contentSpamReason, escapeHtml, issueFormToken, makeLimiter, turnstileSiteKey, verifyTurnstile } from "./src/server/formGuard.ts";
 import { registerContractRoutes } from "./src/server/contractRoutes.ts";
 import { registerOnboardingRoutes } from "./src/server/onboardingRoutes.ts";
 import { renderEmailTemplate } from "./src/server/emailTemplates.ts";
@@ -719,14 +720,48 @@ Sitemap: https://tagtalesgallery.com/sitemap.xml
     return null;
   };
 
+  // Moduli pubblici: gettone firmato da chiedere quando il modulo viene mostrato (vedi src/server/formGuard.ts).
+  app.get("/api/form-token", rateLimit(60, 10 * 60 * 1000), (_req, res) => {
+    res.set("Cache-Control", "no-store");
+    res.json({ token: issueFormToken(), turnstileSiteKey: turnstileSiteKey() });
+  });
+
+  const publicFormPerIp = makeLimiter(4, 60 * 60 * 1000);
+  const publicFormPerEmail = makeLimiter(3, 24 * 60 * 60 * 1000);
+
   app.post("/api/notify", rateLimit(20, 10 * 60 * 1000), async (req, res) => {
     try {
       const template = String(req.body?.template || "");
       const target = String(req.body?.to || "");
-      const data = req.body?.data && typeof req.body.data === "object" ? req.body.data : {};
+      let data = req.body?.data && typeof req.body.data === "object" ? req.body.data : {};
       const sender = await userFromRequest(req, authDeps);
       const denied = checkNotify(sender, target, template);
       if (denied) return res.status(denied.status).json({ error: denied.error });
+
+      if (!sender) {
+        const guard = req.body?.guard && typeof req.body.guard === "object" ? req.body.guard : {};
+        const tokenState = checkFormToken(guard.token);
+        if (tokenState === "missing" || tokenState === "invalid") return res.status(400).json({ error: "form_token" });
+        if (tokenState === "expired") return res.status(400).json({ error: "form_expired" });
+        if (!(await verifyTurnstile(guard.turnstile, req.ip))) return res.status(400).json({ error: "form_check" });
+        const spamReason =
+          String(guard[HONEYPOT_FIELD] || "").trim() ? "campo esca" :
+          tokenState === "too_fast" ? "troppo veloce" :
+          contentSpamReason(data) ||
+          (!publicFormPerIp(req.ip || "unknown") ? "limite IP" : null) ||
+          (!publicFormPerEmail(String(data.email || "").toLowerCase()) ? "limite email" : null);
+        if (spamReason) {
+          console.warn(`Modulo pubblico scartato (${spamReason}): ${template} da ${String(data.email || "").slice(0, 80)}`);
+          return res.json({ success: true });
+        }
+        // Quello che scrivono i visitatori entra nell'email solo come testo.
+        data = {
+          language: data.language,
+          name: escapeHtml(String(data.name || "").slice(0, 120)),
+          email: escapeHtml(String(data.email || "").slice(0, 200)),
+          message: escapeHtml(String(data.message || "").slice(0, 5000)),
+        };
+      }
       const address = await resolveNotifyAddress(target);
       if (!address) return res.status(404).json({ error: "Destinatario non trovato" });
       const rendered = renderEmailTemplate(template, String(data.language || "it"), data);
@@ -746,11 +781,12 @@ Sitemap: https://tagtalesgallery.com/sitemap.xml
         return res.status(400).json({ error: "Missing required fields: to, subject, or html" });
       }
       // Senza login solo la galleria. Con login solo l'amministratore.
+      // Senza login non si manda più niente da qui: i moduli pubblici passano da /api/notify con i controlli antispam.
       const sender = await userFromRequest(req, authDeps);
-      if (!sender && !isPublicEmailRecipient(to)) {
-        return res.status(403).json({ error: "Destinatario non consentito" });
+      if (!sender) {
+        return res.status(401).json({ error: "Accesso richiesto" });
       }
-      if (sender && !sender.isAdmin) {
+      if (!sender.isAdmin) {
         return res.status(403).json({ error: "Solo amministratore" });
       }
 

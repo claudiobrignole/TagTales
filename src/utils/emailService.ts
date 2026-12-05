@@ -6,6 +6,7 @@ export async function notifyByTemplate(
   templateName: string,
   data: Record<string, unknown> = {},
   language?: string,
+  guard?: Record<string, string>,
 ) {
   const headers = await authHeaders();
   const response = await fetch("/api/notify", {
@@ -15,6 +16,7 @@ export async function notifyByTemplate(
       to,
       template: templateName,
       data: { ...data, language: language || data.language || "it" },
+      ...(guard ? { guard } : {}),
     }),
   });
   if (!response.ok) {

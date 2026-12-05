@@ -28,6 +28,8 @@ const ContactFormBlock: React.FC<{ block: any }> = ({ block }) => {
   const [formData, setFormData] = useState({ name: '', email: '', message: '', gdpr: false });
   const [sent, setSent] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [sendError, setSendError] = useState(false);
+  const { guard, ready, reset, fields } = useFormGuard(i18n.language);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -37,6 +39,7 @@ const ContactFormBlock: React.FC<{ block: any }> = ({ block }) => {
     }
     
     setSubmitting(true);
+    setSendError(false);
     try {
       await notifyByTemplate(
         'admin',
@@ -46,11 +49,14 @@ const ContactFormBlock: React.FC<{ block: any }> = ({ block }) => {
           email: formData.email,
           message: formData.message
         },
-        i18n.language.toLowerCase()
+        i18n.language.toLowerCase(),
+        guard
       );
       setSent(true);
     } catch (err) {
       console.error('Error sending contact message email:', err);
+      setSendError(true);
+      reset();
     } finally {
       setSubmitting(false);
     }
@@ -74,7 +80,7 @@ const ContactFormBlock: React.FC<{ block: any }> = ({ block }) => {
              <p className="font-['Karla'] text-xl font-bold uppercase">{t('contactForm.sent', 'Messaggio inoltrato!')}</p>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="space-y-6">
+          <form onSubmit={handleSubmit} className="relative space-y-6">
             <div className="space-y-2">
               <label className="text-[10px] font-bold uppercase tracking-[0.2em] opacity-60">{t('contactForm.name', 'Nome')}</label>
               <input 
@@ -113,9 +119,11 @@ const ContactFormBlock: React.FC<{ block: any }> = ({ block }) => {
                 {t('contactForm.gdprPage', 'Accetto che i miei dati vengano trattati per rispondere alla mia richiesta, in conformità con la Privacy Policy.')}
               </label>
             </div>
+            {fields}
+            {sendError && <p className="text-sm text-red-600">{t('contactForm.error')}</p>}
             <button 
               type="submit"
-              disabled={submitting}
+              disabled={submitting || !ready}
               className="w-full bg-[#121212] hover:bg-[#FF4F00] text-white py-5 rounded-full font-bold uppercase tracking-[0.2em] text-xs transition-all shadow-xl shadow-[#121212]/20 flex items-center justify-center gap-2 disabled:opacity-50"
             >
               {submitting && <Loader2 className="w-4 h-4 animate-spin text-white" />}
@@ -129,6 +137,7 @@ const ContactFormBlock: React.FC<{ block: any }> = ({ block }) => {
 };
 
 import { useParams } from 'react-router-dom';
+import { useFormGuard } from '../components/FormGuard';
 import { isItalian } from "../utils/lang";
 
 export default function PublicPage({ id: propId }: { id?: string }) {
