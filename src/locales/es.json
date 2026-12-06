@@ -1535,5 +1535,11 @@
     "click": "Haz clic para subir un archivo",
     "hint": "Imágenes o vídeos (PNG, JPG, MP4)",
     "hintOriginal": "Archivo de impresión en PNG, JPG o TIFF, subido a tamaño completo"
+  },
+  "guide": {
+    "artistTitle": "Guía para artistas (en inglés)",
+    "agentTitle": "Guía para agentes (en inglés)",
+    "text": "Cómo preparar una exposición, formatos de impresión, archivos que subir y pagos, en un PDF.",
+    "download": "Descargar el PDF"
   }
 }

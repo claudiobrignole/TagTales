@@ -1548,5 +1548,11 @@
     "click": "Clicca per caricare un file",
     "hint": "Immagini o video (PNG, JPG, MP4)",
     "hintOriginal": "File di stampa in PNG, JPG o TIFF, caricato senza riduzioni"
+  },
+  "guide": {
+    "artistTitle": "Guida per artisti",
+    "agentTitle": "Guida per agenti",
+    "text": "Come si prepara una mostra, formati di stampa, file da caricare e pagamenti, in un PDF.",
+    "download": "Scarica il PDF"
   }
 }

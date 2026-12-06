@@ -1535,5 +1535,11 @@
     "click": "Klicke, um eine Datei hochzuladen",
     "hint": "Bilder oder Videos (PNG, JPG, MP4)",
     "hintOriginal": "Druckdatei als PNG, JPG oder TIFF, in voller Größe hochgeladen"
+  },
+  "guide": {
+    "artistTitle": "Leitfaden für Künstler (auf Englisch)",
+    "agentTitle": "Leitfaden für Agenten (auf Englisch)",
+    "text": "Ausstellung vorbereiten, Druckformate, hochzuladende Dateien und Zahlungen, in einem PDF.",
+    "download": "PDF herunterladen"
   }
 }

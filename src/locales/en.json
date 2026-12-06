@@ -1535,5 +1535,11 @@
     "click": "Click to upload a file",
     "hint": "Images or video (PNG, JPG, MP4)",
     "hintOriginal": "Print file in PNG, JPG or TIFF, uploaded at full size"
+  },
+  "guide": {
+    "artistTitle": "Artist guide",
+    "agentTitle": "Agent guide",
+    "text": "How to prepare a show, print formats, files to upload and payments, in one PDF.",
+    "download": "Download PDF"
   }
 }
