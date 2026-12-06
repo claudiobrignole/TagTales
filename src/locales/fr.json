@@ -818,7 +818,9 @@
     "notFoundTitle": "Page introuvable",
     "notFoundText": "La page demandée n'est pas disponible.",
     "imageNotFound": "Image introuvable",
-    "visitExhibition": "Visiter l'exposition"
+    "visitExhibition": "Visiter l'exposition",
+    "inquiryName": "Ton nom",
+    "inquiryEmail": "Ton e-mail"
   },
   "adminApproval": {
     "tab": "À approuver",

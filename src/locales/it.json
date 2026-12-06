@@ -794,7 +794,9 @@
     "notFoundTitle": "Pagina non trovata",
     "notFoundText": "La risorsa richiesta non è disponibile.",
     "imageNotFound": "Immagine non trovata",
-    "visitExhibition": "Visita la mostra"
+    "visitExhibition": "Visita la mostra",
+    "inquiryName": "Il tuo nome",
+    "inquiryEmail": "La tua email"
   },
   "adminApproval": {
     "tab": "Da approvare",

@@ -818,7 +818,9 @@
     "notFoundTitle": "Seite nicht gefunden",
     "notFoundText": "Die angeforderte Seite ist nicht verfügbar.",
     "imageNotFound": "Bild nicht gefunden",
-    "visitExhibition": "Ausstellung besuchen"
+    "visitExhibition": "Ausstellung besuchen",
+    "inquiryName": "Dein Name",
+    "inquiryEmail": "Deine E-Mail"
   },
   "adminApproval": {
     "tab": "Zur Genehmigung",
