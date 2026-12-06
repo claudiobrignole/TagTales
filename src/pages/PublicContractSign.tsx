@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useSearchParams } from "react-router-dom";
 import PublicLayout from "../components/PublicLayout";
 import SEO from "../components/SEO";
 import { useI18n } from "../contexts/I18nContext";
@@ -121,8 +121,12 @@ const copy = {
 
 export default function PublicContractSign() {
   const { token = "" } = useParams();
-  const { language } = useI18n();
-  const code = String(language).toUpperCase() as keyof typeof copy;
+  const { language: siteLanguage } = useI18n();
+  const [params] = useSearchParams();
+  // Il link dell'email porta la lingua di chi firma (?lang=fr): pagina e contratto si aprono in quella lingua.
+  const urlLang = String(params.get("lang") || "").toLowerCase();
+  const language = ["it", "en", "fr", "de", "es"].includes(urlLang) ? urlLang : String(siteLanguage).toLowerCase();
+  const code = language.toUpperCase() as keyof typeof copy;
   const t = copy[code] || copy.EN;
   const [contract, setContract] = useState<ContractView | null>(null);
   const [state, setState] = useState<"loading" | "ready" | "invalid">("loading");

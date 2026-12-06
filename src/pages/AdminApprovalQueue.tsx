@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { notifyByTemplate } from "../utils/emailService";
 import { collection, doc, getDoc, getDocs, query, setDoc, updateDoc, where } from "firebase/firestore";
 import { useAuth } from "../contexts/AuthContext";
 import { useI18n } from "../contexts/I18nContext";
@@ -100,6 +101,13 @@ export default function AdminApprovalQueue() {
       if (productId && typeof fee === "number") {
         await setDoc(doc(db, "fourthwall_product_config", String(productId)), { bookPlatformFeeEur: fee }, { merge: true });
       }
+      // Email a chi ha creato la mostra, nella sua lingua (la sceglie il server).
+      const recipients = Array.from(new Set([selected.creatoDa, selected.agenteId].filter(Boolean))) as string[];
+      await Promise.allSettled(recipients.map((uid) => notifyByTemplate(`uid:${uid}`, "mostra_pubblicata", {
+        titolo: selected.titolo || "",
+        sigillo: sigilloNumero,
+        link: `${window.location.origin}/exhibitions/${selected.slug || selected.id}`,
+      })));
       setSelected(null);
       setMessage(t("adminApproval.published"));
       await load();
@@ -120,6 +128,11 @@ export default function AdminApprovalQueue() {
         noteRevisione: reason.trim(),
         updatedAt: new Date().toISOString(),
       });
+      const recipients = Array.from(new Set([selected.creatoDa, selected.agenteId].filter(Boolean))) as string[];
+      await Promise.allSettled(recipients.map((uid) => notifyByTemplate(`uid:${uid}`, "mostra_da_correggere", {
+        titolo: selected.titolo || "",
+        motivo: reason.trim(),
+      })));
       setReason("");
       setReasonOpen(false);
       setSelected(null);
