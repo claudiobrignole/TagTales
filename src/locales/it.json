@@ -602,7 +602,7 @@
     "empty": "Nessun writer collegato.",
     "separate": "Chiudi la collaborazione",
     "confirm1": "Vuoi chiudere la collaborazione con {{name}}?",
-    "confirm2": "Non potrai più proporre mostre nuove con questo artista. Le mostre già firmate restano tue fino alla scadenza. Confermi?",
+    "confirm2": "Non potrai più proporre mostre nuove con questo artista. Le mostre già firmate restano online e le quote maturate restano tue; l'artista può chiedere di spostarle come prevede il contratto di mostra. Confermi?",
     "separated": "Collaborazione chiusa.",
     "pending": "Invito in attesa di risposta",
     "continue": "Continua"
@@ -1617,14 +1617,14 @@
     "accept": "Accetta",
     "decline": "Rifiuta",
     "oneAtATime": "Puoi avere un solo agente alla volta: per accettare un nuovo invito chiudi prima la collaborazione attuale.",
-    "note": "Le mostre già firmate restano all'agente che le ha firmate fino alla scadenza del contratto.",
+    "note": "Le mostre già firmate restano all'agente che le ha firmate. Se chiudi la collaborazione puoi chiedere per iscritto a tagtales@brignole.ch di passarle a un altro agente, alla formula fai da te o di chiudere la vendita (articolo 10.2 del contratto di mostra).",
     "accepted": "Invito accettato.",
     "declined": "Invito rifiutato.",
     "separated": "Collaborazione chiusa.",
     "hasAgent": "Hai già un agente: prima chiudi la collaborazione attuale.",
     "error": "Operazione non riuscita, riprova.",
     "confirm1": "Vuoi chiudere la collaborazione con {{name}}?",
-    "confirm2": "Le mostre nuove non potrà più prepararle lui. Quelle già firmate restano com'erano fino alla scadenza. Confermi?",
+    "confirm2": "Le mostre nuove non potrà più prepararle lui. Quelle già firmate restano online; se vuoi spostarle scrivi a tagtales@brignole.ch. Confermi?",
     "continue": "Continua"
   }
 }

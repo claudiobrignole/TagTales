@@ -626,7 +626,7 @@
     "empty": "Keine verknüpften Writer.",
     "separate": "Zusammenarbeit beenden",
     "confirm1": "Möchtest du die Zusammenarbeit mit {{name}} beenden?",
-    "confirm2": "Du kannst mit diesem Künstler keine neuen Ausstellungen mehr vorschlagen. Bereits unterschriebene bleiben bis zu ihrem Ende bei dir. Bestätigen?",
+    "confirm2": "Du kannst mit diesem Künstler keine neuen Ausstellungen mehr vorschlagen. Bereits unterschriebene bleiben online und die entstandenen Anteile bleiben bei dir; der Künstler kann verlangen, sie zu übertragen, wie es der Ausstellungsvertrag vorsieht. Bestätigen?",
     "separated": "Zusammenarbeit beendet.",
     "pending": "Einladung wartet auf Antwort",
     "continue": "Weiter"
@@ -1604,14 +1604,14 @@
     "accept": "Annehmen",
     "decline": "Ablehnen",
     "oneAtATime": "Du kannst nur einen Agenten gleichzeitig haben: Um eine neue Einladung anzunehmen, beende zuerst die aktuelle Zusammenarbeit.",
-    "note": "Bereits unterschriebene Ausstellungen bleiben bis zum Vertragsende beim Agenten, der sie unterschrieben hat.",
+    "note": "Bereits unterschriebene Ausstellungen bleiben beim Agenten, der sie unterschrieben hat. Wenn du die Zusammenarbeit beendest, kannst du schriftlich bei tagtales@brignole.ch verlangen, sie an einen anderen Agenten oder in die Do-it-yourself-Formel zu übertragen oder den Verkauf zu beenden (Artikel 10.2 des Ausstellungsvertrags).",
     "accepted": "Einladung angenommen.",
     "declined": "Einladung abgelehnt.",
     "separated": "Zusammenarbeit beendet.",
     "hasAgent": "Du hast bereits einen Agenten: Beende zuerst die aktuelle Zusammenarbeit.",
     "error": "Das hat nicht geklappt, bitte versuche es erneut.",
     "confirm1": "Möchtest du die Zusammenarbeit mit {{name}} beenden?",
-    "confirm2": "Er kann dann keine neuen Ausstellungen mehr für dich vorbereiten. Bereits unterschriebene bleiben bis zu ihrem Ende unverändert. Bestätigen?",
+    "confirm2": "Er kann dann keine neuen Ausstellungen mehr für dich vorbereiten. Bereits unterschriebene bleiben online; um sie zu übertragen, schreib an tagtales@brignole.ch. Bestätigen?",
     "continue": "Weiter"
   }
 }

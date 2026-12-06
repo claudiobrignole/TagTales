@@ -78,7 +78,7 @@ export type PlannedAlert = {
   orderId: string;
   productId: string;
   collectionSlug: string;
-  reason: "unmapped_collection" | "writer_conflict" | "writer_without_uid" | "gallery_price_in_writer_collection" | "book_fee_missing";
+  reason: "unmapped_collection" | "writer_conflict" | "writer_without_uid" | "gallery_price_in_writer_collection" | "book_fee_missing" | "multiple_beneficiaries";
 };
 
 export type OrderPlan = {
@@ -112,6 +112,7 @@ export function planFourthwallOrder(
   writerUidBySlug: Record<string, string>,
   eurPerUnitByCurrency: Record<string, number> = {},
   agentUidBySlug: Record<string, string> = {},
+  ambiguousSlugs: string[] = [],
 ): OrderPlan {
   const orderId = order.id;
   const source = order.source?.type;
@@ -153,8 +154,8 @@ export function planFourthwallOrder(
       continue;
     }
 
-    const artistId = writerUidBySlug[indexed.writerSlug];
-    if (!artistId) {
+    const artistId = writerUidBySlug[indexed.writerSlug] || "";
+    if (!artistId && !agentUidBySlug[indexed.writerSlug]) {
       alerts.push({
         id: `${orderId}_${productId}`,
         orderId,
@@ -203,6 +204,9 @@ export function planFourthwallOrder(
     }
 
     const agentId = agentUidBySlug[indexed.writerSlug] || null;
+    if (ambiguousSlugs.includes(indexed.writerSlug)) {
+      alerts.push({ id: `${orderId}_${productId}_beneficiario`, orderId, productId, collectionSlug: indexed.writerSlug, reason: "multiple_beneficiaries" });
+    }
     lines.push({
       royaltyId: `fw_${orderId}_${variantId}`,
       artistId,

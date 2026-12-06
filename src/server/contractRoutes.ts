@@ -12,7 +12,8 @@
 import type { Express, Request, Response } from "express";
 import type { Firestore } from "firebase-admin/firestore";
 import { PDFDocument, StandardFonts } from "pdf-lib";
-import { candidateEmail } from "./emailTexts.ts";
+import { agentLinkEmail, candidateEmail } from "./emailTexts.ts";
+import { FieldValue } from "firebase-admin/firestore";
 import { withMeasuredSizes } from "./imageMeasure.ts";
 import { validateMostraForSubmit } from "../utils/mostraValidation.ts";
 import {
@@ -200,30 +201,28 @@ export function registerContractRoutes(app: Express, deps: ContractRouteDeps) {
     return res.status(500).json({ error: "Errore sul contratto" });
   };
 
-  // Create the contratto di mostra from the active template.
-  app.post("/api/contracts/mostra/:mostraId", signedIn, async (req, res) => {
-    try {
-      const user = res.locals.user as RequestUser;
+  // Create the contratto di mostra from the active template. Used by the agent (and admin) route and by the admin transfer.
+  const createMostraContract = async (user: RequestUser, mostraId: string, reqBody: any): Promise<{ status: number; body: any }> => {
       const db = deps.getDb();
-      const mostraRef = db.collection("mostre").doc(String(req.params.mostraId));
+      const mostraRef = db.collection("mostre").doc(String(mostraId));
       const mostraSnap = await mostraRef.get();
-      if (!mostraSnap.exists) return res.status(404).json({ error: "Mostra non trovata" });
+      if (!mostraSnap.exists) return { status: 404, body: { error: "Mostra non trovata" } };
       const mostra = mostraSnap.data() as any;
-      if (mostra.formula !== "agente" || !mostra.agenteId) return res.status(400).json({ error: "Non è una mostra con agente" });
-      if (!user.isAdmin && mostra.agenteId !== user.uid) return res.status(403).json({ error: "Non è una tua mostra" });
-      if (!user.isAdmin && mostra.statoFlusso && mostra.statoFlusso !== "bozza") return res.status(409).json({ error: "La mostra è già stata inviata" });
+      if (mostra.formula !== "agente" || !mostra.agenteId) return { status: 400, body: { error: "Non è una mostra con agente" } };
+      if (!user.isAdmin && mostra.agenteId !== user.uid) return { status: 403, body: { error: "Non è una tua mostra" } };
+      if (!user.isAdmin && mostra.statoFlusso && mostra.statoFlusso !== "bozza") return { status: 409, body: { error: "La mostra è già stata inviata" } };
 
       if (mostra.contrattoMostraId) {
         const existing = await contracts().doc(String(mostra.contrattoMostraId)).get();
         if (existing.exists && (existing.data() as any).stato !== "annullato") {
-          return res.status(409).json({ error: "Esiste già un contratto per questa mostra", id: existing.id });
+          return { status: 409, body: { error: "Esiste già un contratto per questa mostra", id: existing.id } };
         }
       }
 
       // Un artista ha un solo agente alla volta: se nel frattempo si è separato, l'agente non può più proporre mostre nuove con lui.
       if (!user.isAdmin && mostra.scrittoreId) {
         const linked = (await db.collection("scrittori").doc(String(mostra.scrittoreId)).get()).data() || {};
-        if (linked.agenteId !== mostra.agenteId) return res.status(409).json({ error: "Questo artista non è più collegato a te", code: "non_collegato" });
+        if (linked.agenteId !== mostra.agenteId) return { status: 409, body: { error: "Questo artista non è più collegato a te", code: "non_collegato" } };
       }
 
       // Il contratto fotografa la scheda: la si controlla anche qui, con le misure vere dei file, come per il fai da te.
@@ -234,16 +233,16 @@ export function registerContractRoutes(app: Express, deps: ContractRouteDeps) {
           const m = p.match(sizeKey);
           return !(m && measured.unmeasured.includes(Number(m[2])));
         });
-        if (problems.length) return res.status(409).json({ error: "La mostra non è completa", problemi: problems });
+        if (problems.length) return { status: 409, body: { error: "La mostra non è completa", problemi: problems } };
       }
 
       const libroMostra = mostra.libro || {};
       if (libroMostra.modalita && libroMostra.modalita !== "nessuno" && typeof libroMostra.quotaTagTalesEur !== "number") {
-        return res.status(409).json({ error: "Manca la quota Tag Tales sul libro: la fissa l'amministratore prima del contratto" });
+        return { status: 409, body: { error: "Manca la quota Tag Tales sul libro: la fissa l'amministratore prima del contratto" } };
       }
 
       const templates = await db.collection("contratti_testi").where("tipo", "==", "mostra").where("attivo", "==", true).limit(1).get();
-      if (templates.empty) return res.status(409).json({ error: "Nessun testo attivo del contratto di mostra" });
+      if (templates.empty) return { status: 409, body: { error: "Nessun testo attivo del contratto di mostra" } };
       const template = templates.docs[0];
       const tpl = template.data() as any;
 
@@ -251,7 +250,7 @@ export function registerContractRoutes(app: Express, deps: ContractRouteDeps) {
       const agente = agenteSnap.data() || {};
       if (!user.isAdmin && agente.accordoQuadroId) {
         const quadro = (await db.collection("contratti").doc(String(agente.accordoQuadroId)).get()).data();
-        if (!quadro || quadro.stato !== "firmato") return res.status(409).json({ error: "Prima serve l'accordo quadro firmato da tutte le parti", code: "quadro" });
+        if (!quadro || quadro.stato !== "firmato") return { status: 409, body: { error: "Prima serve l'accordo quadro firmato da tutte le parti", code: "quadro" } };
       }
       const agenteUser = await (await deps.getAuth()).getUser(String(mostra.agenteId));
 
@@ -260,9 +259,9 @@ export function registerContractRoutes(app: Express, deps: ContractRouteDeps) {
         const w = await db.collection("scrittori").doc(String(mostra.scrittoreId)).get();
         writer = w.data() || {};
       }
-      const artistaEmail = String(req.body?.artistaEmail || writer.emailContatto || "").trim().toLowerCase();
-      const artistaNome = String(req.body?.artistaNome || writer.nomeCompleto || writer.nickname || "").trim();
-      if (!artistaEmail || !artistaNome) return res.status(400).json({ error: "Servono nome ed email dell'artista" });
+      const artistaEmail = String(reqBody?.artistaEmail || writer.emailContatto || "").trim().toLowerCase();
+      const artistaNome = String(reqBody?.artistaNome || writer.nomeCompleto || writer.nickname || "").trim();
+      if (!artistaEmail || !artistaNome) return { status: 400, body: { error: "Servono nome ed email dell'artista" } };
 
       const values = await mostraValues(db, mostraRef.id, mostra, { ...agente, email: agente.email || agenteUser.email }, {
         nome: artistaNome,
@@ -343,7 +342,13 @@ export function registerContractRoutes(app: Express, deps: ContractRouteDeps) {
         deps.sendEmail(firmatari[1].email, toAgente.subject, toAgente.html),
         deps.sendEmail(NAITO.email, toNaito.subject, toNaito.html),
       ]);
-      res.status(201).json({ id: ref.id, stato: doc.stato });
+      return { status: 201, body: { id: ref.id, stato: doc.stato } };
+  };
+
+  app.post("/api/contracts/mostra/:mostraId", signedIn, async (req, res) => {
+    try {
+      const r = await createMostraContract(res.locals.user as RequestUser, String(req.params.mostraId), req.body);
+      res.status(r.status).json(r.body);
     } catch (error) {
       sendError(res, error);
     }
@@ -380,6 +385,104 @@ export function registerContractRoutes(app: Express, deps: ContractRouteDeps) {
     }
     return null;
   };
+
+  // Articolo 10.2 del contratto di mostra: dopo la fine del rapporto con l'agente, su richiesta scritta dell'artista,
+  // l'amministratore sposta la mostra a un altro agente (nuovo contratto di mostra a quattro firme) oppure alla
+  // formula fai da te (vale il contratto artista; le quote da quel momento vanno all'artista).
+  app.post("/api/admin/mostre/:id/sposta", signedIn, async (req, res) => {
+    try {
+      const user = res.locals.user as RequestUser;
+      if (!user.isAdmin) return res.status(403).json({ error: "Solo per l'amministratore" });
+      const db = deps.getDb();
+      const mostraRef = db.collection("mostre").doc(String(req.params.id));
+      const mostra = (await mostraRef.get()).data() as any;
+      if (!mostra || mostra.eliminata) return res.status(404).json({ error: "Mostra non trovata" });
+      if (mostra.formula !== "agente" || !mostra.agenteId) return res.status(400).json({ error: "Non è una mostra con agente", code: "non_agente" });
+      const verso = String(req.body?.verso || "");
+      if (!["agente", "fai_da_te"].includes(verso)) return res.status(400).json({ error: "Destinazione non valida" });
+      const oldAgent = String(mostra.agenteId);
+      const oldContractId = mostra.contrattoMostraId ? String(mostra.contrattoMostraId) : null;
+      const writerRef = mostra.scrittoreId ? db.collection("scrittori").doc(String(mostra.scrittoreId)) : null;
+      const writer = writerRef ? ((await writerRef.get()).data() as any) || {} : {};
+      if (writer.agenteId === oldAgent) {
+        return res.status(409).json({ error: "L'artista è ancora collegato a questo agente: prima va chiusa la collaborazione", code: "ancora_collegato" });
+      }
+      const now = new Date().toISOString();
+      const titolo = String(mostra.titolo || mostraRef.id);
+      const nameOf = async (uid: string) => {
+        const pub = (await db.collection("agenti_pubblici").doc(uid).get()).data() || {};
+        const ag = (await db.collection("agenti").doc(uid).get()).data() || {};
+        const u = (await db.collection("users").doc(uid).get()).data() || {};
+        return String(pub.realta || pub.nome || ag.nome || u.displayName || u.email || "Agente");
+      };
+      const mailTo = async (uid: string | null, kind: "spostata" | "fai_da_te", nome: string, altro: string) => {
+        if (!uid) return;
+        const p = (await db.collection("users").doc(uid).get()).data() || {};
+        if (!p.email) return;
+        const m = agentLinkEmail(p.language, kind, { nome, altro, mostra: titolo, link: `${deps.siteOrigin()}/app` });
+        await deps.sendEmail(String(p.email), m.subject, m.html).catch((e) => console.warn("Email spostamento:", e?.message || e));
+      };
+      const oldAgentName = await nameOf(oldAgent);
+      const artistUid = writer.uid ? String(writer.uid) : writerRef && (await db.collection("users").doc(writerRef.id).get()).exists ? writerRef.id : null;
+      const step = { da: oldAgent, verso, at: now, da_admin: user.uid, contrattoPrecedente: oldContractId };
+
+      if (verso === "agente") {
+        const newAgent = String(req.body?.agenteId || "");
+        if (!newAgent || newAgent === oldAgent) return res.status(400).json({ error: "Scegli un agente diverso" });
+        const role = String((await db.collection("users").doc(newAgent).get()).data()?.role || "");
+        if (!["agente", "agent"].includes(role)) return res.status(400).json({ error: "Non è un agente" });
+        const quadroId = (await db.collection("agenti").doc(newAgent).get()).data()?.accordoQuadroId;
+        const quadro = quadroId ? (await contracts().doc(String(quadroId)).get()).data() : null;
+        if (!quadro || quadro.stato !== "firmato") return res.status(409).json({ error: "Il nuovo agente non ha l'accordo quadro firmato", code: "quadro" });
+        if (writer.agenteId && writer.agenteId !== newAgent) return res.status(409).json({ error: "L'artista è collegato a un altro agente", code: "altro_agente" });
+        if (!writer.emailContatto && !artistUid) return res.status(400).json({ error: "Manca l'email dell'artista nella scheda writer", code: "email_artista" });
+        const newAgentName = await nameOf(newAgent);
+        await mostraRef.update({ agenteId: newAgent, contrattoMostraId: FieldValue.delete(), contrattoMostraPrecedenteId: oldContractId, spostamenti: FieldValue.arrayUnion({ ...step, a: newAgent }), updatedAt: now });
+        const r = await createMostraContract(user, mostraRef.id, {});
+        if (r.status !== 201) {
+          await mostraRef.update({ agenteId: oldAgent, contrattoMostraId: oldContractId || FieldValue.delete(), updatedAt: now });
+          return res.status(r.status).json(r.body);
+        }
+        if (writerRef && !writer.agenteId) await writerRef.update({ agenteId: newAgent, agenteNome: newAgentName, agenteDal: now, updatedAt: now });
+        if (oldContractId) await contracts().doc(oldContractId).update({ chiusoPerSpostamento: now, sostituitoDa: r.body.id });
+        await mailTo(oldAgent, "spostata", oldAgentName, String(writer.nickname || ""));
+        return res.json({ ok: true, verso, contrattoId: r.body.id });
+      }
+
+      // Fai da te: serve l'account dell'artista con il contratto artista firmato.
+      if (!artistUid) return res.status(409).json({ error: "L'artista non ha un account: va prima invitato come writer fai da te", code: "serve_account" });
+      const quadroId = (await db.collection("users").doc(artistUid).get()).data()?.contrattoQuadroId;
+      const quadro = quadroId ? (await contracts().doc(String(quadroId)).get()).data() : null;
+      if (!quadro || quadro.tipo !== "fai_da_te" || quadro.stato !== "firmato") {
+        return res.status(409).json({ error: "L'artista non ha ancora il contratto artista firmato", code: "serve_contratto_artista" });
+      }
+      const old = oldContractId ? ((await contracts().doc(oldContractId).get()).data() as any) || {} : {};
+      await contracts().doc(String(quadroId)).collection("allegati").doc(mostraRef.id).set({
+        mostraId: mostraRef.id,
+        testo: `Mostra "${titolo}": opere, usi e prezzi dell'Allegato A del contratto di mostra ${oldContractId || ""}, che prosegue con la formula fai da te secondo l'articolo 10.2 del contratto di mostra.`,
+        documentoHash: String(old.documentoHash || ""),
+        conferma: { tipo: "spostamento_art_10_2", contrattoMostraId: oldContractId, at: now, da: user.uid },
+      });
+      await mostraRef.update({
+        formula: "fai_da_te",
+        agenteId: FieldValue.delete(),
+        agentePrecedenteId: oldAgent,
+        creatoDa: artistUid,
+        contrattoMostraId: FieldValue.delete(),
+        contrattoMostraPrecedenteId: oldContractId,
+        spostamenti: FieldValue.arrayUnion({ ...step, a: "fai_da_te" }),
+        updatedAt: now,
+      });
+      if (oldContractId) await contracts().doc(oldContractId).update({ chiusoPerSpostamento: now, sostituitoDa: `fai_da_te:${quadroId}` });
+      await Promise.allSettled([
+        mailTo(artistUid, "fai_da_te", String(writer.nickname || ""), oldAgentName),
+        mailTo(oldAgent, "spostata", oldAgentName, String(writer.nickname || "")),
+      ]);
+      res.json({ ok: true, verso });
+    } catch (error) {
+      sendError(res, error);
+    }
+  });
 
   app.get("/api/contracts/token/:token", limited, async (req, res) => {
     try {

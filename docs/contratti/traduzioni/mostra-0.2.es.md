@@ -89,7 +89,7 @@ ARTÍCULO 5. PRODUCTOS Y VENTA
 
 5.5. Envíos por cuenta propia. Para impresiones en edición limitada y libros no impresos por la tienda, quien figure en la Ficha de la exposición realiza el envío en el plazo de 5 días laborables a partir de la notificación del pedido, introduce el número de seguimiento y gestiona la asistencia, aduanas, daños y pérdidas frente al cliente. El Agente responderá de ello frente a Naito.
 
-5.6. Descuentos. Naito puede aplicar descuentos de hasta el 20% en el print-on-demand como máximo tres veces al año, con las cuotas reducidas previstas en el Anexo B del Acuerdo marco. Descuentos en impresiones y libros únicamente con el acuerdo del Agente.
+5.6. Descuentos. Naito puede aplicar descuentos de hasta el 20% en el print-on-demand como máximo tres veces al año, con las cuotas reducidas previstas en el Anexo 2 del Acuerdo marco. Descuentos en impresiones y libros únicamente con el acuerdo del Agente.
 
 
 ARTÍCULO 6. REPARTO DE INGRESOS
@@ -97,7 +97,7 @@ ARTÍCULO 6. REPARTO DE INGRESOS
 6.1. Por cada venta de la exposición:
 Obra original: ningún cobro pasa por Tag Tales ni por Naito; cuota 0.
 Impresión en edición limitada: al Agente el precio neto menos 90 euros por ejemplar; a Naito 90 euros por ejemplar.
-Print-on-demand: al Agente el importe fijo por producto con arreglo al Anexo B del Acuerdo marco; a Naito el resto del margen.
+Print-on-demand: al Agente el importe fijo por producto con arreglo al Anexo 2 del Acuerdo marco; a Naito el resto del margen.
 Libro o catálogo: al Agente el precio neto menos la cuota de la Ficha de la exposición; a Naito la cuota de la Ficha de la exposición por ejemplar.
 
 6.2. "Precio neto" es el precio abonado por el cliente, deducidos el IVA o los impuestos sobre las ventas y los descuentos. Los importes en dólares u otras divisas se convertirán a euros al tipo de cambio de referencia del Banco Central Europeo del día del pedido, indicado en la liquidación.

@@ -16,6 +16,7 @@ import {
 } from "firebase/firestore";
 import { ref, deleteObject } from "firebase/storage";
 import DoubleConfirmDialog from "../components/DoubleConfirmDialog";
+import MoveExhibitionDialog from "../components/MoveExhibitionDialog";
 import {
   Plus,
   Edit2,
@@ -26,6 +27,7 @@ import {
   GripVertical,
   ChevronUp,
   ChevronDown,
+  ArrowRightLeft,
 } from "lucide-react";
 import { Reorder } from "motion/react";
 import clsx from "clsx";
@@ -300,6 +302,7 @@ export default function AdminExhibitions() {
   };
 
   const [itemToDelete, setItemToDelete] = useState<string | null>(null);
+  const [itemToMove, setItemToMove] = useState<any | null>(null);
 
   const confirmDelete = async () => {
     if (!itemToDelete) return;
@@ -515,6 +518,15 @@ export default function AdminExhibitions() {
               </div>
 
               <div className="flex gap-2">
+                {exhibition.formula === "agente" && exhibition.agenteId && (
+                  <button
+                    onClick={() => setItemToMove(exhibition)}
+                    title="Sposta la mostra (articolo 10.2)"
+                    className="p-3 text-[#59554E] hover:bg-[#F2EEE8] rounded-xl transition-colors border border-[#EAE3D9]"
+                  >
+                    <ArrowRightLeft size={18} />
+                  </button>
+                )}
                 <button
                   onClick={() => handleOpenModal(exhibition)}
                   className="p-3 text-[#59554E] hover:bg-[#F2EEE8] rounded-xl transition-colors border border-[#EAE3D9]"
@@ -532,6 +544,12 @@ export default function AdminExhibitions() {
           ))}
         </Reorder.Group>
       )}
+
+      <MoveExhibitionDialog
+        mostra={itemToMove}
+        onClose={() => setItemToMove(null)}
+        onDone={() => fetchData()}
+      />
 
       <DoubleConfirmDialog
         open={Boolean(itemToDelete)}

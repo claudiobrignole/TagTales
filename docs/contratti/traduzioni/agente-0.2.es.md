@@ -185,15 +185,13 @@ Cuota por cada producto vendido, a precio íntegro y durante un descuento (hasta
 Camiseta: 7 euros (descuento: 4 euros)
 Sudadera: 9 euros (descuento: 5 euros)
 Póster 61×91 cm (24×36"): 19 euros (descuento: 13 euros)
-Lienzo 12×18": 93 euros (descuento: 67 euros)
-Lienzo 16×24": 111 euros (descuento: 81 euros)
-Lienzo 20×30": 124 euros (descuento: 90 euros)
-Lienzo 40×60": 164 euros (descuento: 104 euros)
+Lienzo 51×76 cm (20×30"): 124 euros (descuento: 90 euros)
+Lienzo 102×152 cm (40×60"): 164 euros (descuento: 104 euros)
 
 
 ANEXO 3: DIRECTRICES PARA MATERIALES, ARCHIVOS Y PLANTILLAS
 
-Las exposiciones se componen con las plantillas de la plataforma. Perfil de color sRGB. Pósteres: 5.905 × 8.267 píxeles a 300 DPI. Lienzos: 12.000 × 18.000 píxeles a 300 DPI. Camisetas: 3.600 × 4.800 píxeles, PNG con fondo transparente. Sudaderas: 1.800 × 2.400 píxeles, PNG con fondo transparente. Textos de la exposición en italiano o en inglés; la plataforma traduce a los demás idiomas. Las especificaciones actualizadas se indican en la ficha de la exposición.
+Las exposiciones se componen con las plantillas de la plataforma. Perfil de color sRGB. Lienzos y pósteres: archivos en proporción 2:3 de al menos 6.000 × 9.000 píxeles (mejor 12.000 × 18.000 si el original lo permite), sin marcos, pies de foto ni logotipos añadidos; el lienzo envuelve los laterales 3,2 cm, por lo que las letras y los detalles importantes deben quedar al menos a 4 cm del borde. Camisetas y sudaderas: PNG con fondo transparente de al menos 3.600 × 4.800 píxeles. Ediciones limitadas y originales: una foto nítida y con colores fieles, con el lado largo de al menos 3.000 píxeles. Formatos de la tienda: póster 61×91 cm, lienzos 51×76 cm y 102×152 cm. Textos de la exposición en italiano o en inglés; la plataforma los traduce a los demás idiomas. La plataforma mide los archivos subidos; las especificaciones actualizadas figuran en la ficha de la exposición.
 
 
 ANEXO 4: USO DE LA MARCA
