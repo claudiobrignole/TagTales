@@ -16,6 +16,8 @@ export function generatePreviewToken(): string {
 
 export function isPublished(doc: PreviewableDoc | null | undefined): boolean {
   if (!doc) return false;
+  // Una mostra eliminata (soft delete) non è mai pubblica, anche se per errore ha ancora published: true.
+  if ((doc as { eliminata?: unknown }).eliminata === true) return false;
   return doc.published === true || doc.isPublished === true;
 }
 

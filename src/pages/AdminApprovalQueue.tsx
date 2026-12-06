@@ -28,7 +28,7 @@ export default function AdminApprovalQueue() {
 
   const load = async () => {
     const snap = await getDocs(query(collection(db, "mostre"), where("statoFlusso", "==", "inviata")));
-    setRows(snap.docs.map((item) => ({ id: item.id, ...item.data() })));
+    setRows(snap.docs.filter((item) => item.data().eliminata !== true).map((item) => ({ id: item.id, ...item.data() })));
   };
 
   useEffect(() => {
@@ -89,6 +89,11 @@ export default function AdminApprovalQueue() {
         }
       }
       const now = new Date().toISOString();
+      // Una mostra eliminata nel frattempo non si pubblica.
+      if ((await getDoc(doc(db, "mostre", selected.id))).data()?.eliminata === true) {
+        await load();
+        return;
+      }
       await updateDoc(doc(db, "mostre", selected.id), {
         statoFlusso: "pubblicata",
         published: true,

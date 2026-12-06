@@ -73,7 +73,7 @@ export const PublicDataProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       }), "manual", writerDate);
 
       // Process exhibitions
-      const processedExhibitions = sortCatalog(exhibitionsSnap.docs.map((doc) => {
+      const processedExhibitions = sortCatalog(exhibitionsSnap.docs.filter((doc) => doc.data().eliminata !== true).map((doc) => {
         const data = doc.data();
         const year = data.dataApertura ? data.dataApertura.substring(0, 4) : "";
         const artistaId = data.artistaIds?.[0] || data.artistaPrincipaleId || data.writerIds?.[0];

@@ -80,7 +80,7 @@ export default function Header() {
         snapEx.docs.forEach((doc) => {
           const data = doc.data();
           // Filter if explicitly set to unpublished
-          if (data.published === false || data.isPublished === false) return;
+          if (data.published === false || data.isPublished === false || data.eliminata === true) return;
           
           const titleIt = data.titolo || data.title || "";
           const titleEn = data.titolo_en || data.title_en || "";
@@ -140,7 +140,7 @@ export default function Header() {
         const snapAr = await getDocs(qAr);
         snapAr.docs.forEach((doc) => {
           const data = doc.data();
-          if (data.published === false || data.isPublished === false) return;
+          if (data.published === false || data.isPublished === false || data.eliminata === true) return;
 
           const titleIt = data.titolo || data.title || "";
           const titleEn = data.titolo_en || data.title_en || "";
