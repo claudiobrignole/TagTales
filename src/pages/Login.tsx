@@ -155,12 +155,18 @@ export default function Login() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const handleDevAdminLogin = async () => {
+  const [devTestEmail, setDevTestEmail] = useState('');
+
+  const handleDevAdminLogin = async (testEmail?: string) => {
     setError('');
     setSuccess('');
     setLoading(true);
     try {
-      const response = await fetch('/api/dev/admin-login', { method: 'POST' });
+      const response = await fetch('/api/dev/admin-login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(testEmail ? { email: testEmail } : {}),
+      });
       const data = await response.json();
       if (!response.ok) {
         throw new Error(data.error || 'Login dev non disponibile');
@@ -347,14 +353,34 @@ export default function Login() {
           </button>
 
           {isLocalDev && (
-            <button
-              type="button"
-              onClick={handleDevAdminLogin}
-              disabled={loading}
-              className="w-full mt-4 border border-dashed border-[#FF4F00]/60 text-[#FF4F00] font-bold py-3 px-6 rounded-full hover:bg-[#FF4F00]/5 active:scale-[0.98] transition-all text-sm disabled:opacity-70"
-            >
-              Dev: accedi come admin
-            </button>
+            <>
+              <button
+                type="button"
+                onClick={() => handleDevAdminLogin()}
+                disabled={loading}
+                className="w-full mt-4 border border-dashed border-[#FF4F00]/60 text-[#FF4F00] font-bold py-3 px-6 rounded-full hover:bg-[#FF4F00]/5 active:scale-[0.98] transition-all text-sm disabled:opacity-70"
+              >
+                Dev: accedi come admin
+              </button>
+              <div className="mt-3 flex gap-2">
+                <input
+                  type="email"
+                  value={devTestEmail}
+                  onChange={(e) => setDevTestEmail(e.target.value)}
+                  placeholder="email account di prova"
+                  aria-label="Email account di prova"
+                  className="flex-1 min-w-0 border border-dashed border-[#FF4F00]/60 rounded-full px-4 py-2 text-sm"
+                />
+                <button
+                  type="button"
+                  onClick={() => handleDevAdminLogin(devTestEmail)}
+                  disabled={loading || !devTestEmail}
+                  className="border border-dashed border-[#FF4F00]/60 text-[#FF4F00] font-bold py-2 px-4 rounded-full text-sm disabled:opacity-50"
+                >
+                  Dev: entra
+                </button>
+              </div>
+            </>
           )}
         </div>
       </main>
