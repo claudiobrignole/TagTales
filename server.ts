@@ -307,6 +307,10 @@ const STATIC_PUBLIC_PATHS = new Set([
   "/en/magazine",
   "/su-di-noi",
   "/en/about",
+  "/agenti",
+  "/en/agents",
+  "/candidati",
+  "/en/apply",
   "/login",
   "/en/login",
 ]);
@@ -569,6 +573,8 @@ Sitemap: https://tagtalesgallery.com/sitemap.xml
       addUrl("/writers", "/en/writers", "0.9", "weekly", today);
       addUrl("/exhibitions", "/en/exhibitions", "0.9", "weekly", today);
       addUrl("/magazine", "/en/magazine", "0.9", "weekly", today);
+      addUrl("/agenti", "/en/agents", "0.7", "weekly", today);
+      addUrl("/candidati", "/en/apply", "0.6", "monthly", today);
       addUrl("/su-di-noi", "/en/about", "0.6", "monthly", today);
 
       catalog.writers.forEach((item) => {

@@ -298,6 +298,7 @@ export default function ExhibitionSheet() {
       });
       const body = await res.json().catch(() => ({}));
       if (!res.ok) {
+        if (Array.isArray(body.problemi) && body.problemi.length) setErrors(body.problemi);
         setMessage(body.error || t("mostraSheet.contractError"));
         return;
       }

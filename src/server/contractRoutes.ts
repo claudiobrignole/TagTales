@@ -13,6 +13,8 @@ import type { Express, Request, Response } from "express";
 import type { Firestore } from "firebase-admin/firestore";
 import { PDFDocument, StandardFonts } from "pdf-lib";
 import { candidateEmail } from "./emailTexts.ts";
+import { withMeasuredSizes } from "./imageMeasure.ts";
+import { validateMostraForSubmit } from "../utils/mostraValidation.ts";
 import {
   addSignature,
   newSigningToken,
@@ -216,6 +218,17 @@ export function registerContractRoutes(app: Express, deps: ContractRouteDeps) {
         if (existing.exists && (existing.data() as any).stato !== "annullato") {
           return res.status(409).json({ error: "Esiste già un contratto per questa mostra", id: existing.id });
         }
+      }
+
+      // Il contratto fotografa la scheda: la si controlla anche qui, con le misure vere dei file, come per il fai da te.
+      if (!user.isAdmin) {
+        const measured = await withMeasuredSizes(Array.isArray(mostra.opereContratto) ? mostra.opereContratto : []);
+        const sizeKey = /^(print|print-large|apparel-size|apparel-png):(\d+)$/;
+        const problems = validateMostraForSubmit({ ...mostra, opereContratto: measured.opere }).filter((p) => {
+          const m = p.match(sizeKey);
+          return !(m && measured.unmeasured.includes(Number(m[2])));
+        });
+        if (problems.length) return res.status(409).json({ error: "La mostra non è completa", problemi: problems });
       }
 
       const libroMostra = mostra.libro || {};

@@ -125,6 +125,7 @@ const STATIC_PAIRS: Array<[string, string]> = [
   ["/", "/en"],
   ["/writers", "/en/writers"],
   ["/agenti", "/en/agents"],
+  ["/candidati", "/en/apply"],
   ["/exhibitions", "/en/exhibitions"],
   ["/magazine", "/en/magazine"],
   ["/su-di-noi", "/en/about"],
