@@ -11,6 +11,7 @@ import clsx from 'clsx';
 import { isAgentRole } from '../utils/roles';
 import QuadroStatus, { useQuadro } from '../components/QuadroStatus';
 import GuideDownload from '../components/GuideDownload';
+import AgentLinkPanel from '../components/AgentLinkPanel';
 
 export default function Dashboard() {
   const { user } = useAuth();
@@ -163,7 +164,10 @@ export default function Dashboard() {
           <GuideDownload agent={false} />
         </div>
       ) : (
-        <GuideDownload agent={false} />
+        <>
+          <AgentLinkPanel />
+          <GuideDownload agent={false} />
+        </>
       )}
 
       {onboarding.show && (

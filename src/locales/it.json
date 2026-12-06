@@ -599,7 +599,13 @@
   "agentWriters": {
     "title": "I miei writer",
     "subtitle": "Writer collegati al tuo profilo. Sola lettura.",
-    "empty": "Nessun writer collegato."
+    "empty": "Nessun writer collegato.",
+    "separate": "Chiudi la collaborazione",
+    "confirm1": "Vuoi chiudere la collaborazione con {{name}}?",
+    "confirm2": "Non potrai più proporre mostre nuove con questo artista. Le mostre già firmate restano tue fino alla scadenza. Confermi?",
+    "separated": "Collaborazione chiusa.",
+    "pending": "Invito in attesa di risposta",
+    "continue": "Continua"
   },
   "agentProfile": {
     "title": "Profilo agente",
@@ -753,12 +759,14 @@
     "newArtistHint": "La sua scheda writer si crea e si collega a te. All'artista arriva il contratto di mostra da firmare all'indirizzo che indichi.",
     "newArtistNick": "Nome d'arte",
     "newArtistSave": "Aggiungi",
-    "newArtistOtherAgent": "Questo artista è già collegato a un altro agente.",
+    "newArtistOtherAgent": "Questo artista lavora già con un altro agente. Puoi proporgli una mostra solo se prima chiude quella collaborazione.",
     "newArtistExists": "Questo artista ha già una scheda su Tag Tales: scrivi a tagtales@brignole.ch.",
     "newArtistError": "Non è stato possibile aggiungere l'artista.",
     "showText": "Testo della mostra (facoltativo)",
     "showTextHint": "Compare sotto l'introduzione, su fondo nero: storia del writer, delle opere, della mostra.",
-    "video": "Video YouTube o Vimeo (facoltativo)"
+    "video": "Video YouTube o Vimeo (facoltativo)",
+    "newArtistInvited": "Questo artista ha già una scheda su Tag Tales: gli abbiamo mandato un invito. Quando accetta lo trovi nell'elenco dei tuoi artisti.",
+    "notLinked": "Questo artista non è più collegato a te: non puoi generare il contratto."
   },
   "templates": {
     "buy": "Acquista",
@@ -1600,5 +1608,23 @@
     "applyCta": "Diventa agente",
     "homeTitle": "Agenti",
     "homeAll": "Tutti gli agenti"
+  },
+  "agentLink": {
+    "title": "Il tuo agente",
+    "current": "Il tuo agente su Tag Tales è {{name}}.",
+    "separate": "Chiudi la collaborazione",
+    "invite": "{{name}} ti invita a lavorare con lui come agente.",
+    "accept": "Accetta",
+    "decline": "Rifiuta",
+    "oneAtATime": "Puoi avere un solo agente alla volta: per accettare un nuovo invito chiudi prima la collaborazione attuale.",
+    "note": "Le mostre già firmate restano all'agente che le ha firmate fino alla scadenza del contratto.",
+    "accepted": "Invito accettato.",
+    "declined": "Invito rifiutato.",
+    "separated": "Collaborazione chiusa.",
+    "hasAgent": "Hai già un agente: prima chiudi la collaborazione attuale.",
+    "error": "Operazione non riuscita, riprova.",
+    "confirm1": "Vuoi chiudere la collaborazione con {{name}}?",
+    "confirm2": "Le mostre nuove non potrà più prepararle lui. Quelle già firmate restano com'erano fino alla scadenza. Confermi?",
+    "continue": "Continua"
   }
 }

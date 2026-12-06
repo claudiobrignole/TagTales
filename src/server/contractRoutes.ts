@@ -254,6 +254,10 @@ export function registerContractRoutes(app: Express, deps: ContractRouteDeps) {
         const w = await db.collection("scrittori").doc(String(mostra.scrittoreId)).get();
         writer = w.data() || {};
       }
+      // Un artista ha un solo agente alla volta: se nel frattempo si è separato, l'agente non può più proporre mostre nuove con lui.
+      if (!user.isAdmin && mostra.scrittoreId && writer.agenteId !== mostra.agenteId) {
+        return res.status(409).json({ error: "Questo artista non è più collegato a te", code: "non_collegato" });
+      }
       const artistaEmail = String(req.body?.artistaEmail || writer.emailContatto || "").trim().toLowerCase();
       const artistaNome = String(req.body?.artistaNome || writer.nomeCompleto || writer.nickname || "").trim();
       if (!artistaEmail || !artistaNome) return res.status(400).json({ error: "Servono nome ed email dell'artista" });

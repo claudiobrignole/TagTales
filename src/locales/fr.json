@@ -623,7 +623,13 @@
   "agentWriters": {
     "title": "Mes writers",
     "subtitle": "Writers liés à ton profil. Lecture seule.",
-    "empty": "Aucun writer lié."
+    "empty": "Aucun writer lié.",
+    "separate": "Mettre fin à la collaboration",
+    "confirm1": "Veux-tu mettre fin à la collaboration avec {{name}} ?",
+    "confirm2": "Tu ne pourras plus proposer de nouvelles expositions avec cet artiste. Celles déjà signées restent à toi jusqu'à leur échéance. Tu confirmes ?",
+    "separated": "Collaboration terminée.",
+    "pending": "Invitation en attente de réponse",
+    "continue": "Continuer"
   },
   "agentProfile": {
     "title": "Profil agent",
@@ -777,12 +783,14 @@
     "newArtistHint": "Sa fiche writer est créée et liée à toi. L'artiste reçoit le contrat d'exposition à signer à l'adresse que tu indiques.",
     "newArtistNick": "Nom d'artiste",
     "newArtistSave": "Ajouter",
-    "newArtistOtherAgent": "Cet artiste est déjà lié à un autre agent.",
+    "newArtistOtherAgent": "Cet artiste travaille déjà avec un autre agent. Tu peux lui proposer une exposition seulement après la fin de cette collaboration.",
     "newArtistExists": "Cet artiste a déjà une fiche sur Tag Tales : écris à tagtales@brignole.ch.",
     "newArtistError": "Impossible d'ajouter l'artiste.",
     "showText": "Texte de l'exposition (facultatif)",
     "showTextHint": "Affiché sous l'introduction, sur fond noir : l'histoire du writer, des œuvres, de l'expo.",
-    "video": "Vidéo YouTube ou Vimeo (facultatif)"
+    "video": "Vidéo YouTube ou Vimeo (facultatif)",
+    "newArtistInvited": "Cet artiste a déjà une fiche sur Tag Tales : nous lui avons envoyé une invitation. Quand il accepte, tu le trouves dans la liste de tes artistes.",
+    "notLinked": "Cet artiste n'est plus lié à toi : tu ne peux pas générer le contrat."
   },
   "templates": {
     "buy": "Acheter",
@@ -1587,5 +1595,23 @@
     "applyCta": "Devenir agent",
     "homeTitle": "Agents",
     "homeAll": "Tous les agents"
+  },
+  "agentLink": {
+    "title": "Ton agent",
+    "current": "Ton agent sur Tag Tales est {{name}}.",
+    "separate": "Mettre fin à la collaboration",
+    "invite": "{{name}} t'invite à travailler avec lui comme agent.",
+    "accept": "Accepter",
+    "decline": "Refuser",
+    "oneAtATime": "Tu ne peux avoir qu'un agent à la fois : pour accepter une nouvelle invitation, mets d'abord fin à la collaboration actuelle.",
+    "note": "Les expositions déjà signées restent à l'agent qui les a signées jusqu'à l'échéance du contrat.",
+    "accepted": "Invitation acceptée.",
+    "declined": "Invitation refusée.",
+    "separated": "Collaboration terminée.",
+    "hasAgent": "Tu as déjà un agent : mets d'abord fin à la collaboration actuelle.",
+    "error": "L'opération n'a pas abouti, réessaie.",
+    "confirm1": "Veux-tu mettre fin à la collaboration avec {{name}} ?",
+    "confirm2": "Il ne pourra plus préparer de nouvelles expositions pour toi. Celles déjà signées restent telles quelles jusqu'à leur échéance. Tu confirmes ?",
+    "continue": "Continuer"
   }
 }

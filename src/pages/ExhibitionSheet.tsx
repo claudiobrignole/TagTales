@@ -258,6 +258,11 @@ export default function ExhibitionSheet() {
         setNewArtist((s) => ({ ...s, busy: false, error: t(key) }));
         return;
       }
+      if (body.invito) {
+        setNewArtist({ open: false, nickname: "", nomeCompleto: "", email: "", busy: false, error: "" });
+        setMessage(t("mostraSheet.newArtistInvited"));
+        return;
+      }
       const row = { id: String(body.id), label: newArtist.nickname, email: newArtist.email.toLowerCase(), nome: newArtist.nomeCompleto };
       setWriters((list) => (list.some((w) => w.id === row.id) ? list : [...list, row].sort((x, y) => x.label.localeCompare(y.label))));
       setScrittoreId(row.id);
@@ -299,7 +304,7 @@ export default function ExhibitionSheet() {
       const body = await res.json().catch(() => ({}));
       if (!res.ok) {
         if (Array.isArray(body.problemi) && body.problemi.length) setErrors(body.problemi);
-        setMessage(body.error || t("mostraSheet.contractError"));
+        setMessage(body.code === "non_collegato" ? t("mostraSheet.notLinked") : body.error || t("mostraSheet.contractError"));
         return;
       }
       setContractId(body.id);

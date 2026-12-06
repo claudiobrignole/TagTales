@@ -15,6 +15,12 @@
  *   GET  /api/quadro/mio                       stato del contratto quadro dell'utente
  *   POST /api/quadro/reinvia-link              nuovo link di firma all'utente
  *   POST /api/mostre/:id/invia-fai-da-te       conferma elettronica delle opere e invio (fai da te)
+ *   POST /api/agente/artisti                   l'agente aggiunge un artista o invita uno già presente
+ *   POST /api/agente/richieste/:id/risposta    l'artista accetta o rifiuta l'invito di un agente
+ *   POST /api/scrittori/:id/separa             artista o agente chiudono la collaborazione
+ *
+ * Un artista ha al massimo un agente alla volta (scrittori.agenteId). Le mostre già firmate restano
+ * all'agente che le ha firmate fino alla scadenza del contratto: mostre.agenteId non cambia mai.
  */
 import type { Express, Request, Response } from "express";
 import type { Firestore } from "firebase-admin/firestore";
@@ -22,7 +28,8 @@ import { newSigningToken, renderTemplate, renderTranslations, sha256, type Contr
 import { rateLimit, requireAdmin, requireSignedIn, type AuthDeps, type RequestUser } from "../utils/apiAuthServer.ts";
 import { NAITO, SUPER_ADMIN_EMAIL } from "../constants/admin.ts";
 import { validateMostraForSubmit } from "../utils/mostraValidation.ts";
-import { candidateEmail } from "./emailTexts.ts";
+import { agentLinkEmail, candidateEmail } from "./emailTexts.ts";
+import { FieldValue } from "firebase-admin/firestore";
 import { withMeasuredSizes } from "./imageMeasure.ts";
 
 export type OnboardingDeps = AuthDeps & {
@@ -179,6 +186,19 @@ export function registerOnboardingRoutes(app: Express, deps: OnboardingDeps) {
   const fail = (res: Response, error: unknown, label: string) => {
     console.error(`[onboarding] ${label}:`, error instanceof Error ? error.message : error);
     res.status(500).json({ error: "Operazione non riuscita" });
+  };
+
+  // Account dell'artista di una scheda: il campo uid, oppure la scheda creata con l'id dell'account (fai da te).
+  const writerAccount = async (writerId: string, w: Record<string, any>): Promise<string | null> => {
+    if (w.uid) return String(w.uid);
+    const u = await db().collection("users").doc(writerId).get();
+    return u.exists ? writerId : null;
+  };
+  const agentName = async (uid: string, userDoc?: Record<string, any>): Promise<string> => {
+    const pub = (await db().collection("agenti_pubblici").doc(uid).get()).data() || {};
+    const ag = (await db().collection("agenti").doc(uid).get()).data() || {};
+    const u = userDoc || (await db().collection("users").doc(uid).get()).data() || {};
+    return String(pub.realta || pub.nome || ag.nome || u.displayName || u.email || "Agente");
   };
 
   // ---- Candidatura pubblica -------------------------------------------------------------
@@ -493,8 +513,22 @@ ${data.messaggio ? `<p>${escapeHtml(data.messaggio).replace(/\n/g, "<br>")}</p>`
         const w = existing.data();
         if (w.agenteId && w.agenteId !== user.uid) return res.status(409).json({ error: "Questo artista è già collegato a un altro agente", code: "altro_agente" });
         if (w.agenteId === user.uid) return res.json({ id: existing.id, nickname: w.nickname, gia: true });
-        // Scheda già esistente senza agente (per esempio un artista fai da te): non la si prende in automatico.
-        return res.status(409).json({ error: "Questo artista ha già una scheda su Tag Tales: scrivi a tagtales@brignole.ch", code: "esiste" });
+        // Scheda già esistente senza agente (per esempio un artista fai da te): non la si prende in automatico,
+        // si manda un invito che l'artista accetta dalla sua area.
+        const artistUid = await writerAccount(existing.id, w);
+        if (!artistUid) return res.status(409).json({ error: "Questo artista ha già una scheda su Tag Tales: scrivi a tagtales@brignole.ch", code: "esiste" });
+        const agenteNome = await agentName(user.uid, u);
+        const richiesta = db().collection("richieste_agente").doc(`${existing.id}_${user.uid}`);
+        const prev = (await richiesta.get()).data();
+        if (prev?.stato === "in_attesa") return res.status(202).json({ id: existing.id, invito: true, gia: true });
+        await richiesta.set({ scrittoreId: existing.id, artistaUid: artistUid, agenteId: user.uid, agenteNome, nickname: w.nickname || "", stato: "in_attesa", createdAt: now, updatedAt: now });
+        const artist = (await db().collection("users").doc(artistUid).get()).data() || {};
+        const to = String(artist.email || w.emailContatto || "");
+        if (to) {
+          const m = agentLinkEmail(artist.language, "invito", { nome: String(w.nickname || artist.displayName || ""), altro: agenteNome, link: `${deps.siteOrigin()}/app` });
+          await deps.sendEmail(to, m.subject, m.html).catch((e) => console.warn("Email invito agente:", e?.message || e));
+        }
+        return res.status(202).json({ id: existing.id, invito: true });
       }
       const ref = await db().collection("scrittori").add({
         nickname,
@@ -512,6 +546,84 @@ ${data.messaggio ? `<p>${escapeHtml(data.messaggio).replace(/\n/g, "<br>")}</p>`
       res.status(201).json({ id: ref.id, nickname });
     } catch (error) {
       fail(res, error, "nuovo artista");
+    }
+  });
+
+  // L'artista risponde all'invito di un agente.
+  app.post("/api/agente/richieste/:id/risposta", signedIn, rateLimit(20, 60 * 60 * 1000), async (req, res) => {
+    try {
+      const user = res.locals.user as RequestUser;
+      const ref = db().collection("richieste_agente").doc(String(req.params.id));
+      const r = (await ref.get()).data();
+      if (!r || r.artistaUid !== user.uid) return res.status(404).json({ error: "Invito non trovato" });
+      if (r.stato !== "in_attesa") return res.status(409).json({ error: "Invito già chiuso", code: "chiuso" });
+      const accetta = req.body?.accetta === true;
+      const now = new Date().toISOString();
+      const writerRef = db().collection("scrittori").doc(String(r.scrittoreId));
+      if (accetta) {
+        const ok = await db().runTransaction(async (tx) => {
+          const w = (await tx.get(writerRef)).data();
+          if (!w || w.agenteId) return false;
+          tx.update(writerRef, { agenteId: r.agenteId, agenteNome: r.agenteNome || "", agenteDal: now, updatedAt: now });
+          tx.update(ref, { stato: "accettata", rispostaAt: now, updatedAt: now });
+          return true;
+        });
+        if (!ok) return res.status(409).json({ error: "Hai già un agente: prima chiudi la collaborazione attuale", code: "ha_agente" });
+        // Gli altri inviti in attesa per lo stesso artista non valgono più.
+        const others = await db().collection("richieste_agente").where("scrittoreId", "==", r.scrittoreId).where("stato", "==", "in_attesa").get();
+        await Promise.all(others.docs.map((d) => d.ref.update({ stato: "superata", updatedAt: now })));
+      } else {
+        await ref.update({ stato: "rifiutata", rispostaAt: now, updatedAt: now });
+      }
+      const agent = (await db().collection("users").doc(String(r.agenteId)).get()).data() || {};
+      const to = String(agent.email || "");
+      if (to) {
+        const m = agentLinkEmail(agent.language, accetta ? "accettato" : "rifiutato", { nome: String(r.agenteNome || ""), altro: String(r.nickname || ""), link: `${deps.siteOrigin()}/app` });
+        await deps.sendEmail(to, m.subject, m.html).catch((e) => console.warn("Email risposta invito:", e?.message || e));
+      }
+      res.json({ ok: true, stato: accetta ? "accettata" : "rifiutata" });
+    } catch (error) {
+      fail(res, error, "risposta invito agente");
+    }
+  });
+
+  // Artista o agente chiudono la collaborazione. Le mostre già firmate non cambiano.
+  app.post("/api/scrittori/:id/separa", signedIn, rateLimit(10, 60 * 60 * 1000), async (req, res) => {
+    try {
+      const user = res.locals.user as RequestUser;
+      const writerRef = db().collection("scrittori").doc(String(req.params.id));
+      const w = (await writerRef.get()).data();
+      if (!w || !w.agenteId) return res.status(404).json({ error: "Nessuna collaborazione da chiudere" });
+      const artistUid = await writerAccount(writerRef.id, w);
+      const byArtist = Boolean(artistUid && artistUid === user.uid);
+      const byAgent = w.agenteId === user.uid;
+      if (!byArtist && !byAgent && !user.isAdmin) return res.status(403).json({ error: "Non puoi chiudere questa collaborazione" });
+      const now = new Date().toISOString();
+      const agenteId = String(w.agenteId);
+      const agenteNome = String(w.agenteNome || (await agentName(agenteId)));
+      await writerRef.update({
+        agenteId: FieldValue.delete(),
+        agenteNome: FieldValue.delete(),
+        agenteDal: FieldValue.delete(),
+        agentiPrecedenti: FieldValue.arrayUnion({ agenteId, agenteNome, dal: String(w.agenteDal || w.createdAt || ""), fino: now, chiusaDa: byArtist ? "artista" : byAgent ? "agente" : "admin" }),
+        updatedAt: now,
+      });
+      const origin = deps.siteOrigin();
+      const notify = async (uid: string | null, nome: string, altro: string) => {
+        if (!uid) return;
+        const p = (await db().collection("users").doc(uid).get()).data() || {};
+        if (!p.email) return;
+        const m = agentLinkEmail(p.language, "separazione", { nome, altro, link: `${origin}/app` });
+        await deps.sendEmail(String(p.email), m.subject, m.html).catch((e) => console.warn("Email separazione:", e?.message || e));
+      };
+      await Promise.allSettled([
+        byAgent ? notify(artistUid, String(w.nickname || ""), agenteNome) : Promise.resolve(),
+        byArtist || user.isAdmin ? notify(agenteId, agenteNome, String(w.nickname || "")) : Promise.resolve(),
+        deps.sendEmail(SUPER_ADMIN_EMAIL, `Collaborazione chiusa: ${String(w.nickname || writerRef.id)} e ${agenteNome}`, `<p>La collaborazione tra <strong>${escapeHtml(String(w.nickname || writerRef.id))}</strong> e <strong>${escapeHtml(agenteNome)}</strong> è stata chiusa da ${byArtist ? "l'artista" : byAgent ? "l'agente" : "un amministratore"}. Le mostre già firmate restano all'agente fino alla scadenza.</p>`),
+      ]);
+      res.json({ ok: true });
+    } catch (error) {
+      fail(res, error, "separazione artista agente");
     }
   });
 
