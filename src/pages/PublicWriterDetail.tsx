@@ -202,7 +202,7 @@ export default function PublicWriterDetail() {
           alternateEn={`${CANONICAL_ORIGIN}/en/writers/${writer.slug_en || writer.slug || writer.id}`}
           keywords={t(
             "seo.writerKeywords",
-            "writer graffiti, street artist, tag tales writers",
+            "writer graffiti, graffiti writing, tag tales writers",
           )}
           jsonLd={personJsonLd({
             name: writer.nickname || getLocalizedField(writer, "nomeDarte", lang),

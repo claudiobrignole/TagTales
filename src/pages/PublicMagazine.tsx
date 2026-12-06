@@ -74,7 +74,7 @@ export default function PublicMagazine() {
         )}
         keywords={t(
           "seo.magazineKeywords",
-          "magazine graffiti, interviste writers, street art magazine, tag tales magazine",
+          "magazine graffiti, interviste writers, graffiti writing magazine, tag tales magazine",
         )}
       />
 

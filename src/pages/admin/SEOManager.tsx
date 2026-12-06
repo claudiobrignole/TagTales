@@ -142,7 +142,7 @@ function SEOForm({
             <KeywordsInput
               keywords={formData.keywordsIT}
               onChange={(newKws) => setFormData((prev: any) => ({ ...prev, keywordsIT: newKws }))}
-              placeholder="graffiti, street art, type and press Enter"
+              placeholder="graffiti, graffiti writing, type and press Enter"
             />
           </div>
         </div>
@@ -205,7 +205,7 @@ function SEOForm({
             <KeywordsInput
               keywords={formData.keywordsEN}
               onChange={(newKws) => setFormData((prev: any) => ({ ...prev, keywordsEN: newKws }))}
-              placeholder="graffiti, street art, type and press Enter"
+              placeholder="graffiti, graffiti writing, type and press Enter"
             />
           </div>
         </div>

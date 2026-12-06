@@ -18,7 +18,7 @@ describe("SEO in francese, tedesco e spagnolo", () => {
     const seo = composePublicSeo({ pathname: "/fr/exhibitions/first-line", catalog });
     expect(seo.htmlLang).toBe("fr");
     expect(seo.title).toContain("PREMIÈRE LIGNE");
-    expect(seo.title).toContain("Exposition de street art");
+    expect(seo.title).toContain("Exposition de graffiti writing");
     expect(seo.title).toContain("décembre");
     expect(seo.canonical).toBe("https://tagtalesgallery.com/fr/exhibitions/first-line");
     expect(seo.hreflang?.de).toBe("https://tagtalesgallery.com/de/exhibitions/first-line");
@@ -28,7 +28,7 @@ describe("SEO in francese, tedesco e spagnolo", () => {
   it("ripiega sull'inglese se manca la traduzione, con le frasi fisse tradotte", () => {
     const seo = composePublicSeo({ pathname: "/de/exhibitions/first-line", catalog });
     expect(seo.title).toContain("FIRST LINE");
-    expect(seo.title).toContain("Street-Art-Ausstellung");
+    expect(seo.title).toContain("Graffiti-Writing-Ausstellung");
     expect(seo.title).toContain("von Shaone");
   });
 
@@ -41,7 +41,7 @@ describe("SEO in francese, tedesco e spagnolo", () => {
 
   it("traduce la home", () => {
     const seo = composePublicSeo({ pathname: "/es", catalog });
-    expect(seo.title).toBe("Tag Tales – Galería online de street art y graffiti");
+    expect(seo.title).toBe("Tag Tales – Galería online de graffiti writing");
     expect(seo.canonical).toBe("https://tagtalesgallery.com/es");
   });
 });

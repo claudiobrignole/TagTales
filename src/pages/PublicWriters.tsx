@@ -92,7 +92,7 @@ export default function PublicWriters() {
         )}
         keywords={t(
           "seo.writersKeywords",
-          "writers graffiti, street artists, writer profiles, tag tales, urban artists",
+          "writers graffiti, graffiti writing, writer profiles, tag tales, urban artists",
         )}
       />
 

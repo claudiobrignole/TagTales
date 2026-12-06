@@ -242,7 +242,7 @@ export default function PublicExhibitionDetail() {
           alternateEn={`${CANONICAL_ORIGIN}/en/exhibitions/${englishSlug}`}
           keywords={t(
             "seo.exhibitionKeywords",
-            "mostra graffiti, street art exhibition, tag tales gallery",
+            "mostra graffiti, graffiti writing exhibition, tag tales gallery",
           )}
           jsonLd={exhibitionSchema}
         />

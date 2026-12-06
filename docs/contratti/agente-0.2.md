@@ -12,7 +12,7 @@ l'AGENTE: {{agente.nome}}, {{agente.realta}}, {{agente.indirizzo}}, {{agente.pae
 
 PREMESSE
 
-Tag Tales gestisce la piattaforma digitale tagtalesgallery.com, dedicata a writing e street art, e mette a disposizione gratuitamente la propria vetrina: sceglie, approva e pubblica le mostre, ma non vende e non incassa. Naito gestisce lo store Aelle + Tag Tales Store (store.aelle.hiphop): crea i prodotti, riceve gli incassi e paga le quote. Il fornitore tecnico dello store agisce come venditore legale verso i clienti e gestisce IVA e pagamenti nei vari Paesi.
+Tag Tales gestisce la piattaforma digitale tagtalesgallery.com, dedicata al graffiti writing, e mette a disposizione gratuitamente la propria vetrina: sceglie, approva e pubblica le mostre, ma non vende e non incassa. Naito gestisce lo store Aelle + Tag Tales Store (store.aelle.hiphop): crea i prodotti, riceve gli incassi e paga le quote. Il fornitore tecnico dello store agisce come venditore legale verso i clienti e gestisce IVA e pagamenti nei vari Paesi.
 
 L'Agente intrattiene rapporti propri e indipendenti con artisti e intende presentare mostre di quegli artisti sulla piattaforma.
 
@@ -52,7 +52,7 @@ ARTICOLO 4. STANDARD E APPROVAZIONE DELLE MOSTRE
 
 4.1. Le mostre si compongono con i template della piattaforma, secondo le linee guida dell'Allegato 3.
 
-4.2. Tag Tales accetta solo opere realizzate da persone. Sono escluse opere, immagini o testi generati con intelligenza artificiale, e artisti inesistenti. Le mostre devono essere coerenti con il writing, la street art e la loro cultura.
+4.2. Tag Tales accetta solo opere realizzate da persone. Sono escluse opere, immagini o testi generati con intelligenza artificiale, e artisti inesistenti. Le mostre devono essere coerenti con il graffiti writing e la sua cultura.
 
 4.3. Tag Tales approva o rifiuta ogni mostra prima della pubblicazione. In caso di rifiuto indica il motivo. Può sospendere una mostra già pubblicata se emerge una violazione del presente articolo o dell'articolo 5.
 

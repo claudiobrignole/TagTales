@@ -169,7 +169,7 @@ export default function PublicExhibitions() {
         )}
         keywords={t(
           "seo.exhibitionsKeywords",
-          "mostre graffiti, mini mostre, street art gallery, opere originali, tag tales",
+          "mostre graffiti, mini mostre, graffiti writing gallery, opere originali, tag tales",
         )}
       />
 

@@ -201,7 +201,7 @@
     "writersSubtitle": "Découvre les writers qui ont façonné la culture.",
     "writersLabel": "(Writers)",
     "allWriters": "WRITERS",
-    "magazineSubtitle": "Plonge au cœur de la culture. Histoires, interviews et archives du monde du graffiti et du street art.",
+    "magazineSubtitle": "Plonge au cœur de la culture. Histoires, interviews et archives du monde du graffiti writing.",
     "allArticles": "TOUS LES ARTICLES",
     "newsletterTitle": "REJOINS LA LISTE PRIORITAIRE",
     "newsletterSubtitle": "Fais partie de notre communauté. Tu recevras des actualités, des invitations à des événements exclusifs et du contenu éditorial directement dans ta boîte mail.",
@@ -814,7 +814,7 @@
       "handmade": "Œuvres faites à la main, sans intelligence artificielle",
       "files": "Images et fichiers prêts pour l'impression",
       "texts": "Textes et prix corrects",
-      "coherence": "Cohérent avec le writing et le street art"
+      "coherence": "Cohérent avec le graffiti writing"
     }
   },
   "connectionBanner": {
@@ -1042,18 +1042,18 @@
     "backWriters": "Writers"
   },
   "seo": {
-    "homeTitle": "Tag Tales – Galerie de street art à Lugano",
-    "homeH1": "Tag Tales – Galerie de street art à Lugano",
-    "defaultDescription": "Tag Tales Gallery — galerie internationale de street art et graffiti. Découvre des expositions, des writers et des œuvres originales : explore et visite les expos.",
-    "defaultKeywords": "tag tales, graffiti, street art, writers, expositions, magazine, urban art",
+    "homeTitle": "Tag Tales – Galerie en ligne de graffiti writing",
+    "homeH1": "Tag Tales – Galerie en ligne de graffiti writing",
+    "defaultDescription": "Tag Tales Gallery — galerie internationale de graffiti writing. Découvre des expositions, des writers et des œuvres originales : explore et visite les expos.",
+    "defaultKeywords": "tag tales, graffiti, graffiti writing, writers, expositions, magazine, urban art",
     "writersDesc": "Découvre les meilleurs writers de la scène internationale sur Tag Tales Gallery.",
-    "writersKeywords": "graffiti writers, street artists, profils de writers, tag tales, urban artists",
+    "writersKeywords": "graffiti writers, graffiti writing, profils de writers, tag tales, urban artists",
     "exhibitionsDesc": "Explore les expositions de Tag Tales Gallery : œuvres originales et séries limitées.",
-    "exhibitionsKeywords": "expositions graffiti, mini-expos, galerie de street art, œuvres originales, tag tales",
+    "exhibitionsKeywords": "expositions graffiti, mini-expos, galerie de graffiti writing, œuvres originales, tag tales",
     "magazineDesc": "Décryptages, interviews et histoires du monde de la culture graffiti sur Tag Tales Magazine.",
-    "magazineKeywords": "magazine graffiti, interviews de writers, magazine street art, tag tales magazine",
-    "exhibitionKeywords": "exposition graffiti, expo street art, tag tales gallery",
-    "writerKeywords": "writer graffiti, street artist, tag tales writers"
+    "magazineKeywords": "magazine graffiti, interviews de writers, magazine de graffiti writing, tag tales magazine",
+    "exhibitionKeywords": "exposition graffiti, expo de graffiti writing, tag tales gallery",
+    "writerKeywords": "writer graffiti, graffiti writing, tag tales writers"
   },
   "legal": {
     "privacyTitle": "Politique de confidentialité",
