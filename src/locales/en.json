@@ -771,7 +771,14 @@
     "needConfirm": "Write your full name and confirm the list of works.",
     "needQuadro": "You first need the artist contract signed by everyone.",
     "confirmIntro": "By sending, you electronically confirm the exhibition sheet and the list of works: they become annex A of your artist contract for this exhibition.",
-    "confirmWorks": "I confirm the works are mine, handmade without artificial intelligence, and I grant the licences of the artist contract for this exhibition."
+    "confirmWorks": "I confirm the works are mine, handmade without artificial intelligence, and I grant the licences of the artist contract for this exhibition.",
+    "newArtist": "+ Add an artist",
+    "newArtistHint": "Their writer profile is created and linked to you. The artist receives the show contract to sign at the address you enter.",
+    "newArtistNick": "Artist name",
+    "newArtistSave": "Add",
+    "newArtistOtherAgent": "This artist is already linked to another agent.",
+    "newArtistExists": "This artist already has a profile on Tag Tales: write to tagtales@brignole.ch.",
+    "newArtistError": "The artist could not be added."
   },
   "templates": {
     "buy": "Buy",

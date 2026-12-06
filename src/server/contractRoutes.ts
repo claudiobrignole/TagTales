@@ -330,6 +330,25 @@ export function registerContractRoutes(app: Express, deps: ContractRouteDeps) {
     }
   });
 
+  /** Quando l'artista firma il contratto di mostra, la sua scheda writer si collega al suo account (se ne ha uno). */
+  const linkWriterAccount = async (contract: StoredContract) => {
+    if (contract.tipo !== "mostra" || !contract.mostraId) return;
+    const db = deps.getDb();
+    const mostra = (await db.collection("mostre").doc(contract.mostraId).get()).data() || {};
+    if (!mostra.scrittoreId) return;
+    const writerRef = db.collection("scrittori").doc(String(mostra.scrittoreId));
+    const writer = (await writerRef.get()).data() || {};
+    if (writer.uid) return;
+    const email = String(contract.artistaEmail || "").toLowerCase();
+    if (!email) return;
+    try {
+      const account = await (await deps.getAuth()).getUserByEmail(email);
+      await writerRef.update({ uid: account.uid, updatedAt: new Date().toISOString() });
+    } catch {
+      // L'artista non ha ancora un account: la scheda resta dell'agente finché non si registra.
+    }
+  };
+
   const findByToken = async (token: string) => {
     if (!/^[a-f0-9]{64}$/.test(token)) return null;
     // tokenHashes holds the SHA-256 of every live signing link of the contract.
@@ -378,6 +397,7 @@ export function registerContractRoutes(app: Express, deps: ContractRouteDeps) {
         return next;
       });
       if (result.stato !== found.contract.stato) await notifyQuadroStatus(deps, found.contract, result.stato);
+      if (found.party.ruolo === "artista") await linkWriterAccount(found.contract).catch((e) => console.warn("Collegamento writer:", e?.message || e));
       res.json({ stato: result.stato });
     } catch (error) {
       sendError(res, error);
@@ -432,6 +452,7 @@ export function registerContractRoutes(app: Express, deps: ContractRouteDeps) {
         return next;
       });
       if (result.stato !== found.contract.stato) await notifyQuadroStatus(deps, found.contract, result.stato);
+      if (role === "artista") await linkWriterAccount(found.contract).catch((e) => console.warn("Collegamento writer:", e?.message || e));
       res.json({ stato: result.stato });
     } catch (error) {
       sendError(res, error);

@@ -472,6 +472,48 @@ ${data.messaggio ? `<p>${escapeHtml(data.messaggio).replace(/\n/g, "<br>")}</p>`
    * Account nati prima delle candidature (writer o agenti già presenti): chiedono da soli il contratto
    * quadro dall'area riservata. Il contratto arriva via email come per i nuovi iscritti.
    */
+  // ---- L'agente aggiunge un artista: la scheda writer si crea e si collega a lui da sola -------------
+  // Niente collegamento manuale da Tag Tales. All'account dell'artista la scheda si collega quando firma il contratto di mostra.
+  app.post("/api/agente/artisti", signedIn, rateLimit(20, 60 * 60 * 1000), async (req, res) => {
+    try {
+      const user = res.locals.user as RequestUser;
+      const u = (await db().collection("users").doc(user.uid).get()).data() || {};
+      if (!["agente", "agent"].includes(String(u.role || ""))) return res.status(403).json({ error: "Solo per agenti" });
+      const nickname = clean(req.body?.nickname, 80);
+      const nomeCompleto = clean(req.body?.nomeCompleto, 120);
+      const email = clean(req.body?.email, 200).toLowerCase();
+      if (!nickname || !nomeCompleto || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        return res.status(400).json({ error: "Servono nome d'arte, nome e cognome, email valida", code: "campi" });
+      }
+      const now = new Date().toISOString();
+      const same = await db().collection("scrittori").where("emailContatto", "==", email).limit(1).get();
+      if (!same.empty) {
+        const existing = same.docs[0];
+        const w = existing.data();
+        if (w.agenteId && w.agenteId !== user.uid) return res.status(409).json({ error: "Questo artista è già collegato a un altro agente", code: "altro_agente" });
+        if (w.agenteId === user.uid) return res.json({ id: existing.id, nickname: w.nickname, gia: true });
+        // Scheda già esistente senza agente (per esempio un artista fai da te): non la si prende in automatico.
+        return res.status(409).json({ error: "Questo artista ha già una scheda su Tag Tales: scrivi a tagtales@brignole.ch", code: "esiste" });
+      }
+      const ref = await db().collection("scrittori").add({
+        nickname,
+        nomeCompleto,
+        emailContatto: email,
+        paese: clean(req.body?.paese, 80),
+        citta: clean(req.body?.citta, 80),
+        agenteId: user.uid,
+        slug: await uniqueSlug(db(), nickname),
+        published: false,
+        creatoDaAgente: true,
+        createdAt: now,
+        updatedAt: now,
+      });
+      res.status(201).json({ id: ref.id, nickname });
+    } catch (error) {
+      fail(res, error, "nuovo artista");
+    }
+  });
+
   app.post("/api/quadro/richiedi", signedIn, rateLimit(5, 60 * 60 * 1000), async (_req, res) => {
     try {
       const user = res.locals.user as RequestUser;

@@ -49,6 +49,8 @@ export default function ExhibitionSheet() {
   const [sottotitolo, setSottotitolo] = useState("");
   const [testo, setTesto] = useState("");
   const [scrittoreId, setScrittoreId] = useState("");
+  // L'agente aggiunge un artista nuovo da qui: la scheda writer si crea e si collega a lui da sola.
+  const [newArtist, setNewArtist] = useState<{ open: boolean; nickname: string; nomeCompleto: string; email: string; busy: boolean; error: string }>({ open: false, nickname: "", nomeCompleto: "", email: "", busy: false, error: "" });
   const [template, setTemplate] = useState("classica");
   const [cover, setCover] = useState("");
   const [opere, setOpere] = useState<OperaDraft[]>([emptyOpera()]);
@@ -231,6 +233,31 @@ export default function ExhibitionSheet() {
     }
     setOpere(next);
     return next;
+  };
+
+  const createArtist = async () => {
+    setNewArtist((s) => ({ ...s, busy: true, error: "" }));
+    try {
+      const res = await authFetch("/api/agente/artisti", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ nickname: newArtist.nickname, nomeCompleto: newArtist.nomeCompleto, email: newArtist.email }),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const key = body.code === "altro_agente" ? "mostraSheet.newArtistOtherAgent" : body.code === "esiste" ? "mostraSheet.newArtistExists" : "mostraSheet.newArtistError";
+        setNewArtist((s) => ({ ...s, busy: false, error: t(key) }));
+        return;
+      }
+      const row = { id: String(body.id), label: newArtist.nickname, email: newArtist.email.toLowerCase(), nome: newArtist.nomeCompleto };
+      setWriters((list) => (list.some((w) => w.id === row.id) ? list : [...list, row].sort((x, y) => x.label.localeCompare(y.label))));
+      setScrittoreId(row.id);
+      setArtistaNome(newArtist.nomeCompleto);
+      setArtistaEmail(newArtist.email.toLowerCase());
+      setNewArtist({ open: false, nickname: "", nomeCompleto: "", email: "", busy: false, error: "" });
+    } catch {
+      setNewArtist((s) => ({ ...s, busy: false, error: t("mostraSheet.newArtistError") }));
+    }
   };
 
   const generateContract = async () => {
@@ -471,10 +498,37 @@ export default function ExhibitionSheet() {
               <option key={writer.id} value={writer.id}>{writer.label}</option>
             ))}
           </select>
-          {!loading && writers.length === 0 && (
+          {!loading && writers.length === 0 && formula !== "agente" && (
             <span className="mt-1 block text-xs text-[#59554E]">{t("mostraSheet.noWriters")}</span>
           )}
         </label>
+        {formula === "agente" && !locked && (
+          <div className="rounded-2xl border border-dashed border-[#EAE3D9] p-4 space-y-3">
+            {!newArtist.open ? (
+              <button type="button" onClick={() => setNewArtist((s) => ({ ...s, open: true }))} className="text-sm font-bold uppercase tracking-wider underline">
+                {t("mostraSheet.newArtist")}
+              </button>
+            ) : (
+              <>
+                <p className="text-sm text-[#59554E]">{t("mostraSheet.newArtistHint")}</p>
+                <div className="grid gap-3 md:grid-cols-3">
+                  <input className={inputClass} placeholder={t("mostraSheet.newArtistNick")} value={newArtist.nickname} onChange={(e) => setNewArtist((s) => ({ ...s, nickname: e.target.value }))} />
+                  <input className={inputClass} placeholder={t("mostraSheet.artistName")} value={newArtist.nomeCompleto} onChange={(e) => setNewArtist((s) => ({ ...s, nomeCompleto: e.target.value }))} />
+                  <input type="email" className={inputClass} placeholder={t("mostraSheet.artistEmail")} value={newArtist.email} onChange={(e) => setNewArtist((s) => ({ ...s, email: e.target.value }))} />
+                </div>
+                {newArtist.error && <p className="text-sm text-red-700">{newArtist.error}</p>}
+                <div className="flex gap-3">
+                  <button type="button" disabled={newArtist.busy || !newArtist.nickname || !newArtist.nomeCompleto || !newArtist.email} onClick={createArtist} className="bg-[#121212] text-white font-bold uppercase tracking-wider rounded-full px-5 py-2 text-sm disabled:opacity-50">
+                    {t("mostraSheet.newArtistSave")}
+                  </button>
+                  <button type="button" onClick={() => setNewArtist({ open: false, nickname: "", nomeCompleto: "", email: "", busy: false, error: "" })} className="text-sm font-bold uppercase tracking-wider">
+                    {t("myExhibitions.deleteCancel")}
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+        )}
         <label className="block">
           <span className="text-xs font-bold uppercase tracking-wider">{t("mostraSheet.template")}</span>
           <select className={inputClass} value={template} onChange={(e) => setTemplate(e.target.value)}>

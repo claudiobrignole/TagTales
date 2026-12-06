@@ -771,7 +771,14 @@
     "needConfirm": "Écris ton nom et confirme la liste des œuvres.",
     "needQuadro": "Il faut d'abord le contrat d'artiste signé par tous.",
     "confirmIntro": "En envoyant, tu confirmes électroniquement la fiche et la liste des œuvres : elles deviennent l'annexe A de ton contrat d'artiste pour cette exposition.",
-    "confirmWorks": "Je confirme que les œuvres sont les miennes, faites à la main sans intelligence artificielle, et j'accorde les licences du contrat d'artiste pour cette exposition."
+    "confirmWorks": "Je confirme que les œuvres sont les miennes, faites à la main sans intelligence artificielle, et j'accorde les licences du contrat d'artiste pour cette exposition.",
+    "newArtist": "+ Ajouter un artiste",
+    "newArtistHint": "Sa fiche writer est créée et liée à toi. L'artiste reçoit le contrat d'exposition à signer à l'adresse que tu indiques.",
+    "newArtistNick": "Nom d'artiste",
+    "newArtistSave": "Ajouter",
+    "newArtistOtherAgent": "Cet artiste est déjà lié à un autre agent.",
+    "newArtistExists": "Cet artiste a déjà une fiche sur Tag Tales : écris à tagtales@brignole.ch.",
+    "newArtistError": "Impossible d'ajouter l'artiste."
   },
   "templates": {
     "buy": "Acheter",

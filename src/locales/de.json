@@ -771,7 +771,14 @@
     "needConfirm": "Schreib deinen Namen und bestätige die Werkliste.",
     "needQuadro": "Zuerst braucht es den von allen unterschriebenen Künstlervertrag.",
     "confirmIntro": "Mit dem Senden bestätigst du das Ausstellungsblatt und die Werkliste elektronisch: Sie werden Anhang A deines Künstlervertrags für diese Ausstellung.",
-    "confirmWorks": "Ich bestätige, dass die Werke von mir sind, von Hand ohne künstliche Intelligenz gemacht, und erteile die Lizenzen des Künstlervertrags für diese Ausstellung."
+    "confirmWorks": "Ich bestätige, dass die Werke von mir sind, von Hand ohne künstliche Intelligenz gemacht, und erteile die Lizenzen des Künstlervertrags für diese Ausstellung.",
+    "newArtist": "+ Künstler hinzufügen",
+    "newArtistHint": "Sein Writer-Profil wird erstellt und mit dir verknüpft. Der Künstler erhält den Ausstellungsvertrag zur Unterschrift an die angegebene Adresse.",
+    "newArtistNick": "Künstlername",
+    "newArtistSave": "Hinzufügen",
+    "newArtistOtherAgent": "Dieser Künstler ist bereits mit einem anderen Agenten verknüpft.",
+    "newArtistExists": "Dieser Künstler hat schon ein Profil auf Tag Tales: schreib an tagtales@brignole.ch.",
+    "newArtistError": "Der Künstler konnte nicht hinzugefügt werden."
   },
   "templates": {
     "buy": "Kaufen",
