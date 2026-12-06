@@ -10,6 +10,7 @@ import DirectChat from '../components/DirectChat';
 import clsx from 'clsx';
 import { isAgentRole } from '../utils/roles';
 import QuadroStatus, { useQuadro } from '../components/QuadroStatus';
+import GuideDownload from '../components/GuideDownload';
 
 export default function Dashboard() {
   const { user } = useAuth();
@@ -25,6 +26,7 @@ export default function Dashboard() {
   });
   const [recentSales, setRecentSales] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [isAgent, setIsAgent] = useState(false);
   const [onboarding, setOnboarding] = useState({
     show: false,
     profileComplete: false,
@@ -103,6 +105,7 @@ export default function Dashboard() {
         const recent: any[] = [];
 
         const agentView = isAgentRole(userData.role);
+        setIsAgent(agentView);
         const royaltiesQ = agentView
           ? query(collection(db, 'royalties'), where('agentId', '==', user.uid), orderBy('createdAt', 'desc'), limit(5))
           : query(collection(db, 'royalties'), where('artistId', '==', user.uid), orderBy('createdAt', 'desc'), limit(5));
@@ -149,6 +152,8 @@ export default function Dashboard() {
         </h1>
         <p className="text-[#59554E] text-lg">{t('dashboard.subtitle')}</p>
       </header>
+
+      <GuideDownload agent={isAgent} />
 
       {onboarding.show && (
         <div className="bg-white rounded-3xl shadow-sm border border-[#EAE3D9] overflow-hidden">

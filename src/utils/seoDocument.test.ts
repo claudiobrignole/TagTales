@@ -197,8 +197,8 @@ describe("hreflang", () => {
 
 describe("titles and descriptions", () => {
   it("uses the online gallery home titles and mentions the current show", () => {
-    expect(HOME_TITLE.it).toBe("Tag Tales – Galleria online di street art e graffiti");
-    expect(HOME_TITLE.en).toBe("Tag Tales – Online street art and graffiti gallery");
+    expect(HOME_TITLE.it).toBe("Tag Tales – Galleria online di graffiti writing");
+    expect(HOME_TITLE.en).toBe("Tag Tales – Online graffiti writing gallery");
     const it = homeDescription("it", { title: "FIRST LINE", artist: "Shaone" });
     const en = homeDescription("en", { title: "FIRST LINE", artist: "Shaone" });
     expect(it).toContain("FIRST LINE");
@@ -322,28 +322,28 @@ describe("initial HTML", () => {
         catalog,
         listingTitle: "Magazine — TagTales Gallery",
       }).title,
-    ).toBe("Magazine di street art | Tag Tales");
+    ).toBe("Magazine di graffiti writing | Tag Tales");
     expect(
       composePublicSeo({
         pathname: "/en/magazine",
         catalog,
         listingTitle: "Magazine — TagTales Gallery",
       }).title,
-    ).toBe("Street art magazine | Tag Tales");
+    ).toBe("Graffiti writing magazine | Tag Tales");
     expect(
       composePublicSeo({
         pathname: "/writers",
         catalog,
         listingTitle: "Writers — TagTales Gallery",
       }).title,
-    ).toBe("Writers di street art | Tag Tales");
+    ).toBe("Writers di graffiti | Tag Tales");
     expect(
       composePublicSeo({
         pathname: "/en/writers",
         catalog,
         listingTitle: "Writers — TagTales Gallery",
       }).title,
-    ).toBe("Street art writers | Tag Tales");
+    ).toBe("Graffiti writers | Tag Tales");
   });
 
   it("prerenders exhibition block copy beyond the short intro blurb", () => {

@@ -109,7 +109,7 @@ const SEO: React.FC<SEOProps> = ({
 
     const defaultDescription = t(
       "seo.defaultDescription",
-      "Tag Tales Gallery — galleria internazionale di street art e graffiti. Scopri mostre, writers e opere originali: esplora e visita le esposizioni.",
+      "Tag Tales Gallery — galleria internazionale di graffiti writing. Scopri mostre, writers e opere originali: esplora e visita le esposizioni.",
     );
 
     const desc = stripHtml(
@@ -121,7 +121,7 @@ const SEO: React.FC<SEOProps> = ({
       normalizeKeywords(cfgKeywords) ||
       t(
         "seo.defaultKeywords",
-        "tag tales, graffiti, street art, writers, mostre, magazine, urban art",
+        "tag tales, graffiti, graffiti writing, writers, mostre, magazine, urban art",
       );
 
     return {

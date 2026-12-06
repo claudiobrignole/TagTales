@@ -151,3 +151,19 @@ export function signatureLog(contract: SignableContract): string {
   }
   return lines.join("\n");
 }
+
+export const CONTRACT_TRANSLATION_LANGS = ["en", "fr", "de", "es"] as const;
+
+/** Traduzioni di cortesia del contratto, con gli stessi valori del testo italiano. Fa fede l'italiano firmato. */
+export function renderTranslations(
+  traduzioni: unknown,
+  values: Record<string, string | number | null | undefined>,
+): Record<string, string> {
+  const out: Record<string, string> = {};
+  if (!traduzioni || typeof traduzioni !== "object") return out;
+  for (const lang of CONTRACT_TRANSLATION_LANGS) {
+    const text = (traduzioni as Record<string, unknown>)[lang];
+    if (typeof text === "string" && text.trim()) out[lang] = renderTemplate(text, values);
+  }
+  return out;
+}

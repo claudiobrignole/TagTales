@@ -7,17 +7,17 @@ const LANGUAGE_NAMES: Record<string, string> = { en: "English", fr: "French", de
 
 function promptFor(chunk: string, target = "en", source = "Italian"): string {
   if (target !== "en") {
-    return `You translate ${source} into ${LANGUAGE_NAMES[target] || target} for Tag Tales, an online graffiti and street-art gallery.
+    return `You translate ${source} into ${LANGUAGE_NAMES[target] || target} for Tag Tales, an online graffiti writing gallery.
 Return only the translated text.
 Keep every HTML tag, attribute, line break, and placeholder written as [[TT0]].
-Keep the words "street art" and "graffiti" unchanged.
+Keep the words "graffiti", "writing", "writer" and "writers" unchanged.
 Never translate or inflect the names "Tag Tales Gallery", "Tag Tales" and "Aelle", nor the words "writer" and "writers": write them exactly like that, also in German (for example "die Writer", never "Writern" or "writern").
 Keep unchanged the titles of books, magazines, albums, films, exhibitions and artworks, even without quotes (for example "Time Against Us" stays "Time Against Us" and the exhibition "First Line" stays "First Line"), and all proper names of people, crews and brands.
 Do not add markdown, quotes, or commentary.
 
 ${chunk}`;
   }
-  return `You translate Italian into English for Tag Tales, a street-art magazine.
+  return `You translate Italian into English for Tag Tales, a graffiti writing magazine.
 Return only the English text.
 Keep every HTML tag, attribute, line break, and placeholder written as [[TT0]].
 Never translate or inflect the names "Tag Tales Gallery", "Tag Tales" and "Aelle", nor the words "writer" and "writers": write them exactly like that, also in German (for example "die Writer", never "Writern" or "writern").

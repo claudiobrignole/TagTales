@@ -9,7 +9,6 @@ import ImageWatermarkOverlay, {
 } from './ImageWatermarkOverlay';
 import { getLocalizedField } from '../utils/localization';
 import { cleanHtml } from '../utils/cleanHtml';
-import { hasEcwidLinks, type EcwidStoreLink } from '../utils/ecwidStoreLinks';
 import { exhibitionCollectionHref } from '../utils/fourthwallStore';
 import { X, ChevronLeft, ChevronRight } from 'lucide-react';
 import { isItalian } from "../utils/lang";
@@ -36,8 +35,6 @@ export default function ModularExhibitionLayout({ blocks, writerSlugs = [] }: Pr
   const allImages = useMemo(() => {
     const images: {
       url: string;
-      ecwidLink?: string;
-      ecwidLinks?: EcwidStoreLink[];
       linkToWriterCollection?: boolean;
       writerSlug?: string;
       contactLink?: string;
@@ -58,8 +55,6 @@ export default function ModularExhibitionLayout({ blocks, writerSlugs = [] }: Pr
       if (block.type === 'image_fullscreen' && block.images?.[0]?.url) {
         images.push({ 
           url: block.images[0].url, 
-          ecwidLink: block.images[0].ecwidLink,
-          ecwidLinks: block.images[0].ecwidLinks,
           linkToWriterCollection: block.images[0].linkToWriterCollection,
           writerSlug: block.images[0].writerSlug,
           contactType: block.images[0].contactType, 
@@ -84,8 +79,6 @@ export default function ModularExhibitionLayout({ blocks, writerSlugs = [] }: Pr
           if (!img?.url) return;
           images.push({
             url: img.url,
-            ecwidLink: img.ecwidLink,
-            ecwidLinks: img.ecwidLinks,
             linkToWriterCollection: img.linkToWriterCollection,
             writerSlug: img.writerSlug,
             contactType: img.contactType,
@@ -171,13 +164,9 @@ export default function ModularExhibitionLayout({ blocks, writerSlugs = [] }: Pr
     );
   };
 
-  const getButtonText = (img: any, isBuyButton: boolean, link?: EcwidStoreLink) => {
+  const getButtonText = (img: any, isBuyButton: boolean) => {
     if (img.isSold) {
       return t('exhibition.sold', 'Venduto');
-    }
-    if (isBuyButton && link) {
-      const custom = getLocalizedField(link, 'label', lang);
-      if (custom) return custom;
     }
     if (img.isLimitedEdition) {
       const qty = img.limitedEditionQuantity !== undefined ? img.limitedEditionQuantity : 0;
@@ -203,16 +192,13 @@ export default function ModularExhibitionLayout({ blocks, writerSlugs = [] }: Pr
   const lightboxActionBtnClass =
     "inline-flex bg-[#FF4F00] text-white px-8 py-4 rounded-full uppercase font-bold tracking-widest text-sm hover:bg-white hover:text-[#FF4F00] transition-colors shadow-lg";
 
-  /** Shop buttons open the writer Fourthwall collection. A legacy Ecwid link only marks the photo as for sale; without a Fourthwall collection the button stays hidden. */
-  const shopHrefFor = (img: { writerSlug?: string; linkToWriterCollection?: boolean; ecwidLink?: string; ecwidLinks?: EcwidStoreLink[] }) => {
-    const wantsShop = img.linkToWriterCollection || hasEcwidLinks(img);
-    if (!wantsShop) return null;
+  /** Shop buttons open the writer collection on the store; without a collection the button stays hidden. */
+  const shopHrefFor = (img: { writerSlug?: string; linkToWriterCollection?: boolean }) => {
+    if (!img.linkToWriterCollection) return null;
     return exhibitionCollectionHref(writerSlugs, img.writerSlug);
   };
 
   const hasImageActions = (img: {
-    ecwidLink?: string;
-    ecwidLinks?: EcwidStoreLink[];
     linkToWriterCollection?: boolean;
     writerSlug?: string;
     contactLink?: string;
@@ -221,8 +207,6 @@ export default function ModularExhibitionLayout({ blocks, writerSlugs = [] }: Pr
 
   const renderImageAction = (
     img: {
-      ecwidLink?: string;
-      ecwidLinks?: EcwidStoreLink[];
       linkToWriterCollection?: boolean;
       writerSlug?: string;
       contactLink?: string;

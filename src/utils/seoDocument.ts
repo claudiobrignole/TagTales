@@ -22,8 +22,8 @@ export const GALLERY = {
 } as const;
 
 export const HOME_TITLE = {
-  it: "Tag Tales – Galleria online di street art e graffiti",
-  en: "Tag Tales – Online street art and graffiti gallery",
+  it: "Tag Tales – Galleria online di graffiti writing",
+  en: "Tag Tales – Online graffiti writing gallery",
 } as const;
 
 export type SeoLang = "it" | "en";
@@ -340,23 +340,23 @@ export function homeDescription(
     if (title) {
       const by = artist ? ` by ${artist}` : "";
       return clampDescription(
-        `Tag Tales is the online street art gallery. Now showing ${title}${by}: writers, original works and stories from the magazine.`,
+        `Tag Tales is the online graffiti writing gallery. Now showing ${title}${by}: writers, original works and stories from the magazine.`,
         168,
       );
     }
     return clampDescription(
-      "Tag Tales is the online street art gallery. Exhibitions, writers, original works and the magazine.",
+      "Tag Tales is the online graffiti writing gallery. Exhibitions, writers, original works and the magazine.",
     );
   }
   if (title) {
     const by = artist ? ` di ${artist}` : "";
       return clampDescription(
-        `Tag Tales è la galleria online di street art. Ora in mostra ${title}${by}: writers, opere originali e storie dal magazine.`,
+        `Tag Tales è la galleria online di graffiti writing. Ora in mostra ${title}${by}: writers, opere originali e storie dal magazine.`,
         168,
       );
   }
   return clampDescription(
-    "Tag Tales è la galleria online di street art. Mostre, writers, opere originali e il magazine.",
+    "Tag Tales è la galleria online di graffiti writing. Mostre, writers, opere originali e il magazine.",
   );
 }
 
@@ -376,16 +376,16 @@ export function exhibitionMeta(
   const when = dateRange(lang, item.start, item.end);
   const title =
     lang === "en"
-      ? `${name} – Street art exhibition${artist ? ` by ${artist}` : ""}${when ? `, ${when}` : ""} | Tag Tales`
+      ? `${name} – Graffiti writing exhibition${artist ? ` by ${artist}` : ""}${when ? `, ${when}` : ""} | Tag Tales`
       : `${name} – Mostra${artist ? ` di ${artist}` : ""}${when ? `, ${when}` : ""} | Tag Tales`;
   const intro = plainText(item.intro);
   const description =
     lang === "en"
       ? clampDescription(
-          `${name}${artist ? ` by ${artist}` : ""}, online street art exhibition${when ? ` (${when})` : ""}. ${intro || "Tag Tales Gallery."}`,
+          `${name}${artist ? ` by ${artist}` : ""}, online graffiti writing exhibition${when ? ` (${when})` : ""}. ${intro || "Tag Tales Gallery."}`,
         )
       : clampDescription(
-          `${name}${artist ? ` di ${artist}` : ""}, mostra online di street art${when ? ` (${when})` : ""}. ${intro || "Tag Tales Gallery."}`,
+          `${name}${artist ? ` di ${artist}` : ""}, mostra online di graffiti writing${when ? ` (${when})` : ""}. ${intro || "Tag Tales Gallery."}`,
         );
   return { title, description };
 }
@@ -398,16 +398,16 @@ export function writerMeta(
   const place = [item.city, item.country].filter(Boolean).join(", ");
   const title =
     lang === "en"
-      ? `${name} – Street art writer${place ? `, ${place}` : ""} | Tag Tales`
-      : `${name} – Writer di street art${place ? `, ${place}` : ""} | Tag Tales`;
+      ? `${name} – Graffiti writer${place ? `, ${place}` : ""} | Tag Tales`
+      : `${name} – Writer di graffiti${place ? `, ${place}` : ""} | Tag Tales`;
   const bio = plainText(item.bio);
   const description =
     lang === "en"
       ? clampDescription(
-          `${name}${place ? `, ${place}` : ""}. ${bio || "Street art writer at Tag Tales Gallery."}`,
+          `${name}${place ? `, ${place}` : ""}. ${bio || "Graffiti writer at Tag Tales Gallery."}`,
         )
       : clampDescription(
-          `${name}${place ? `, ${place}` : ""}. ${bio || "Writer di street art su Tag Tales Gallery."}`,
+          `${name}${place ? `, ${place}` : ""}. ${bio || "Writer di graffiti su Tag Tales Gallery."}`,
         );
   return { title, description };
 }
@@ -420,16 +420,16 @@ export function articleMeta(
   const author = item.author?.trim();
   const title =
     lang === "en"
-      ? `${name}${author ? ` by ${author}` : ""} – Street art magazine | Tag Tales`
-      : `${name}${author ? ` di ${author}` : ""} – Magazine di street art | Tag Tales`;
+      ? `${name}${author ? ` by ${author}` : ""} – Graffiti writing magazine | Tag Tales`
+      : `${name}${author ? ` di ${author}` : ""} – Magazine di graffiti writing | Tag Tales`;
   const excerpt = plainText(item.excerpt);
   const description =
     lang === "en"
       ? clampDescription(
-          `${name}${author ? ` by ${author}` : ""}. ${excerpt || "Story from the Tag Tales street art magazine."}`,
+          `${name}${author ? ` by ${author}` : ""}. ${excerpt || "Story from the Tag Tales graffiti writing magazine."}`,
         )
       : clampDescription(
-          `${name}${author ? ` di ${author}` : ""}. ${excerpt || "Articolo del magazine di street art Tag Tales."}`,
+          `${name}${author ? ` di ${author}` : ""}. ${excerpt || "Articolo del magazine di graffiti writing Tag Tales."}`,
         );
   return { title, description };
 }
@@ -454,7 +454,7 @@ export function artGalleryJsonLd(): Record<string, unknown> {
     url: CANONICAL_ORIGIN,
     image: `${CANONICAL_ORIGIN}/og-default.jpg`,
     logo: `${CANONICAL_ORIGIN}/pwa-512x512.png`,
-    description: "Galleria online di street art e graffiti.",
+    description: "Galleria online di graffiti writing.",
     email: GALLERY.email,
     address: galleryAddressJsonLd(),
     sameAs: [...GALLERY.sameAs],
@@ -649,8 +649,8 @@ function composePublicSeoBase(input: {
     title = lang === "en" ? "Page not found | Tag Tales" : "Pagina non trovata | Tag Tales";
     description =
       lang === "en"
-        ? "This page does not exist on Tag Tales, the online street art gallery."
-        : "Questa pagina non esiste su Tag Tales, galleria online di street art.";
+        ? "This page does not exist on Tag Tales, the online graffiti writing gallery."
+        : "Questa pagina non esiste su Tag Tales, galleria online di graffiti writing.";
     robots = "noindex, nofollow";
     status = 404;
     snapshot = snapshotMain(
@@ -727,12 +727,12 @@ function composePublicSeoBase(input: {
     }));
     snapshot = snapshotMain(lang, title, description, [...baseLinks, ...showLinks]);
   } else if (path === "/exhibitions" || path === "/en/exhibitions") {
-    title = input.listingTitle || (lang === "en" ? "Online street art exhibitions | Tag Tales" : "Mostre online di street art | Tag Tales");
+    title = input.listingTitle || (lang === "en" ? "Online graffiti writing exhibitions | Tag Tales" : "Mostre online di graffiti writing | Tag Tales");
     description =
       input.listingDescription ||
       (lang === "en"
-        ? "Exhibitions at Tag Tales, the online street art gallery."
-        : "Mostre di Tag Tales, galleria online di street art.");
+        ? "Exhibitions at Tag Tales, the online graffiti writing gallery."
+        : "Mostre di Tag Tales, galleria online di graffiti writing.");
     const links = catalog.exhibitions.map((item) => ({
       href: detailPath("exhibitions", lang, item),
       text: itemTitle(lang, item),
@@ -742,12 +742,12 @@ function composePublicSeoBase(input: {
     // Curated bilingual titles — seoConfig currently stores the same IT/EN string
     // with the old "— TagTales Gallery" style.
     title =
-      lang === "en" ? "Street art writers | Tag Tales" : "Writers di street art | Tag Tales";
+      lang === "en" ? "Graffiti writers | Tag Tales" : "Writers di graffiti | Tag Tales";
     description =
       input.listingDescription ||
       (lang === "en"
-        ? "Writers exhibiting at Tag Tales, the online street art gallery."
-        : "Writers in mostra su Tag Tales, galleria online di street art.");
+        ? "Writers exhibiting at Tag Tales, the online graffiti writing gallery."
+        : "Writers in mostra su Tag Tales, galleria online di graffiti writing.");
     const links = catalog.writers.map((item) => ({
       href: detailPath("writers", lang, item),
       text: itemTitle(lang, item),
@@ -755,12 +755,12 @@ function composePublicSeoBase(input: {
     snapshot = snapshotMain(lang, "Writers", description, links);
   } else if (path === "/magazine" || path === "/en/magazine") {
     title =
-      lang === "en" ? "Street art magazine | Tag Tales" : "Magazine di street art | Tag Tales";
+      lang === "en" ? "Graffiti writing magazine | Tag Tales" : "Magazine di graffiti writing | Tag Tales";
     description =
       input.listingDescription ||
       (lang === "en"
-        ? "Stories and interviews from the Tag Tales street art magazine."
-        : "Storie e interviste dal magazine di street art Tag Tales.");
+        ? "Stories and interviews from the Tag Tales graffiti writing magazine."
+        : "Storie e interviste dal magazine di graffiti writing Tag Tales.");
     const links = catalog.articles.map((item) => ({
       href: detailPath("magazine", lang, item),
       text: itemTitle(lang, item),
@@ -802,8 +802,8 @@ function composePublicSeoBase(input: {
           : "Contatti | Tag Tales";
       description =
         lang === "en"
-          ? `Contact Tag Tales, the online street art gallery: ${GALLERY.email}.`
-          : `Contatta Tag Tales, la galleria online di street art: ${GALLERY.email}.`;
+          ? `Contact Tag Tales, the online graffiti writing gallery: ${GALLERY.email}.`
+          : `Contatta Tag Tales, la galleria online di graffiti writing: ${GALLERY.email}.`;
       // CMS has only the IT blurb; never leak it onto /en.
       const contactBlurb =
         lang === "en"
@@ -836,8 +836,8 @@ function composePublicSeoBase(input: {
         clampDescription(pageDescription || body) ||
         clampDescription(
           lang === "en"
-            ? `${h1} – Tag Tales, online street art gallery.`
-            : `${h1} – Tag Tales, galleria online di street art.`,
+            ? `${h1} – Tag Tales, online graffiti writing gallery.`
+            : `${h1} – Tag Tales, galleria online di graffiti writing.`,
         );
       snapshot = snapshotMain(lang, h1, description, baseLinks, body);
     }
@@ -1077,28 +1077,28 @@ const MONTHS: Record<ForeignSeoLang, string[]> = {
 /** Frasi fisse dei meta in inglese e la loro traduzione. Le più lunghe vengono prima. */
 const PHRASES: Record<ForeignSeoLang, Array<[string, string]>> = {
   fr: [
-    ["Tag Tales – Online street art and graffiti gallery", "Tag Tales – Galerie en ligne de street art et de graffiti"],
-    ["Tag Tales is the online street art gallery. Exhibitions, writers, original works and the magazine.", "Tag Tales est la galerie de street art en ligne. Expositions, writers, œuvres originales et le magazine."],
-    ["Tag Tales is the online street art gallery. Now showing ", "Tag Tales est la galerie de street art en ligne. Actuellement à l'affiche : "],
+    ["Tag Tales – Online graffiti writing gallery", "Tag Tales – Galerie en ligne de graffiti writing"],
+    ["Tag Tales is the online graffiti writing gallery. Exhibitions, writers, original works and the magazine.", "Tag Tales est la galerie de graffiti writing en ligne. Expositions, writers, œuvres originales et le magazine."],
+    ["Tag Tales is the online graffiti writing gallery. Now showing ", "Tag Tales est la galerie de graffiti writing en ligne. Actuellement à l'affiche : "],
     [": writers, original works and stories from the magazine.", ". Writers, œuvres originales et histoires du magazine."],
-    ["This page does not exist on Tag Tales, the online street art gallery.", "Cette page n'existe pas sur Tag Tales, la galerie de street art en ligne."],
-    ["Writers exhibiting at Tag Tales, the online street art gallery.", "Les writers exposés sur Tag Tales, la galerie de street art en ligne."],
-    ["Exhibitions at Tag Tales, the online street art gallery.", "Les expositions de Tag Tales, la galerie de street art en ligne."],
-    ["Stories and interviews from the Tag Tales street art magazine.", "Histoires et interviews du magazine de street art Tag Tales."],
+    ["This page does not exist on Tag Tales, the online graffiti writing gallery.", "Cette page n'existe pas sur Tag Tales, la galerie de graffiti writing en ligne."],
+    ["Writers exhibiting at Tag Tales, the online graffiti writing gallery.", "Les writers exposés sur Tag Tales, la galerie de graffiti writing en ligne."],
+    ["Exhibitions at Tag Tales, the online graffiti writing gallery.", "Les expositions de Tag Tales, la galerie de graffiti writing en ligne."],
+    ["Stories and interviews from the Tag Tales graffiti writing magazine.", "Histoires et interviews du magazine de graffiti writing Tag Tales."],
     ["Have questions? Our virtual assistant is ready to help with the gallery and our services.", "Des questions ? Notre assistant virtuel répond sur la galerie et nos services."],
-    ["Contact Tag Tales, the online street art gallery: ", "Contacte Tag Tales, la galerie de street art en ligne : "],
-    ["Story from the Tag Tales street art magazine.", "Un article du magazine de street art Tag Tales."],
+    ["Contact Tag Tales, the online graffiti writing gallery: ", "Contacte Tag Tales, la galerie de graffiti writing en ligne : "],
+    ["Story from the Tag Tales graffiti writing magazine.", "Un article du magazine de graffiti writing Tag Tales."],
     ["Sign in to the Tag Tales artist dashboard.", "Connecte-toi à l'espace artistes de Tag Tales."],
-    ["Street art writer at Tag Tales Gallery.", "Writer de street art sur Tag Tales Gallery."],
-    ["Online street art exhibitions | Tag Tales", "Expositions de street art en ligne | Tag Tales"],
+    ["Graffiti writer at Tag Tales Gallery.", "Writer de graffiti sur Tag Tales Gallery."],
+    ["Online graffiti writing exhibitions | Tag Tales", "Expositions de graffiti writing en ligne | Tag Tales"],
     ["Assistance and Support | Tag Tales", "Aide et assistance | Tag Tales"],
-    [", online street art exhibition", ", exposition de street art en ligne"],
-    [" – Tag Tales, online street art gallery.", " – Tag Tales, galerie de street art en ligne."],
-    [" – Street art exhibition", " – Exposition de street art"],
-    [" – Street art writer", " – Writer de street art"],
-    [" – Street art magazine | Tag Tales", " – Magazine de street art | Tag Tales"],
-    ["Street art writers | Tag Tales", "Writers de street art | Tag Tales"],
-    ["Street art magazine | Tag Tales", "Magazine de street art | Tag Tales"],
+    [", online graffiti writing exhibition", ", exposition de graffiti writing en ligne"],
+    [" – Tag Tales, online graffiti writing gallery.", " – Tag Tales, galerie de graffiti writing en ligne."],
+    [" – Graffiti writing exhibition", " – Exposition de graffiti writing"],
+    [" – Graffiti writer", " – Writer de graffiti"],
+    [" – Graffiti writing magazine | Tag Tales", " – Magazine de graffiti writing | Tag Tales"],
+    ["Graffiti writers | Tag Tales", "Writers de graffiti | Tag Tales"],
+    ["Graffiti writing magazine | Tag Tales", "Magazine de graffiti writing | Tag Tales"],
     ["Page not found | Tag Tales", "Page introuvable | Tag Tales"],
     ["Contact | Tag Tales", "Contact | Tag Tales"],
     ["Page not found", "Page introuvable"],
@@ -1112,28 +1112,28 @@ const PHRASES: Record<ForeignSeoLang, Array<[string, string]>> = {
     [" by ", " de "],
   ],
   de: [
-    ["Tag Tales – Online street art and graffiti gallery", "Tag Tales – Online-Galerie für Street Art und Graffiti"],
-    ["Tag Tales is the online street art gallery. Exhibitions, writers, original works and the magazine.", "Tag Tales ist die Online-Galerie für Street Art. Ausstellungen, Writer, Originalwerke und das Magazin."],
-    ["Tag Tales is the online street art gallery. Now showing ", "Tag Tales ist die Online-Galerie für Street Art. Aktuell zu sehen: "],
+    ["Tag Tales – Online graffiti writing gallery", "Tag Tales – Online-Galerie für Graffiti-Writing"],
+    ["Tag Tales is the online graffiti writing gallery. Exhibitions, writers, original works and the magazine.", "Tag Tales ist die Online-Galerie für Graffiti-Writing. Ausstellungen, Writer, Originalwerke und das Magazin."],
+    ["Tag Tales is the online graffiti writing gallery. Now showing ", "Tag Tales ist die Online-Galerie für Graffiti-Writing. Aktuell zu sehen: "],
     [": writers, original works and stories from the magazine.", ". Writer, Originalwerke und Geschichten aus dem Magazin."],
-    ["This page does not exist on Tag Tales, the online street art gallery.", "Diese Seite gibt es auf Tag Tales, der Online-Galerie für Street Art, nicht."],
-    ["Writers exhibiting at Tag Tales, the online street art gallery.", "Writer, die auf Tag Tales ausstellen, der Online-Galerie für Street Art."],
-    ["Exhibitions at Tag Tales, the online street art gallery.", "Ausstellungen auf Tag Tales, der Online-Galerie für Street Art."],
-    ["Stories and interviews from the Tag Tales street art magazine.", "Geschichten und Interviews aus dem Street-Art-Magazin von Tag Tales."],
+    ["This page does not exist on Tag Tales, the online graffiti writing gallery.", "Diese Seite gibt es auf Tag Tales, der Online-Galerie für Graffiti-Writing, nicht."],
+    ["Writers exhibiting at Tag Tales, the online graffiti writing gallery.", "Writer, die auf Tag Tales ausstellen, der Online-Galerie für Graffiti-Writing."],
+    ["Exhibitions at Tag Tales, the online graffiti writing gallery.", "Ausstellungen auf Tag Tales, der Online-Galerie für Graffiti-Writing."],
+    ["Stories and interviews from the Tag Tales graffiti writing magazine.", "Geschichten und Interviews aus dem Graffiti-Writing-Magazin von Tag Tales."],
     ["Have questions? Our virtual assistant is ready to help with the gallery and our services.", "Fragen? Unser virtueller Assistent hilft dir zur Galerie und zu unseren Diensten."],
-    ["Contact Tag Tales, the online street art gallery: ", "Kontakt zu Tag Tales, der Online-Galerie für Street Art: "],
-    ["Story from the Tag Tales street art magazine.", "Ein Beitrag aus dem Street-Art-Magazin von Tag Tales."],
+    ["Contact Tag Tales, the online graffiti writing gallery: ", "Kontakt zu Tag Tales, der Online-Galerie für Graffiti-Writing: "],
+    ["Story from the Tag Tales graffiti writing magazine.", "Ein Beitrag aus dem Graffiti-Writing-Magazin von Tag Tales."],
     ["Sign in to the Tag Tales artist dashboard.", "Melde dich im Künstlerbereich von Tag Tales an."],
-    ["Street art writer at Tag Tales Gallery.", "Street-Art-Writer auf Tag Tales Gallery."],
-    ["Online street art exhibitions | Tag Tales", "Online-Ausstellungen für Street Art | Tag Tales"],
+    ["Graffiti writer at Tag Tales Gallery.", "Graffiti-Writer auf Tag Tales Gallery."],
+    ["Online graffiti writing exhibitions | Tag Tales", "Online-Ausstellungen für Graffiti-Writing | Tag Tales"],
     ["Assistance and Support | Tag Tales", "Hilfe und Support | Tag Tales"],
-    [", online street art exhibition", ", Online-Ausstellung für Street Art"],
-    [" – Tag Tales, online street art gallery.", " – Tag Tales, Online-Galerie für Street Art."],
-    [" – Street art exhibition", " – Street-Art-Ausstellung"],
-    [" – Street art writer", " – Street-Art-Writer"],
-    [" – Street art magazine | Tag Tales", " – Street-Art-Magazin | Tag Tales"],
-    ["Street art writers | Tag Tales", "Street-Art-Writer | Tag Tales"],
-    ["Street art magazine | Tag Tales", "Street-Art-Magazin | Tag Tales"],
+    [", online graffiti writing exhibition", ", Online-Ausstellung für Graffiti-Writing"],
+    [" – Tag Tales, online graffiti writing gallery.", " – Tag Tales, Online-Galerie für Graffiti-Writing."],
+    [" – Graffiti writing exhibition", " – Graffiti-Writing-Ausstellung"],
+    [" – Graffiti writer", " – Graffiti-Writer"],
+    [" – Graffiti writing magazine | Tag Tales", " – Graffiti-Writing-Magazin | Tag Tales"],
+    ["Graffiti writers | Tag Tales", "Graffiti-Writer | Tag Tales"],
+    ["Graffiti writing magazine | Tag Tales", "Graffiti-Writing-Magazin | Tag Tales"],
     ["Page not found | Tag Tales", "Seite nicht gefunden | Tag Tales"],
     ["Contact | Tag Tales", "Kontakt | Tag Tales"],
     ["Page not found", "Seite nicht gefunden"],
@@ -1147,28 +1147,28 @@ const PHRASES: Record<ForeignSeoLang, Array<[string, string]>> = {
     [" by ", " von "],
   ],
   es: [
-    ["Tag Tales – Online street art and graffiti gallery", "Tag Tales – Galería online de street art y graffiti"],
-    ["Tag Tales is the online street art gallery. Exhibitions, writers, original works and the magazine.", "Tag Tales es la galería online de street art. Exposiciones, writers, obras originales y el magazine."],
-    ["Tag Tales is the online street art gallery. Now showing ", "Tag Tales es la galería online de street art. Ahora en exposición: "],
+    ["Tag Tales – Online graffiti writing gallery", "Tag Tales – Galería online de graffiti writing"],
+    ["Tag Tales is the online graffiti writing gallery. Exhibitions, writers, original works and the magazine.", "Tag Tales es la galería online de graffiti writing. Exposiciones, writers, obras originales y el magazine."],
+    ["Tag Tales is the online graffiti writing gallery. Now showing ", "Tag Tales es la galería online de graffiti writing. Ahora en exposición: "],
     [": writers, original works and stories from the magazine.", ". Writers, obras originales e historias del magazine."],
-    ["This page does not exist on Tag Tales, the online street art gallery.", "Esta página no existe en Tag Tales, la galería online de street art."],
-    ["Writers exhibiting at Tag Tales, the online street art gallery.", "Writers que exponen en Tag Tales, la galería online de street art."],
-    ["Exhibitions at Tag Tales, the online street art gallery.", "Exposiciones de Tag Tales, la galería online de street art."],
-    ["Stories and interviews from the Tag Tales street art magazine.", "Historias y entrevistas del magazine de street art Tag Tales."],
+    ["This page does not exist on Tag Tales, the online graffiti writing gallery.", "Esta página no existe en Tag Tales, la galería online de graffiti writing."],
+    ["Writers exhibiting at Tag Tales, the online graffiti writing gallery.", "Writers que exponen en Tag Tales, la galería online de graffiti writing."],
+    ["Exhibitions at Tag Tales, the online graffiti writing gallery.", "Exposiciones de Tag Tales, la galería online de graffiti writing."],
+    ["Stories and interviews from the Tag Tales graffiti writing magazine.", "Historias y entrevistas del magazine de graffiti writing Tag Tales."],
     ["Have questions? Our virtual assistant is ready to help with the gallery and our services.", "¿Tienes preguntas? Nuestro asistente virtual te ayuda con la galería y nuestros servicios."],
-    ["Contact Tag Tales, the online street art gallery: ", "Contacta con Tag Tales, la galería online de street art: "],
-    ["Story from the Tag Tales street art magazine.", "Un artículo del magazine de street art Tag Tales."],
+    ["Contact Tag Tales, the online graffiti writing gallery: ", "Contacta con Tag Tales, la galería online de graffiti writing: "],
+    ["Story from the Tag Tales graffiti writing magazine.", "Un artículo del magazine de graffiti writing Tag Tales."],
     ["Sign in to the Tag Tales artist dashboard.", "Accede al área de artistas de Tag Tales."],
-    ["Street art writer at Tag Tales Gallery.", "Writer de street art en Tag Tales Gallery."],
-    ["Online street art exhibitions | Tag Tales", "Exposiciones online de street art | Tag Tales"],
+    ["Graffiti writer at Tag Tales Gallery.", "Writer de graffiti en Tag Tales Gallery."],
+    ["Online graffiti writing exhibitions | Tag Tales", "Exposiciones online de graffiti writing | Tag Tales"],
     ["Assistance and Support | Tag Tales", "Ayuda y soporte | Tag Tales"],
-    [", online street art exhibition", ", exposición online de street art"],
-    [" – Tag Tales, online street art gallery.", " – Tag Tales, galería online de street art."],
-    [" – Street art exhibition", " – Exposición de street art"],
-    [" – Street art writer", " – Writer de street art"],
-    [" – Street art magazine | Tag Tales", " – Magazine de street art | Tag Tales"],
-    ["Street art writers | Tag Tales", "Writers de street art | Tag Tales"],
-    ["Street art magazine | Tag Tales", "Magazine de street art | Tag Tales"],
+    [", online graffiti writing exhibition", ", exposición online de graffiti writing"],
+    [" – Tag Tales, online graffiti writing gallery.", " – Tag Tales, galería online de graffiti writing."],
+    [" – Graffiti writing exhibition", " – Exposición de graffiti writing"],
+    [" – Graffiti writer", " – Writer de graffiti"],
+    [" – Graffiti writing magazine | Tag Tales", " – Magazine de graffiti writing | Tag Tales"],
+    ["Graffiti writers | Tag Tales", "Writers de graffiti | Tag Tales"],
+    ["Graffiti writing magazine | Tag Tales", "Magazine de graffiti writing | Tag Tales"],
     ["Page not found | Tag Tales", "Página no encontrada | Tag Tales"],
     ["Contact | Tag Tales", "Contacto | Tag Tales"],
     ["Page not found", "Página no encontrada"],

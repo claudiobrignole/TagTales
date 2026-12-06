@@ -201,7 +201,7 @@
     "writersSubtitle": "Discover the writers who shaped the culture.",
     "writersLabel": "(Writers)",
     "allWriters": "WRITERS",
-    "magazineSubtitle": "Dive into the culture. Stories, interviews, and archives from the world of graffiti and street art.",
+    "magazineSubtitle": "Dive into the culture. Stories, interviews, and archives from the world of graffiti writing.",
     "allArticles": "ALL ARTICLES",
     "newsletterTitle": "JOIN THE PRIORITY LIST",
     "newsletterSubtitle": "Become part of our community. You'll receive updates, invitations to exclusive events, and editorial content directly in your inbox.",
@@ -531,7 +531,6 @@
     "actions": "Actions",
     "makeAdmin": "Make Admin",
     "makeArtist": "Make Writer",
-    "ecwidConnection": "Ecwid Connection",
     "manageConnection": "Manage Connection",
     "noUsersFound": "No users found.",
     "roleUpdated": "User role updated to {{role}}.",
@@ -543,7 +542,6 @@
     "noAddress": "No address",
     "notProvided": "Not provided",
     "removeAdmin": "Remove Admin",
-    "ecwidSaved": "Ecwid connection saved successfully.",
     "naAdmin": "N/A (Admin)",
     "admin": "Admin",
     "artist": "Writer",
@@ -565,7 +563,6 @@
       "adminNotesPlaceholder": "Write admin notes here... (auto-saved on blur)",
       "notesSaved": "Notes saved successfully.",
       "accountInfo": "Account Information",
-      "ecwidLink": "Product Linking",
       "assignedProducts": "Assigned Products",
       "totalSales": "Total sales: {{count}}",
       "suspendAccount": "Suspend Account",
@@ -745,7 +742,8 @@
       "price": "Work {{index}}: net price of the limited edition missing.",
       "print": "Work {{index}}: the image needs a long side of at least 3000 pixels.",
       "apparel-size": "Work {{index}}: apparel needs an image with a long side of at least 3600 pixels.",
-      "apparel-png": "Work {{index}}: apparel needs a PNG file with a transparent background."
+      "apparel-png": "Work {{index}}: apparel needs a PNG file with a transparent background.",
+      "print-large": "Work {{index}}: canvases and posters need a file with a long side of at least 9000 pixels (6000×9000 in a 2:3 ratio)."
     },
     "contractStatus": {
       "in_attesa": "waiting for signatures",
@@ -817,7 +815,7 @@
       "handmade": "Handmade works, no artificial intelligence",
       "files": "Images and files ready for print",
       "texts": "Texts and prices are correct",
-      "coherence": "Consistent with writing and street art"
+      "coherence": "Consistent with graffiti writing"
     }
   },
   "connectionBanner": {
@@ -829,16 +827,6 @@
     "notActiveText": "Sales go through Aelle + Tag Tales Store, one collection per writer. The collection is active once the writer page has a slug.",
     "activeTitle": "Store collection is active.",
     "activeText": "The writer page slug matches the store collection. Sales come from there."
-  },
-  "ecwidModal": {
-    "title": "Manage Ecwid Connection",
-    "subtitle": "Link store products to",
-    "searchProducts": "Search products...",
-    "searching": "Searching...",
-    "noProductsFound": "No products found matching your search.",
-    "selectedProducts": "Selected Products",
-    "saveConnection": "Save Connection",
-    "saving": "Saving..."
   },
   "login": {
     "signIn": "Login",
@@ -1055,18 +1043,18 @@
     "backWriters": "Writers"
   },
   "seo": {
-    "homeTitle": "Tag Tales – Online street art and graffiti gallery",
-    "homeH1": "Tag Tales – Online street art and graffiti gallery",
-    "defaultDescription": "Tag Tales Gallery — international street art and graffiti gallery. Discover exhibitions, writers and original works: explore and visit the shows.",
-    "defaultKeywords": "tag tales, graffiti, street art, writers, exhibitions, magazine, urban art",
+    "homeTitle": "Tag Tales – Online graffiti writing gallery",
+    "homeH1": "Tag Tales – Online graffiti writing gallery",
+    "defaultDescription": "Tag Tales Gallery — international graffiti writing gallery. Discover exhibitions, writers and original works: explore and visit the shows.",
+    "defaultKeywords": "tag tales, graffiti, graffiti writing, writers, exhibitions, magazine, urban art",
     "writersDesc": "Discover the best writers on the international scene on Tag Tales Gallery.",
-    "writersKeywords": "graffiti writers, street artists, writer profiles, tag tales, urban artists",
+    "writersKeywords": "graffiti writers, graffiti writing, writer profiles, tag tales, urban artists",
     "exhibitionsDesc": "Explore Tag Tales Gallery exhibitions: original works and limited series.",
-    "exhibitionsKeywords": "graffiti exhibitions, mini shows, street art gallery, original artworks, tag tales",
+    "exhibitionsKeywords": "graffiti exhibitions, mini shows, graffiti writing gallery, original artworks, tag tales",
     "magazineDesc": "Insights, interviews, and stories from the world of graffiti culture on Tag Tales Magazine.",
-    "magazineKeywords": "graffiti magazine, writer interviews, street art magazine, tag tales magazine",
-    "exhibitionKeywords": "graffiti exhibition, street art show, tag tales gallery",
-    "writerKeywords": "graffiti writer, street artist, tag tales writers"
+    "magazineKeywords": "graffiti magazine, writer interviews, graffiti writing magazine, tag tales magazine",
+    "exhibitionKeywords": "graffiti exhibition, graffiti writing show, tag tales gallery",
+    "writerKeywords": "graffiti writer, graffiti writing, tag tales writers"
   },
   "legal": {
     "privacyTitle": "Privacy Policy",
@@ -1534,5 +1522,24 @@
     "marketingText": "They cover external services (Meta Pixel, Aelle + Tag Tales Store, YouTube, social sharing). They enable advanced features and tailored promotions.",
     "rejectAll": "Reject all",
     "save": "Save preferences"
+  },
+  "upload": {
+    "invalidType": "Choose an image or video file.",
+    "loginRequired": "You need to be signed in to upload a file.",
+    "failed": "Upload failed. Please try again.",
+    "unauthorized": "You are not allowed to upload here, or the file is too large.",
+    "canceled": "Upload canceled.",
+    "fromLibrary": "Choose from library",
+    "remove": "Remove image",
+    "uploading": "Uploading...",
+    "click": "Click to upload a file",
+    "hint": "Images or video (PNG, JPG, MP4)",
+    "hintOriginal": "Print file in PNG, JPG or TIFF, uploaded at full size"
+  },
+  "guide": {
+    "artistTitle": "Artist guide",
+    "agentTitle": "Agent guide",
+    "text": "How to prepare a show, print formats, files to upload and payments, in one PDF.",
+    "download": "Download PDF"
   }
 }

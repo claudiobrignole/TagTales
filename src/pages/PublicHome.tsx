@@ -1181,7 +1181,7 @@ export default function PublicHome() {
         })}
         keywords={t(
           "seo.defaultKeywords",
-          "tag tales, graffiti, street art, writers, mostre, magazine, urban art",
+          "tag tales, graffiti, graffiti writing, writers, mostre, magazine, urban art",
         )}
       />
       <h1 className="sr-only">

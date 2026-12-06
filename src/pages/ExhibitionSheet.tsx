@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { collection, doc, getDoc, getDocs, query, updateDoc, where } from "firebase/firestore";
 import { useAuth } from "../contexts/AuthContext";
 import { useI18n } from "../contexts/I18nContext";
+import ContractText from "../components/ContractText";
 import { db } from "../firebase";
 import { authFetch } from "../utils/apiAuthClient";
 import { isAdminRole, isAgentRole } from "../utils/roles";
@@ -38,7 +39,7 @@ const emptyOpera = (): OperaDraft => ({
 export default function ExhibitionSheet() {
   const { id } = useParams();
   const { user } = useAuth();
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const [loading, setLoading] = useState(true);
   const [missing, setMissing] = useState(false);
   const [formula, setFormula] = useState("");
@@ -391,7 +392,12 @@ export default function ExhibitionSheet() {
         )}
         {contract?.testo && (
           <div className="space-y-3">
-            <pre className="max-h-80 overflow-auto whitespace-pre-wrap font-['Karla'] text-sm bg-[#F2EEE8] p-4 rounded-2xl">{contract.testo}</pre>
+            <ContractText
+              testo={contract.testo}
+              traduzioni={(contract as { traduzioni?: Record<string, string> }).traduzioni}
+              language={String(language)}
+              className="max-h-80 overflow-auto whitespace-pre-wrap font-['Karla'] text-sm bg-[#F2EEE8] p-4 rounded-2xl"
+            />
             {formula === "agente" && !contract.firme?.agente && !locked && (
               <div className="flex flex-col md:flex-row gap-3 items-center">
                 <input className={inputClass} placeholder={t("mostraSheet.signName")} value={signName} onChange={(e) => setSignName(e.target.value)} />
@@ -477,7 +483,7 @@ export default function ExhibitionSheet() {
             <option value="racconto">{t("mostraSheet.templates.racconto")}</option>
           </select>
         </label>
-        <ImageUpload label={t("mostraSheet.cover")} value={cover} onChange={setCover} folder="mostre" />
+        <ImageUpload label={t("mostraSheet.cover")} value={cover} onChange={setCover} folder="mostre" hideMediaPicker />
         <div className="space-y-4">
           {opere.map((opera, index) => (
             <div key={index} className="border border-[#EAE3D9] rounded-3xl p-4 space-y-3 bg-white">
@@ -494,7 +500,7 @@ export default function ExhibitionSheet() {
                   <input className={inputClass} type="number" placeholder={t("mostraSheet.netPrice")} value={opera.prezzoNettoEur} onChange={(e) => setOpere(opere.map((item, i) => i === index ? { ...item, prezzoNettoEur: e.target.value === "" ? "" : Number(e.target.value) } : item))} />
                 )}
               </div>
-              <ImageUpload label={t("mostraSheet.workImage")} value={opera.immagine || ""} onChange={(url) => setOpere(opere.map((item, i) => i === index ? { ...item, immagine: url, latoLungo: undefined, png: undefined } : item))} folder="mostre" />
+              <ImageUpload label={t("mostraSheet.workImage")} value={opera.immagine || ""} onChange={(url) => setOpere(opere.map((item, i) => i === index ? { ...item, immagine: url, latoLungo: undefined, png: undefined } : item))} folder="mostre" hideMediaPicker original />
               {opere.length > 1 && !contentLocked && (
                 <button type="button" className="text-xs font-bold uppercase text-red-700" onClick={() => setOpere(opere.filter((_, i) => i !== index))}>
                   {t("mostraSheet.removeWork")}

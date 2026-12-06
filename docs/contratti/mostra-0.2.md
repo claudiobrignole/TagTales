@@ -160,7 +160,7 @@ ARTICOLO 12. DISPOSIZIONI FINALI
 
 12.3. Il contratto si conclude con firma elettronica nella piattaforma, che registra per ciascuna delle quattro Parti nome, email, data e ora, indirizzo IP, versione del testo e impronta del documento. Il testo accettato è conservato in modo durevole e ciascuna Parte può scaricarlo in PDF con il registro delle firme. Il contratto diventa efficace quando tutte e quattro hanno firmato.
 
-12.4. Modifiche solo per iscritto, anche in forma elettronica. La nullità di una clausola non invalida le altre. Testo in italiano e in inglese; in caso di divergenza prevale l'italiano.
+12.4. Modifiche solo per iscritto, anche in forma elettronica. La nullità di una clausola non invalida le altre. Il testo è disponibile in italiano, inglese, francese, tedesco e spagnolo; le traduzioni servono a facilitare la lettura e in caso di divergenza prevale l'italiano.
 
 
 ALLEGATO A: ELENCO OPERE

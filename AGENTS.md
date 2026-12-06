@@ -68,7 +68,7 @@ Quando completi un task durante la sessione:
 
 Regole aggiuntive per la roadmap:
 - Non marcare un task come completato se non è stato testato e verificato nella sessione corrente.
-- Se un task è bloccato da una dipendenza esterna (es. risposta supporto Ecwid), segnalarlo esplicitamente e passare al task successivo disponibile nello stesso blocco o nel blocco successivo se possibile.
+- Se un task è bloccato da una dipendenza esterna (es. risposta del supporto di un fornitore), segnalarlo esplicitamente e passare al task successivo disponibile nello stesso blocco o nel blocco successivo se possibile.
 - Se l'utente chiede di lavorare su qualcosa che non è nella roadmap, completare l'azione e poi proporre di aggiungere il nuovo task alla roadmap con il blocco e il numero appropriati.
 
 ## Dashboard Padding

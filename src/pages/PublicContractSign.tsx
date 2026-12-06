@@ -4,14 +4,15 @@ import PublicLayout from "../components/PublicLayout";
 import SEO from "../components/SEO";
 import { useI18n } from "../contexts/I18nContext";
 import { localeFor } from "../utils/lang";
-import { isItalian } from "../utils/lang";
 import { PAGE } from "../constants/theme";
+import ContractText from "../components/ContractText";
 
 type ContractView = {
   id: string;
   titolo: string;
   stato: "in_attesa" | "pronto_per_invio" | "firmato" | "annullato";
   testo: string;
+  traduzioni?: Record<string, string>;
   testoVersione: string;
   documentoHash: string;
   ruolo: "tagtales" | "agente" | "artista" | "naito";
@@ -59,12 +60,70 @@ const copy = {
     cancelled: "This contract has been cancelled.",
     error: "The signature did not go through",
   },
+  FR: {
+    seoTitle: "Signature du contrat",
+    loading: "Chargement du contrat…",
+    invalid: "Ce lien n'est pas valide ou a expiré. Écris à tagtales@brignole.ch pour en recevoir un nouveau.",
+    youSignAs: { artista: "Tu signes en tant qu'artiste", agente: "Tu signes en tant qu'agent", tagtales: "Tu signes pour Tag Tales", naito: "Tu signes pour Naito, qui gère le store" },
+    version: "Version du texte",
+    fingerprint: "Empreinte du document",
+    status: "Signatures recueillies",
+    notYet: "pas encore signé",
+    name: "Nom et prénom",
+    accept: "J'ai lu le contrat et je l'accepte. Cette signature électronique a la même valeur que ma signature sur le document.",
+    sign: "Signer le contrat",
+    signing: "Signature…",
+    done: "Signature enregistrée. Tu recevras le contrat complet quand tout le monde aura signé.",
+    already: "Tu as déjà signé ce contrat.",
+    pdf: "Télécharger le PDF",
+    cancelled: "Ce contrat a été annulé.",
+    error: "La signature n'a pas abouti",
+  },
+  DE: {
+    seoTitle: "Vertragsunterzeichnung",
+    loading: "Vertrag wird geladen…",
+    invalid: "Dieser Link ist ungültig oder abgelaufen. Schreib an tagtales@brignole.ch, um einen neuen zu erhalten.",
+    youSignAs: { artista: "Du unterschreibst als Künstler", agente: "Du unterschreibst als Agent", tagtales: "Du unterschreibst für Tag Tales", naito: "Du unterschreibst für Naito, das den Store betreibt" },
+    version: "Textversion",
+    fingerprint: "Fingerabdruck des Dokuments",
+    status: "Gesammelte Unterschriften",
+    notYet: "noch nicht unterschrieben",
+    name: "Vor- und Nachname",
+    accept: "Ich habe den Vertrag gelesen und nehme ihn an. Diese elektronische Unterschrift hat denselben Wert wie meine Unterschrift auf dem Dokument.",
+    sign: "Vertrag unterschreiben",
+    signing: "Wird unterschrieben…",
+    done: "Unterschrift gespeichert. Du erhältst den vollständigen Vertrag, sobald alle unterschrieben haben.",
+    already: "Du hast diesen Vertrag bereits unterschrieben.",
+    pdf: "PDF herunterladen",
+    cancelled: "Dieser Vertrag wurde storniert.",
+    error: "Die Unterschrift hat nicht geklappt",
+  },
+  ES: {
+    seoTitle: "Firma del contrato",
+    loading: "Cargando el contrato…",
+    invalid: "Este enlace no es válido o ha caducado. Escribe a tagtales@brignole.ch para recibir uno nuevo.",
+    youSignAs: { artista: "Firmas como artista", agente: "Firmas como agente", tagtales: "Firmas por Tag Tales", naito: "Firmas por Naito, que gestiona la tienda" },
+    version: "Versión del texto",
+    fingerprint: "Huella del documento",
+    status: "Firmas recogidas",
+    notYet: "aún sin firmar",
+    name: "Nombre y apellidos",
+    accept: "He leído el contrato y lo acepto. Esta firma electrónica tiene el mismo valor que mi firma en el documento.",
+    sign: "Firmar el contrato",
+    signing: "Firmando…",
+    done: "Firma registrada. Recibirás el contrato completo cuando hayan firmado todos.",
+    already: "Ya has firmado este contrato.",
+    pdf: "Descargar el PDF",
+    cancelled: "Este contrato ha sido anulado.",
+    error: "La firma no se ha completado",
+  },
 };
 
 export default function PublicContractSign() {
   const { token = "" } = useParams();
   const { language } = useI18n();
-  const t = copy[!isItalian(language) ? "EN" : "IT"];
+  const code = String(language).toUpperCase() as keyof typeof copy;
+  const t = copy[code] || copy.EN;
   const [contract, setContract] = useState<ContractView | null>(null);
   const [state, setState] = useState<"loading" | "ready" | "invalid">("loading");
   const [nome, setNome] = useState("");
@@ -128,9 +187,12 @@ export default function PublicContractSign() {
               </p>
 
               <div className="bg-white border border-[#EAE3D9] rounded-xl p-5 md:p-8">
-                <div className="font-['Karla'] text-base leading-relaxed whitespace-pre-wrap break-words text-[#121212]">
-                  {contract.testo}
-                </div>
+                <ContractText
+                  testo={contract.testo}
+                  traduzioni={contract.traduzioni}
+                  language={String(language)}
+                  className="font-['Karla'] text-base leading-relaxed whitespace-pre-wrap break-words text-[#121212]"
+                />
               </div>
 
               <div className="font-['Karla'] text-sm text-[#59554E] space-y-1 break-words">

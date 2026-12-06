@@ -1,4 +1,4 @@
-/** Artist fees in EUR, same amounts already used for Ecwid (Allegato B). */
+/** Artist fees in EUR (Allegato B). */
 export const ARTIST_FEE_EUR: Record<string, { full: number; promo: number }> = {
   tshirt: { full: 7, promo: 4 },
   felpa: { full: 9, promo: 5 },

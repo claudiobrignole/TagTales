@@ -17,8 +17,8 @@ function opera(partial: Partial<OperaDraft> & Pick<OperaDraft, "categoria">): Op
 function validDraft() {
   const opere: OperaDraft[] = [
     opera({ categoria: "originale", latoLungo: 100 }),
-    opera({ categoria: "pod_grandi_formati" }),
-    opera({ categoria: "pod_grandi_formati" }),
+    opera({ categoria: "pod_grandi_formati", latoLungo: 9000 }),
+    opera({ categoria: "pod_grandi_formati", latoLungo: 9000 }),
     opera({ categoria: "pod_abbigliamento", immagine: "https://example.com/a.png" }),
     opera({ categoria: "pod_abbigliamento", immagine: "https://example.com/b.png" }),
   ];
@@ -56,5 +56,11 @@ describe("validateMostraForSubmit", () => {
     const draft = validDraft();
     draft.edizioneLimitata = { tipo: "fissa", tiratura: 10 };
     expect(validateMostraForSubmit(draft)).toContain("field:tiratura");
+  });
+
+  it("asks 9000 pixels for canvases and posters", () => {
+    const draft = validDraft();
+    draft.opereContratto[1] = opera({ categoria: "pod_grandi_formati", latoLungo: 4000 });
+    expect(validateMostraForSubmit(draft)).toContain("print-large:1");
   });
 });

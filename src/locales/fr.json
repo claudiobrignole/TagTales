@@ -201,7 +201,7 @@
     "writersSubtitle": "Découvre les writers qui ont façonné la culture.",
     "writersLabel": "(Writers)",
     "allWriters": "WRITERS",
-    "magazineSubtitle": "Plonge au cœur de la culture. Histoires, interviews et archives du monde du graffiti et du street art.",
+    "magazineSubtitle": "Plonge au cœur de la culture. Histoires, interviews et archives du monde du graffiti writing.",
     "allArticles": "TOUS LES ARTICLES",
     "newsletterTitle": "REJOINS LA LISTE PRIORITAIRE",
     "newsletterSubtitle": "Fais partie de notre communauté. Tu recevras des actualités, des invitations à des événements exclusifs et du contenu éditorial directement dans ta boîte mail.",
@@ -531,7 +531,6 @@
     "actions": "Actions",
     "makeAdmin": "Rendre admin",
     "makeArtist": "Rendre writer",
-    "ecwidConnection": "Connexion Ecwid",
     "manageConnection": "Gérer la connexion",
     "noUsersFound": "Aucun utilisateur trouvé.",
     "roleUpdated": "Rôle utilisateur mis à jour en {{role}}.",
@@ -543,7 +542,6 @@
     "noAddress": "Aucune adresse",
     "notProvided": "Non fourni",
     "removeAdmin": "Retirer admin",
-    "ecwidSaved": "Connexion Ecwid enregistrée avec succès.",
     "naAdmin": "N/A (Admin)",
     "admin": "Admin",
     "artist": "Writer",
@@ -565,7 +563,6 @@
       "adminNotesPlaceholder": "Écris des notes admin ici... (sauvegarde automatique à la perte du focus)",
       "notesSaved": "Notes sauvegardées avec succès.",
       "accountInfo": "Informations du compte",
-      "ecwidLink": "Liaison des produits",
       "assignedProducts": "Produits assignés",
       "totalSales": "Ventes totales : {{count}}",
       "suspendAccount": "Suspendre le compte",
@@ -745,7 +742,8 @@
       "price": "Œuvre {{index}} : prix net de l'édition limitée manquant.",
       "print": "Œuvre {{index}} : l'image doit avoir un grand côté d'au moins 3000 pixels.",
       "apparel-size": "Œuvre {{index}} : les vêtements nécessitent une image avec un grand côté d'au moins 3600 pixels.",
-      "apparel-png": "Œuvre {{index}} : les vêtements nécessitent un fichier PNG avec un fond transparent."
+      "apparel-png": "Œuvre {{index}} : les vêtements nécessitent un fichier PNG avec un fond transparent.",
+      "print-large": "Œuvre {{index}} : pour les toiles et les posters, il faut un fichier d'au moins 9000 pixels sur le grand côté (6000×9000 au format 2:3)."
     },
     "contractStatus": {
       "in_attesa": "en attente des signatures",
@@ -817,7 +815,7 @@
       "handmade": "Œuvres faites à la main, sans intelligence artificielle",
       "files": "Images et fichiers prêts pour l'impression",
       "texts": "Textes et prix corrects",
-      "coherence": "Cohérent avec le writing et le street art"
+      "coherence": "Cohérent avec le graffiti writing"
     }
   },
   "connectionBanner": {
@@ -829,16 +827,6 @@
     "notActiveText": "Les ventes passent par Aelle + Tag Tales Store, une collection par writer. La collection est active une fois que la page du writer a un slug.",
     "activeTitle": "La collection de la boutique est active.",
     "activeText": "Le slug de la page du writer correspond à la collection de la boutique. Les ventes proviennent de là."
-  },
-  "ecwidModal": {
-    "title": "Gérer la connexion Ecwid",
-    "subtitle": "Lier les produits de la boutique à",
-    "searchProducts": "Rechercher des produits...",
-    "searching": "Recherche en cours...",
-    "noProductsFound": "Aucun produit ne correspond à ta recherche.",
-    "selectedProducts": "Produits sélectionnés",
-    "saveConnection": "Enregistrer la connexion",
-    "saving": "Enregistrement..."
   },
   "login": {
     "signIn": "Connexion",
@@ -1055,18 +1043,18 @@
     "backWriters": "Writers"
   },
   "seo": {
-    "homeTitle": "Tag Tales – Galerie de street art à Lugano",
-    "homeH1": "Tag Tales – Galerie de street art à Lugano",
-    "defaultDescription": "Tag Tales Gallery — galerie internationale de street art et graffiti. Découvre des expositions, des writers et des œuvres originales : explore et visite les expos.",
-    "defaultKeywords": "tag tales, graffiti, street art, writers, expositions, magazine, urban art",
+    "homeTitle": "Tag Tales – Galerie en ligne de graffiti writing",
+    "homeH1": "Tag Tales – Galerie en ligne de graffiti writing",
+    "defaultDescription": "Tag Tales Gallery — galerie internationale de graffiti writing. Découvre des expositions, des writers et des œuvres originales : explore et visite les expos.",
+    "defaultKeywords": "tag tales, graffiti, graffiti writing, writers, expositions, magazine, urban art",
     "writersDesc": "Découvre les meilleurs writers de la scène internationale sur Tag Tales Gallery.",
-    "writersKeywords": "graffiti writers, street artists, profils de writers, tag tales, urban artists",
+    "writersKeywords": "graffiti writers, graffiti writing, profils de writers, tag tales, urban artists",
     "exhibitionsDesc": "Explore les expositions de Tag Tales Gallery : œuvres originales et séries limitées.",
-    "exhibitionsKeywords": "expositions graffiti, mini-expos, galerie de street art, œuvres originales, tag tales",
+    "exhibitionsKeywords": "expositions graffiti, mini-expos, galerie de graffiti writing, œuvres originales, tag tales",
     "magazineDesc": "Décryptages, interviews et histoires du monde de la culture graffiti sur Tag Tales Magazine.",
-    "magazineKeywords": "magazine graffiti, interviews de writers, magazine street art, tag tales magazine",
-    "exhibitionKeywords": "exposition graffiti, expo street art, tag tales gallery",
-    "writerKeywords": "writer graffiti, street artist, tag tales writers"
+    "magazineKeywords": "magazine graffiti, interviews de writers, magazine de graffiti writing, tag tales magazine",
+    "exhibitionKeywords": "exposition graffiti, expo de graffiti writing, tag tales gallery",
+    "writerKeywords": "writer graffiti, graffiti writing, tag tales writers"
   },
   "legal": {
     "privacyTitle": "Politique de confidentialité",
@@ -1534,5 +1522,24 @@
     "marketingText": "Ils concernent des services externes (pixel Meta, Aelle + Tag Tales Store, YouTube, partage sur les réseaux sociaux). Ils permettent des fonctions avancées et des promotions sur mesure.",
     "rejectAll": "Tout refuser",
     "save": "Enregistrer les préférences"
+  },
+  "upload": {
+    "invalidType": "Choisis un fichier image ou vidéo.",
+    "loginRequired": "Tu dois être connecté pour envoyer un fichier.",
+    "failed": "L'envoi a échoué. Réessaie.",
+    "unauthorized": "Tu n'as pas l'autorisation d'envoyer ici, ou le fichier est trop lourd.",
+    "canceled": "Envoi annulé.",
+    "fromLibrary": "Choisir dans la bibliothèque",
+    "remove": "Retirer l'image",
+    "uploading": "Envoi...",
+    "click": "Clique pour envoyer un fichier",
+    "hint": "Images ou vidéos (PNG, JPG, MP4)",
+    "hintOriginal": "Fichier d'impression en PNG, JPG ou TIFF, envoyé en taille réelle"
+  },
+  "guide": {
+    "artistTitle": "Guide pour les artistes",
+    "agentTitle": "Guide pour les agents",
+    "text": "Préparer une exposition, formats d'impression, fichiers à envoyer et paiements, dans un PDF.",
+    "download": "Télécharger le PDF"
   }
 }
