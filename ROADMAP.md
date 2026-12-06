@@ -10,7 +10,7 @@
 
 ## Negozio
 
-Fourthwall è l'unico negozio. Non ci sono variabili `ECWID_*`, route `/api/ecwid` o `/api/sales`, né webhook Ecwid. La procedura attributi Ecwid è archiviata in `docs/ECWID-WRITERS.md` e non va più seguita.
+Il negozio è Aelle + Tag Tales Store (`store.aelle.hiphop`), gestito da Naito. Ecwid non è più usato: a dicembre 2026 sono stati tolti dal codice gli ultimi resti e i link Ecwid delle mostre sono stati convertiti nel collegamento alla collezione del writer.
 
 
 ## 📝 Registro delle Azioni (Changelog)
@@ -59,10 +59,9 @@ Fourthwall è l'unico negozio. Non ci sono variabili `ECWID_*`, route `/api/ecwi
 
 
 
-### 🚧 In Corso (Fase attuale)
-- Approccio Ibrido Frontend Pubblico + API Ecwid: Analisi e progettazione architetturale.
-- Definizione della UI/UX per le pagine pubbliche.
-- Completamento registrazione webhook Ecwid (risposta supporto in attesa — `client_id: custom-app-127192517-1`, evento `order.paid`).
+### 🚧 In corso (dicembre 2026)
+- Test simulati come artista e come agente (blocco 7).
+- Pubblicazione delle nuove regole di Storage e controllo delle Cloud Functions rimaste (blocco 4).
 
 
 ## 🚀 Piano Go-Live — Maggio 2026
@@ -92,25 +91,46 @@ Task ordinati per blocco logico. Ogni blocco deve essere completato prima di apr
 
 ### Blocco 3 — Contenuto e Onboarding Artisti
 
-- [ ] **3.1** Caricare la prima mostra reale su Firestore tramite `populateData.ts` o pannello admin.
+- [x] **3.1** Prima mostra reale online ("First Line" di Shaone).
 - [x] **3.2** Testare il flusso di archiviazione contratti firmati e la loro visualizzazione nella Dashboard Writer (sostituito l'upload su Storage con l'utilizzo di link Google Docs esterni).
-- [ ] **3.3** Rendere accessibile la Guida Introduttiva per Artisti dalla piattaforma (pagina pubblica o download dall'area writer).
+- [x] **3.3** Guide PDF per artisti (formula fai da te) e per agenti, in italiano e in inglese, scaricabili dalla dashboard dell'area riservata (dicembre 2026). Sorgente in `scripts/guide/`.
 
 
 ### Blocco 4 — Sicurezza e Infrastruttura
 
 - [x] **4.1** Revisione completa delle `firestore.rules` prima del go-live: `royalties` write-only per Cloud Functions, read-only per l'artista proprietario; nessun dato di altri artisti leggibile.
 - [x] **4.2** Verificare che `keys.txt` in root non contenga chiavi o token esposti; se sì, rimuovere dalla storia git con `git filter-repo` e ruotare le chiavi.
-- [ ] **4.3** Attivare Google Cloud Monitoring per le metriche delle Cloud Functions e di Cloud Run.
-- [ ] **4.4** Configurare almeno 1 istanza minima attiva su Cloud Run per ridurre i cold start.
+- [x] **4.3** ~~Google Cloud Monitoring per Cloud Functions e Cloud Run~~: superato, il sito gira su Hostinger e non usa più le Cloud Functions.
+- [x] **4.4** ~~Istanza minima su Cloud Run~~: superato per lo stesso motivo.
+- [ ] **4.5** Pubblicare le nuove regole di Storage (`firebase deploy --only storage`): fatture private, writer e agenti possono solo aggiungere immagini nella cartella `mostre/`, il resto lo modifica solo l'amministratore. Le regole in produzione oggi permettono a qualunque utente con login di cancellare qualsiasi immagine. Test in `tests/rules/storage.rules.test.mjs`.
+- [ ] **4.6** Controllare se le Cloud Functions `markArtistPaid`, `initAdminClaim` e `generateSEOKeywords` sono ancora pubblicate. Il sito non le chiama più: se lo sono, eliminarle con `firebase functions:delete`, e a quel punto anche la cartella `functions/`.
+- [ ] **4.7** Reindirizzare i vecchi indirizzi dei prodotti Ecwid (`aelle.hiphop/store/...`, oggi danno errore 404) verso `store.aelle.hiphop`. Si fa sul WordPress di Aelle, per esempio con una regola di Rank Math: sorgente con espressione regolare `^store/.+`, destinazione `https://store.aelle.hiphop/`, tipo 301.
+- [ ] **4.8** Se lo spam dal modulo contatti continua: attivare Cloudflare Turnstile impostando `TURNSTILE_SITE_KEY` e `TURNSTILE_SECRET_KEY` su Hostinger (il codice è già pronto).
 
 
 ### Blocco 5 — Operativo Post-Lancio
 
 - [ ] **5.1** Documentare internamente il processo di pagamento agli artisti (soglia €500, cadenza 30 giorni, verifica `pendingBalance`, richiesta fattura, esecuzione bonifico).
-- [ ] **5.2** Aggiornare Node.js da 20 a 22 nelle Cloud Functions (scadenza decommissioning: 30 ottobre 2026).
-- [ ] **5.3** Aggiornare `firebase-functions` SDK da 4.9.0 a >=5.1.0 (in branch separata, con attenzione ai breaking changes).
-- [ ] **5.4** Se in futuro si aggiunge una terza lingua, replicare il pattern di `EnRouteWrapper` con un nuovo prefisso URL (es. `/fr/*`) e aggiornare `SEO.tsx` per includere il nuovo hreflang.
+- [x] **5.2** Node.js 22 nelle Cloud Functions.
+- [ ] **5.3** Aggiornare `firebase-functions` nella cartella `functions/` solo se dal punto 4.6 risulta che le funzioni servono ancora; altrimenti si elimina tutto.
+- [x] **5.4** Sito in cinque lingue (it, en, fr, de, es) con prefisso negli indirizzi e hreflang.
+- [ ] **5.5** Allineare gli allegati dei contratti ai formati decisi a dicembre 2026: poster 61×91 cm, tele 51×76 cm e 102×152 cm, file 2:3 da almeno 6000×9000 pixel, abbigliamento PNG trasparente 3600×4800. Oggi l'Allegato 3 dell'accordo agente indica per il poster 5905×8267 pixel (proporzione A1, non 2:3) e per le felpe 1800×2400; l'Allegato B e l'Allegato 2 elencano ancora quattro misure di tela.
+
+
+### Blocco 7 — Test simulati come artista e come agente
+
+Obiettivo: fare tutto il percorso come lo farebbero un writer e un agente veri, per trovare problemi o mancanze prima di aprire a più persone. Si annota ogni prova, con esito e problemi trovati, in `docs/test-simulati.md`.
+
+- [ ] **7.1 Preparazione.** Claudio crea due account di prova con suoi indirizzi (per esempio alias `+artista` e `+agente`), perché gli account e le password non li crea Claude. Le mostre di prova non vengono pubblicate. Alla fine: utenti disattivati con soft delete, contratti di prova annullati, file di prova tolti da Storage.
+- [ ] **7.2 Artista fai da te, dall'inizio.** Candidatura da `/candidati`, email di conferma, approvazione da `/app/admin/candidature`, invito da `/invito/:token`, registrazione, avviso "Ricevi il contratto", firma dell'artista, di Naito e di Tag Tales, email a ogni passaggio.
+- [ ] **7.3 Artista, la mostra.** Scheda completa; caricamento dei file: PNG 6000×9000 per una tela, PNG trasparente per una t-shirt, file troppo piccolo (deve comparire l'errore), JPG per l'abbigliamento (deve comparire l'errore); limiti per categoria; invio con conferma elettronica dell'Allegato A; rifiuto con motivo, correzione e nuovo invio; approvazione e pubblicazione; sigillo "Fatto a mano".
+- [ ] **7.4 Artista, dopo la pubblicazione.** Richiesta su un'opera originale dal sito (modulo con antispam, email all'artista); vendita simulata con una royalty di prova; saldo e vendite nella dashboard; caricamento della fattura (regole di Storage); download della guida.
+- [ ] **7.5 Agente, dall'inizio.** Candidatura con `?tipo=agente`, invito, accordo quadro con tre firme, collegamento di un artista all'agente.
+- [ ] **7.6 Agente, la mostra.** Mostra per l'artista collegato, generazione del contratto di mostra con quattro firme (Tag Tales, Naito, agente, artista), invio, approvazione, richiesta su un'opera originale che arriva all'agente, royalty con `agentId` visibile all'agente e, in sola lettura, all'artista.
+- [ ] **7.7 Casi limite.** Link di firma scaduto e nuovo invio; candidatura doppia con la stessa email; utente senza contratto che prova a creare una mostra (le regole devono bloccarlo); artista che prova a cancellare o sostituire un'immagine non sua; area riservata in tutte e cinque le lingue; tutto il percorso anche da telefono.
+- [ ] **7.8 Esito.** Elenco dei problemi trovati in ordine di gravità, con proposta di correzione per ciascuno.
+
+Già emerso preparando le guide (corretto a dicembre 2026): i file delle opere venivano ridotti a 1920 pixel e convertiti in WebP al caricamento, quindi nessuna mostra con tele, poster o abbigliamento poteva superare i controlli; i testi del caricamento erano solo in italiano.
 
 
 ## 🔍 Blocco 6 — SEO, Analytics & Advertising
