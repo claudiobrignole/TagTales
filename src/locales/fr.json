@@ -742,7 +742,8 @@
       "price": "Œuvre {{index}} : prix net de l'édition limitée manquant.",
       "print": "Œuvre {{index}} : l'image doit avoir un grand côté d'au moins 3000 pixels.",
       "apparel-size": "Œuvre {{index}} : les vêtements nécessitent une image avec un grand côté d'au moins 3600 pixels.",
-      "apparel-png": "Œuvre {{index}} : les vêtements nécessitent un fichier PNG avec un fond transparent."
+      "apparel-png": "Œuvre {{index}} : les vêtements nécessitent un fichier PNG avec un fond transparent.",
+      "print-large": "Œuvre {{index}} : pour les toiles et les posters, il faut un fichier d'au moins 9000 pixels sur le grand côté (6000×9000 au format 2:3)."
     },
     "contractStatus": {
       "in_attesa": "en attente des signatures",
@@ -1521,5 +1522,18 @@
     "marketingText": "Ils concernent des services externes (pixel Meta, Aelle + Tag Tales Store, YouTube, partage sur les réseaux sociaux). Ils permettent des fonctions avancées et des promotions sur mesure.",
     "rejectAll": "Tout refuser",
     "save": "Enregistrer les préférences"
+  },
+  "upload": {
+    "invalidType": "Choisis un fichier image ou vidéo.",
+    "loginRequired": "Tu dois être connecté pour envoyer un fichier.",
+    "failed": "L'envoi a échoué. Réessaie.",
+    "unauthorized": "Tu n'as pas l'autorisation d'envoyer ici, ou le fichier est trop lourd.",
+    "canceled": "Envoi annulé.",
+    "fromLibrary": "Choisir dans la bibliothèque",
+    "remove": "Retirer l'image",
+    "uploading": "Envoi...",
+    "click": "Clique pour envoyer un fichier",
+    "hint": "Images ou vidéos (PNG, JPG, MP4)",
+    "hintOriginal": "Fichier d'impression en PNG, JPG ou TIFF, envoyé en taille réelle"
   }
 }

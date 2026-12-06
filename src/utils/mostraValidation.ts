@@ -18,6 +18,9 @@ export type OperaDraft = {
   png?: boolean;
 };
 
+/** Lato lungo minimo dei file per tele e poster (6000×9000 px in proporzione 2:3). */
+export const POD_LARGE_MIN_PX = 9000;
+
 const LIMITS: Record<OperaCategoria, { min: number; max: number }> = {
   originale: { min: 1, max: 3 },
   edizione_limitata: { min: 0, max: 10 },
@@ -81,9 +84,10 @@ export function validateMostraForSubmit(mostra: MostraDraft): string[] {
       errors.push(`price:${index}`);
     }
     const longSide = Number(opera.latoLungo || 0);
-    if (opera.categoria === "pod_grandi_formati" || opera.categoria === "edizione_limitata") {
-      if (longSide < 3000) errors.push(`print:${index}`);
-    }
+    // Tele e poster stampati dallo store: il formato più grande è la tela 102×152 cm (40×60"), a 150 DPI servono 9000 pixel sul lato lungo.
+    if (opera.categoria === "pod_grandi_formati" && longSide < POD_LARGE_MIN_PX) errors.push(`print-large:${index}`);
+    // Le edizioni limitate le stampa l'artista: qui serve solo un'immagine nitida per la mostra.
+    if (opera.categoria === "edizione_limitata" && longSide < 3000) errors.push(`print:${index}`);
     if (opera.categoria === "pod_abbigliamento") {
       if (longSide < 3600) errors.push(`apparel-size:${index}`);
       if (!opera.png) errors.push(`apparel-png:${index}`);

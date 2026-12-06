@@ -742,7 +742,8 @@
       "price": "Work {{index}}: net price of the limited edition missing.",
       "print": "Work {{index}}: the image needs a long side of at least 3000 pixels.",
       "apparel-size": "Work {{index}}: apparel needs an image with a long side of at least 3600 pixels.",
-      "apparel-png": "Work {{index}}: apparel needs a PNG file with a transparent background."
+      "apparel-png": "Work {{index}}: apparel needs a PNG file with a transparent background.",
+      "print-large": "Work {{index}}: canvases and posters need a file with a long side of at least 9000 pixels (6000×9000 in a 2:3 ratio)."
     },
     "contractStatus": {
       "in_attesa": "waiting for signatures",
@@ -1521,5 +1522,18 @@
     "marketingText": "They cover external services (Meta Pixel, Aelle + Tag Tales Store, YouTube, social sharing). They enable advanced features and tailored promotions.",
     "rejectAll": "Reject all",
     "save": "Save preferences"
+  },
+  "upload": {
+    "invalidType": "Choose an image or video file.",
+    "loginRequired": "You need to be signed in to upload a file.",
+    "failed": "Upload failed. Please try again.",
+    "unauthorized": "You are not allowed to upload here, or the file is too large.",
+    "canceled": "Upload canceled.",
+    "fromLibrary": "Choose from library",
+    "remove": "Remove image",
+    "uploading": "Uploading...",
+    "click": "Click to upload a file",
+    "hint": "Images or video (PNG, JPG, MP4)",
+    "hintOriginal": "Print file in PNG, JPG or TIFF, uploaded at full size"
   }
 }

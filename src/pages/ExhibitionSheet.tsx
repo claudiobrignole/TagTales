@@ -477,7 +477,7 @@ export default function ExhibitionSheet() {
             <option value="racconto">{t("mostraSheet.templates.racconto")}</option>
           </select>
         </label>
-        <ImageUpload label={t("mostraSheet.cover")} value={cover} onChange={setCover} folder="mostre" />
+        <ImageUpload label={t("mostraSheet.cover")} value={cover} onChange={setCover} folder="mostre" hideMediaPicker />
         <div className="space-y-4">
           {opere.map((opera, index) => (
             <div key={index} className="border border-[#EAE3D9] rounded-3xl p-4 space-y-3 bg-white">
@@ -494,7 +494,7 @@ export default function ExhibitionSheet() {
                   <input className={inputClass} type="number" placeholder={t("mostraSheet.netPrice")} value={opera.prezzoNettoEur} onChange={(e) => setOpere(opere.map((item, i) => i === index ? { ...item, prezzoNettoEur: e.target.value === "" ? "" : Number(e.target.value) } : item))} />
                 )}
               </div>
-              <ImageUpload label={t("mostraSheet.workImage")} value={opera.immagine || ""} onChange={(url) => setOpere(opere.map((item, i) => i === index ? { ...item, immagine: url, latoLungo: undefined, png: undefined } : item))} folder="mostre" />
+              <ImageUpload label={t("mostraSheet.workImage")} value={opera.immagine || ""} onChange={(url) => setOpere(opere.map((item, i) => i === index ? { ...item, immagine: url, latoLungo: undefined, png: undefined } : item))} folder="mostre" hideMediaPicker original />
               {opere.length > 1 && !contentLocked && (
                 <button type="button" className="text-xs font-bold uppercase text-red-700" onClick={() => setOpere(opere.filter((_, i) => i !== index))}>
                   {t("mostraSheet.removeWork")}

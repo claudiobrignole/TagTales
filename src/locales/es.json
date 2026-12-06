@@ -742,7 +742,8 @@
       "price": "Obra {{index}}: falta el precio neto de la edición limitada.",
       "print": "Obra {{index}}: la imagen debe tener un lado mayor de al menos 3000 píxeles.",
       "apparel-size": "Obra {{index}}: la ropa requiere una imagen con un lado mayor de al menos 3600 píxeles.",
-      "apparel-png": "Obra {{index}}: la ropa requiere un archivo PNG con fondo transparente."
+      "apparel-png": "Obra {{index}}: la ropa requiere un archivo PNG con fondo transparente.",
+      "print-large": "Obra {{index}}: para lienzos y pósteres hace falta un archivo con al menos 9000 píxeles en el lado largo (6000×9000 en proporción 2:3)."
     },
     "contractStatus": {
       "in_attesa": "pendiente de firmas",
@@ -1521,5 +1522,18 @@
     "marketingText": "Se refieren a servicios externos (píxel de Meta, Aelle + Tag Tales Store, YouTube, compartir en redes sociales). Permiten funciones avanzadas y promociones a medida.",
     "rejectAll": "Rechazar todas",
     "save": "Guardar preferencias"
+  },
+  "upload": {
+    "invalidType": "Elige un archivo de imagen o vídeo.",
+    "loginRequired": "Tienes que iniciar sesión para subir un archivo.",
+    "failed": "No se pudo subir. Inténtalo de nuevo.",
+    "unauthorized": "No tienes permiso para subir aquí, o el archivo es demasiado grande.",
+    "canceled": "Subida cancelada.",
+    "fromLibrary": "Elegir del archivo",
+    "remove": "Quitar la imagen",
+    "uploading": "Subiendo...",
+    "click": "Haz clic para subir un archivo",
+    "hint": "Imágenes o vídeos (PNG, JPG, MP4)",
+    "hintOriginal": "Archivo de impresión en PNG, JPG o TIFF, subido a tamaño completo"
   }
 }

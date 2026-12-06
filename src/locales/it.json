@@ -718,7 +718,8 @@
       "price": "Opera {{index}}: manca il prezzo netto dell'edizione limitata.",
       "print": "Opera {{index}}: l'immagine deve avere il lato lungo di almeno 3000 pixel.",
       "apparel-size": "Opera {{index}}: per l'abbigliamento serve un'immagine con il lato lungo di almeno 3600 pixel.",
-      "apparel-png": "Opera {{index}}: per l'abbigliamento serve un file PNG con fondo trasparente."
+      "apparel-png": "Opera {{index}}: per l'abbigliamento serve un file PNG con fondo trasparente.",
+      "print-large": "Opera {{index}}: per tele e poster serve un file con il lato lungo di almeno 9000 pixel (6000×9000 in proporzione 2:3)."
     },
     "contractStatus": {
       "in_attesa": "in attesa delle firme",
@@ -1534,5 +1535,18 @@
     "marketingText": "Riguardano servizi esterni (Pixel di Meta, Aelle + Tag Tales Store, YouTube, condivisione sui social). Permettono funzioni avanzate e promozioni su misura.",
     "rejectAll": "Rifiuta tutti",
     "save": "Salva preferenze"
+  },
+  "upload": {
+    "invalidType": "Scegli un file immagine o video.",
+    "loginRequired": "Per caricare un file devi aver fatto l'accesso.",
+    "failed": "Caricamento non riuscito. Riprova.",
+    "unauthorized": "Non hai il permesso di caricare qui, o il file è troppo grande.",
+    "canceled": "Caricamento annullato.",
+    "fromLibrary": "Scegli dall'archivio",
+    "remove": "Togli l'immagine",
+    "uploading": "Caricamento...",
+    "click": "Clicca per caricare un file",
+    "hint": "Immagini o video (PNG, JPG, MP4)",
+    "hintOriginal": "File di stampa in PNG, JPG o TIFF, caricato senza riduzioni"
   }
 }

@@ -742,7 +742,8 @@
       "price": "Werk {{index}}: Nettopreis der limitierten Auflage fehlt.",
       "print": "Werk {{index}}: Das Bild muss an der langen Seite mindestens 3000 Pixel haben.",
       "apparel-size": "Werk {{index}}: Für Kleidung wird ein Bild mit einer langen Seite von mindestens 3600 Pixeln benötigt.",
-      "apparel-png": "Werk {{index}}: Für Kleidung wird eine PNG-Datei mit transparentem Hintergrund benötigt."
+      "apparel-png": "Werk {{index}}: Für Kleidung wird eine PNG-Datei mit transparentem Hintergrund benötigt.",
+      "print-large": "Werk {{index}}: Für Leinwände und Poster braucht es eine Datei mit mindestens 9000 Pixeln an der langen Seite (6000×9000 im Verhältnis 2:3)."
     },
     "contractStatus": {
       "in_attesa": "wartet auf Unterschriften",
@@ -1521,5 +1522,18 @@
     "marketingText": "Sie betreffen externe Dienste (Meta-Pixel, Aelle + Tag Tales Store, YouTube, Teilen in sozialen Netzwerken). Sie ermöglichen erweiterte Funktionen und passende Angebote.",
     "rejectAll": "Alle ablehnen",
     "save": "Einstellungen speichern"
+  },
+  "upload": {
+    "invalidType": "Wähle eine Bild- oder Videodatei.",
+    "loginRequired": "Zum Hochladen musst du angemeldet sein.",
+    "failed": "Hochladen fehlgeschlagen. Bitte versuch es noch einmal.",
+    "unauthorized": "Du darfst hier nichts hochladen, oder die Datei ist zu groß.",
+    "canceled": "Hochladen abgebrochen.",
+    "fromLibrary": "Aus dem Archiv wählen",
+    "remove": "Bild entfernen",
+    "uploading": "Wird hochgeladen...",
+    "click": "Klicke, um eine Datei hochzuladen",
+    "hint": "Bilder oder Videos (PNG, JPG, MP4)",
+    "hintOriginal": "Druckdatei als PNG, JPG oder TIFF, in voller Größe hochgeladen"
   }
 }

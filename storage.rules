@@ -24,9 +24,10 @@ service firebase.storage {
       allow update, delete: if isAdmin();
     }
 
-    // Immagini che writer e agenti caricano nella scheda della mostra: possono aggiungerne, non cancellare quelle degli altri.
+    // Immagini che writer e agenti caricano nella scheda della mostra, compresi i file di stampa a piena risoluzione (fino a 200 MB):
+    // possono aggiungerne, non cancellare o sostituire quelle esistenti.
     match /mostre/{file=**} {
-      allow create: if signedIn() && resource == null && isImage() && underMb(50);
+      allow create: if signedIn() && resource == null && isImage() && underMb(200);
       allow update, delete: if isAdmin();
     }
 

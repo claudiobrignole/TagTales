@@ -4,6 +4,7 @@ import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
 import { UploadCloud, X, Loader2, Image as ImageIcon } from 'lucide-react';
 import MediaPickerModal from './MediaPickerModal';
 import { compressImage } from '../utils/imageCompressor';
+import { useTranslation } from 'react-i18next';
 
 interface ImageUploadProps {
   label: string;
@@ -11,9 +12,13 @@ interface ImageUploadProps {
   onChange: (url: string) => void;
   folder?: string;
   hideMediaPicker?: boolean;
+  /** File di stampa: si carica così com'è, senza ridurlo né convertirlo (serve la risoluzione piena e la trasparenza del PNG). */
+  original?: boolean;
 }
 
-export default function ImageUpload({ label, value, onChange, folder = 'uploads', hideMediaPicker = false }: ImageUploadProps) {
+export default function ImageUpload({ label, value, onChange, folder = 'uploads', hideMediaPicker = false, original = false }: ImageUploadProps) {
+  const { t } = useTranslation();
+  const [uploadError, setUploadError] = useState('');
   const [isUploading, setIsUploading] = useState(false);
   const [progress, setProgress] = useState(0);
   const [showMediaPicker, setShowMediaPicker] = useState(false);
@@ -24,12 +29,13 @@ export default function ImageUpload({ label, value, onChange, folder = 'uploads'
     if (!file) return;
 
     if (!auth.currentUser) {
-      alert('Autenticazione richiesta per il caricamento.');
+      setUploadError(t('upload.loginRequired'));
       return;
     }
 
+    setUploadError('');
     if (!file.type.startsWith('image/') && !file.type.startsWith('video/')) {
-      alert('Seleziona un file immagine o video valido');
+      setUploadError(t('upload.invalidType'));
       return;
     }
 
@@ -38,7 +44,7 @@ export default function ImageUpload({ label, value, onChange, folder = 'uploads'
 
     let fileToUpload = file;
     try {
-      if (file.type.startsWith('image/')) {
+      if (file.type.startsWith('image/') && !original) {
         fileToUpload = await compressImage(file);
       }
     } catch (compressErr) {
@@ -59,13 +65,13 @@ export default function ImageUpload({ label, value, onChange, folder = 'uploads'
       },
       (error) => {
         console.error('Upload failed details:', error);
-        let message = 'Errore durante il caricamento.';
+        let message = t('upload.failed');
         if (error.code === 'storage/unauthorized') {
-          message = 'Errore di permessi: controlla le regole di Firebase Storage.';
+          message = t('upload.unauthorized');
         } else if (error.code === 'storage/canceled') {
-          message = 'Caricamento annullato.';
+          message = t('upload.canceled');
         }
-        alert(message);
+        setUploadError(message);
         setIsUploading(false);
       },
       async () => {
@@ -77,7 +83,7 @@ export default function ImageUpload({ label, value, onChange, folder = 'uploads'
           onChange(downloadURL);
         } catch (err) {
           console.error('Error getting download URL:', err);
-          alert('Errore nel recupero della URL dell\'immagine.');
+          setUploadError(t('upload.failed'));
         } finally {
           setIsUploading(false);
           if (fileInputRef.current) {
@@ -98,7 +104,7 @@ export default function ImageUpload({ label, value, onChange, folder = 'uploads'
              onClick={() => setShowMediaPicker(true)}
              className="text-xs font-bold uppercase tracking-widest text-[#FF4F00] hover:underline flex items-center gap-1"
            >
-             <ImageIcon size={14} /> Scegli da Archivio
+             <ImageIcon size={14} /> {t('upload.fromLibrary')}
            </button>
          )}
       </div>
@@ -115,7 +121,7 @@ export default function ImageUpload({ label, value, onChange, folder = 'uploads'
               type="button"
               onClick={() => onChange('')}
               className="bg-white/80 backdrop-blur-sm hover:bg-red-500 hover:text-white text-[#121212] p-2 rounded-full transition-colors shadow-sm"
-              title="Remove image"
+              title={t('upload.remove')}
             >
               <X size={16} />
             </button>
@@ -129,23 +135,25 @@ export default function ImageUpload({ label, value, onChange, folder = 'uploads'
           {isUploading ? (
             <div className="flex flex-col items-center">
               <Loader2 className="w-8 h-8 text-[#FF4F00] animate-spin mb-2" />
-              <div className="text-sm font-bold text-[#121212]">Uploading... {Math.round(progress)}%</div>
+              <div className="text-sm font-bold text-[#121212]">{t('upload.uploading')} {Math.round(progress)}%</div>
             </div>
           ) : (
             <div className="flex flex-col items-center text-[#59554E]">
               <UploadCloud className="w-8 h-8 mb-2 opacity-50" />
-              <div className="text-sm font-bold">Clicca per caricare un file</div>
-              <div className="text-xs opacity-70 mt-1">Immagini o Video (PNG, JPG, MP4)</div>
+              <div className="text-sm font-bold">{t('upload.click')}</div>
+              <div className="text-xs opacity-70 mt-1">{original ? t('upload.hintOriginal') : t('upload.hint')}</div>
             </div>
           )}
         </div>
       )}
       
+      {uploadError && <p className="mt-2 text-sm text-red-700" role="alert">{uploadError}</p>}
+
       <input
         type="file"
         ref={fileInputRef}
         onChange={handleFileChange}
-        accept="image/*,video/mp4,video/webm,video/quicktime"
+        accept={original ? "image/png,image/jpeg,image/tiff" : "image/*,video/mp4,video/webm,video/quicktime"}
         className="hidden"
       />
       
