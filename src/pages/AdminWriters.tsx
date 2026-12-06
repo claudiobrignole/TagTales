@@ -66,6 +66,7 @@ export default function AdminWriters() {
     blocks: [] as any[],
     uid: "",
     published: false,
+    featured: false,
     stato: "inattivo" as "attivo" | "inattivo",
     previewToken: "",
   });
@@ -173,6 +174,7 @@ export default function AdminWriters() {
         blocks: writer.blocks || [],
         uid: writer.uid || "",
         published: writer.published || false,
+        featured: writer.featured || false,
         stato: writer.stato || "inattivo",
         previewToken: writer.previewToken || generatePreviewToken(),
       });
@@ -195,6 +197,7 @@ export default function AdminWriters() {
         blocks: [],
         uid: "",
         published: false,
+        featured: false,
         stato: "inattivo",
         previewToken: generatePreviewToken(),
       });
@@ -450,6 +453,9 @@ export default function AdminWriters() {
                   >
                     {writer.published ? t('adminWriters.statusPublished', "Pubblicato") : "Solo link anteprima"}
                   </span>
+                  {writer.featured && (
+                    <span className="ml-2 text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-blue-100 text-blue-700">In evidenza</span>
+                  )}
                 </div>
               </div>
 
@@ -804,6 +810,18 @@ export default function AdminWriters() {
                       className="font-bold text-[#121212] select-none cursor-pointer"
                     >
                       Pubblica Online
+                    </label>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <input
+                      id="featuredWriter"
+                      type="checkbox"
+                      checked={formData.featured}
+                      onChange={(e) => setFormData({ ...formData, featured: e.target.checked })}
+                      className="w-5 h-5 accent-[#FF4F00] rounded"
+                    />
+                    <label htmlFor="featuredWriter" className="font-bold text-[#121212] select-none cursor-pointer">
+                      In evidenza in home
                     </label>
                   </div>
                   <div>

@@ -14,6 +14,7 @@ import { initCacheVersion } from "./utils/cacheManager";
 
 // Lazy-loaded pages to reduce initial bundle size and boost performance
 const PublicWriters = React.lazy(() => import("./pages/PublicWriters"));
+const PublicAgents = React.lazy(() => import("./pages/PublicAgents"));
 const PublicWriterDetail = React.lazy(() => import("./pages/PublicWriterDetail"));
 const PublicExhibitions = React.lazy(() => import("./pages/PublicExhibitions"));
 const PublicExhibitionDetail = React.lazy(() => import("./pages/PublicExhibitionDetail"));
@@ -226,6 +227,7 @@ export default function App() {
               <Route key={`${lang}-info`} path={`/${lang}/info/:id`} element={<PublicRouteWrapper><PublicPage id="dynamic" /></PublicRouteWrapper>} />,
               <Route key={`${lang}-login`} path={`/${lang}/login`} element={<Login />} />,
               <Route key={`${lang}-apply`} path={`/${lang}/apply`} element={<PublicRouteWrapper><PublicApply /></PublicRouteWrapper>} />,
+              <Route key={`${lang}-agents`} path={`/${lang}/agents`} element={<PublicRouteWrapper><PublicAgents /></PublicRouteWrapper>} />,
             ])}
             <Route 
               path="/" 
@@ -284,6 +286,7 @@ export default function App() {
               } 
             />
             <Route path="/candidati" element={<PublicRouteWrapper><PublicApply /></PublicRouteWrapper>} />
+            <Route path="/agenti" element={<PublicRouteWrapper><PublicAgents /></PublicRouteWrapper>} />
             <Route path="/invito/:token" element={<PublicRouteWrapper><InviteAccept /></PublicRouteWrapper>} />
             <Route 
               path="/firma/:token" 

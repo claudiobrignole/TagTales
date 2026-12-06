@@ -63,7 +63,7 @@ service cloud.firestore {
 
     // Campi della mostra che solo l'amministratore puo' impostare.
     function mostraAdminOnlyKeys() {
-      return ['published', 'statoFlusso', 'approvataAt', 'approvataDa', 'sigilloNumero', 'formula', 'agenteId', 'creatoDa', 'contrattoMostraId', 'agentePubblico'];
+      return ['published', 'statoFlusso', 'approvataAt', 'approvataDa', 'sigilloNumero', 'formula', 'agenteId', 'creatoDa', 'contrattoMostraId', 'agentePubblico', 'featured'];
     }
 
     // La quota Tag Tales sul libro la fissa solo l'amministratore (finisce nel contratto e nel calcolo delle quote).
@@ -141,7 +141,7 @@ service cloud.firestore {
       allow create: if isAdmin();
       // Il writer modifica la propria scheda ma non slug, blocco slug, agente e pubblicazione.
       allow update: if isAdmin() || (isArtist() && getArtistId() == scrittoreId
-        && !incoming().diff(existing()).affectedKeys().hasAny(['slug', 'slugLocked', 'agenteId', 'published']));
+        && !incoming().diff(existing()).affectedKeys().hasAny(['slug', 'slugLocked', 'agenteId', 'published', 'featured']));
       allow delete: if isAdmin();
     }
 
@@ -153,6 +153,17 @@ service cloud.firestore {
       // L'agente aggiorna i propri dati, non stato, fiducia o accordo quadro.
       allow update: if isAdmin() || (isUser(agenteId) && isAgent()
         && !incoming().diff(existing()).affectedKeys().hasAny(['stato', 'fiducia', 'accordoQuadroId', 'accordoQuadroFirmatoAt', 'mostreAnno']));
+    }
+
+    // Scheda pubblica dell'agente (pagina Agenti e home): solo dati da mostrare, niente dati fiscali.
+    // L'agente la compila; visibilita' e "in evidenza" le decide l'amministratore (o il server alla firma dell'accordo quadro).
+    match /agenti_pubblici/{agenteId} {
+      allow read: if isUser(agenteId) || isAdmin() || existing().get('visibile', false) == true;
+      allow create: if isAdmin() || (isUser(agenteId) && isAgent()
+        && incoming().get('visibile', false) == false && incoming().get('featured', false) == false);
+      allow update: if isAdmin() || (isUser(agenteId) && isAgent()
+        && !incoming().diff(existing()).affectedKeys().hasAny(['visibile', 'featured', 'slug']));
+      allow delete: if isAdmin();
     }
 
     match /opere/{operaId} {

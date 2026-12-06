@@ -124,6 +124,7 @@ export const SITEMAP_PAGE_SKIP = new Set(["home", "su-di-noi"]);
 const STATIC_PAIRS: Array<[string, string]> = [
   ["/", "/en"],
   ["/writers", "/en/writers"],
+  ["/agenti", "/en/agents"],
   ["/exhibitions", "/en/exhibitions"],
   ["/magazine", "/en/magazine"],
   ["/su-di-noi", "/en/about"],

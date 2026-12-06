@@ -48,3 +48,16 @@ describe("sortCatalog", () => {
     expect(restored.patches.map((patch) => patch.manualOrder)).toEqual([0, 1, 2]);
   });
 });
+
+describe("pickForHome", () => {
+  it("mette prima le schede in evidenza, poi le più recenti", async () => {
+    const { pickForHome } = await import("./catalogSort");
+    const items = [
+      { id: "a", createdAt: "2026-01-01" },
+      { id: "b", createdAt: "2026-06-01" },
+      { id: "c", createdAt: "2025-01-01", featured: true },
+      { id: "d", createdAt: "2026-03-01" },
+    ];
+    expect(pickForHome(items, 3, (i) => i.createdAt).map((i) => i.id)).toEqual(["c", "b", "d"]);
+  });
+});

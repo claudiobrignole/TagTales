@@ -31,6 +31,12 @@ service firebase.storage {
       allow update, delete: if isAdmin();
     }
 
+    // Immagine della scheda pubblica dell'agente: la carica l'agente nella propria cartella.
+    match /agenti/{uid}/{file=**} {
+      allow create: if signedIn() && request.auth.uid == uid && resource == null && isImage() && underMb(10);
+      allow update, delete: if isAdmin();
+    }
+
     // Tutte le altre cartelle (mostre pubblicate, writers, articoli, pagine): visibili a tutti, modificabili solo dall'amministratore.
     match /{folder}/{file=**} {
       allow read: if folder != 'invoices';

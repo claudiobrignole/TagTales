@@ -582,7 +582,15 @@ export async function notifyQuadroStatus(deps: OnboardingDeps, contract: any, st
     const m = candidateEmail(contract.lingua || "en", "pronto", { nome: party.nome, link: `${origin}/app/mostre` });
     await deps.sendEmail(party.email, m.subject, m.html).catch(() => {});
     if (contract.tipo === "accordo_quadro") {
-      await deps.getDb().collection("agenti").doc(String(contract.titolareUid)).set({ stato: "attivo", accordoQuadroFirmatoAt: new Date().toISOString() }, { merge: true });
+      const uid = String(contract.titolareUid);
+      const now = new Date().toISOString();
+      await deps.getDb().collection("agenti").doc(uid).set({ stato: "attivo", accordoQuadroFirmatoAt: now }, { merge: true });
+      // Con l'accordo firmato la scheda pubblica compare nella pagina Agenti.
+      const a = (await deps.getDb().collection("agenti").doc(uid).get()).data() || {};
+      await deps.getDb().collection("agenti_pubblici").doc(uid).set(
+        { uid, nome: a.nome || "", realta: a.nomeRealta || "", paese: a.paese || "", citta: a.citta || "", instagram: a.linkInstagram || "", visibile: true, createdAt: now, updatedAt: now },
+        { merge: true },
+      );
     }
   }
 }

@@ -48,7 +48,8 @@
     "assistenza": "SOPORTE",
     "apply": "Expón en Tag Tales",
     "applications": "Candidaturas",
-    "applyCta": "Expón gratis"
+    "applyCta": "Expón gratis",
+    "agents": "AGENTES"
   },
   "footer": {
     "description": "La historia de cada writer empieza con un tag. Tag Tales Gallery conecta graffiti writers y coleccionistas a través de exposiciones: obras originales, láminas en edición limitada, print-on-demand. Cero IA, solo estilo original.",
@@ -640,7 +641,15 @@
     "address": "Dirección",
     "iban": "IBAN",
     "holder": "Titular de la cuenta",
-    "statusReadOnly": "Estado"
+    "statusReadOnly": "Estado",
+    "publicTitle": "Ficha pública",
+    "publicVisible": "Tu ficha es visible en la página Agentes del sitio.",
+    "publicHidden": "Tu ficha aparecerá en la página Agentes cuando se firme el acuerdo marco.",
+    "image": "Imagen (logo o foto)",
+    "bio": "Presentación (máx. 600 caracteres)",
+    "publicEmail": "Email público de contacto",
+    "website": "Sitio web",
+    "publicHint": "La ficha pública muestra nombre, organización, ciudad, imagen, presentación y los contactos que rellenes: email público, Instagram y sitio web. El teléfono y los datos fiscales son privados."
   },
   "adminAgents": {
     "title": "Agentes",
@@ -1548,5 +1557,18 @@
     "agentTitle": "Guía para agentes",
     "text": "Cómo preparar una exposición, formatos de impresión, archivos que subir y pagos, en un PDF.",
     "download": "Descargar el PDF"
+  },
+  "agentsPage": {
+    "title": "Agentes",
+    "seoTitle": "Agentes | Tag Tales",
+    "seoDescription": "Galerías, crews, colectivos y comisarios que presentan exposiciones de graffiti writing en Tag Tales Gallery.",
+    "intro": "Galerías, crews, colectivos y comisarios que presentan en Tag Tales las exposiciones de los writers con los que trabajan. Para una obra original o una colaboración puedes escribirles directamente.",
+    "empty": "Las fichas de los agentes llegarán pronto.",
+    "email": "Escribir",
+    "website": "Web",
+    "becomeAgent": "¿Representas a writers? Presenta sus exposiciones en Tag Tales, gratis.",
+    "applyCta": "Hazte agente",
+    "homeTitle": "Agentes",
+    "homeAll": "Todos los agentes"
   }
 }

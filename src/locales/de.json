@@ -48,7 +48,8 @@
     "assistenza": "SUPPORT",
     "apply": "Auf Tag Tales ausstellen",
     "applications": "Bewerbungen",
-    "applyCta": "Kostenlos ausstellen"
+    "applyCta": "Kostenlos ausstellen",
+    "agents": "AGENTEN"
   },
   "footer": {
     "description": "Die Geschichte jedes Writers beginnt mit einem Tag. Tag Tales Gallery verbindet Graffiti-Writers und Sammler durch Ausstellungen: Originalwerke, limitierte Kunstdrucke, Print-on-Demand. Zero KI, nur originaler Style.",
@@ -640,7 +641,15 @@
     "address": "Adresse",
     "iban": "IBAN",
     "holder": "Kontoinhaber",
-    "statusReadOnly": "Status"
+    "statusReadOnly": "Status",
+    "publicTitle": "Öffentliches Profil",
+    "publicVisible": "Dein Profil ist auf der Seite Agenten sichtbar.",
+    "publicHidden": "Dein Profil erscheint auf der Seite Agenten, sobald der Rahmenvertrag unterschrieben ist.",
+    "image": "Bild (Logo oder Foto)",
+    "bio": "Vorstellung (max. 600 Zeichen)",
+    "publicEmail": "Öffentliche Kontakt-E-Mail",
+    "website": "Website",
+    "publicHint": "Im öffentlichen Profil erscheinen Name, Organisation, Stadt, Bild, Vorstellung und die Kontakte, die du ausfüllst: öffentliche E-Mail, Instagram und Website. Telefon und Steuerdaten bleiben privat."
   },
   "adminAgents": {
     "title": "Agenten",
@@ -1548,5 +1557,18 @@
     "agentTitle": "Leitfaden für Agenten",
     "text": "Ausstellung vorbereiten, Druckformate, hochzuladende Dateien und Zahlungen, in einem PDF.",
     "download": "PDF herunterladen"
+  },
+  "agentsPage": {
+    "title": "Agenten",
+    "seoTitle": "Agenten | Tag Tales",
+    "seoDescription": "Galerien, Crews, Kollektive und Kuratoren, die Graffiti-Writing-Ausstellungen auf Tag Tales Gallery zeigen.",
+    "intro": "Galerien, Crews, Kollektive und Kuratoren, die auf Tag Tales die Ausstellungen der Writer zeigen, mit denen sie arbeiten. Für ein Originalwerk oder eine Zusammenarbeit kannst du ihnen direkt schreiben.",
+    "empty": "Die Profile der Agenten kommen bald.",
+    "email": "Schreiben",
+    "website": "Website",
+    "becomeAgent": "Du vertrittst Writer? Zeig ihre Ausstellungen kostenlos auf Tag Tales.",
+    "applyCta": "Agent werden",
+    "homeTitle": "Agenten",
+    "homeAll": "Alle Agenten"
   }
 }

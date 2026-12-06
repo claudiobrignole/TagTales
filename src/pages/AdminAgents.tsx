@@ -33,13 +33,16 @@ export default function AdminAgents() {
   const [linkWriter, setLinkWriter] = useState("");
   const [linkAgent, setLinkAgent] = useState("");
   const [message, setMessage] = useState("");
+  const [pub, setPub] = useState<Record<string, { visibile?: boolean; featured?: boolean }>>({});
 
   const load = async () => {
-    const [agentSnap, userSnap, writerSnap] = await Promise.all([
+    const [agentSnap, userSnap, writerSnap, pubSnap] = await Promise.all([
       getDocs(collection(db, "agenti")),
       getDocs(collection(db, "users")),
       getDocs(collection(db, "scrittori")),
+      getDocs(collection(db, "agenti_pubblici")),
     ]);
+    setPub(Object.fromEntries(pubSnap.docs.map((d) => [d.id, d.data()])));
     setAgents(agentSnap.docs.map((item) => ({ id: item.id, ...item.data() }) as AgentRow));
     setUsers(
       userSnap.docs
@@ -47,6 +50,17 @@ export default function AdminAgents() {
         .filter((row) => !(row as UserRow & { isDeleted?: boolean }).isDeleted),
     );
     setWriters(writerSnap.docs.map((item) => ({ id: item.id, ...item.data() }) as WriterRow));
+  };
+
+  // Scheda pubblica (pagina Agenti e home): visibilità e "in evidenza" le decide l'amministratore.
+  const patchPublic = async (agent: AgentRow, patch: { visibile?: boolean; featured?: boolean }) => {
+    const now = new Date().toISOString();
+    await setDoc(
+      doc(db, "agenti_pubblici", agent.id),
+      { uid: agent.id, nome: (agent as any).nome || "", realta: (agent as any).nomeRealta || "", ...patch, updatedAt: now, ...(pub[agent.id] ? {} : { createdAt: now }) },
+      { merge: true },
+    );
+    setPub((current) => ({ ...current, [agent.id]: { ...current[agent.id], ...patch } }));
   };
 
   useEffect(() => {
@@ -154,6 +168,14 @@ export default function AdminAgents() {
                 onChange={(e) => patchAgent(agent.id, { fiducia: e.target.checked })}
               />
               {t("adminAgents.trust")}
+            </label>
+            <label className="inline-flex items-center gap-2 text-sm font-bold uppercase tracking-wider">
+              <input type="checkbox" checked={Boolean(pub[agent.id]?.visibile)} onChange={(e) => patchPublic(agent, { visibile: e.target.checked })} />
+              Visibile in Agenti
+            </label>
+            <label className="inline-flex items-center gap-2 text-sm font-bold uppercase tracking-wider">
+              <input type="checkbox" checked={Boolean(pub[agent.id]?.featured)} onChange={(e) => patchPublic(agent, { featured: e.target.checked })} />
+              In evidenza in home
             </label>
           </li>
         ))}
