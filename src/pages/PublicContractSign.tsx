@@ -38,6 +38,7 @@ const copy = {
     done: "Firma registrata. Riceverai il contratto completo quando avranno firmato tutti.",
     already: "Hai già firmato questo contratto.",
     pdf: "Scarica il PDF",
+    pdfLater: "Il PDF si può scaricare quando il contratto è firmato da tutti.",
     cancelled: "Questo contratto è stato annullato.",
     error: "La firma non è andata a buon fine",
   },
@@ -57,6 +58,7 @@ const copy = {
     done: "Signature recorded. You will receive the full contract once everyone has signed.",
     already: "You have already signed this contract.",
     pdf: "Download the PDF",
+    pdfLater: "The PDF can be downloaded once everyone has signed the contract.",
     cancelled: "This contract has been cancelled.",
     error: "The signature did not go through",
   },
@@ -76,6 +78,7 @@ const copy = {
     done: "Signature enregistrée. Tu recevras le contrat complet quand tout le monde aura signé.",
     already: "Tu as déjà signé ce contrat.",
     pdf: "Télécharger le PDF",
+    pdfLater: "Le PDF pourra être téléchargé quand tout le monde aura signé le contrat.",
     cancelled: "Ce contrat a été annulé.",
     error: "La signature n'a pas abouti",
   },
@@ -95,6 +98,7 @@ const copy = {
     done: "Unterschrift gespeichert. Du erhältst den vollständigen Vertrag, sobald alle unterschrieben haben.",
     already: "Du hast diesen Vertrag bereits unterschrieben.",
     pdf: "PDF herunterladen",
+    pdfLater: "Das PDF kann heruntergeladen werden, sobald alle den Vertrag unterschrieben haben.",
     cancelled: "Dieser Vertrag wurde storniert.",
     error: "Die Unterschrift hat nicht geklappt",
   },
@@ -114,6 +118,7 @@ const copy = {
     done: "Firma registrada. Recibirás el contrato completo cuando hayan firmado todos.",
     already: "Ya has firmado este contrato.",
     pdf: "Descargar el PDF",
+    pdfLater: "El PDF se podrá descargar cuando todos hayan firmado el contrato.",
     cancelled: "Este contrato ha sido anulado.",
     error: "La firma no se ha completado",
   },
@@ -250,12 +255,16 @@ export default function PublicContractSign() {
                 <p className={`font-['Karla'] text-base ${message.kind === "ok" ? "text-green-700" : "text-red-700"}`}>{message.text}</p>
               )}
 
-              <a
-                href={`/api/contracts/token/${encodeURIComponent(token)}/pdf`}
-                className="inline-block font-['Karla'] font-bold uppercase tracking-wider text-sm underline"
-              >
-                {t.pdf}
-              </a>
+              {contract.stato === "firmato" ? (
+                <a
+                  href={`/api/contracts/token/${encodeURIComponent(token)}/pdf`}
+                  className="inline-block font-['Karla'] font-bold uppercase tracking-wider text-sm underline"
+                >
+                  {t.pdf}
+                </a>
+              ) : (
+                <p className="font-['Karla'] text-sm text-[#59554E]">{t.pdfLater}</p>
+              )}
             </>
           )}
         </div>

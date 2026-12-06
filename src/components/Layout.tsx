@@ -91,7 +91,6 @@ export default function Layout() {
 
   const navItems = [
     { to: "/app", icon: LayoutDashboard, label: "dashboard" },
-    { to: "/app/artworks", icon: Palette, label: "myArtworks" },
     { to: "/app/sales", icon: Receipt, label: "sales" },
     { to: "/app/payments", icon: CreditCard, label: "payments" },
     { to: "/app/contracts", icon: FileText, label: "contracts" },
