@@ -220,6 +220,12 @@ export function registerContractRoutes(app: Express, deps: ContractRouteDeps) {
         }
       }
 
+      // Un artista ha un solo agente alla volta: se nel frattempo si è separato, l'agente non può più proporre mostre nuove con lui.
+      if (!user.isAdmin && mostra.scrittoreId) {
+        const linked = (await db.collection("scrittori").doc(String(mostra.scrittoreId)).get()).data() || {};
+        if (linked.agenteId !== mostra.agenteId) return res.status(409).json({ error: "Questo artista non è più collegato a te", code: "non_collegato" });
+      }
+
       // Il contratto fotografa la scheda: la si controlla anche qui, con le misure vere dei file, come per il fai da te.
       if (!user.isAdmin) {
         const measured = await withMeasuredSizes(Array.isArray(mostra.opereContratto) ? mostra.opereContratto : []);
@@ -253,10 +259,6 @@ export function registerContractRoutes(app: Express, deps: ContractRouteDeps) {
       if (mostra.scrittoreId) {
         const w = await db.collection("scrittori").doc(String(mostra.scrittoreId)).get();
         writer = w.data() || {};
-      }
-      // Un artista ha un solo agente alla volta: se nel frattempo si è separato, l'agente non può più proporre mostre nuove con lui.
-      if (!user.isAdmin && mostra.scrittoreId && writer.agenteId !== mostra.agenteId) {
-        return res.status(409).json({ error: "Questo artista non è più collegato a te", code: "non_collegato" });
       }
       const artistaEmail = String(req.body?.artistaEmail || writer.emailContatto || "").trim().toLowerCase();
       const artistaNome = String(req.body?.artistaNome || writer.nomeCompleto || writer.nickname || "").trim();
