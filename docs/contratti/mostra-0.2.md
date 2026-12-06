@@ -89,7 +89,7 @@ ARTICOLO 5. PRODOTTI E VENDITA
 
 5.5. Spedizioni in proprio. Per stampe in edizione limitata e libri non stampati dallo store, chi è indicato nella Scheda della mostra spedisce entro 5 giorni lavorativi dalla notifica d'ordine, inserisce il numero di tracciamento e cura assistenza, dogane, danni e smarrimenti verso il cliente. L'Agente ne risponde verso Naito.
 
-5.6. Sconti. Naito può applicare sconti fino al 20% sul print-on-demand al massimo tre volte l'anno, con le quote ridotte previste dall'Allegato B dell'Accordo quadro. Sconti su stampe e libri solo con accordo dell'Agente.
+5.6. Sconti. Naito può applicare sconti fino al 20% sul print-on-demand al massimo tre volte l'anno, con le quote ridotte previste dall'Allegato 2 dell'Accordo quadro. Sconti su stampe e libri solo con accordo dell'Agente.
 
 
 ARTICOLO 6. RIPARTIZIONE DEI RICAVI
@@ -97,7 +97,7 @@ ARTICOLO 6. RIPARTIZIONE DEI RICAVI
 6.1. Per ogni vendita della mostra:
 Opera originale: nessun incasso passa da Tag Tales o da Naito; quota 0.
 Stampa in edizione limitata: all'Agente il prezzo netto meno 90 euro per copia; a Naito 90 euro per copia.
-Print-on-demand: all'Agente l'importo fisso per prodotto secondo l'Allegato B dell'Accordo quadro; a Naito il resto del margine.
+Print-on-demand: all'Agente l'importo fisso per prodotto secondo l'Allegato 2 dell'Accordo quadro; a Naito il resto del margine.
 Libro o catalogo: all'Agente il prezzo netto meno la quota della Scheda della mostra; a Naito la quota della Scheda della mostra per copia.
 
 6.2. "Prezzo netto" è il prezzo pagato dal cliente al netto di IVA o imposte sulle vendite e sconti. Gli importi in dollari o altre valute sono convertiti in euro al tasso di riferimento della Banca centrale europea del giorno dell'ordine, indicato nel rendiconto.

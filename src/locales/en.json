@@ -626,7 +626,7 @@
     "empty": "No linked writers.",
     "separate": "End the collaboration",
     "confirm1": "Do you want to end the collaboration with {{name}}?",
-    "confirm2": "You will no longer be able to propose new shows with this artist. Shows already signed stay yours until they expire. Confirm?",
+    "confirm2": "You will no longer be able to propose new shows with this artist. Shows already signed stay online and the shares earned remain yours; the artist can ask to move them as the exhibition contract provides. Confirm?",
     "separated": "Collaboration ended.",
     "pending": "Invitation awaiting reply",
     "continue": "Continue"
@@ -1604,14 +1604,14 @@
     "accept": "Accept",
     "decline": "Decline",
     "oneAtATime": "You can have only one agent at a time: to accept a new invitation, first end the current collaboration.",
-    "note": "Shows already signed stay with the agent who signed them until the contract expires.",
+    "note": "Shows already signed stay with the agent who signed them. If you end the collaboration, you can ask in writing at tagtales@brignole.ch to move them to another agent, to the do-it-yourself formula, or to close the sale (article 10.2 of the exhibition contract).",
     "accepted": "Invitation accepted.",
     "declined": "Invitation declined.",
     "separated": "Collaboration ended.",
     "hasAgent": "You already have an agent: end the current collaboration first.",
     "error": "Something went wrong, please try again.",
     "confirm1": "Do you want to end the collaboration with {{name}}?",
-    "confirm2": "They will no longer be able to prepare new shows for you. Shows already signed stay as they are until they expire. Confirm?",
+    "confirm2": "They will no longer be able to prepare new shows for you. Shows already signed stay online; to move them, write to tagtales@brignole.ch. Confirm?",
     "continue": "Continue"
   }
 }

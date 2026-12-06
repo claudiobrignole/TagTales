@@ -89,7 +89,7 @@ ARTICLE 5. PRODUCTS AND SALES
 
 5.5. Self-shipping. For limited edition prints and books not printed by the store, the party indicated in the Exhibition Sheet ships within 5 business days of order notification, enters the tracking number, and handles customer service, customs, damages, and losses toward the customer. The Agent is liable to Naito for this.
 
-5.6. Discounts. Naito may apply discounts of up to 20% on print-on-demand at most three times per year, with the reduced shares provided in Annex B of the Framework Agreement. Discounts on prints and books only with the Agent's agreement.
+5.6. Discounts. Naito may apply discounts of up to 20% on print-on-demand at most three times per year, with the reduced shares provided in Annex 2 of the Framework Agreement. Discounts on prints and books only with the Agent's agreement.
 
 
 ARTICLE 6. REVENUE SHARING
@@ -97,7 +97,7 @@ ARTICLE 6. REVENUE SHARING
 6.1. For each sale of the exhibition:
 Original work: no proceeds pass through Tag Tales or Naito; share 0.
 Limited edition print: to the Agent, the net price minus 90 euros per copy; to Naito, 90 euros per copy.
-Print-on-demand: to the Agent, the fixed amount per product pursuant to Annex B of the Framework Agreement; to Naito, the remainder of the margin.
+Print-on-demand: to the Agent, the fixed amount per product pursuant to Annex 2 of the Framework Agreement; to Naito, the remainder of the margin.
 Book or catalogue: to the Agent, the net price minus the share in the Exhibition Sheet; to Naito, the share in the Exhibition Sheet per copy.
 
 6.2. "Net price" is the price paid by the customer net of VAT or sales taxes and discounts. Amounts in dollars or other currencies are converted into euros at the European Central Bank reference rate on the date of the order, indicated in the statement.

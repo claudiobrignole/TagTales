@@ -185,15 +185,13 @@ Anteil für jedes verkaufte Produkt, zum regulären Preis und während eines Rab
 T-Shirt: 7 Euro (Rabatt: 4 Euro)
 Sweatshirt: 9 Euro (Rabatt: 5 Euro)
 Poster 61×91 cm (24×36"): 19 Euro (Rabatt: 13 Euro)
-Leinwand 12×18": 93 Euro (Rabatt: 67 Euro)
-Leinwand 16×24": 111 Euro (Rabatt: 81 Euro)
-Leinwand 20×30": 124 Euro (Rabatt: 90 Euro)
-Leinwand 40×60": 164 Euro (Rabatt: 104 Euro)
+Leinwand 51×76 cm (20×30"): 124 Euro (Rabatt: 90 Euro)
+Leinwand 102×152 cm (40×60"): 164 Euro (Rabatt: 104 Euro)
 
 
 ANHANG 3: RICHTLINIEN FÜR MATERIALIEN, DATEIEN UND TEMPLATES
 
-Die Ausstellungen werden anhand der Templates der Plattform zusammengestellt. Farbprofil sRGB. Poster: 5.905 × 8.267 Pixel bei 300 DPI. Leinwände: 12.000 × 18.000 Pixel bei 300 DPI. T-Shirts: 3.600 × 4.800 Pixel, PNG mit transparentem Hintergrund. Sweatshirts: 1.800 × 2.400 Pixel, PNG mit transparentem Hintergrund. Ausstellungstexte auf Italienisch oder Englisch; die Plattform übersetzt in die anderen Sprachen. Die aktuellen Spezifikationen sind auf der Übersichtsseite der Ausstellung angegeben.
+Die Ausstellungen werden anhand der Templates der Plattform zusammengestellt. Farbprofil sRGB. Leinwände und Poster: Dateien im Verhältnis 2:3 mit mindestens 6.000 × 9.000 Pixel (12.000 × 18.000 ist besser, wenn das Original es zulässt), ohne Rahmen, Bildunterschriften oder hinzugefügte Logos; die Leinwand wird 3,2 cm um die Seiten geschlagen, daher müssen Buchstaben und wichtige Details mindestens 4 cm vom Rand entfernt bleiben. T-Shirts und Sweatshirts: PNG mit transparentem Hintergrund, mindestens 3.600 × 4.800 Pixel. Limitierte Editionen und Originale: ein scharfes, farbgetreues Foto mit einer langen Seite von mindestens 3.000 Pixel. Formate des Stores: Poster 61×91 cm, Leinwände 51×76 cm und 102×152 cm. Ausstellungstexte auf Italienisch oder Englisch; die Plattform übersetzt sie in die anderen Sprachen. Die Plattform misst die hochgeladenen Dateien; die aktuellen Vorgaben stehen im Ausstellungsblatt.
 
 
 ANHANG 4: VERWENDUNG DER MARKE

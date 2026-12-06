@@ -20,7 +20,8 @@
  *   POST /api/scrittori/:id/separa             artista o agente chiudono la collaborazione
  *
  * Un artista ha al massimo un agente alla volta (scrittori.agenteId). Le mostre già firmate restano
- * all'agente che le ha firmate fino alla scadenza del contratto: mostre.agenteId non cambia mai.
+ * all'agente che le ha firmate; per l'articolo 10.2 del contratto di mostra l'artista può chiedere per iscritto
+ * di spostarle a un altro agente o al fai da te, e lo spostamento lo fa l'amministratore.
  */
 import type { Express, Request, Response } from "express";
 import type { Firestore } from "firebase-admin/firestore";
@@ -587,7 +588,7 @@ ${data.messaggio ? `<p>${escapeHtml(data.messaggio).replace(/\n/g, "<br>")}</p>`
     }
   });
 
-  // Artista o agente chiudono la collaborazione. Le mostre già firmate non cambiano.
+  // Artista o agente chiudono la collaborazione. Le mostre già firmate non cambiano finché l'artista non chiede di spostarle (art. 10.2).
   app.post("/api/scrittori/:id/separa", signedIn, rateLimit(10, 60 * 60 * 1000), async (req, res) => {
     try {
       const user = res.locals.user as RequestUser;
@@ -619,7 +620,7 @@ ${data.messaggio ? `<p>${escapeHtml(data.messaggio).replace(/\n/g, "<br>")}</p>`
       await Promise.allSettled([
         byAgent ? notify(artistUid, String(w.nickname || ""), agenteNome) : Promise.resolve(),
         byArtist || user.isAdmin ? notify(agenteId, agenteNome, String(w.nickname || "")) : Promise.resolve(),
-        deps.sendEmail(SUPER_ADMIN_EMAIL, `Collaborazione chiusa: ${String(w.nickname || writerRef.id)} e ${agenteNome}`, `<p>La collaborazione tra <strong>${escapeHtml(String(w.nickname || writerRef.id))}</strong> e <strong>${escapeHtml(agenteNome)}</strong> è stata chiusa da ${byArtist ? "l'artista" : byAgent ? "l'agente" : "un amministratore"}. Le mostre già firmate restano all'agente fino alla scadenza.</p>`),
+        deps.sendEmail(SUPER_ADMIN_EMAIL, `Collaborazione chiusa: ${String(w.nickname || writerRef.id)} e ${agenteNome}`, `<p>La collaborazione tra <strong>${escapeHtml(String(w.nickname || writerRef.id))}</strong> e <strong>${escapeHtml(agenteNome)}</strong> è stata chiusa da ${byArtist ? "l'artista" : byAgent ? "l'agente" : "un amministratore"}. Le mostre già firmate restano all'agente; l'artista può chiedere di spostarle (articolo 10.2 del contratto di mostra).</p>`),
       ]);
       res.json({ ok: true });
     } catch (error) {

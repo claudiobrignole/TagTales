@@ -89,7 +89,7 @@ ARTICLE 5. PRODUITS ET VENTE
 
 5.5. Expéditions en propre. Pour les tirages en édition limitée et les livres non imprimés par la boutique, l'entité désignée dans la Fiche de l'exposition procède à l'expédition dans les 5 jours ouvrables suivant la notification de la commande, saisit le numéro de suivi et prend en charge l'assistance, les douanes, les dommages et les pertes vis-à-vis du client. L'Agent en répond envers Naito.
 
-5.6. Rabais. Naito peut appliquer des rabais jusqu'à 20 % sur le print-on-demand au maximum trois fois par an, avec les parts réduites prévues par l'Annexe B de l'Accord-cadre. Des rabais sur les tirages et les livres ne sont possibles qu'avec l'accord de l'Agent.
+5.6. Rabais. Naito peut appliquer des rabais jusqu'à 20 % sur le print-on-demand au maximum trois fois par an, avec les parts réduites prévues par l'Annexe 2 de l'Accord-cadre. Des rabais sur les tirages et les livres ne sont possibles qu'avec l'accord de l'Agent.
 
 
 ARTICLE 6. RÉPARTITION DES RECETTES
@@ -97,7 +97,7 @@ ARTICLE 6. RÉPARTITION DES RECETTES
 6.1. Pour chaque vente liée à l'exposition :
 Œuvre originale : aucun encaissement ne transite par Tag Tales ou Naito ; part de 0.
 Tirage en édition limitée : à l'Agent, le prix net diminué de 90 euros par exemplaire ; à Naito, 90 euros par exemplaire.
-Print-on-demand : à l'Agent, le montant fixe par produit conformément à l'Annexe B de l'Accord-cadre ; à Naito, le solde de la marge.
+Print-on-demand : à l'Agent, le montant fixe par produit conformément à l'Annexe 2 de l'Accord-cadre ; à Naito, le solde de la marge.
 Livre ou catalogue : à l'Agent, le prix net diminué de la part indiquée dans la Fiche de l'exposition ; à Naito, la part indiquée dans la Fiche de l'exposition par exemplaire.
 
 6.2. Le « prix net » est le prix payé par le client, net de TVA ou de taxes sur les ventes et de rabais. Les montants en dollars ou dans d'autres devises sont convertis en euros au taux de référence de la Banque centrale européenne au jour de la commande, indiqué dans le décompte.

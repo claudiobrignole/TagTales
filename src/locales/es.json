@@ -626,7 +626,7 @@
     "empty": "No hay writers vinculados.",
     "separate": "Terminar la colaboración",
     "confirm1": "¿Quieres terminar la colaboración con {{name}}?",
-    "confirm2": "Ya no podrás proponer exposiciones nuevas con este artista. Las ya firmadas siguen siendo tuyas hasta que venzan. ¿Confirmas?",
+    "confirm2": "Ya no podrás proponer exposiciones nuevas con este artista. Las ya firmadas siguen en línea y las cuotas generadas siguen siendo tuyas; el artista puede pedir trasladarlas como prevé el contrato de exposición. ¿Confirmas?",
     "separated": "Colaboración terminada.",
     "pending": "Invitación pendiente de respuesta",
     "continue": "Continuar"
@@ -1604,14 +1604,14 @@
     "accept": "Aceptar",
     "decline": "Rechazar",
     "oneAtATime": "Solo puedes tener un agente a la vez: para aceptar una nueva invitación, termina primero la colaboración actual.",
-    "note": "Las exposiciones ya firmadas siguen con el agente que las firmó hasta que vence el contrato.",
+    "note": "Las exposiciones ya firmadas siguen con el agente que las firmó. Si terminas la colaboración, puedes pedir por escrito a tagtales@brignole.ch que pasen a otro agente, a la fórmula hazlo tú mismo o que se cierre la venta (artículo 10.2 del contrato de exposición).",
     "accepted": "Invitación aceptada.",
     "declined": "Invitación rechazada.",
     "separated": "Colaboración terminada.",
     "hasAgent": "Ya tienes un agente: termina primero la colaboración actual.",
     "error": "No se ha podido completar, inténtalo de nuevo.",
     "confirm1": "¿Quieres terminar la colaboración con {{name}}?",
-    "confirm2": "Ya no podrá preparar exposiciones nuevas para ti. Las ya firmadas siguen igual hasta que venzan. ¿Confirmas?",
+    "confirm2": "Ya no podrá preparar exposiciones nuevas para ti. Las ya firmadas siguen en línea; para trasladarlas escribe a tagtales@brignole.ch. ¿Confirmas?",
     "continue": "Continuar"
   }
 }

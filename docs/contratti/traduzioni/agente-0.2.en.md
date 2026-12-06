@@ -185,15 +185,13 @@ Share for each product sold, at full price and during a discount (up to 20%, at 
 T-shirt: 7 euros (discount: 4 euros)
 Sweatshirt: 9 euros (discount: 5 euros)
 Poster 61×91 cm (24×36"): 19 euros (discount: 13 euros)
-Canvas 12×18": 93 euros (discount: 67 euros)
-Canvas 16×24": 111 euros (discount: 81 euros)
-Canvas 20×30": 124 euros (discount: 90 euros)
-Canvas 40×60": 164 euros (discount: 104 euros)
+Canvas 51×76 cm (20×30"): 124 euros (discount: 90 euros)
+Canvas 102×152 cm (40×60"): 164 euros (discount: 104 euros)
 
 
 ANNEX 3: GUIDELINES FOR MATERIALS, FILES AND TEMPLATES
 
-Exhibitions are assembled using the platform templates. Color profile sRGB. Poster: 5,905 × 8,267 pixels at 300 DPI. Canvases: 12,000 × 18,000 pixels at 300 DPI. T-shirt: 3,600 × 4,800 pixels, PNG with transparent background. Sweatshirts: 1,800 × 2,400 pixels, PNG with transparent background. Exhibition texts in Italian or in English; the platform translates into the other languages. Updated specifications are indicated in the exhibition sheet.
+Exhibitions are assembled using the platform templates. Color profile sRGB. Canvases and posters: files in 2:3 ratio of at least 6,000 × 9,000 pixels (12,000 × 18,000 is better if the original allows it), with no frames, captions or added logos; the canvas wraps around the sides by 3.2 cm, so letters and key details must be kept at least 4 cm from the edge. T-shirts and sweatshirts: PNG with transparent background of at least 3,600 × 4,800 pixels. Limited editions and originals: a sharp, color-accurate photo with a long side of at least 3,000 pixels. Store formats: poster 61×91 cm, canvases 51×76 cm and 102×152 cm. Exhibition texts in Italian or in English; the platform translates into the other languages. The platform measures the uploaded files; updated specifications are indicated in the exhibition sheet.
 
 
 ANNEX 4: USE OF THE TRADEMARK

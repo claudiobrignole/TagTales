@@ -185,15 +185,13 @@ Quote-part pour chaque produit vendu, au plein tarif et pendant une réduction (
 T-shirt : 7 euros (réduction : 4 euros)
 Sweat-shirt : 9 euros (réduction : 5 euros)
 Poster 61×91 cm (24×36") : 19 euros (réduction : 13 euros)
-Toile 12×18" : 93 euros (réduction : 67 euros)
-Toile 16×24" : 111 euros (réduction : 81 euros)
-Toile 20×30" : 124 euros (réduction : 90 euros)
-Toile 40×60" : 164 euros (réduction : 104 euros)
+Toile 51×76 cm (20×30") : 124 euros (réduction : 90 euros)
+Toile 102×152 cm (40×60") : 164 euros (réduction : 104 euros)
 
 
 ANNEXE 3 : DIRECTIVES POUR LE MATÉRIEL, LES FICHIERS ET LES MODÈLES
 
-Les expositions sont composées à l'aide des modèles de la plateforme. Profil colorimétrique sRGB. Posters : 5 905 × 8 267 pixels à 300 DPI. Toiles : 12 000 × 18 000 pixels à 300 DPI. T-shirts : 3 600 × 4 800 pixels, PNG sur fond transparent. Sweat-shirts : 1 800 × 2 400 pixels, PNG sur fond transparent. Textes de l'exposition en italien ou en anglais ; la plateforme traduit dans les autres langues. Les spécifications mises à jour sont indiquées dans la fiche de l'exposition.
+Les expositions sont composées à l'aide des modèles de la plateforme. Profil colorimétrique sRGB. Toiles et posters : fichiers au format 2:3 d'au moins 6 000 × 9 000 pixels (12 000 × 18 000 est encore mieux si l'original le permet), sans cadre, légende ni logo ajouté ; la toile s'enroule sur les côtés sur 3,2 cm, les lettres et les détails importants doivent donc rester à au moins 4 cm du bord. T-shirts et sweat-shirts : PNG à fond transparent d'au moins 3 600 × 4 800 pixels. Éditions limitées et originaux : une photo nette et fidèle aux couleurs, dont le grand côté mesure au moins 3 000 pixels. Formats de la boutique : poster 61×91 cm, toiles 51×76 cm et 102×152 cm. Textes de l'exposition en italien ou en anglais ; la plateforme les traduit dans les autres langues. La plateforme mesure les fichiers téléversés ; les spécifications à jour figurent dans la fiche de l'exposition.
 
 
 ANNEXE 4 : UTILISATION DE LA MARQUE

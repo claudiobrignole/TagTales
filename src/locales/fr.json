@@ -626,7 +626,7 @@
     "empty": "Aucun writer lié.",
     "separate": "Mettre fin à la collaboration",
     "confirm1": "Veux-tu mettre fin à la collaboration avec {{name}} ?",
-    "confirm2": "Tu ne pourras plus proposer de nouvelles expositions avec cet artiste. Celles déjà signées restent à toi jusqu'à leur échéance. Tu confirmes ?",
+    "confirm2": "Tu ne pourras plus proposer de nouvelles expositions avec cet artiste. Celles déjà signées restent en ligne et les parts acquises restent à toi ; l'artiste peut demander à les déplacer comme le prévoit le contrat d'exposition. Tu confirmes ?",
     "separated": "Collaboration terminée.",
     "pending": "Invitation en attente de réponse",
     "continue": "Continuer"
@@ -1604,14 +1604,14 @@
     "accept": "Accepter",
     "decline": "Refuser",
     "oneAtATime": "Tu ne peux avoir qu'un agent à la fois : pour accepter une nouvelle invitation, mets d'abord fin à la collaboration actuelle.",
-    "note": "Les expositions déjà signées restent à l'agent qui les a signées jusqu'à l'échéance du contrat.",
+    "note": "Les expositions déjà signées restent à l'agent qui les a signées. Si tu mets fin à la collaboration, tu peux demander par écrit à tagtales@brignole.ch de les confier à un autre agent, de passer à la formule autonome ou de clore la vente (article 10.2 du contrat d'exposition).",
     "accepted": "Invitation acceptée.",
     "declined": "Invitation refusée.",
     "separated": "Collaboration terminée.",
     "hasAgent": "Tu as déjà un agent : mets d'abord fin à la collaboration actuelle.",
     "error": "L'opération n'a pas abouti, réessaie.",
     "confirm1": "Veux-tu mettre fin à la collaboration avec {{name}} ?",
-    "confirm2": "Il ne pourra plus préparer de nouvelles expositions pour toi. Celles déjà signées restent telles quelles jusqu'à leur échéance. Tu confirmes ?",
+    "confirm2": "Il ne pourra plus préparer de nouvelles expositions pour toi. Celles déjà signées restent en ligne ; pour les déplacer, écris à tagtales@brignole.ch. Tu confirmes ?",
     "continue": "Continuer"
   }
 }

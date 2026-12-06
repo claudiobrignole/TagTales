@@ -89,7 +89,7 @@ ARTIKEL 5. PRODUKTE UND VERKAUF
 
 5.5. Eigenversand. Bei Drucken in limitierter Auflage und Büchern, die nicht vom Store gedruckt werden, versendet die im Ausstellungsdatenblatt angegebene Partei innerhalb von 5 Werktagen ab Bestellbenachrichtigung, trägt die Sendungsverfolgungsnummer ein und übernimmt Kundendienst, Zollabwicklung, Schäden und Verlust gegenüber dem Kunden. Der Agent haftet hierfür gegenüber Naito.
 
-5.6. Rabatte. Naito darf bis zu dreimal im Jahr Rabatte von bis zu 20 % auf Print-on-Demand gewähren, mit den in Anhang B der Rahmenvereinbarung vorgesehenen reduzierten Anteilen. Rabatte auf Drucke und Bücher nur mit Zustimmung des Agenten.
+5.6. Rabatte. Naito darf bis zu dreimal im Jahr Rabatte von bis zu 20 % auf Print-on-Demand gewähren, mit den in Anhang 2 der Rahmenvereinbarung vorgesehenen reduzierten Anteilen. Rabatte auf Drucke und Bücher nur mit Zustimmung des Agenten.
 
 
 ARTIKEL 6. VERTEILUNG DER EINNAHMEN
@@ -97,7 +97,7 @@ ARTIKEL 6. VERTEILUNG DER EINNAHMEN
 6.1. Für jeden Verkauf der Ausstellung gilt:
 Originalwerk: Keine Einnahmen laufen über Tag Tales oder Naito; Anteil 0.
 Druck in limitierter Auflage: An den Agenten der Nettopreis abzüglich 90 Euro pro Exemplar; an Naito 90 Euro pro Exemplar.
-Print-on-demand: An den Agenten der feste Betrag pro Produkt gemäss Anhang B der Rahmenvereinbarung; an Naito der Rest der Marge.
+Print-on-demand: An den Agenten der feste Betrag pro Produkt gemäss Anhang 2 der Rahmenvereinbarung; an Naito der Rest der Marge.
 Buch oder Katalog: An den Agenten der Nettopreis abzüglich des Anteils gemäss Ausstellungsdatenblatt; an Naito der Anteil gemäss Ausstellungsdatenblatt pro Exemplar.
 
 6.2. "Nettopreis" ist der vom Kunden gezahlte Preis abzüglich Mehrwertsteuer oder Verkaufssteuern und Rabatten. Beträge in Dollar oder anderen Währungen werden zum Referenzkurs der Europäischen Zentralbank am Tag der Bestellung umgerechnet, der in der Abrechnung angegeben ist.

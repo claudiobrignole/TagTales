@@ -185,15 +185,13 @@ Quota per ogni prodotto venduto, a prezzo pieno e durante uno sconto (fino al 20
 T-shirt: 7 euro (sconto: 4 euro)
 Felpa: 9 euro (sconto: 5 euro)
 Poster 61×91 cm (24×36"): 19 euro (sconto: 13 euro)
-Tela 12×18": 93 euro (sconto: 67 euro)
-Tela 16×24": 111 euro (sconto: 81 euro)
-Tela 20×30": 124 euro (sconto: 90 euro)
-Tela 40×60": 164 euro (sconto: 104 euro)
+Tela 51×76 cm (20×30"): 124 euro (sconto: 90 euro)
+Tela 102×152 cm (40×60"): 164 euro (sconto: 104 euro)
 
 
 ALLEGATO 3: LINEE GUIDA PER MATERIALI, FILE E TEMPLATE
 
-Le mostre si compongono con i template della piattaforma. Profilo colore sRGB. Poster: 5.905 × 8.267 pixel a 300 DPI. Tele: 12.000 × 18.000 pixel a 300 DPI. T-shirt: 3.600 × 4.800 pixel, PNG con fondo trasparente. Felpe: 1.800 × 2.400 pixel, PNG con fondo trasparente. Testi della mostra in italiano o in inglese; la piattaforma traduce nelle altre lingue. Le specifiche aggiornate sono indicate nella scheda della mostra.
+Le mostre si compongono con i template della piattaforma. Profilo colore sRGB. Tele e poster: file in proporzione 2:3 di almeno 6.000 × 9.000 pixel (meglio 12.000 × 18.000 se l'originale lo permette), senza cornici, didascalie o loghi aggiunti; la tela gira sui lati per 3,2 cm, quindi lettere e dettagli importanti vanno tenuti ad almeno 4 cm dal bordo. T-shirt e felpe: PNG con fondo trasparente di almeno 3.600 × 4.800 pixel. Edizioni limitate e originali: una foto nitida e fedele nei colori, con il lato lungo di almeno 3.000 pixel. Formati dello store: poster 61×91 cm, tele 51×76 cm e 102×152 cm. Testi della mostra in italiano o in inglese; la piattaforma traduce nelle altre lingue. La piattaforma misura i file caricati; le specifiche aggiornate sono indicate nella scheda della mostra.
 
 
 ALLEGATO 4: USO DEL MARCHIO
