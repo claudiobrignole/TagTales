@@ -17,6 +17,7 @@ import {
   newSigningToken,
   partyForToken,
   renderTemplate,
+  renderTranslations,
   sha256,
   signatureLog,
   SigningError,
@@ -37,6 +38,8 @@ export type ContractRouteDeps = AuthDeps & {
 type StoredContract = SignableContract & {
   titolo: string;
   testo: string;
+  /** Traduzioni di cortesia (en, fr, de, es): non si firmano, fa fede l'italiano. */
+  traduzioni?: Record<string, string>;
   testoVersioneId: string;
   testoVersione: string;
   testoHash: string;
@@ -64,6 +67,7 @@ function publicView(id: string, c: StoredContract) {
     tipo: c.tipo,
     stato: c.stato,
     testo: c.testo,
+    traduzioni: c.traduzioni || {},
     testoVersione: c.testoVersione,
     documentoHash: c.documentoHash,
     mostraId: c.mostraId ?? null,
@@ -293,6 +297,7 @@ export function registerContractRoutes(app: Express, deps: ContractRouteDeps) {
         stato: "in_attesa",
         titolo,
         testo,
+        traduzioni: renderTranslations(tpl.traduzioni, values),
         testoVersioneId: template.id,
         testoVersione: String(tpl.versione || template.id),
         testoHash: sha256(String(tpl.testo || "")),

@@ -109,3 +109,12 @@ describe("contractPdf", () => {
     expect(bytes.length).toBeGreaterThan(800);
   });
 });
+
+describe("renderTranslations", () => {
+  it("compila le traduzioni con gli stessi valori e ignora le lingue mancanti", async () => {
+    const { renderTranslations } = await import("./contractSigning");
+    const out = renderTranslations({ en: "Artist: {{artista.nome}}", fr: "", xx: "no" }, { "artista.nome": "Shaone" });
+    expect(out).toEqual({ en: "Artist: Shaone" });
+    expect(renderTranslations(undefined, {})).toEqual({});
+  });
+});

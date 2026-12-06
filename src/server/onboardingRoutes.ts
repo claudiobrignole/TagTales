@@ -18,7 +18,7 @@
  */
 import type { Express, Request, Response } from "express";
 import type { Firestore } from "firebase-admin/firestore";
-import { newSigningToken, renderTemplate, sha256, type ContractParty } from "../utils/contractSigning.ts";
+import { newSigningToken, renderTemplate, renderTranslations, sha256, type ContractParty } from "../utils/contractSigning.ts";
 import { rateLimit, requireAdmin, requireSignedIn, type AuthDeps, type RequestUser } from "../utils/apiAuthServer.ts";
 import { NAITO, SUPER_ADMIN_EMAIL } from "../constants/admin.ts";
 import { validateMostraForSubmit } from "../utils/mostraValidation.ts";
@@ -376,6 +376,7 @@ ${data.messaggio ? `<p>${escapeHtml(data.messaggio).replace(/\n/g, "<br>")}</p>`
       stato: "in_attesa",
       titolo,
       testo,
+      traduzioni: renderTranslations(tpl.traduzioni, values),
       testoVersioneId: template.id,
       testoVersione: String(tpl.versione || template.id),
       testoHash: sha256(String(tpl.testo || "")),

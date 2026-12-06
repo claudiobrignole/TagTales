@@ -274,12 +274,22 @@ if __name__ == "__main__":
         "tagtales-guida-artisti-it": artist("it"), "tagtales-artist-guide-en": artist("en"),
         "tagtales-guida-agenti-it": agent("it"), "tagtales-agent-guide-en": agent("en"),
     }
+    # Le versioni francese, tedesca e spagnola sono traduzioni dell'inglese, salvate in bodies/<nome>.<lingua>.html.
+    bodies = HERE / "bodies"; bodies.mkdir(exist_ok=True)
+    for name in ("tagtales-artist-guide-en", "tagtales-agent-guide-en"):
+        (bodies / f"{name}.html").write_text(jobs[name], encoding="utf-8")
+    NAMES = {"fr": ("tagtales-guide-artistes-fr", "tagtales-guide-agents-fr"), "de": ("tagtales-leitfaden-kuenstler-de", "tagtales-leitfaden-agenten-de"), "es": ("tagtales-guia-artistas-es", "tagtales-guia-agentes-es")}
+    for lang, (a_name, g_name) in NAMES.items():
+        for src, dst in (("tagtales-artist-guide-en", a_name), ("tagtales-agent-guide-en", g_name)):
+            f = bodies / f"{src}.{lang}.html"
+            if f.exists():
+                jobs[dst] = f.read_text(encoding="utf-8")
     from playwright.sync_api import sync_playwright
     with sync_playwright() as p:
         b = p.chromium.launch()
         pg = b.new_page()
         for name, body in jobs.items():
-            lang = "it" if name.endswith("-it") else "en"
+            lang = name.rsplit("-", 1)[1]
             (out / f"{name}.html").write_text(page(body, lang), encoding="utf-8")
             pg.goto((out / f"{name}.html").as_uri()); pg.wait_for_timeout(500)
             pg.pdf(path=str(out / f"{name}.pdf"), format="A4", print_background=True,

@@ -2,13 +2,18 @@ import React from "react";
 import { Download } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-/** Guida in PDF dell'area riservata: artisti fai da te o agenti, in italiano o in inglese. */
+/** Guida in PDF dell'area riservata: artisti fai da te o agenti, nella lingua dell'area. */
 export default function GuideDownload({ agent }: { agent: boolean }) {
   const { t, i18n } = useTranslation();
-  const it = (i18n.language || "it").toLowerCase().startsWith("it");
-  const file = agent
-    ? it ? "tagtales-guida-agenti-it.pdf" : "tagtales-agent-guide-en.pdf"
-    : it ? "tagtales-guida-artisti-it.pdf" : "tagtales-artist-guide-en.pdf";
+  const lang = (i18n.language || "it").toLowerCase().slice(0, 2);
+  const FILES: Record<string, [string, string]> = {
+    it: ["tagtales-guida-artisti-it.pdf", "tagtales-guida-agenti-it.pdf"],
+    en: ["tagtales-artist-guide-en.pdf", "tagtales-agent-guide-en.pdf"],
+    fr: ["tagtales-guide-artistes-fr.pdf", "tagtales-guide-agents-fr.pdf"],
+    de: ["tagtales-leitfaden-kuenstler-de.pdf", "tagtales-leitfaden-agenten-de.pdf"],
+    es: ["tagtales-guia-artistas-es.pdf", "tagtales-guia-agentes-es.pdf"],
+  };
+  const file = (FILES[lang] || FILES.en)[agent ? 1 : 0];
   return (
     <a
       href={`/guide/${file}`}

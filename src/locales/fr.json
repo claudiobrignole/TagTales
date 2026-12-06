@@ -1537,8 +1537,8 @@
     "hintOriginal": "Fichier d'impression en PNG, JPG ou TIFF, envoyé en taille réelle"
   },
   "guide": {
-    "artistTitle": "Guide pour les artistes (en anglais)",
-    "agentTitle": "Guide pour les agents (en anglais)",
+    "artistTitle": "Guide pour les artistes",
+    "agentTitle": "Guide pour les agents",
     "text": "Préparer une exposition, formats d'impression, fichiers à envoyer et paiements, dans un PDF.",
     "download": "Télécharger le PDF"
   }

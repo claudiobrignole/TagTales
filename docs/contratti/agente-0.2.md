@@ -171,7 +171,7 @@ ARTICOLO 15. DISPOSIZIONI FINALI
 
 15.3. Modifiche solo per iscritto, anche in forma elettronica. La nullità di una clausola non invalida le altre.
 
-15.4. Il testo è redatto in italiano e in inglese. In caso di divergenza prevale la versione italiana.
+15.4. Il testo è disponibile in italiano, inglese, francese, tedesco e spagnolo; le traduzioni servono a facilitare la lettura e in caso di divergenza prevale l'italiano.
 
 
 ALLEGATO 1: MODELLO DI CONTRATTO DI MOSTRA

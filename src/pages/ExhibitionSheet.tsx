@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { collection, doc, getDoc, getDocs, query, updateDoc, where } from "firebase/firestore";
 import { useAuth } from "../contexts/AuthContext";
 import { useI18n } from "../contexts/I18nContext";
+import ContractText from "../components/ContractText";
 import { db } from "../firebase";
 import { authFetch } from "../utils/apiAuthClient";
 import { isAdminRole, isAgentRole } from "../utils/roles";
@@ -38,7 +39,7 @@ const emptyOpera = (): OperaDraft => ({
 export default function ExhibitionSheet() {
   const { id } = useParams();
   const { user } = useAuth();
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const [loading, setLoading] = useState(true);
   const [missing, setMissing] = useState(false);
   const [formula, setFormula] = useState("");
@@ -391,7 +392,12 @@ export default function ExhibitionSheet() {
         )}
         {contract?.testo && (
           <div className="space-y-3">
-            <pre className="max-h-80 overflow-auto whitespace-pre-wrap font-['Karla'] text-sm bg-[#F2EEE8] p-4 rounded-2xl">{contract.testo}</pre>
+            <ContractText
+              testo={contract.testo}
+              traduzioni={(contract as { traduzioni?: Record<string, string> }).traduzioni}
+              language={String(language)}
+              className="max-h-80 overflow-auto whitespace-pre-wrap font-['Karla'] text-sm bg-[#F2EEE8] p-4 rounded-2xl"
+            />
             {formula === "agente" && !contract.firme?.agente && !locked && (
               <div className="flex flex-col md:flex-row gap-3 items-center">
                 <input className={inputClass} placeholder={t("mostraSheet.signName")} value={signName} onChange={(e) => setSignName(e.target.value)} />
