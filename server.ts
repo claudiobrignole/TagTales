@@ -655,6 +655,21 @@ Sitemap: https://tagtalesgallery.com/sitemap.xml
     const adminUid = process.env.DEV_ADMIN_UID || "ZVQqmqZ99yPV6vVThQ56v9YjZsK2";
     const adminEmail = process.env.DEV_ADMIN_EMAIL || "claudio@brignole.ch";
 
+    // Account di prova (test simulati, blocco 7 della roadmap): solo indirizzi elencati in DEV_TEST_EMAILS, solo in locale.
+    const testEmail = String(req.body?.email || "").trim().toLowerCase();
+    if (testEmail) {
+      const allowed = String(process.env.DEV_TEST_EMAILS || "").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean);
+      if (!allowed.includes(testEmail)) return res.status(403).json({ error: "Indirizzo non tra gli account di prova (DEV_TEST_EMAILS)" });
+      try {
+        const authAdmin = await getFirebaseAdminAuth();
+        const user = await authAdmin.getUserByEmail(testEmail);
+        const token = await authAdmin.createCustomToken(user.uid);
+        return res.json({ method: "customToken", token, email: testEmail });
+      } catch (err: any) {
+        return res.status(404).json({ error: `Account di prova non trovato: ${err?.message || err}` });
+      }
+    }
+
     try {
       const authAdmin = await getFirebaseAdminAuth();
       const token = await authAdmin.createCustomToken(adminUid);

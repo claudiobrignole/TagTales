@@ -1,27 +1,19 @@
-import { describe, it, expect } from 'vitest';
-import { isLocalDevRequest } from './isLocalDevRequest';
+import { describe, expect, it } from "vitest";
+import { isLocalDevRequest } from "./isLocalDevRequest";
 
-function mockReq(host: string | undefined) {
-  return { get: (name: string) => (name === 'host' ? host : undefined) };
-}
+const req = (headers: Record<string, string>, remoteAddress: string) => ({
+  get: (name: string) => headers[name.toLowerCase()],
+  socket: { remoteAddress },
+});
 
-describe('isLocalDevRequest', () => {
-  it('accepts localhost with port', () => {
-    expect(isLocalDevRequest(mockReq('localhost:3000'))).toBe(true);
-    expect(isLocalDevRequest(mockReq('LOCALHOST:3000'))).toBe(true);
+describe("isLocalDevRequest", () => {
+  it("accetta solo richieste locali senza proxy", () => {
+    expect(isLocalDevRequest(req({ host: "localhost:3000" }, "127.0.0.1"))).toBe(true);
+    expect(isLocalDevRequest(req({ host: "localhost:3000" }, "::1"))).toBe(true);
   });
-
-  it('accepts 127.0.0.1 with port', () => {
-    expect(isLocalDevRequest(mockReq('127.0.0.1:3000'))).toBe(true);
-  });
-
-  it('rejects production hosts', () => {
-    expect(isLocalDevRequest(mockReq('tagtalesgallery.com'))).toBe(false);
-    expect(isLocalDevRequest(mockReq('www.tagtalesgallery.com:443'))).toBe(false);
-  });
-
-  it('rejects missing host', () => {
-    expect(isLocalDevRequest(mockReq(undefined))).toBe(false);
-    expect(isLocalDevRequest(mockReq(''))).toBe(false);
+  it("rifiuta un Host falsificato o una richiesta passata da un proxy", () => {
+    expect(isLocalDevRequest(req({ host: "localhost:3000" }, "203.0.113.5"))).toBe(false);
+    expect(isLocalDevRequest(req({ host: "localhost:3000", "x-forwarded-for": "203.0.113.5" }, "127.0.0.1"))).toBe(false);
+    expect(isLocalDevRequest(req({ host: "tagtalesgallery.com" }, "127.0.0.1"))).toBe(false);
   });
 });
