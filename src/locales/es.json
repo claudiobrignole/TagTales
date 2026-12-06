@@ -729,7 +729,8 @@
     "templates": {
       "classica": "Clásica",
       "galleria": "Galería",
-      "racconto": "Relato"
+      "racconto": "Relato",
+      "first_line": "First Line: texto, vídeo y obras como la expo de Shaone"
     },
     "categories": {
       "originale": "Original",
@@ -778,7 +779,10 @@
     "newArtistSave": "Añadir",
     "newArtistOtherAgent": "Este artista ya está vinculado a otro agente.",
     "newArtistExists": "Este artista ya tiene una ficha en Tag Tales: escribe a tagtales@brignole.ch.",
-    "newArtistError": "No se pudo añadir el artista."
+    "newArtistError": "No se pudo añadir el artista.",
+    "showText": "Texto de la exposición (opcional)",
+    "showTextHint": "Aparece bajo la introducción, sobre fondo negro: la historia del writer, las obras, la exposición.",
+    "video": "Vídeo de YouTube o Vimeo (opcional)"
   },
   "templates": {
     "buy": "Comprar",
@@ -793,7 +797,11 @@
       "nessuno": "Sin libro",
       "spedito": "Libro enviado",
       "stampa_su_richiesta": "Impresión bajo demanda"
-    }
+    },
+    "originals": "Obras originales",
+    "editions": "Láminas en edición limitada",
+    "prints": "Lienzos y pósteres",
+    "apparel": "Camisetas y sudaderas"
   },
   "publicExtra": {
     "alsoRead": "También te puede interesar...",

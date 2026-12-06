@@ -33,6 +33,7 @@ const ITALIAN_TEXT_KEYS = new Set([
   "titolo", "title", "sottotitolo", "subtitle", "contenuto", "content", "text", "testo",
   "descrizione", "description", "estratto", "excerpt", "bio", "biografia", "caption", "didascalia",
   "domanda", "risposta", "question", "answer", "label", "nomeMostra", "intro", "introduzione",
+  "testoIntroduttivo", "testoMostra",
 ]);
 
 const NESTED_LISTS = ["faqItems", "accordionItems", "items"];

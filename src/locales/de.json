@@ -729,7 +729,8 @@
     "templates": {
       "classica": "Klassisch",
       "galleria": "Galerie",
-      "racconto": "Story"
+      "racconto": "Story",
+      "first_line": "First Line: Text, Video und Werke wie Shaones Ausstellung"
     },
     "categories": {
       "originale": "Original",
@@ -778,7 +779,10 @@
     "newArtistSave": "Hinzufügen",
     "newArtistOtherAgent": "Dieser Künstler ist bereits mit einem anderen Agenten verknüpft.",
     "newArtistExists": "Dieser Künstler hat schon ein Profil auf Tag Tales: schreib an tagtales@brignole.ch.",
-    "newArtistError": "Der Künstler konnte nicht hinzugefügt werden."
+    "newArtistError": "Der Künstler konnte nicht hinzugefügt werden.",
+    "showText": "Ausstellungstext (optional)",
+    "showTextHint": "Erscheint unter der Einleitung auf schwarzem Grund: die Geschichte des Writers, der Werke, der Ausstellung.",
+    "video": "YouTube- oder Vimeo-Video (optional)"
   },
   "templates": {
     "buy": "Kaufen",
@@ -793,7 +797,11 @@
       "nessuno": "Kein Buch",
       "spedito": "Versendetes Buch",
       "stampa_su_richiesta": "Print on demand"
-    }
+    },
+    "originals": "Originalwerke",
+    "editions": "Limitierte Drucke",
+    "prints": "Leinwände und Poster",
+    "apparel": "T-Shirts und Hoodies"
   },
   "publicExtra": {
     "alsoRead": "Das könnte dich auch interessieren...",

@@ -51,7 +51,9 @@ export default function ExhibitionSheet() {
   const [scrittoreId, setScrittoreId] = useState("");
   // L'agente aggiunge un artista nuovo da qui: la scheda writer si crea e si collega a lui da sola.
   const [newArtist, setNewArtist] = useState<{ open: boolean; nickname: string; nomeCompleto: string; email: string; busy: boolean; error: string }>({ open: false, nickname: "", nomeCompleto: "", email: "", busy: false, error: "" });
-  const [template, setTemplate] = useState("classica");
+  const [template, setTemplate] = useState("first_line");
+  const [videoUrl, setVideoUrl] = useState("");
+  const [testoMostra, setTestoMostra] = useState("");
   const [cover, setCover] = useState("");
   const [opere, setOpere] = useState<OperaDraft[]>([emptyOpera()]);
   const [editionTipo, setEditionTipo] = useState<"fissa" | "a_tempo">("fissa");
@@ -104,7 +106,9 @@ export default function ExhibitionSheet() {
       setSottotitolo(String(data.sottotitolo || ""));
       setTesto(String(data.testoIntroduttivo || ""));
       setScrittoreId(String(data.scrittoreId || ""));
-      setTemplate(String(data.template || "classica"));
+      setTemplate(String(data.template || "first_line"));
+      setVideoUrl(String(data.videoUrl || ""));
+      setTestoMostra(String(data.testoMostra || ""));
       setCover(String(data.immagineCopertina || ""));
       setOpere(Array.isArray(data.opereContratto) && data.opereContratto.length ? data.opereContratto : [emptyOpera()]);
       if (data.edizioneLimitata?.tipo === "a_tempo") setEditionTipo("a_tempo");
@@ -187,6 +191,8 @@ export default function ExhibitionSheet() {
         titolo,
         sottotitolo,
         testoIntroduttivo: testo,
+        testoMostra,
+        videoUrl: videoUrl.trim(),
         scrittoreId,
         template,
         immagineCopertina: cover,
@@ -196,6 +202,9 @@ export default function ExhibitionSheet() {
           tecnica: opera.tecnica || "",
           categoria: opera.categoria,
           immagine: opera.immagine || "",
+          // Misure lette nel browser: servono a riaprire la scheda senza rifare il controllo; il server le rimisura all'invio.
+          ...(typeof opera.latoLungo === "number" ? { latoLungo: opera.latoLungo } : {}),
+          ...(typeof opera.png === "boolean" ? { png: opera.png } : {}),
           ...(opera.prezzoNettoEur !== "" && opera.prezzoNettoEur !== undefined
             ? { prezzoNettoEur: Number(opera.prezzoNettoEur) }
             : {}),
@@ -532,11 +541,25 @@ export default function ExhibitionSheet() {
         <label className="block">
           <span className="text-xs font-bold uppercase tracking-wider">{t("mostraSheet.template")}</span>
           <select className={inputClass} value={template} onChange={(e) => setTemplate(e.target.value)}>
+            <option value="first_line">{t("mostraSheet.templates.first_line")}</option>
             <option value="classica">{t("mostraSheet.templates.classica")}</option>
             <option value="galleria">{t("mostraSheet.templates.galleria")}</option>
             <option value="racconto">{t("mostraSheet.templates.racconto")}</option>
           </select>
         </label>
+        {template === "first_line" && (
+          <>
+            <label className="block">
+              <span className="text-xs font-bold uppercase tracking-wider">{t("mostraSheet.showText")}</span>
+              <textarea className={`${inputClass} min-h-[160px]`} disabled={contentLocked} value={testoMostra} onChange={(e) => setTestoMostra(e.target.value)} />
+              <span className="mt-1 block text-xs text-[#59554E]">{t("mostraSheet.showTextHint")}</span>
+            </label>
+            <label className="block">
+              <span className="text-xs font-bold uppercase tracking-wider">{t("mostraSheet.video")}</span>
+              <input className={inputClass} disabled={contentLocked} value={videoUrl} onChange={(e) => setVideoUrl(e.target.value)} placeholder="https://www.youtube.com/watch?v=…" />
+            </label>
+          </>
+        )}
         <ImageUpload label={t("mostraSheet.cover")} value={cover} onChange={setCover} folder="mostre" hideMediaPicker />
         <div className="space-y-4">
           {opere.map((opera, index) => (

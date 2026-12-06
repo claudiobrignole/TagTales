@@ -25,6 +25,35 @@ export default function ModularExhibitionLayout({ blocks, writerSlugs = [] }: Pr
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [inquiryLink, setInquiryLink] = useState<string | null>(null);
 
+  // Proporzioni vere delle immagini affiancate: le foto di una riga prendono la stessa altezza
+  // e una larghezza proporzionale, così verticali e orizzontali stanno insieme senza tagli né scalini.
+  const [ratios, setRatios] = useState<Record<string, number>>({});
+  useEffect(() => {
+    const urls = new Set<string>();
+    (blocks || []).forEach((block) => {
+      if (block.type === 'images_side_by_side_aligned' || block.type === 'images_grid_4') {
+        (block.images || []).forEach((img) => img?.url && !isVideo(img.url) && urls.add(img.url));
+      }
+    });
+    let cancelled = false;
+    urls.forEach((url) => {
+      if (ratios[url]) return;
+      const probe = new Image();
+      probe.onload = () => {
+        if (!cancelled && probe.naturalWidth && probe.naturalHeight) {
+          setRatios((current) => ({ ...current, [url]: probe.naturalWidth / probe.naturalHeight }));
+        }
+      };
+      probe.src = url;
+    });
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [blocks]);
+  const ratioOf = (url?: string) => (url && ratios[url]) || 1;
+  const rowItemStyle = (url?: string) => ({ ['--r' as string]: String(ratioOf(url)) }) as React.CSSProperties;
+
   const getContactUrl = (type?: string, value?: string) => {
     if (!value) return null;
     if (type === 'email') return `mailto:${value}`;
@@ -509,14 +538,15 @@ export default function ModularExhibitionLayout({ blocks, writerSlugs = [] }: Pr
             <div 
               key={block.id} 
               className={clsx(
-                "w-full flex flex-col md:flex-row h-auto gap-[15px] md:gap-[25px] px-[25px] md:px-[50px]",
+                "w-full flex flex-col md:flex-row md:items-start h-auto gap-[15px] md:gap-[25px] px-[25px] md:px-[50px]",
                 getGallerySpacingClass(blockIndex),
                 isBlack ? "bg-[#121212]" : "bg-[#F2EEE8]"
               )}
             >
               {/* Image 1 */}
               <div 
-                className={clsx("w-full md:w-1/2 relative bg-black/5", img1.url ? "cursor-pointer" : "")} 
+                className={clsx("w-full md:w-auto md:min-w-0 md:[flex:var(--r)_1_0%] relative bg-black/5", img1.url ? "cursor-pointer" : "")} 
+                style={rowItemStyle(img1.url)}
                 onClick={img1.url ? () => setLightboxIndex(index1) : undefined}
               >
                 {renderMedia(img1, "w-full h-auto", "Mostra 1")}
@@ -537,7 +567,8 @@ export default function ModularExhibitionLayout({ blocks, writerSlugs = [] }: Pr
               </div>
               {/* Image 2 */}
               <div 
-                className={clsx("w-full md:w-1/2 relative bg-black/5", img2.url ? "cursor-pointer" : "")} 
+                className={clsx("w-full md:w-auto md:min-w-0 md:[flex:var(--r)_1_0%] relative bg-black/5", img2.url ? "cursor-pointer" : "")} 
+                style={rowItemStyle(img2.url)}
                 onClick={img2.url ? () => setLightboxIndex(index2) : undefined}
               >
                 {renderMedia(img2, "w-full h-auto", "Mostra 2")}
@@ -642,17 +673,18 @@ export default function ModularExhibitionLayout({ blocks, writerSlugs = [] }: Pr
                 isBlack ? "bg-[#121212]" : "bg-[#F2EEE8]",
               )}
             >
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-[15px] md:gap-[25px]">
-                {slots.map(({ img, index }, slotIdx) => (
+              <div className="flex flex-col md:flex-row md:items-start gap-[15px] md:gap-[25px]">
+                {slots.filter(({ img }) => img.url).map(({ img, index }, slotIdx) => (
                   <div
                     key={`${block.id}_${slotIdx}`}
                     className={clsx(
-                      "relative w-full aspect-square bg-black/5 overflow-hidden",
+                      "relative w-full md:w-auto md:min-w-0 md:[flex:var(--r)_1_0%] bg-black/5 overflow-hidden",
                       img.url ? "cursor-pointer" : "",
                     )}
+                    style={rowItemStyle(img.url)}
                     onClick={img.url && index >= 0 ? () => setLightboxIndex(index) : undefined}
                   >
-                    {renderMedia(img, "w-full h-full object-cover", `Mostra grid ${slotIdx + 1}`)}
+                    {renderMedia(img, "w-full h-auto block", `Mostra grid ${slotIdx + 1}`)}
                     {hasImageActions(img) && (
                       <div className="absolute bottom-3 right-3 md:bottom-6 md:right-6 z-10">
                         {renderImageAction(img)}

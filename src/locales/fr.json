@@ -729,7 +729,8 @@
     "templates": {
       "classica": "Classique",
       "galleria": "Galerie",
-      "racconto": "Récit"
+      "racconto": "Récit",
+      "first_line": "First Line : texte, vidéo et œuvres comme l'expo de Shaone"
     },
     "categories": {
       "originale": "Original",
@@ -778,7 +779,10 @@
     "newArtistSave": "Ajouter",
     "newArtistOtherAgent": "Cet artiste est déjà lié à un autre agent.",
     "newArtistExists": "Cet artiste a déjà une fiche sur Tag Tales : écris à tagtales@brignole.ch.",
-    "newArtistError": "Impossible d'ajouter l'artiste."
+    "newArtistError": "Impossible d'ajouter l'artiste.",
+    "showText": "Texte de l'exposition (facultatif)",
+    "showTextHint": "Affiché sous l'introduction, sur fond noir : l'histoire du writer, des œuvres, de l'expo.",
+    "video": "Vidéo YouTube ou Vimeo (facultatif)"
   },
   "templates": {
     "buy": "Acheter",
@@ -793,7 +797,11 @@
       "nessuno": "Aucun livre",
       "spedito": "Livre expédié",
       "stampa_su_richiesta": "Impression à la demande"
-    }
+    },
+    "originals": "Œuvres originales",
+    "editions": "Tirages en édition limitée",
+    "prints": "Toiles et posters",
+    "apparel": "T-shirts et sweats"
   },
   "publicExtra": {
     "alsoRead": "À lire aussi...",
