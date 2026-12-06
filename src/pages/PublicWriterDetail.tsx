@@ -97,6 +97,7 @@ export default function PublicWriterDetail() {
           try {
             const exhibitionsSnap = await getDocs(query(collection(db, "mostre"), where("published", "==", true)));
             exhibitionsData = exhibitionsSnap.docs
+              .filter((eDoc) => eDoc.data().eliminata !== true)
               .map((eDoc) => ({ id: eDoc.id, ...eDoc.data() }))
               .filter(
                 (ex: any) =>

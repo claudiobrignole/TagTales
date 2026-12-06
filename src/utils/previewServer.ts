@@ -332,7 +332,7 @@ export async function fetchSeoCatalog(db: Firestore): Promise<SeoCatalog> {
       featured: data.featured === true || data.isFeatured === true,
     };
   };
-  const exhibitions: SeoCatalogItem[] = exhibitionsSnap.docs.map((doc) => withForeign(doc, buildExhibition));
+  const exhibitions: SeoCatalogItem[] = exhibitionsSnap.docs.filter((doc) => doc.data().eliminata !== true).map((doc) => withForeign(doc, buildExhibition));
 
   const buildArticle = (doc: any, data: any): SeoCatalogItem => {
     const bodyIt = textOf(data.contenuto || data.estratto || data.sottotitolo);
