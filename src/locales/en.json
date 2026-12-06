@@ -610,7 +610,14 @@
       "approvata": "Approved",
       "pubblicata": "Published",
       "archiviata": "Archived"
-    }
+    },
+    "delete": "Delete the show",
+    "deleteFirst": "Do you want to delete the show \"{{title}}\"?",
+    "deleteSecond": "Are you sure? The show disappears from your list and cannot be recovered from here.",
+    "deleteContinue": "Yes, continue",
+    "deleteConfirm": "Delete for good",
+    "deleteCancel": "Cancel",
+    "deleteError": "The show could not be deleted."
   },
   "agentWriters": {
     "title": "My writers",

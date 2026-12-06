@@ -586,7 +586,14 @@
       "approvata": "Approvata",
       "pubblicata": "Pubblicata",
       "archiviata": "Archiviata"
-    }
+    },
+    "delete": "Elimina la mostra",
+    "deleteFirst": "Vuoi eliminare la mostra \"{{title}}\"?",
+    "deleteSecond": "Sei sicuro? La mostra sparisce dal tuo elenco e non si può recuperare da qui.",
+    "deleteContinue": "Sì, continua",
+    "deleteConfirm": "Elimina definitivamente",
+    "deleteCancel": "Annulla",
+    "deleteError": "Non è stato possibile eliminare la mostra."
   },
   "agentWriters": {
     "title": "I miei writer",

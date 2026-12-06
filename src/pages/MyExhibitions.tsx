@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { addDoc, collection, doc, getDoc, getDocs, query, where } from "firebase/firestore";
-import { Plus } from "lucide-react";
+import { addDoc, collection, doc, getDoc, getDocs, query, updateDoc, where } from "firebase/firestore";
+import { Plus, Trash2 } from "lucide-react";
+import DoubleConfirmDialog from "../components/DoubleConfirmDialog";
 import { useAuth } from "../contexts/AuthContext";
 import { useI18n } from "../contexts/I18nContext";
 import { db } from "../firebase";
@@ -12,6 +13,8 @@ type MostraRow = {
   id: string;
   titolo?: string;
   statoFlusso?: string;
+  contrattoMostraId?: string;
+  eliminata?: boolean;
   formula?: string;
   updatedAt?: string;
 };
@@ -42,7 +45,7 @@ export default function MyExhibitions() {
             ? query(collection(db, "mostre"), where("statoFlusso", "==", "bozza"))
             : query(collection(db, "mostre"), where("creatoDa", "==", user.uid)),
         );
-        const list = snap.docs.map((item) => ({ id: item.id, ...item.data() }) as MostraRow);
+        const list = snap.docs.map((item) => ({ id: item.id, ...item.data() }) as MostraRow).filter((row) => !row.eliminata);
         list.sort((a, b) => String(b.updatedAt || "").localeCompare(String(a.updatedAt || "")));
         setRows(list);
       } catch (err) {
@@ -54,6 +57,27 @@ export default function MyExhibitions() {
     };
     load();
   }, [user, t]);
+
+  const [toDelete, setToDelete] = useState<MostraRow | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  // Si cancella solo una bozza senza contratto (l'amministratore qualsiasi bozza). Resta nel database, segnata come eliminata.
+  const canDelete = (row: MostraRow) => isAdmin || ((row.statoFlusso || "bozza") === "bozza" && !row.contrattoMostraId);
+  const deleteShow = async () => {
+    if (!toDelete || !user) return;
+    setDeleting(true);
+    try {
+      const now = new Date().toISOString();
+      await updateDoc(doc(db, "mostre", toDelete.id), { eliminata: true, eliminataAt: now, eliminataDa: user.uid, updatedAt: now });
+      setRows((current) => current.filter((row) => row.id !== toDelete.id));
+      setToDelete(null);
+    } catch (err) {
+      console.error(err);
+      setError(t("myExhibitions.deleteError"));
+      setToDelete(null);
+    } finally {
+      setDeleting(false);
+    }
+  };
 
   const createDraft = async () => {
     if (!user || creating) return;
@@ -114,17 +138,40 @@ export default function MyExhibitions() {
       ) : (
         <ul className="divide-y divide-[#EAE3D9] bg-white border border-[#EAE3D9] rounded-3xl overflow-hidden">
           {rows.map((row) => (
-            <li key={row.id}>
-              <Link to={`/app/mostre/${row.id}`} className="flex items-center justify-between gap-4 p-5 hover:bg-[#F2EEE8]">
+            <li key={row.id} className="flex items-center">
+              <Link to={`/app/mostre/${row.id}`} className="flex-1 min-w-0 flex items-center justify-between gap-4 p-5 hover:bg-[#F2EEE8]">
                 <span className="font-bold text-[#121212] uppercase">{row.titolo || t("myExhibitions.untitled")}</span>
                 <span className="text-xs font-bold uppercase tracking-wider text-[#59554E]">
                   {t(`myExhibitions.status.${row.statoFlusso || "bozza"}`)}
                 </span>
               </Link>
+              {canDelete(row) && (
+                <button
+                  type="button"
+                  onClick={() => setToDelete(row)}
+                  className="shrink-0 mx-4 p-2 rounded-full text-[#59554E] hover:text-red-700 hover:bg-red-50"
+                  aria-label={t("myExhibitions.delete")}
+                  title={t("myExhibitions.delete")}
+                >
+                  <Trash2 size={18} />
+                </button>
+              )}
             </li>
           ))}
         </ul>
       )}
+
+      <DoubleConfirmDialog
+        open={Boolean(toDelete)}
+        first={t("myExhibitions.deleteFirst", { title: toDelete?.titolo || t("myExhibitions.untitled") })}
+        second={t("myExhibitions.deleteSecond")}
+        continueLabel={t("myExhibitions.deleteContinue")}
+        confirmLabel={t("myExhibitions.deleteConfirm")}
+        cancelLabel={t("myExhibitions.deleteCancel")}
+        busy={deleting}
+        onConfirm={deleteShow}
+        onClose={() => setToDelete(null)}
+      />
     </div>
   );
 }

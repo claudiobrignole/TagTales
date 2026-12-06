@@ -610,7 +610,14 @@
       "approvata": "Approuvée",
       "pubblicata": "Publiée",
       "archiviata": "Archivée"
-    }
+    },
+    "delete": "Supprimer l'exposition",
+    "deleteFirst": "Tu veux supprimer l'exposition « {{title}} » ?",
+    "deleteSecond": "Tu es sûr ? L'exposition disparaît de ta liste et ne peut pas être récupérée d'ici.",
+    "deleteContinue": "Oui, continuer",
+    "deleteConfirm": "Supprimer définitivement",
+    "deleteCancel": "Annuler",
+    "deleteError": "Impossible de supprimer l'exposition."
   },
   "agentWriters": {
     "title": "Mes writers",

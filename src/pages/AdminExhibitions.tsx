@@ -15,6 +15,7 @@ import {
   getDoc
 } from "firebase/firestore";
 import { ref, deleteObject } from "firebase/storage";
+import DoubleConfirmDialog from "../components/DoubleConfirmDialog";
 import {
   Plus,
   Edit2,
@@ -92,7 +93,7 @@ export default function AdminExhibitions() {
       ]);
 
       const ordered = sortCatalog(
-        exhibitionsSnap.docs.map((docSnap) => ({ id: docSnap.id, ...docSnap.data() })),
+        exhibitionsSnap.docs.map((docSnap) => ({ id: docSnap.id, ...docSnap.data() } as any)).filter((m: any) => !m.eliminata),
         "manual",
         exhibitionDate,
       );
@@ -532,39 +533,16 @@ export default function AdminExhibitions() {
         </Reorder.Group>
       )}
 
-      <AnimatePresence>
-        {itemToDelete && (
-          <div className={clsx(ADMIN_MODAL.backdropElevated, "bg-[#121212]/50 backdrop-blur-sm")}>
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-white rounded-3xl p-6 shadow-2xl max-w-sm w-full text-center"
-            >
-              <h3 className="font-['Shamgod'] text-2xl uppercase mb-4 text-[#121212]">
-                {t('adminExhibitions.confirmDelete', 'Conferma Eliminazione')}
-              </h3>
-              <p className="text-[#59554E] mb-6">
-                {t('adminExhibitions.deleteWarning', "Sei sicuro di voler eliminare questa mostra? L'azione non può essere annullata.")}
-              </p>
-              <div className="flex gap-4 justify-center">
-                <button
-                  onClick={() => setItemToDelete(null)}
-                  className="px-6 py-2 rounded-full font-bold uppercase tracking-wider bg-gray-100 hover:bg-gray-200 text-[#121212] transition-colors"
-                >
-                  {t('adminExhibitions.cancel', 'Annulla')}
-                </button>
-                <button
-                  onClick={confirmDelete}
-                  className="px-6 py-2 rounded-full font-bold uppercase tracking-wider bg-red-500 hover:bg-red-600 text-white transition-colors"
-                >
-                  {t('adminExhibitions.delete', 'Elimina')}
-                </button>
-              </div>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
+      <DoubleConfirmDialog
+        open={Boolean(itemToDelete)}
+        first="Vuoi eliminare questa mostra?"
+        second="Sei sicuro? La mostra e le sue immagini vengono cancellate definitivamente e non si possono recuperare."
+        continueLabel="Sì, continua"
+        confirmLabel="Elimina definitivamente"
+        cancelLabel="Annulla"
+        onConfirm={confirmDelete}
+        onClose={() => setItemToDelete(null)}
+      />
 
       <AnimatePresence>
         {isModalOpen && (

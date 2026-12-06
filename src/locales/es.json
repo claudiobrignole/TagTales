@@ -610,7 +610,14 @@
       "approvata": "Aprobada",
       "pubblicata": "Publicada",
       "archiviata": "Archivada"
-    }
+    },
+    "delete": "Eliminar la exposición",
+    "deleteFirst": "¿Quieres eliminar la exposición «{{title}}»?",
+    "deleteSecond": "¿Seguro? La exposición desaparece de tu lista y no se puede recuperar desde aquí.",
+    "deleteContinue": "Sí, continuar",
+    "deleteConfirm": "Eliminar definitivamente",
+    "deleteCancel": "Cancelar",
+    "deleteError": "No se pudo eliminar la exposición."
   },
   "agentWriters": {
     "title": "Mis writers",

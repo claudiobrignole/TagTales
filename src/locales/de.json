@@ -610,7 +610,14 @@
       "approvata": "Genehmigt",
       "pubblicata": "Veröffentlicht",
       "archiviata": "Archiviert"
-    }
+    },
+    "delete": "Ausstellung löschen",
+    "deleteFirst": "Möchtest du die Ausstellung „{{title}}“ löschen?",
+    "deleteSecond": "Bist du sicher? Die Ausstellung verschwindet aus deiner Liste und kann hier nicht wiederhergestellt werden.",
+    "deleteContinue": "Ja, weiter",
+    "deleteConfirm": "Endgültig löschen",
+    "deleteCancel": "Abbrechen",
+    "deleteError": "Die Ausstellung konnte nicht gelöscht werden."
   },
   "agentWriters": {
     "title": "Meine Writer",
