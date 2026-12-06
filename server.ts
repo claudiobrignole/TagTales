@@ -40,7 +40,7 @@ import { ingestFourthwallEvent } from "./src/utils/fourthwallIngest.ts";
 import { writerCollectionUrl } from "./src/utils/fourthwallStore.ts";
 import { verifyFourthwallSignature } from "./src/utils/fourthwallWebhook.ts";
 import { rateLimit, requireAdmin, requireSignedIn, userFromRequest } from "./src/utils/apiAuthServer.ts";
-import { HONEYPOT_FIELD, checkFormToken, contentSpamReason, escapeHtml, issueFormToken, makeLimiter, turnstileSiteKey, verifyTurnstile } from "./src/server/formGuard.ts";
+import { HONEYPOT_FIELD, checkFormToken, contentSpamReason, issueFormToken, makeLimiter, turnstileSiteKey, verifyTurnstile } from "./src/server/formGuard.ts";
 import { registerContractRoutes } from "./src/server/contractRoutes.ts";
 import { registerOnboardingRoutes } from "./src/server/onboardingRoutes.ts";
 import { renderEmailTemplate } from "./src/server/emailTemplates.ts";
@@ -735,6 +735,31 @@ Sitemap: https://tagtalesgallery.com/sitemap.xml
     return null;
   };
 
+  /** Lingua di chi riceve l'email: quella impostata nella sua area riservata; per l'amministratore sempre l'italiano. */
+  const resolveRecipientLanguage = async (target: string): Promise<string | null> => {
+    const db = authDeps.getDb();
+    const langOf = async (uid: string) => {
+      if (!uid) return null;
+      const l = String((await db.collection("users").doc(uid).get()).data()?.language || "").toLowerCase();
+      return ["it", "en", "fr", "de", "es"].includes(l) ? l : null;
+    };
+    try {
+      if (target === "admin") return "it";
+      if (target.startsWith("uid:")) return await langOf(target.slice(4).trim());
+      if (target.startsWith("agenteDellaMostra:")) {
+        const mostra = (await db.collection("mostre").doc(target.slice("agenteDellaMostra:".length).trim()).get()).data() || {};
+        if (mostra.agenteId) return await langOf(String(mostra.agenteId));
+        if (mostra.scrittoreId) {
+          const writer = (await db.collection("scrittori").doc(String(mostra.scrittoreId)).get()).data() || {};
+          return await langOf(String(writer.uid || ""));
+        }
+      }
+    } catch {
+      return null;
+    }
+    return null;
+  };
+
   // Moduli pubblici: gettone firmato da chiedere quando il modulo viene mostrato (vedi src/server/formGuard.ts).
   app.get("/api/form-token", rateLimit(60, 10 * 60 * 1000), (_req, res) => {
     res.set("Cache-Control", "no-store");
@@ -769,17 +794,18 @@ Sitemap: https://tagtalesgallery.com/sitemap.xml
           console.warn(`Modulo pubblico scartato (${spamReason}): ${template} da ${String(data.email || "").slice(0, 80)}`);
           return res.json({ success: true });
         }
-        // Quello che scrivono i visitatori entra nell'email solo come testo.
+        // Solo i campi del modulo, accorciati; renderEmailTemplate li trasforma poi in testo semplice.
         data = {
           language: data.language,
-          name: escapeHtml(String(data.name || "").slice(0, 120)),
-          email: escapeHtml(String(data.email || "").slice(0, 200)),
-          message: escapeHtml(String(data.message || "").slice(0, 5000)),
+          name: String(data.name || "").slice(0, 120),
+          email: String(data.email || "").slice(0, 200),
+          message: String(data.message || "").slice(0, 5000),
         };
       }
       const address = await resolveNotifyAddress(target);
       if (!address) return res.status(404).json({ error: "Destinatario non trovato" });
-      const rendered = renderEmailTemplate(template, String(data.language || "it"), data);
+      const recipientLanguage = await resolveRecipientLanguage(target);
+      const rendered = renderEmailTemplate(template, recipientLanguage || String(data.language || "it"), data);
       if (!rendered) return res.status(400).json({ error: "Modello sconosciuto" });
       const result = await sendEmailThroughSmtpOrService(address, rendered.subject, rendered.html);
       res.json(result);

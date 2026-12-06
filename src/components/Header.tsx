@@ -205,6 +205,12 @@ export default function Header() {
             {t("nav.writers", "WRITERS")}
           </Link>
           <Link
+            to={localizedPath('/agenti', '/agents')}
+            className="hover:text-[#FF4F00] transition-colors"
+          >
+            {t("nav.agents", "AGENTI")}
+          </Link>
+          <Link
             to={localizedPath('/magazine')}
             className="hover:text-[#FF4F00] transition-colors"
           >
@@ -329,6 +335,13 @@ export default function Header() {
                 className="hover:text-[#FF4F00]"
               >
                 {t("nav.writers", "WRITERS")}
+              </Link>
+              <Link
+                to={localizedPath('/agenti', '/agents')}
+                onClick={() => setMobileMenuOpen(false)}
+                className="hover:text-[#FF4F00]"
+              >
+                {t("nav.agents", "AGENTI")}
               </Link>
               <Link
                 to={localizedPath('/magazine')}

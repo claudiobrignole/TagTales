@@ -48,7 +48,8 @@
     "assistenza": "SUPPORT",
     "apply": "Auf Tag Tales ausstellen",
     "applications": "Bewerbungen",
-    "applyCta": "Kostenlos ausstellen"
+    "applyCta": "Kostenlos ausstellen",
+    "agents": "AGENTEN"
   },
   "footer": {
     "description": "Die Geschichte jedes Writers beginnt mit einem Tag. Tag Tales Gallery verbindet Graffiti-Writers und Sammler durch Ausstellungen: Originalwerke, limitierte Kunstdrucke, Print-on-Demand. Zero KI, nur originaler Style.",
@@ -610,7 +611,14 @@
       "approvata": "Genehmigt",
       "pubblicata": "Veröffentlicht",
       "archiviata": "Archiviert"
-    }
+    },
+    "delete": "Ausstellung löschen",
+    "deleteFirst": "Möchtest du die Ausstellung „{{title}}“ löschen?",
+    "deleteSecond": "Bist du sicher? Die Ausstellung verschwindet aus deiner Liste und kann hier nicht wiederhergestellt werden.",
+    "deleteContinue": "Ja, weiter",
+    "deleteConfirm": "Endgültig löschen",
+    "deleteCancel": "Abbrechen",
+    "deleteError": "Die Ausstellung konnte nicht gelöscht werden."
   },
   "agentWriters": {
     "title": "Meine Writer",
@@ -633,7 +641,15 @@
     "address": "Adresse",
     "iban": "IBAN",
     "holder": "Kontoinhaber",
-    "statusReadOnly": "Status"
+    "statusReadOnly": "Status",
+    "publicTitle": "Öffentliches Profil",
+    "publicVisible": "Dein Profil ist auf der Seite Agenten sichtbar.",
+    "publicHidden": "Dein Profil erscheint auf der Seite Agenten, sobald der Rahmenvertrag unterschrieben ist.",
+    "image": "Bild (Logo oder Foto)",
+    "bio": "Vorstellung (max. 600 Zeichen)",
+    "publicEmail": "Öffentliche Kontakt-E-Mail",
+    "website": "Website",
+    "publicHint": "Im öffentlichen Profil erscheinen Name, Organisation, Stadt, Bild, Vorstellung und die Kontakte, die du ausfüllst: öffentliche E-Mail, Instagram und Website. Telefon und Steuerdaten bleiben privat."
   },
   "adminAgents": {
     "title": "Agenten",
@@ -755,7 +771,14 @@
     "needConfirm": "Schreib deinen Namen und bestätige die Werkliste.",
     "needQuadro": "Zuerst braucht es den von allen unterschriebenen Künstlervertrag.",
     "confirmIntro": "Mit dem Senden bestätigst du das Ausstellungsblatt und die Werkliste elektronisch: Sie werden Anhang A deines Künstlervertrags für diese Ausstellung.",
-    "confirmWorks": "Ich bestätige, dass die Werke von mir sind, von Hand ohne künstliche Intelligenz gemacht, und erteile die Lizenzen des Künstlervertrags für diese Ausstellung."
+    "confirmWorks": "Ich bestätige, dass die Werke von mir sind, von Hand ohne künstliche Intelligenz gemacht, und erteile die Lizenzen des Künstlervertrags für diese Ausstellung.",
+    "newArtist": "+ Künstler hinzufügen",
+    "newArtistHint": "Sein Writer-Profil wird erstellt und mit dir verknüpft. Der Künstler erhält den Ausstellungsvertrag zur Unterschrift an die angegebene Adresse.",
+    "newArtistNick": "Künstlername",
+    "newArtistSave": "Hinzufügen",
+    "newArtistOtherAgent": "Dieser Künstler ist bereits mit einem anderen Agenten verknüpft.",
+    "newArtistExists": "Dieser Künstler hat schon ein Profil auf Tag Tales: schreib an tagtales@brignole.ch.",
+    "newArtistError": "Der Künstler konnte nicht hinzugefügt werden."
   },
   "templates": {
     "buy": "Kaufen",
@@ -795,7 +818,9 @@
     "notFoundTitle": "Seite nicht gefunden",
     "notFoundText": "Die angeforderte Seite ist nicht verfügbar.",
     "imageNotFound": "Bild nicht gefunden",
-    "visitExhibition": "Ausstellung besuchen"
+    "visitExhibition": "Ausstellung besuchen",
+    "inquiryName": "Dein Name",
+    "inquiryEmail": "Deine E-Mail"
   },
   "adminApproval": {
     "tab": "Zur Genehmigung",
@@ -1541,5 +1566,18 @@
     "agentTitle": "Leitfaden für Agenten",
     "text": "Ausstellung vorbereiten, Druckformate, hochzuladende Dateien und Zahlungen, in einem PDF.",
     "download": "PDF herunterladen"
+  },
+  "agentsPage": {
+    "title": "Agenten",
+    "seoTitle": "Agenten | Tag Tales",
+    "seoDescription": "Galerien, Crews, Kollektive und Kuratoren, die Graffiti-Writing-Ausstellungen auf Tag Tales Gallery zeigen.",
+    "intro": "Galerien, Crews, Kollektive und Kuratoren, die auf Tag Tales die Ausstellungen der Writer zeigen, mit denen sie arbeiten. Für ein Originalwerk oder eine Zusammenarbeit kannst du ihnen direkt schreiben.",
+    "empty": "Die Profile der Agenten kommen bald.",
+    "email": "Schreiben",
+    "website": "Website",
+    "becomeAgent": "Du vertrittst Writer? Zeig ihre Ausstellungen kostenlos auf Tag Tales.",
+    "applyCta": "Agent werden",
+    "homeTitle": "Agenten",
+    "homeAll": "Alle Agenten"
   }
 }

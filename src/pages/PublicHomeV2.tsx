@@ -14,6 +14,8 @@ import { FOURTHWALL_STORE_ORIGIN } from "../utils/fourthwallStore";
 import { HOME_TITLE, homeDescription } from "../utils/seoDocument";
 import { PAGE } from "../constants/theme";
 import { pickShowcaseImages } from "../utils/homeShowcase";
+import { agentDate, exhibitionDate, pickForHome, writerDate } from "../utils/catalogSort";
+import { AgentCard } from "./PublicAgents";
 
 const shamgod = "font-['Shamgod'] uppercase leading-[0.8] tracking-normal";
 const label = "font-['Karla'] font-bold uppercase tracking-wider";
@@ -29,16 +31,19 @@ const pill = `${label} inline-flex items-center justify-center rounded-full px-7
 export default function PublicHomeV2() {
   const { t } = useTranslation();
   const { language: lang } = useI18n();
-  const { exhibitions, writers, articles } = usePublicData();
+  const { exhibitions, writers, articles, agents } = usePublicData();
+  // In home: prima le schede che l'amministratore segna "in evidenza", poi le più recenti, tre per sezione.
+  const homeShows = useMemo(() => pickForHome(exhibitions, 3, exhibitionDate), [exhibitions]);
+  const homeAgents = useMemo(() => pickForHome(agents, 3, agentDate), [agents]);
   const apply = localizedPath(lang, "/candidati", "/apply");
   const applyAgent = `${apply}?tipo=agente`;
 
-  const featured = exhibitions[0];
+  const featured = homeShows[0];
   const featuredPath = featured ? localizedDetailPath(lang, "/exhibitions", featured.slug || featured.id, featured.slug_en) : localizedPath(lang, "/exhibitions");
   const showcase = useMemo(() => pickShowcaseImages(featured), [featured]);
   // Altre due mostre dopo quella in evidenza: compaiono solo quando esistono.
-  const moreShows = exhibitions.slice(1, 3);
-  const writerList = writers.slice(0, 4);
+  const moreShows = homeShows.slice(1, 3);
+  const writerList = useMemo(() => pickForHome(writers, 3, writerDate), [writers]);
   const articleList = articles.slice(0, 3);
 
   const marquee = useMemo(() => [1, 2, 3, 4].map((n) => t(`home2.marquee${n}`)), [t]);
@@ -230,7 +235,7 @@ export default function PublicHomeV2() {
                 {t("home2.allWriters")}
               </Link>
             </div>
-            <div className="grid gap-5 grid-cols-2 lg:grid-cols-4">
+            <div className="grid gap-5 grid-cols-2 lg:grid-cols-3">
               {writerList.map((w: any) => (
                 <Link key={w.id} to={localizedDetailPath(lang, "/writers", w.slug || w.id, w.slug_en)} className="flex flex-col gap-2 group min-w-0">
                   <div className="aspect-square rounded-[20px] overflow-hidden bg-[#EAE3D9]">
@@ -239,6 +244,23 @@ export default function PublicHomeV2() {
                   <span className={`${shamgod} text-[32px] group-hover:text-[#FF4F00]`}>{w.name}</span>
                   <span className="text-sm text-[#59554E]">{[w.citta, w.nation].filter(Boolean).join(", ")}</span>
                 </Link>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Agenti */}
+        {homeAgents.length > 0 && (
+          <section className={`${container} pb-16 md:pb-20 flex flex-col gap-7`}>
+            <div className="flex flex-wrap justify-between items-end gap-4">
+              <h2 className={`${shamgod} text-[48px] md:text-[72px] xl:text-[96px]`}>{t("agentsPage.homeTitle")}</h2>
+              <Link to={localizedPath(lang, "/agenti", "/agents")} className={`${label} text-sm hover:text-[#FF4F00]`}>
+                {t("agentsPage.homeAll")}
+              </Link>
+            </div>
+            <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+              {homeAgents.map((agent: any) => (
+                <AgentCard key={agent.id} agent={agent} compact />
               ))}
             </div>
           </section>

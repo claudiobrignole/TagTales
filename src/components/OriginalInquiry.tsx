@@ -30,8 +30,8 @@ export default function OriginalInquiry({ mostraId }: { mostraId: string }) {
   return (
     <form onSubmit={submit} className="relative space-y-2 font-['Karla'] max-w-md">
       <p className="text-xs font-bold uppercase tracking-wider">{t("publicExtra.inquiry")}</p>
-      <input required className="w-full border border-[#EAE3D9] rounded-xl px-3 py-2" placeholder={t("mostraSheet.artistName")} value={name} onChange={(e) => setName(e.target.value)} />
-      <input required type="email" className="w-full border border-[#EAE3D9] rounded-xl px-3 py-2" placeholder={t("mostraSheet.artistEmail")} value={email} onChange={(e) => setEmail(e.target.value)} />
+      <input required className="w-full border border-[#EAE3D9] rounded-xl px-3 py-2" placeholder={t("publicExtra.inquiryName")} value={name} onChange={(e) => setName(e.target.value)} />
+      <input required type="email" className="w-full border border-[#EAE3D9] rounded-xl px-3 py-2" placeholder={t("publicExtra.inquiryEmail")} value={email} onChange={(e) => setEmail(e.target.value)} />
       <textarea required className="w-full border border-[#EAE3D9] rounded-xl px-3 py-2" rows={3} value={message} onChange={(e) => setMessage(e.target.value)} />
       {fields}
       {error && <p className="text-sm text-red-700">{error}</p>}

@@ -8,7 +8,7 @@ import { useI18n } from '../contexts/I18nContext';
 import { translateText, translateObjectFields } from '../utils/translate';
 import DirectChat from '../components/DirectChat';
 import { triggerGlobalCacheReset } from '../utils/cacheManager';
-import PageSpeedInsights from '../components/PageSpeedInsights';
+import AdminTodo from '../components/AdminTodo';
 import { ADMIN_MODAL } from '../constants/theme';
 import clsx from 'clsx';
 
@@ -308,6 +308,8 @@ export default function AdminDashboard() {
         <p className="text-[#59554E] text-lg">{t('adminDashboard.subtitle')}</p>
       </header>
 
+      <AdminTodo />
+
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         {statCards.map((stat, index) => (
           <Link key={index} to={stat.link} className="bg-white p-6 rounded-3xl shadow-sm border border-[#EAE3D9] flex items-center gap-4 hover:shadow-md transition-shadow">
@@ -387,41 +389,9 @@ export default function AdminDashboard() {
         </div>
       </div>
 
-      <div className="mt-8 bg-white p-6 rounded-3xl shadow-sm border border-[#EAE3D9]">
-        <div className="flex items-center gap-4 mb-4">
-          <div className="p-4 rounded-2xl bg-indigo-50 text-indigo-600">
-            <Globe size={24} />
-          </div>
-          <div>
-            <h2 className="text-xl font-bold text-[#121212]">{t('adminDashboard.batchTranslation')}</h2>
-            <p className="text-sm text-[#59554E] mt-1">{t('adminDashboard.batchTranslationDesc')}</p>
-          </div>
-        </div>
-
-        {translationState.status && (
-          <div className="mb-4 text-sm font-medium text-indigo-700 bg-indigo-50 p-4 rounded-xl border border-indigo-100">
-            {translationState.status}
-            <div className="w-full bg-indigo-200 rounded-full h-2 mt-2">
-              <div className="bg-indigo-600 h-2 rounded-full transition-all duration-300" style={{ width: `${translationState.total > 0 ? (translationState.progress / translationState.total) * 100 : 0}%` }}></div>
-            </div>
-          </div>
-        )}
-
-        <button
-          onClick={() => setShowConfirmModal(true)}
-          disabled={translationState.running}
-          className="flex items-center gap-2 px-6 py-3 bg-[#121212] text-white rounded-xl font-bold hover:bg-[#FF4F00] transition-colors uppercase disabled:opacity-50 disabled:cursor-not-allowed"
-        >
-          {translationState.running ? (
-            <>
-              <Loader2 size={18} className="animate-spin" />
-              {t('adminDashboard.translating')}
-            </>
-          ) : (
-            t('adminDashboard.runTranslation')
-          )}
-        </button>
-      </div>
+      <p className="mt-8 text-sm text-[#59554E]">
+        Le traduzioni nelle cinque lingue partono da sole quando salvi un contenuto: il vecchio pannello di traduzione manuale non serve più.
+      </p>
 
       <div className="mt-8 bg-white p-6 rounded-3xl shadow-sm border border-[#EAE3D9]">
         <div className="flex items-center gap-4 mb-4">
@@ -458,7 +428,6 @@ export default function AdminDashboard() {
         </button>
       </div>
 
-      <PageSpeedInsights />
 
       {showConfirmModal && (
         <div className={clsx(ADMIN_MODAL.backdrop, "bg-black/60 backdrop-blur-sm")}>

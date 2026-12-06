@@ -152,6 +152,11 @@ export default function Footer() {
                   </Link>
                 </li>
                 <li>
+                  <Link to={localizedPath('/agenti', '/agents')} className="hover:text-[#FF4F00] transition-colors uppercase">
+                    {t("nav.agents", "AGENTI")}
+                  </Link>
+                </li>
+                <li>
                   <Link to={localizedPath('/magazine')} className="hover:text-[#FF4F00] transition-colors uppercase">
                     {t("nav.magazine", "MAGAZINE")}
                   </Link>

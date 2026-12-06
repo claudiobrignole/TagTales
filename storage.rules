@@ -9,6 +9,10 @@ service firebase.storage {
     function isAdmin() {
       return signedIn() && (request.auth.token.email == "claudio@brignole.ch" || request.auth.token.admin == true);
     }
+    // Naito (Luna Naito) esegue i bonifici e deve vedere le fatture.
+    function isNaito() {
+      return signedIn() && request.auth.token.email == "luna@naito.work";
+    }
     function isImage() {
       return request.resource.contentType.matches('image/.*');
     }
@@ -18,7 +22,7 @@ service firebase.storage {
 
     // Fatture dei writer: le vede solo chi le ha caricate e l'amministratore.
     match /invoices/{uid}/{file=**} {
-      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow read: if isAdmin() || isNaito() || (signedIn() && request.auth.uid == uid);
       allow create: if signedIn() && request.auth.uid == uid && resource == null && underMb(20)
         && (request.resource.contentType == 'application/pdf' || isImage());
       allow update, delete: if isAdmin();
@@ -28,6 +32,12 @@ service firebase.storage {
     // possono aggiungerne, non cancellare o sostituire quelle esistenti.
     match /mostre/{file=**} {
       allow create: if signedIn() && resource == null && isImage() && underMb(200);
+      allow update, delete: if isAdmin();
+    }
+
+    // Immagine della scheda pubblica dell'agente: la carica l'agente nella propria cartella.
+    match /agenti/{uid}/{file=**} {
+      allow create: if signedIn() && request.auth.uid == uid && resource == null && isImage() && underMb(10);
       allow update, delete: if isAdmin();
     }
 

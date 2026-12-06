@@ -7,6 +7,7 @@ interface PublicDataContextType {
   writers: any[];
   exhibitions: any[];
   articles: any[];
+  agents: any[];
   loading: boolean;
   refreshData: () => Promise<void>;
 }
@@ -24,6 +25,7 @@ export const usePublicData = () => {
 export const PublicDataProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [writers, setWriters] = useState<any[]>([]);
   const [exhibitions, setExhibitions] = useState<any[]>([]);
+  const [agents, setAgents] = useState<any[]>([]);
   const [articles, setArticles] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -44,10 +46,12 @@ export const PublicDataProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         where("published", "==", true)
       );
 
-      const [writersSnap, exhibitionsSnap, articlesSnap] = await Promise.all([
+      const agentsQuery = query(collection(db, "agenti_pubblici"), where("visibile", "==", true));
+      const [writersSnap, exhibitionsSnap, articlesSnap, agentsSnap] = await Promise.all([
         getDocs(writersQuery),
         getDocs(exhibitionsQuery),
-        getDocs(articlesQuery)
+        getDocs(articlesQuery),
+        getDocs(agentsQuery).catch(() => null),
       ]);
 
       // Process writers
@@ -121,6 +125,7 @@ export const PublicDataProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       setWriters(processedWriters);
       setExhibitions(processedExhibitions);
       setArticles(processedArticles);
+      setAgents(agentsSnap ? agentsSnap.docs.map((d) => ({ id: d.id, ...d.data() })) : []);
     } catch (error) {
       console.error("Error loading public Firestore cached context data:", error);
     } finally {
@@ -138,6 +143,7 @@ export const PublicDataProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         writers,
         exhibitions,
         articles,
+        agents,
         loading,
         refreshData: fetchData,
       }}

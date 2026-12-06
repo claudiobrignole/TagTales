@@ -29,7 +29,7 @@ import {
 import clsx from "clsx";
 import NotificationsDropdown from "./NotificationsDropdown";
 import { getAvatarFallback } from "../utils/avatar";
-import { isAdminRole, isAgentRole } from "../utils/roles";
+import { isAdminRole, isAgentRole, isNaitoRole } from "../utils/roles";
 import SEO from "./SEO";
 import { isItalian } from "../utils/lang";
 
@@ -42,6 +42,7 @@ export default function Layout() {
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   const [isAgent, setIsAgent] = useState(false);
+  const [isNaito, setIsNaito] = useState(false);
   const [pendingShows, setPendingShows] = useState(0);
 
   const [userData, setUserData] = useState<any>(null);
@@ -55,6 +56,7 @@ export default function Layout() {
         const admin = isAdminRole(data?.role, user.email);
         setIsAdmin(admin);
         setIsAgent(!admin && isAgentRole(data?.role));
+        setIsNaito(!admin && isNaitoRole(data?.role));
       }
     };
     checkAdmin();
@@ -91,7 +93,6 @@ export default function Layout() {
 
   const navItems = [
     { to: "/app", icon: LayoutDashboard, label: "dashboard" },
-    { to: "/app/artworks", icon: Palette, label: "myArtworks" },
     { to: "/app/sales", icon: Receipt, label: "sales" },
     { to: "/app/payments", icon: CreditCard, label: "payments" },
     { to: "/app/contracts", icon: FileText, label: "contracts" },
@@ -100,7 +101,13 @@ export default function Layout() {
     { to: "/app/profile", icon: Settings, label: "profile" },
   ];
 
+  const naitoNavItems = [
+    { to: "/app/admin/payments", icon: CreditCard, label: "paymentRequests" },
+    { to: "/app/admin/sales", icon: Receipt, label: "allSales" },
+  ];
+
   const agentNavItems = [
+    { to: "/app", icon: LayoutDashboard, label: "dashboard" },
     { to: "/app/mostre", icon: ImageIcon, label: "myExhibitions" },
     { to: "/app/writer-agente", icon: User, label: "myWriters" },
     { to: "/app/sales", icon: Receipt, label: "sales" },
@@ -177,7 +184,7 @@ export default function Layout() {
               className="h-[91px] w-auto object-contain"
             />
             <p className="text-xs uppercase tracking-widest text-[#59554E] font-bold mt-2">
-              {isAdmin ? "Admin Dashboard" : isAgent ? "Agent Dashboard" : "Writer Dashboard"}
+              {isAdmin ? "Admin Dashboard" : isNaito ? "Naito" : isAgent ? "Agent Dashboard" : "Writer Dashboard"}
             </p>
             <NavLink
               to="/"
@@ -191,7 +198,7 @@ export default function Layout() {
 
         <nav className="flex-1 px-4 mt-6 space-y-1 overflow-y-auto">
           {(!isAdmin) ? (
-            (isAgent ? agentNavItems : navItems).map((item) => (
+            (isNaito ? naitoNavItems : isAgent ? agentNavItems : navItems).map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}

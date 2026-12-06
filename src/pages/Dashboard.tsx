@@ -104,6 +104,10 @@ export default function Dashboard() {
         let excludedSalesCount = 0;
         const recent: any[] = [];
 
+        if (userData.role === 'naito') {
+          navigate('/app/admin/payments', { replace: true });
+          return;
+        }
         const agentView = isAgentRole(userData.role);
         setIsAgent(agentView);
         const royaltiesQ = agentView
@@ -153,7 +157,14 @@ export default function Dashboard() {
         <p className="text-[#59554E] text-lg">{t('dashboard.subtitle')}</p>
       </header>
 
-      <GuideDownload agent={isAgent} />
+      {isAgent ? (
+        <div className="grid gap-4 md:grid-cols-2">
+          <GuideDownload agent />
+          <GuideDownload agent={false} />
+        </div>
+      ) : (
+        <GuideDownload agent={false} />
+      )}
 
       {onboarding.show && (
         <div className="bg-white rounded-3xl shadow-sm border border-[#EAE3D9] overflow-hidden">

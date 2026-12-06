@@ -12,6 +12,7 @@
 import type { Express, Request, Response } from "express";
 import type { Firestore } from "firebase-admin/firestore";
 import { PDFDocument, StandardFonts } from "pdf-lib";
+import { candidateEmail } from "./emailTexts.ts";
 import {
   addSignature,
   newSigningToken,
@@ -186,15 +187,6 @@ async function mostraValues(db: Firestore, mostraId: string, mostra: any, agente
   };
 }
 
-function signingEmail(link: string, titolo: string, ruolo: ContractRole) {
-  const who = ruolo === "artista" ? "come artista" : ruolo === "agente" ? "come agente" : ruolo === "naito" ? "per Naito, che gestisce lo store" : "";
-  return `<p>Ciao,</p>
-<p>ti chiediamo di leggere e firmare ${who} il contratto <strong>${escapeHtml(titolo)}</strong> per una mostra su Tag Tales Gallery.</p>
-<p><a href="${escapeHtml(link)}">Apri il contratto e firma</a></p>
-<p>Il link è personale e vale 21 giorni. Se non ti aspettavi questa email, ignorala.</p>
-<p>Tag Tales Gallery</p>`;
-}
-
 export function registerContractRoutes(app: Express, deps: ContractRouteDeps) {
   const signedIn = requireSignedIn(deps);
   const limited = rateLimit(30, 10 * 60 * 1000);
@@ -315,16 +307,47 @@ export function registerContractRoutes(app: Express, deps: ContractRouteDeps) {
       await mostraRef.update({ contrattoMostraId: ref.id, updatedAt: new Date().toISOString() });
 
       const origin = deps.siteOrigin();
+      const langOf = async (uid?: string | null) => {
+        if (!uid) return "";
+        const l = String((await db.collection("users").doc(uid).get()).data()?.language || "").toLowerCase();
+        return ["it", "en", "fr", "de", "es"].includes(l) ? l : "";
+      };
+      const agenteLang = (await langOf(String(mostra.agenteId))) || "en";
+      const artistaLang = (await langOf(writer.uid)) || agenteLang;
+      const mail = (lang: string, nome: string, token: string) =>
+        candidateEmail(lang, "firma", { nome, titolo, link: `${origin}/firma/${token}?lang=${lang}` });
+      const toArtista = mail(artistaLang, artistaNome, artistaLink.token);
+      const toAgente = mail(agenteLang, firmatari[1].nome, agenteLink.token);
+      const toNaito = mail("it", "Luna", naitoLink.token);
       await Promise.allSettled([
-        deps.sendEmail(artistaEmail, `Contratto da firmare: ${titolo}`, signingEmail(`${origin}/firma/${artistaLink.token}`, titolo, "artista")),
-        deps.sendEmail(firmatari[1].email, `Contratto da firmare: ${titolo}`, signingEmail(`${origin}/firma/${agenteLink.token}`, titolo, "agente")),
-        deps.sendEmail(NAITO.email, `Contratto da firmare: ${titolo}`, signingEmail(`${origin}/firma/${naitoLink.token}`, titolo, "naito")),
+        deps.sendEmail(artistaEmail, toArtista.subject, toArtista.html),
+        deps.sendEmail(firmatari[1].email, toAgente.subject, toAgente.html),
+        deps.sendEmail(NAITO.email, toNaito.subject, toNaito.html),
       ]);
       res.status(201).json({ id: ref.id, stato: doc.stato });
     } catch (error) {
       sendError(res, error);
     }
   });
+
+  /** Quando l'artista firma il contratto di mostra, la sua scheda writer si collega al suo account (se ne ha uno). */
+  const linkWriterAccount = async (contract: StoredContract) => {
+    if (contract.tipo !== "mostra" || !contract.mostraId) return;
+    const db = deps.getDb();
+    const mostra = (await db.collection("mostre").doc(contract.mostraId).get()).data() || {};
+    if (!mostra.scrittoreId) return;
+    const writerRef = db.collection("scrittori").doc(String(mostra.scrittoreId));
+    const writer = (await writerRef.get()).data() || {};
+    if (writer.uid) return;
+    const email = String(contract.artistaEmail || "").toLowerCase();
+    if (!email) return;
+    try {
+      const account = await (await deps.getAuth()).getUserByEmail(email);
+      await writerRef.update({ uid: account.uid, updatedAt: new Date().toISOString() });
+    } catch {
+      // L'artista non ha ancora un account: la scheda resta dell'agente finché non si registra.
+    }
+  };
 
   const findByToken = async (token: string) => {
     if (!/^[a-f0-9]{64}$/.test(token)) return null;
@@ -374,6 +397,7 @@ export function registerContractRoutes(app: Express, deps: ContractRouteDeps) {
         return next;
       });
       if (result.stato !== found.contract.stato) await notifyQuadroStatus(deps, found.contract, result.stato);
+      if (found.party.ruolo === "artista") await linkWriterAccount(found.contract).catch((e) => console.warn("Collegamento writer:", e?.message || e));
       res.json({ stato: result.stato });
     } catch (error) {
       sendError(res, error);
@@ -428,6 +452,7 @@ export function registerContractRoutes(app: Express, deps: ContractRouteDeps) {
         return next;
       });
       if (result.stato !== found.contract.stato) await notifyQuadroStatus(deps, found.contract, result.stato);
+      if (role === "artista") await linkWriterAccount(found.contract).catch((e) => console.warn("Collegamento writer:", e?.message || e));
       res.json({ stato: result.stato });
     } catch (error) {
       sendError(res, error);

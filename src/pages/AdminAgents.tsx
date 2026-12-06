@@ -30,16 +30,17 @@ export default function AdminAgents() {
   const [loading, setLoading] = useState(true);
   const [newUid, setNewUid] = useState("");
   const [newNome, setNewNome] = useState("");
-  const [linkWriter, setLinkWriter] = useState("");
-  const [linkAgent, setLinkAgent] = useState("");
   const [message, setMessage] = useState("");
+  const [pub, setPub] = useState<Record<string, { visibile?: boolean; featured?: boolean }>>({});
 
   const load = async () => {
-    const [agentSnap, userSnap, writerSnap] = await Promise.all([
+    const [agentSnap, userSnap, writerSnap, pubSnap] = await Promise.all([
       getDocs(collection(db, "agenti")),
       getDocs(collection(db, "users")),
       getDocs(collection(db, "scrittori")),
+      getDocs(collection(db, "agenti_pubblici")),
     ]);
+    setPub(Object.fromEntries(pubSnap.docs.map((d) => [d.id, d.data()])));
     setAgents(agentSnap.docs.map((item) => ({ id: item.id, ...item.data() }) as AgentRow));
     setUsers(
       userSnap.docs
@@ -47,6 +48,17 @@ export default function AdminAgents() {
         .filter((row) => !(row as UserRow & { isDeleted?: boolean }).isDeleted),
     );
     setWriters(writerSnap.docs.map((item) => ({ id: item.id, ...item.data() }) as WriterRow));
+  };
+
+  // Scheda pubblica (pagina Agenti e home): visibilità e "in evidenza" le decide l'amministratore.
+  const patchPublic = async (agent: AgentRow, patch: { visibile?: boolean; featured?: boolean }) => {
+    const now = new Date().toISOString();
+    await setDoc(
+      doc(db, "agenti_pubblici", agent.id),
+      { uid: agent.id, nome: (agent as any).nome || "", realta: (agent as any).nomeRealta || "", ...patch, updatedAt: now, ...(pub[agent.id] ? {} : { createdAt: now }) },
+      { merge: true },
+    );
+    setPub((current) => ({ ...current, [agent.id]: { ...current[agent.id], ...patch } }));
   };
 
   useEffect(() => {
@@ -85,14 +97,6 @@ export default function AdminAgents() {
 
   const patchAgent = async (id: string, patch: Record<string, unknown>) => {
     await updateDoc(doc(db, "agenti", id), { ...patch, updatedAt: new Date().toISOString() });
-    await load();
-  };
-
-  const assignWriter = async (event: React.FormEvent) => {
-    event.preventDefault();
-    if (!linkWriter) return;
-    await updateDoc(doc(db, "scrittori", linkWriter), { agenteId: linkAgent || "" });
-    setMessage(t("adminAgents.linked"));
     await load();
   };
 
@@ -155,34 +159,21 @@ export default function AdminAgents() {
               />
               {t("adminAgents.trust")}
             </label>
+            <label className="inline-flex items-center gap-2 text-sm font-bold uppercase tracking-wider">
+              <input type="checkbox" checked={Boolean(pub[agent.id]?.visibile)} onChange={(e) => patchPublic(agent, { visibile: e.target.checked })} />
+              Visibile in Agenti
+            </label>
+            <label className="inline-flex items-center gap-2 text-sm font-bold uppercase tracking-wider">
+              <input type="checkbox" checked={Boolean(pub[agent.id]?.featured)} onChange={(e) => patchPublic(agent, { featured: e.target.checked })} />
+              In evidenza in home
+            </label>
           </li>
         ))}
       </ul>
 
-      <form onSubmit={assignWriter} className="bg-white border border-[#EAE3D9] rounded-3xl p-6 space-y-4">
-        <h2 className="font-['Shamgod'] text-[30px] leading-none uppercase">{t("adminAgents.linkTitle")}</h2>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <select className="border border-[#EAE3D9] rounded-xl px-3 py-3" value={linkWriter} onChange={(e) => setLinkWriter(e.target.value)} required>
-            <option value="">{t("adminAgents.pickWriter")}</option>
-            {writers.map((row) => (
-              <option key={row.id} value={row.id}>
-                {row.nickname || row.nomeCompleto || row.id}
-              </option>
-            ))}
-          </select>
-          <select className="border border-[#EAE3D9] rounded-xl px-3 py-3" value={linkAgent} onChange={(e) => setLinkAgent(e.target.value)}>
-            <option value="">{t("adminAgents.noAgent")}</option>
-            {agents.map((agent) => (
-              <option key={agent.id} value={agent.id}>
-                {agent.nome || agent.id}
-              </option>
-            ))}
-          </select>
-          <button type="submit" className="bg-[#121212] text-white font-bold uppercase tracking-wider rounded-full">
-            {t("adminAgents.link")}
-          </button>
-        </div>
-      </form>
+      <p className="text-sm text-[#59554E]">
+        Gli artisti si collegano agli agenti da soli: l'agente li aggiunge dalla scheda della mostra, e la scheda writer si collega all'account dell'artista quando firma il contratto di mostra.
+      </p>
     </div>
   );
 }

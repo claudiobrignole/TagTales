@@ -22,6 +22,7 @@ import { newSigningToken, renderTemplate, renderTranslations, sha256, type Contr
 import { rateLimit, requireAdmin, requireSignedIn, type AuthDeps, type RequestUser } from "../utils/apiAuthServer.ts";
 import { NAITO, SUPER_ADMIN_EMAIL } from "../constants/admin.ts";
 import { validateMostraForSubmit } from "../utils/mostraValidation.ts";
+import { candidateEmail } from "./emailTexts.ts";
 
 export type OnboardingDeps = AuthDeps & {
   sendEmail: (to: string, subject: string, html: string) => Promise<unknown>;
@@ -101,34 +102,6 @@ export function validateCandidatura(body: any): { data: CandidaturaInput; errors
   if (tipo === "writer" && !data.nomeArte) errors.push("nomeArte");
   if (tipo === "agente" && !data.realta) errors.push("realta");
   return { data, errors };
-}
-
-/** Testi delle email al candidato: italiano per chi scrive in italiano, inglese per tutti gli altri. */
-function candidateEmail(lingua: string, kind: "ricevuta" | "approvata" | "rifiutata" | "firma" | "pronto", vars: Record<string, string>) {
-  const it = lingua === "it";
-  const name = escapeHtml(vars.nome || "");
-  const link = escapeHtml(vars.link || "");
-  const note = vars.messaggio ? `<p>${escapeHtml(vars.messaggio).replace(/\n/g, "<br>")}</p>` : "";
-  const sign = "<p>Tag Tales Gallery</p>";
-  const texts = {
-    ricevuta: it
-      ? [`Candidatura ricevuta`, `<p>Ciao ${name},</p><p>abbiamo ricevuto la tua candidatura a Tag Tales Gallery. Guardiamo i lavori che ci hai indicato e ti rispondiamo via email.</p>${sign}`]
-      : [`Application received`, `<p>Hi ${name},</p><p>we have received your application to Tag Tales Gallery. We will look at the work you linked and reply by email.</p>${sign}`],
-    approvata: it
-      ? [`Benvenuto su Tag Tales Gallery`, `<p>Ciao ${name},</p><p>la tua candidatura è stata accettata.</p>${note}<p>Da questo link ti registri, firmi il contratto e poi carichi le tue opere:</p><p><a href="${link}">Inizia la registrazione</a></p><p>Il link è personale e vale ${INVITE_DAYS} giorni.</p>${sign}`]
-      : [`Welcome to Tag Tales Gallery`, `<p>Hi ${name},</p><p>your application has been accepted.</p>${note}<p>Use this link to register, sign the contract and then upload your work:</p><p><a href="${link}">Start registration</a></p><p>The link is personal and valid for ${INVITE_DAYS} days.</p>${sign}`],
-    rifiutata: it
-      ? [`La tua candidatura a Tag Tales Gallery`, `<p>Ciao ${name},</p><p>grazie per esserti candidato. Per ora non possiamo accogliere la tua candidatura.</p>${note}${sign}`]
-      : [`Your application to Tag Tales Gallery`, `<p>Hi ${name},</p><p>thank you for applying. For now we cannot accept your application.</p>${note}${sign}`],
-    firma: it
-      ? [`Contratto da firmare: ${vars.titolo}`, `<p>Ciao ${name},</p><p>ti chiediamo di leggere e firmare il contratto <strong>${escapeHtml(vars.titolo || "")}</strong>.</p><p><a href="${link}">Apri il contratto e firma</a></p><p>Il link è personale e vale ${SIGN_DAYS} giorni.</p>${sign}`]
-      : [`Contract to sign: ${vars.titolo}`, `<p>Hi ${name},</p><p>please read and sign the contract <strong>${escapeHtml(vars.titolo || "")}</strong>.</p><p><a href="${link}">Open the contract and sign</a></p><p>The link is personal and valid for ${SIGN_DAYS} days. The contract is written in Italian; an English version is available on request.</p>${sign}`],
-    pronto: it
-      ? [`Contratto firmato: puoi caricare le opere`, `<p>Ciao ${name},</p><p>il contratto è firmato da tutti. Ora puoi entrare nella tua area riservata e preparare la tua prima mostra.</p><p><a href="${link}">Vai all'area riservata</a></p>${sign}`]
-      : [`Contract signed: you can upload your work`, `<p>Hi ${name},</p><p>the contract has been signed by everyone. You can now log in and prepare your first exhibition.</p><p><a href="${link}">Go to your dashboard</a></p>${sign}`],
-  } as const;
-  const [subject, html] = texts[kind];
-  return { subject, html };
 }
 
 function slugify(value: string): string {
@@ -392,8 +365,8 @@ ${data.messaggio ? `<p>${escapeHtml(data.messaggio).replace(/\n/g, "<br>")}</p>`
       createdBy: uid,
     });
     const origin = deps.siteOrigin();
-    const mine = candidateEmail(c.lingua, "firma", { nome: c.nome, titolo, link: `${origin}/firma/${own.token}` });
-    const forNaito = candidateEmail("it", "firma", { nome: "Luna", titolo, link: `${origin}/firma/${naito.token}` });
+    const mine = candidateEmail(c.lingua, "firma", { nome: c.nome, titolo, link: `${origin}/firma/${own.token}?lang=${c.lingua || "en"}` });
+    const forNaito = candidateEmail("it", "firma", { nome: "Luna", titolo, link: `${origin}/firma/${naito.token}?lang=it` });
     await Promise.allSettled([deps.sendEmail(email, mine.subject, mine.html), deps.sendEmail(NAITO.email, forNaito.subject, forNaito.html)]);
     return ref.id;
   };
@@ -499,6 +472,48 @@ ${data.messaggio ? `<p>${escapeHtml(data.messaggio).replace(/\n/g, "<br>")}</p>`
    * Account nati prima delle candidature (writer o agenti già presenti): chiedono da soli il contratto
    * quadro dall'area riservata. Il contratto arriva via email come per i nuovi iscritti.
    */
+  // ---- L'agente aggiunge un artista: la scheda writer si crea e si collega a lui da sola -------------
+  // Niente collegamento manuale da Tag Tales. All'account dell'artista la scheda si collega quando firma il contratto di mostra.
+  app.post("/api/agente/artisti", signedIn, rateLimit(20, 60 * 60 * 1000), async (req, res) => {
+    try {
+      const user = res.locals.user as RequestUser;
+      const u = (await db().collection("users").doc(user.uid).get()).data() || {};
+      if (!["agente", "agent"].includes(String(u.role || ""))) return res.status(403).json({ error: "Solo per agenti" });
+      const nickname = clean(req.body?.nickname, 80);
+      const nomeCompleto = clean(req.body?.nomeCompleto, 120);
+      const email = clean(req.body?.email, 200).toLowerCase();
+      if (!nickname || !nomeCompleto || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        return res.status(400).json({ error: "Servono nome d'arte, nome e cognome, email valida", code: "campi" });
+      }
+      const now = new Date().toISOString();
+      const same = await db().collection("scrittori").where("emailContatto", "==", email).limit(1).get();
+      if (!same.empty) {
+        const existing = same.docs[0];
+        const w = existing.data();
+        if (w.agenteId && w.agenteId !== user.uid) return res.status(409).json({ error: "Questo artista è già collegato a un altro agente", code: "altro_agente" });
+        if (w.agenteId === user.uid) return res.json({ id: existing.id, nickname: w.nickname, gia: true });
+        // Scheda già esistente senza agente (per esempio un artista fai da te): non la si prende in automatico.
+        return res.status(409).json({ error: "Questo artista ha già una scheda su Tag Tales: scrivi a tagtales@brignole.ch", code: "esiste" });
+      }
+      const ref = await db().collection("scrittori").add({
+        nickname,
+        nomeCompleto,
+        emailContatto: email,
+        paese: clean(req.body?.paese, 80),
+        citta: clean(req.body?.citta, 80),
+        agenteId: user.uid,
+        slug: await uniqueSlug(db(), nickname),
+        published: false,
+        creatoDaAgente: true,
+        createdAt: now,
+        updatedAt: now,
+      });
+      res.status(201).json({ id: ref.id, nickname });
+    } catch (error) {
+      fail(res, error, "nuovo artista");
+    }
+  });
+
   app.post("/api/quadro/richiedi", signedIn, rateLimit(5, 60 * 60 * 1000), async (_req, res) => {
     try {
       const user = res.locals.user as RequestUser;
@@ -545,7 +560,7 @@ ${data.messaggio ? `<p>${escapeHtml(data.messaggio).replace(/\n/g, "<br>")}</p>`
       const firmatari = c.firmatari.map((p: any, i: number) => (i === idx ? { ...p, tokenHash: link.tokenHash, tokenExpiresAt: link.tokenExpiresAt } : p));
       const tokenHashes = [...(c.tokenHashes || []).filter((h: string) => h !== party.tokenHash), link.tokenHash];
       await ref.update({ firmatari, tokenHashes, updatedAt: new Date().toISOString() });
-      const m = candidateEmail(c.lingua || "en", "firma", { nome: party.nome, titolo: c.titolo, link: `${deps.siteOrigin()}/firma/${link.token}` });
+      const m = candidateEmail(party.ruolo === "naito" ? "it" : c.lingua || "en", "firma", { nome: party.nome, titolo: c.titolo, link: `${deps.siteOrigin()}/firma/${link.token}?lang=${party.ruolo === "naito" ? "it" : c.lingua || "en"}` });
       await deps.sendEmail(party.email, m.subject, m.html);
       res.json({ ok: true, email: party.email });
     } catch (error) {
@@ -609,7 +624,15 @@ export async function notifyQuadroStatus(deps: OnboardingDeps, contract: any, st
     const m = candidateEmail(contract.lingua || "en", "pronto", { nome: party.nome, link: `${origin}/app/mostre` });
     await deps.sendEmail(party.email, m.subject, m.html).catch(() => {});
     if (contract.tipo === "accordo_quadro") {
-      await deps.getDb().collection("agenti").doc(String(contract.titolareUid)).set({ stato: "attivo", accordoQuadroFirmatoAt: new Date().toISOString() }, { merge: true });
+      const uid = String(contract.titolareUid);
+      const now = new Date().toISOString();
+      await deps.getDb().collection("agenti").doc(uid).set({ stato: "attivo", accordoQuadroFirmatoAt: now }, { merge: true });
+      // Con l'accordo firmato la scheda pubblica compare nella pagina Agenti.
+      const a = (await deps.getDb().collection("agenti").doc(uid).get()).data() || {};
+      await deps.getDb().collection("agenti_pubblici").doc(uid).set(
+        { uid, nome: a.nome || "", realta: a.nomeRealta || "", paese: a.paese || "", citta: a.citta || "", instagram: a.linkInstagram || "", visibile: true, createdAt: now, updatedAt: now },
+        { merge: true },
+      );
     }
   }
 }

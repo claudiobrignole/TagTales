@@ -101,3 +101,18 @@ export function planManualOrder<T extends OrderedItem>(
     })),
   };
 }
+
+/**
+ * Schede per la home: prima quelle segnate "in evidenza" dall'amministratore (featured), poi le più recenti,
+ * fino a `count`. Dentro ciascun gruppo l'ordine è dal più recente.
+ */
+export function pickForHome<T extends { featured?: boolean }>(items: T[], count: number, dateOf: (item: T) => unknown): T[] {
+  const byDate = (a: T, b: T) => catalogTimestamp(dateOf(b)) - catalogTimestamp(dateOf(a));
+  const featured = items.filter((i) => i.featured).sort(byDate);
+  const rest = items.filter((i) => !i.featured).sort(byDate);
+  return [...featured, ...rest].slice(0, count);
+}
+
+export function agentDate(item: any): unknown {
+  return item?.createdAt || item?.updatedAt;
+}

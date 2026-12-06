@@ -48,7 +48,8 @@
     "assistenza": "ASSISTENZA",
     "apply": "Esponi su Tag Tales",
     "applications": "Candidature",
-    "applyCta": "Esponi gratis"
+    "applyCta": "Esponi gratis",
+    "agents": "AGENTI"
   },
   "footer": {
     "description": "La storia di ogni writer inizia con una tag. Tag Tales Gallery connette graffiti writers e collezionisti attraverso mini mostre: opere originali, stampe in edizione limitata, print-on-demand. Zero intelligenza artificiale, solo stile originale.",
@@ -586,7 +587,14 @@
       "approvata": "Approvata",
       "pubblicata": "Pubblicata",
       "archiviata": "Archiviata"
-    }
+    },
+    "delete": "Elimina la mostra",
+    "deleteFirst": "Vuoi eliminare la mostra \"{{title}}\"?",
+    "deleteSecond": "Sei sicuro? La mostra sparisce dal tuo elenco e non si può recuperare da qui.",
+    "deleteContinue": "Sì, continua",
+    "deleteConfirm": "Elimina definitivamente",
+    "deleteCancel": "Annulla",
+    "deleteError": "Non è stato possibile eliminare la mostra."
   },
   "agentWriters": {
     "title": "I miei writer",
@@ -609,7 +617,15 @@
     "address": "Indirizzo",
     "iban": "IBAN",
     "holder": "Intestatario",
-    "statusReadOnly": "Stato"
+    "statusReadOnly": "Stato",
+    "publicTitle": "Scheda pubblica",
+    "publicVisible": "La tua scheda è visibile nella pagina Agenti del sito.",
+    "publicHidden": "La tua scheda comparirà nella pagina Agenti dopo la firma dell'accordo quadro.",
+    "image": "Immagine (logo o foto)",
+    "bio": "Presentazione (max 600 caratteri)",
+    "publicEmail": "Email pubblica per i contatti",
+    "website": "Sito web",
+    "publicHint": "Nella scheda pubblica compaiono nome, realtà, città, immagine, presentazione e i contatti che compili: email pubblica, Instagram e sito. Telefono e dati fiscali restano privati."
   },
   "adminAgents": {
     "title": "Agenti",
@@ -731,7 +747,14 @@
     "needConfirm": "Scrivi nome e cognome e conferma l'elenco delle opere.",
     "needQuadro": "Prima serve il contratto artista firmato da tutti.",
     "confirmIntro": "Con l'invio confermi elettronicamente la scheda e l'elenco delle opere: diventano l'allegato A del tuo contratto artista per questa mostra.",
-    "confirmWorks": "Confermo che le opere sono mie, fatte a mano senza intelligenza artificiale, e concedo le licenze del contratto artista per questa mostra."
+    "confirmWorks": "Confermo che le opere sono mie, fatte a mano senza intelligenza artificiale, e concedo le licenze del contratto artista per questa mostra.",
+    "newArtist": "+ Aggiungi un artista",
+    "newArtistHint": "La sua scheda writer si crea e si collega a te. All'artista arriva il contratto di mostra da firmare all'indirizzo che indichi.",
+    "newArtistNick": "Nome d'arte",
+    "newArtistSave": "Aggiungi",
+    "newArtistOtherAgent": "Questo artista è già collegato a un altro agente.",
+    "newArtistExists": "Questo artista ha già una scheda su Tag Tales: scrivi a tagtales@brignole.ch.",
+    "newArtistError": "Non è stato possibile aggiungere l'artista."
   },
   "templates": {
     "buy": "Acquista",
@@ -771,7 +794,9 @@
     "notFoundTitle": "Pagina non trovata",
     "notFoundText": "La risorsa richiesta non è disponibile.",
     "imageNotFound": "Immagine non trovata",
-    "visitExhibition": "Visita la mostra"
+    "visitExhibition": "Visita la mostra",
+    "inquiryName": "Il tuo nome",
+    "inquiryEmail": "La tua email"
   },
   "adminApproval": {
     "tab": "Da approvare",
@@ -1554,5 +1579,18 @@
     "agentTitle": "Guida per agenti",
     "text": "Come si prepara una mostra, formati di stampa, file da caricare e pagamenti, in un PDF.",
     "download": "Scarica il PDF"
+  },
+  "agentsPage": {
+    "title": "Agenti",
+    "seoTitle": "Agenti | Tag Tales",
+    "seoDescription": "Gallerie, crew, collettivi e curatori che presentano mostre di graffiti writing su Tag Tales Gallery.",
+    "intro": "Gallerie, crew, collettivi e curatori che presentano su Tag Tales le mostre dei writer con cui lavorano. Per un'opera originale o una collaborazione puoi scrivere direttamente a loro.",
+    "empty": "Le schede degli agenti arrivano presto.",
+    "email": "Scrivi",
+    "website": "Sito",
+    "becomeAgent": "Rappresenti dei writer? Presenta le loro mostre su Tag Tales, gratis.",
+    "applyCta": "Diventa agente",
+    "homeTitle": "Agenti",
+    "homeAll": "Tutti gli agenti"
   }
 }

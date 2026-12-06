@@ -195,6 +195,20 @@ export function renderEmailTemplate(
           html: `<p>È pronto un link Drive per "${data.title}".</p>`,
         },
       },
+      mostra_pubblicata: {
+        it: { subject: `La tua mostra è online: ${data.titolo}`, html: `<p>Ciao,</p><p>la mostra <strong>${data.titolo}</strong> è stata approvata ed è online su Tag Tales Gallery. Sigillo "Fatto a mano": ${data.sigillo}.</p><p><a href="${data.link}">Guarda la mostra</a></p><p>Ricordati di annunciarla con almeno un post e una storia.</p><p>Tag Tales Gallery</p>` },
+        en: { subject: `Your show is online: ${data.titolo}`, html: `<p>Hi,</p><p>the show <strong>${data.titolo}</strong> has been approved and is online on Tag Tales Gallery. "Handmade" seal: ${data.sigillo}.</p><p><a href="${data.link}">See the show</a></p><p>Remember to announce it with at least one post and one story.</p><p>Tag Tales Gallery</p>` },
+        fr: { subject: `Ton exposition est en ligne : ${data.titolo}`, html: `<p>Salut,</p><p>l'exposition <strong>${data.titolo}</strong> a été approuvée et elle est en ligne sur Tag Tales Gallery. Sceau « Fait main » : ${data.sigillo}.</p><p><a href="${data.link}">Voir l'exposition</a></p><p>Pense à l'annoncer avec au moins un post et une story.</p><p>Tag Tales Gallery</p>` },
+        de: { subject: `Deine Ausstellung ist online: ${data.titolo}`, html: `<p>Hallo,</p><p>die Ausstellung <strong>${data.titolo}</strong> wurde genehmigt und ist auf Tag Tales Gallery online. Siegel „Handgemacht“: ${data.sigillo}.</p><p><a href="${data.link}">Ausstellung ansehen</a></p><p>Denk daran, sie mit mindestens einem Post und einer Story anzukündigen.</p><p>Tag Tales Gallery</p>` },
+        es: { subject: `Tu exposición está online: ${data.titolo}`, html: `<p>Hola:</p><p>la exposición <strong>${data.titolo}</strong> ha sido aprobada y ya está online en Tag Tales Gallery. Sello «Hecho a mano»: ${data.sigillo}.</p><p><a href="${data.link}">Ver la exposición</a></p><p>Recuerda anunciarla con al menos un post y una historia.</p><p>Tag Tales Gallery</p>` },
+      },
+      mostra_da_correggere: {
+        it: { subject: `Mostra da correggere: ${data.titolo}`, html: `<p>Ciao,</p><p>prima di pubblicare la mostra <strong>${data.titolo}</strong> serve qualche correzione:</p><p>${data.motivo}</p><p>La trovi di nuovo in bozza nella tua area riservata: correggi e inviala di nuovo.</p><p>Tag Tales Gallery</p>` },
+        en: { subject: `Show to fix: ${data.titolo}`, html: `<p>Hi,</p><p>before publishing the show <strong>${data.titolo}</strong> a few changes are needed:</p><p>${data.motivo}</p><p>It is back in draft in your private area: fix it and send it again.</p><p>Tag Tales Gallery</p>` },
+        fr: { subject: `Exposition à corriger : ${data.titolo}`, html: `<p>Salut,</p><p>avant de publier l'exposition <strong>${data.titolo}</strong>, quelques corrections sont nécessaires :</p><p>${data.motivo}</p><p>Elle est de nouveau en brouillon dans ton espace : corrige-la et renvoie-la.</p><p>Tag Tales Gallery</p>` },
+        de: { subject: `Ausstellung zu korrigieren: ${data.titolo}`, html: `<p>Hallo,</p><p>bevor die Ausstellung <strong>${data.titolo}</strong> veröffentlicht wird, braucht es ein paar Korrekturen:</p><p>${data.motivo}</p><p>Sie ist wieder als Entwurf in deinem Bereich: korrigiere sie und schick sie erneut.</p><p>Tag Tales Gallery</p>` },
+        es: { subject: `Exposición para corregir: ${data.titolo}`, html: `<p>Hola:</p><p>antes de publicar la exposición <strong>${data.titolo}</strong> hacen falta algunas correcciones:</p><p>${data.motivo}</p><p>Vuelve a estar en borrador en tu área: corrígela y envíala de nuevo.</p><p>Tag Tales Gallery</p>` },
+      },
       original_request: {
         en: {
           subject: "Original work enquiry",
@@ -203,6 +217,18 @@ export function renderEmailTemplate(
         it: {
           subject: "Richiesta su un'opera originale",
           html: `<p>${data.name} (${data.email}) chiede informazioni su un'opera originale.</p><p>${data.message}</p>`,
+        },
+        fr: {
+          subject: "Demande sur une œuvre originale",
+          html: `<p>${data.name} (${data.email}) demande des informations sur une œuvre originale.</p><p>${data.message}</p>`,
+        },
+        de: {
+          subject: "Anfrage zu einem Originalwerk",
+          html: `<p>${data.name} (${data.email}) fragt nach einem Originalwerk.</p><p>${data.message}</p>`,
+        },
+        es: {
+          subject: "Consulta sobre una obra original",
+          html: `<p>${data.name} (${data.email}) pide información sobre una obra original.</p><p>${data.message}</p>`,
         },
       },
       public_contact_message: {

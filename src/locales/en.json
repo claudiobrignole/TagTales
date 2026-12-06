@@ -48,7 +48,8 @@
     "assistenza": "SUPPORT",
     "apply": "Exhibit on Tag Tales",
     "applications": "Applications",
-    "applyCta": "Exhibit for free"
+    "applyCta": "Exhibit for free",
+    "agents": "AGENTS"
   },
   "footer": {
     "description": "Every writer's history begins with a tag. Tag Tales Gallery connects graffiti writers and collectors through exhibitions: original works, limited edition prints, print-on-demand. Zero AI, just original style.",
@@ -610,7 +611,14 @@
       "approvata": "Approved",
       "pubblicata": "Published",
       "archiviata": "Archived"
-    }
+    },
+    "delete": "Delete the show",
+    "deleteFirst": "Do you want to delete the show \"{{title}}\"?",
+    "deleteSecond": "Are you sure? The show disappears from your list and cannot be recovered from here.",
+    "deleteContinue": "Yes, continue",
+    "deleteConfirm": "Delete for good",
+    "deleteCancel": "Cancel",
+    "deleteError": "The show could not be deleted."
   },
   "agentWriters": {
     "title": "My writers",
@@ -633,7 +641,15 @@
     "address": "Address",
     "iban": "IBAN",
     "holder": "Account holder",
-    "statusReadOnly": "Status"
+    "statusReadOnly": "Status",
+    "publicTitle": "Public card",
+    "publicVisible": "Your card is visible on the site's Agents page.",
+    "publicHidden": "Your card will appear on the Agents page once the framework agreement is signed.",
+    "image": "Image (logo or photo)",
+    "bio": "Introduction (max 600 characters)",
+    "publicEmail": "Public contact email",
+    "website": "Website",
+    "publicHint": "The public card shows name, organisation, city, image, introduction and the contacts you fill in: public email, Instagram and website. Phone and tax details stay private."
   },
   "adminAgents": {
     "title": "Agents",
@@ -755,7 +771,14 @@
     "needConfirm": "Write your full name and confirm the list of works.",
     "needQuadro": "You first need the artist contract signed by everyone.",
     "confirmIntro": "By sending, you electronically confirm the exhibition sheet and the list of works: they become annex A of your artist contract for this exhibition.",
-    "confirmWorks": "I confirm the works are mine, handmade without artificial intelligence, and I grant the licences of the artist contract for this exhibition."
+    "confirmWorks": "I confirm the works are mine, handmade without artificial intelligence, and I grant the licences of the artist contract for this exhibition.",
+    "newArtist": "+ Add an artist",
+    "newArtistHint": "Their writer profile is created and linked to you. The artist receives the show contract to sign at the address you enter.",
+    "newArtistNick": "Artist name",
+    "newArtistSave": "Add",
+    "newArtistOtherAgent": "This artist is already linked to another agent.",
+    "newArtistExists": "This artist already has a profile on Tag Tales: write to tagtales@brignole.ch.",
+    "newArtistError": "The artist could not be added."
   },
   "templates": {
     "buy": "Buy",
@@ -795,7 +818,9 @@
     "notFoundTitle": "Page not found",
     "notFoundText": "The requested page is not available.",
     "imageNotFound": "Image not found",
-    "visitExhibition": "Visit the exhibition"
+    "visitExhibition": "Visit the exhibition",
+    "inquiryName": "Your name",
+    "inquiryEmail": "Your email"
   },
   "adminApproval": {
     "tab": "To approve",
@@ -1541,5 +1566,18 @@
     "agentTitle": "Agent guide",
     "text": "How to prepare a show, print formats, files to upload and payments, in one PDF.",
     "download": "Download PDF"
+  },
+  "agentsPage": {
+    "title": "Agents",
+    "seoTitle": "Agents | Tag Tales",
+    "seoDescription": "Galleries, crews, collectives and curators presenting graffiti writing shows on Tag Tales Gallery.",
+    "intro": "Galleries, crews, collectives and curators who present on Tag Tales the shows of the writers they work with. For an original work or a collaboration you can write to them directly.",
+    "empty": "Agent cards are coming soon.",
+    "email": "Write",
+    "website": "Website",
+    "becomeAgent": "Do you represent writers? Present their shows on Tag Tales, for free.",
+    "applyCta": "Become an agent",
+    "homeTitle": "Agents",
+    "homeAll": "All agents"
   }
 }

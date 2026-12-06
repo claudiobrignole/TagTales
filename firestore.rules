@@ -41,6 +41,11 @@ service cloud.firestore {
       return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('role', '');
     }
 
+    // Naito (Luna Naito) esegue i pagamenti: legge vendite e richieste di pagamento, segna i bonifici fatti.
+    function isNaito() {
+      return isSignedIn() && userRole() == 'naito';
+    }
+
     // Agente autonomo (modello ad agenti, dicembre 2026).
     function isAgent() {
       return isSignedIn() && userRole() in ['agente', 'agent'];
@@ -63,7 +68,7 @@ service cloud.firestore {
 
     // Campi della mostra che solo l'amministratore puo' impostare.
     function mostraAdminOnlyKeys() {
-      return ['published', 'statoFlusso', 'approvataAt', 'approvataDa', 'sigilloNumero', 'formula', 'agenteId', 'creatoDa', 'contrattoMostraId', 'agentePubblico'];
+      return ['published', 'statoFlusso', 'approvataAt', 'approvataDa', 'sigilloNumero', 'formula', 'agenteId', 'creatoDa', 'contrattoMostraId', 'agentePubblico', 'featured'];
     }
 
     // La quota Tag Tales sul libro la fissa solo l'amministratore (finisce nel contratto e nel calcolo delle quote).
@@ -123,11 +128,12 @@ service cloud.firestore {
     }
 
     match /users/{userId} {
-      allow read: if isUser(userId) || isAdmin();
+      allow read: if isUser(userId) || isAdmin() || isNaito();
       // Il profilo con ruolo, contratto quadro ed esenzione lo crea il server dall'invito (candidatura approvata):
       // da browser si crea solo un profilo senza questi campi, che non da' accesso a nulla.
       allow create: if isAdmin() || (isUser(userId) && !incoming().keys().hasAny(userProtectedKeys()));
-      allow update: if isAdmin() || (isUser(userId) && !incoming().diff(existing()).affectedKeys().hasAny(userProtectedKeys()));
+      allow update: if isAdmin() || (isUser(userId) && !incoming().diff(existing()).affectedKeys().hasAny(userProtectedKeys()))
+        || (isNaito() && incoming().diff(existing()).affectedKeys().hasOnly(['pendingBalance', 'updatedAt']));
       allow delete: if isAdmin();
     }
 
@@ -141,7 +147,7 @@ service cloud.firestore {
       allow create: if isAdmin();
       // Il writer modifica la propria scheda ma non slug, blocco slug, agente e pubblicazione.
       allow update: if isAdmin() || (isArtist() && getArtistId() == scrittoreId
-        && !incoming().diff(existing()).affectedKeys().hasAny(['slug', 'slugLocked', 'agenteId', 'published']));
+        && !incoming().diff(existing()).affectedKeys().hasAny(['slug', 'slugLocked', 'agenteId', 'published', 'featured']));
       allow delete: if isAdmin();
     }
 
@@ -153,6 +159,17 @@ service cloud.firestore {
       // L'agente aggiorna i propri dati, non stato, fiducia o accordo quadro.
       allow update: if isAdmin() || (isUser(agenteId) && isAgent()
         && !incoming().diff(existing()).affectedKeys().hasAny(['stato', 'fiducia', 'accordoQuadroId', 'accordoQuadroFirmatoAt', 'mostreAnno']));
+    }
+
+    // Scheda pubblica dell'agente (pagina Agenti e home): solo dati da mostrare, niente dati fiscali.
+    // L'agente la compila; visibilita' e "in evidenza" le decide l'amministratore (o il server alla firma dell'accordo quadro).
+    match /agenti_pubblici/{agenteId} {
+      allow read: if isUser(agenteId) || isAdmin() || existing().get('visibile', false) == true;
+      allow create: if isAdmin() || (isUser(agenteId) && isAgent()
+        && incoming().get('visibile', false) == false && incoming().get('featured', false) == false);
+      allow update: if isAdmin() || (isUser(agenteId) && isAgent()
+        && !incoming().diff(existing()).affectedKeys().hasAny(['visibile', 'featured', 'slug']));
+      allow delete: if isAdmin();
     }
 
     match /opere/{operaId} {
@@ -199,10 +216,10 @@ service cloud.firestore {
     }
 
     match /payouts/{payoutId} {
-      allow list: if isAdmin() || (isArtist() && resource.data.artistaId == getArtistId()) || (isAgent() && resource.data.get('agenteId', '') == request.auth.uid);
-      allow get: if isAdmin() || (isArtist() && resource.data.artistaId == getArtistId()) || (isAgent() && resource.data.get('agenteId', '') == request.auth.uid);
+      allow list: if isAdmin() || isNaito() || (isArtist() && resource.data.artistaId == getArtistId()) || (isAgent() && resource.data.get('agenteId', '') == request.auth.uid);
+      allow get: if isAdmin() || isNaito() || (isArtist() && resource.data.artistaId == getArtistId()) || (isAgent() && resource.data.get('agenteId', '') == request.auth.uid);
       allow create: if isArtist() || (isAgent() && incoming().get('agenteId', '') == request.auth.uid);
-      allow update: if isAdmin();
+      allow update: if isAdmin() || isNaito();
       allow delete: if isAdmin();
     }
 
@@ -246,6 +263,7 @@ service cloud.firestore {
       allow list: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
       allow get: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
       allow create: if isAdmin()
+        || (isNaito() && request.resource.data.type == 'payout_update')
         || (isSignedIn()
             && request.resource.data.type in ['Message', 'MessageAlert']
             && request.resource.data.senderId == request.auth.uid);
@@ -255,10 +273,10 @@ service cloud.firestore {
 
     // Sola lettura per l'artista (le sue vendite) e per l'agente (le vendite delle mostre che segue).
     match /royalties/{royaltyId} {
-      allow list: if isAdmin() || (isArtist() && resource.data.artistId == getArtistId()) || (isAgent() && resource.data.get('agentId', '') == request.auth.uid);
-      allow get: if isAdmin() || (isArtist() && resource.data.artistId == getArtistId()) || (isAgent() && resource.data.get('agentId', '') == request.auth.uid);
+      allow list: if isAdmin() || isNaito() || (isArtist() && resource.data.artistId == getArtistId()) || (isAgent() && resource.data.get('agentId', '') == request.auth.uid);
+      allow get: if isAdmin() || isNaito() || (isArtist() && resource.data.artistId == getArtistId()) || (isAgent() && resource.data.get('agentId', '') == request.auth.uid);
       allow create: if false; // Only via secure server/functions
-      allow update: if isAdmin();
+      allow update: if isAdmin() || isNaito();
       allow delete: if isAdmin();
     }
 

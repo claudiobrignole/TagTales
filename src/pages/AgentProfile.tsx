@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { doc, getDoc, updateDoc } from "firebase/firestore";
+import { doc, getDoc, setDoc, updateDoc } from "firebase/firestore";
+import ImageUpload from "../components/ImageUpload";
 import { useAuth } from "../contexts/AuthContext";
 import { useI18n } from "../contexts/I18nContext";
 import { db } from "../firebase";
@@ -29,6 +30,12 @@ export default function AgentProfile() {
   const [linkInstagram, setLinkInstagram] = useState("");
   const [fiscali, setFiscali] = useState<Fiscali>({});
   const [stato, setStato] = useState("");
+  // Scheda pubblica (pagina Agenti): immagine, presentazione e contatti scelti dall'agente.
+  const [immagine, setImmagine] = useState("");
+  const [bio, setBio] = useState("");
+  const [emailPubblica, setEmailPubblica] = useState("");
+  const [sito, setSito] = useState("");
+  const [visibile, setVisibile] = useState(false);
 
   useEffect(() => {
     if (!user) return;
@@ -46,7 +53,15 @@ export default function AgentProfile() {
         setFiscali(data.datiFiscali || {});
         setStato(data.stato || "");
       }
-      setLoading(false);
+      getDoc(doc(db, "agenti_pubblici", user.uid)).then((pub) => {
+        const p = pub.data() || {};
+        setImmagine(p.immagine || "");
+        setBio(p.bio || "");
+        setEmailPubblica(p.emailPubblica || "");
+        setSito(p.sito || "");
+        setVisibile(Boolean(p.visibile));
+        if (p.instagram && !snap.data()?.linkInstagram) setLinkInstagram(p.instagram);
+      }).catch(() => {}).finally(() => setLoading(false));
     });
   }, [user]);
 
@@ -71,6 +86,19 @@ export default function AgentProfile() {
         },
         updatedAt: new Date().toISOString(),
       });
+      await setDoc(doc(db, "agenti_pubblici", user.uid), {
+        uid: user.uid,
+        nome,
+        realta: nomeRealta,
+        paese,
+        citta,
+        immagine,
+        bio: bio.slice(0, 600),
+        emailPubblica: emailPubblica.trim(),
+        instagram: linkInstagram.trim(),
+        sito: sito.trim(),
+        updatedAt: new Date().toISOString(),
+      }, { merge: true });
       setMessage(t("agentProfile.saved"));
     } catch (err) {
       console.error(err);
@@ -134,6 +162,26 @@ export default function AgentProfile() {
             <span className="text-xs font-bold uppercase tracking-wider text-[#59554E]">{t("agentProfile.holder")}</span>
             <input className={inputClass} value={fiscali.intestatario || ""} onChange={(e) => setFiscali({ ...fiscali, intestatario: e.target.value })} />
           </label>
+          <div className="md:col-span-2 border-t border-[#EAE3D9] pt-6 mt-2 space-y-2">
+            <h2 className="font-['Shamgod'] uppercase text-3xl leading-none">{t("agentProfile.publicTitle")}</h2>
+            <p className="text-sm text-[#59554E]">{t(visibile ? "agentProfile.publicVisible" : "agentProfile.publicHidden")}</p>
+          </div>
+          <div className="md:col-span-2">
+            <ImageUpload label={t("agentProfile.image")} value={immagine} onChange={setImmagine} folder={`agenti/${user?.uid}`} hideMediaPicker />
+          </div>
+          <label className="block md:col-span-2">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#59554E]">{t("agentProfile.bio")}</span>
+            <textarea className={`${inputClass} min-h-[120px]`} maxLength={600} value={bio} onChange={(e) => setBio(e.target.value)} />
+          </label>
+          <label className="block">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#59554E]">{t("agentProfile.publicEmail")}</span>
+            <input type="email" className={inputClass} value={emailPubblica} onChange={(e) => setEmailPubblica(e.target.value)} />
+          </label>
+          <label className="block">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#59554E]">{t("agentProfile.website")}</span>
+            <input className={inputClass} value={sito} onChange={(e) => setSito(e.target.value)} placeholder="https://" />
+          </label>
+          <p className="md:col-span-2 text-xs text-[#59554E]">{t("agentProfile.publicHint")}</p>
           {stato && (
             <p className="md:col-span-2 text-sm text-[#59554E]">
               {t("agentProfile.statusReadOnly")}: {t(`adminAgents.status.${stato}`)}
