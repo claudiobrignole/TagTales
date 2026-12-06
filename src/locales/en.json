@@ -623,7 +623,13 @@
   "agentWriters": {
     "title": "My writers",
     "subtitle": "Writers linked to your profile. Read only.",
-    "empty": "No linked writers."
+    "empty": "No linked writers.",
+    "separate": "End the collaboration",
+    "confirm1": "Do you want to end the collaboration with {{name}}?",
+    "confirm2": "You will no longer be able to propose new shows with this artist. Shows already signed stay yours until they expire. Confirm?",
+    "separated": "Collaboration ended.",
+    "pending": "Invitation awaiting reply",
+    "continue": "Continue"
   },
   "agentProfile": {
     "title": "Agent profile",
@@ -777,12 +783,14 @@
     "newArtistHint": "Their writer profile is created and linked to you. The artist receives the show contract to sign at the address you enter.",
     "newArtistNick": "Artist name",
     "newArtistSave": "Add",
-    "newArtistOtherAgent": "This artist is already linked to another agent.",
+    "newArtistOtherAgent": "This artist already works with another agent. You can propose a show only after they end that collaboration.",
     "newArtistExists": "This artist already has a profile on Tag Tales: write to tagtales@brignole.ch.",
     "newArtistError": "The artist could not be added.",
     "showText": "Show text (optional)",
     "showTextHint": "Shown under the introduction, on a black background: the story of the writer, the works, the show.",
-    "video": "YouTube or Vimeo video (optional)"
+    "video": "YouTube or Vimeo video (optional)",
+    "newArtistInvited": "This artist already has a profile on Tag Tales: we have sent them an invitation. Once they accept, you will find them in your artists.",
+    "notLinked": "This artist is no longer linked to you: you cannot generate the contract."
   },
   "templates": {
     "buy": "Buy",
@@ -1587,5 +1595,23 @@
     "applyCta": "Become an agent",
     "homeTitle": "Agents",
     "homeAll": "All agents"
+  },
+  "agentLink": {
+    "title": "Your agent",
+    "current": "Your agent on Tag Tales is {{name}}.",
+    "separate": "End the collaboration",
+    "invite": "{{name}} invites you to work with them as your agent.",
+    "accept": "Accept",
+    "decline": "Decline",
+    "oneAtATime": "You can have only one agent at a time: to accept a new invitation, first end the current collaboration.",
+    "note": "Shows already signed stay with the agent who signed them until the contract expires.",
+    "accepted": "Invitation accepted.",
+    "declined": "Invitation declined.",
+    "separated": "Collaboration ended.",
+    "hasAgent": "You already have an agent: end the current collaboration first.",
+    "error": "Something went wrong, please try again.",
+    "confirm1": "Do you want to end the collaboration with {{name}}?",
+    "confirm2": "They will no longer be able to prepare new shows for you. Shows already signed stay as they are until they expire. Confirm?",
+    "continue": "Continue"
   }
 }

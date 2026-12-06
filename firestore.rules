@@ -143,12 +143,20 @@ service cloud.firestore {
 
     match /scrittori/{scrittoreId} {
       // Un agente legge anche le schede non pubblicate dei writer che rappresenta.
-      allow read: if isPublishedContent() || isAdmin() || (isAgent() && existing().get('agenteId', '') == request.auth.uid);
+      // Il writer legge la propria scheda anche se non è pubblicata (id della scheda = suo uid, oppure campo uid).
+      allow read: if isPublishedContent() || isAdmin() || (isAgent() && existing().get('agenteId', '') == request.auth.uid)
+        || (isSignedIn() && (scrittoreId == request.auth.uid || existing().get('uid', '') == request.auth.uid));
       allow create: if isAdmin();
       // Il writer modifica la propria scheda ma non slug, blocco slug, agente e pubblicazione.
-      allow update: if isAdmin() || (isArtist() && getArtistId() == scrittoreId
-        && !incoming().diff(existing()).affectedKeys().hasAny(['slug', 'slugLocked', 'agenteId', 'published', 'featured']));
+      allow update: if isAdmin() || (isArtist() && (getArtistId() == scrittoreId || existing().get('uid', '') == request.auth.uid)
+        && !incoming().diff(existing()).affectedKeys().hasAny(['slug', 'slugLocked', 'agenteId', 'agenteNome', 'agenteDal', 'agentiPrecedenti', 'uid', 'published', 'featured']));
       allow delete: if isAdmin();
+    }
+
+    // Inviti di un agente a un artista: li scrive solo il server, li leggono le due parti.
+    match /richieste_agente/{richiestaId} {
+      allow read: if isAdmin() || (isSignedIn() && (existing().get('artistaUid', '') == request.auth.uid || existing().get('agenteId', '') == request.auth.uid));
+      allow write: if false;
     }
 
     // Schede agente: id del documento = uid dell'agente.

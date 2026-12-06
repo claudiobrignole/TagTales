@@ -13,6 +13,8 @@ import type { Express, Request, Response } from "express";
 import type { Firestore } from "firebase-admin/firestore";
 import { PDFDocument, StandardFonts } from "pdf-lib";
 import { candidateEmail } from "./emailTexts.ts";
+import { withMeasuredSizes } from "./imageMeasure.ts";
+import { validateMostraForSubmit } from "../utils/mostraValidation.ts";
 import {
   addSignature,
   newSigningToken,
@@ -218,6 +220,17 @@ export function registerContractRoutes(app: Express, deps: ContractRouteDeps) {
         }
       }
 
+      // Il contratto fotografa la scheda: la si controlla anche qui, con le misure vere dei file, come per il fai da te.
+      if (!user.isAdmin) {
+        const measured = await withMeasuredSizes(Array.isArray(mostra.opereContratto) ? mostra.opereContratto : []);
+        const sizeKey = /^(print|print-large|apparel-size|apparel-png):(\d+)$/;
+        const problems = validateMostraForSubmit({ ...mostra, opereContratto: measured.opere }).filter((p) => {
+          const m = p.match(sizeKey);
+          return !(m && measured.unmeasured.includes(Number(m[2])));
+        });
+        if (problems.length) return res.status(409).json({ error: "La mostra non è completa", problemi: problems });
+      }
+
       const libroMostra = mostra.libro || {};
       if (libroMostra.modalita && libroMostra.modalita !== "nessuno" && typeof libroMostra.quotaTagTalesEur !== "number") {
         return res.status(409).json({ error: "Manca la quota Tag Tales sul libro: la fissa l'amministratore prima del contratto" });
@@ -240,6 +253,10 @@ export function registerContractRoutes(app: Express, deps: ContractRouteDeps) {
       if (mostra.scrittoreId) {
         const w = await db.collection("scrittori").doc(String(mostra.scrittoreId)).get();
         writer = w.data() || {};
+      }
+      // Un artista ha un solo agente alla volta: se nel frattempo si è separato, l'agente non può più proporre mostre nuove con lui.
+      if (!user.isAdmin && mostra.scrittoreId && writer.agenteId !== mostra.agenteId) {
+        return res.status(409).json({ error: "Questo artista non è più collegato a te", code: "non_collegato" });
       }
       const artistaEmail = String(req.body?.artistaEmail || writer.emailContatto || "").trim().toLowerCase();
       const artistaNome = String(req.body?.artistaNome || writer.nomeCompleto || writer.nickname || "").trim();

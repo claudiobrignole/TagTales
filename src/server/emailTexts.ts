@@ -76,3 +76,50 @@ export function candidateEmail(lingua: string, kind: EmailKind, vars: Record<str
   return { subject, html: body + sign };
 }
 
+
+type AgentLinkKind = "invito" | "accettato" | "rifiutato" | "separazione";
+
+/**
+ * Email sul legame tra artista e agente: invito dell'agente, risposta dell'artista, separazione.
+ * vars: nome (destinatario), altro (nome dell'altra parte), link (area riservata).
+ */
+export function agentLinkEmail(lingua: unknown, kind: AgentLinkKind, vars: Record<string, string>) {
+  const l = emailLang(lingua);
+  const name = escapeHtml(vars.nome || "");
+  const other = `<strong>${escapeHtml(vars.altro || "")}</strong>`;
+  const a = `<p><a href="${escapeHtml(vars.link || "")}">`;
+  const T: Record<EmailLang, Record<AgentLinkKind, [string, string]>> = {
+    it: {
+      invito: ["Un agente vuole rappresentarti su Tag Tales", `<p>Ciao ${name},</p><p>${other} ti ha invitato a lavorare con lui come agente su Tag Tales Gallery. Se accetti, le tue prossime mostre potrà prepararle e proporle lui. Le mostre già firmate restano come sono.</p>${a}Rispondi dalla tua area riservata</a></p>`],
+      accettato: ["Invito accettato", `<p>Ciao ${name},</p><p>${other} ha accettato il tuo invito: ora puoi preparare le sue mostre.</p>${a}Vai all'area riservata</a></p>`],
+      rifiutato: ["Invito non accettato", `<p>Ciao ${name},</p><p>${other} non ha accettato il tuo invito.</p>`],
+      separazione: ["Collaborazione chiusa su Tag Tales", `<p>Ciao ${name},</p><p>la collaborazione con ${other} su Tag Tales Gallery è chiusa. Le mostre già firmate restano online fino alla scadenza dei loro contratti, alle stesse condizioni.</p>`],
+    },
+    en: {
+      invito: ["An agent wants to represent you on Tag Tales", `<p>Hi ${name},</p><p>${other} has invited you to work with them as your agent on Tag Tales Gallery. If you accept, they can prepare and submit your next shows. Shows already signed stay as they are.</p>${a}Reply from your dashboard</a></p>`],
+      accettato: ["Invitation accepted", `<p>Hi ${name},</p><p>${other} has accepted your invitation: you can now prepare their shows.</p>${a}Go to your dashboard</a></p>`],
+      rifiutato: ["Invitation declined", `<p>Hi ${name},</p><p>${other} has declined your invitation.</p>`],
+      separazione: ["Collaboration ended on Tag Tales", `<p>Hi ${name},</p><p>the collaboration with ${other} on Tag Tales Gallery has ended. Shows already signed stay online until their contracts expire, on the same terms.</p>`],
+    },
+    fr: {
+      invito: ["Un agent veut te représenter sur Tag Tales", `<p>Salut ${name},</p><p>${other} t'invite à travailler avec lui comme agent sur Tag Tales Gallery. Si tu acceptes, il pourra préparer et proposer tes prochaines expositions. Les expositions déjà signées restent telles quelles.</p>${a}Répondre depuis ton espace</a></p>`],
+      accettato: ["Invitation acceptée", `<p>Salut ${name},</p><p>${other} a accepté ton invitation : tu peux maintenant préparer ses expositions.</p>${a}Aller à ton espace</a></p>`],
+      rifiutato: ["Invitation refusée", `<p>Salut ${name},</p><p>${other} n'a pas accepté ton invitation.</p>`],
+      separazione: ["Collaboration terminée sur Tag Tales", `<p>Salut ${name},</p><p>la collaboration avec ${other} sur Tag Tales Gallery est terminée. Les expositions déjà signées restent en ligne jusqu'à l'échéance de leurs contrats, aux mêmes conditions.</p>`],
+    },
+    de: {
+      invito: ["Ein Agent möchte dich bei Tag Tales vertreten", `<p>Hallo ${name},</p><p>${other} lädt dich ein, mit ihm als Agent bei Tag Tales Gallery zu arbeiten. Wenn du annimmst, kann er deine nächsten Ausstellungen vorbereiten und einreichen. Bereits unterschriebene Ausstellungen bleiben, wie sie sind.</p>${a}In deinem Bereich antworten</a></p>`],
+      accettato: ["Einladung angenommen", `<p>Hallo ${name},</p><p>${other} hat deine Einladung angenommen: Du kannst jetzt die Ausstellungen vorbereiten.</p>${a}Zu deinem Bereich</a></p>`],
+      rifiutato: ["Einladung abgelehnt", `<p>Hallo ${name},</p><p>${other} hat deine Einladung nicht angenommen.</p>`],
+      separazione: ["Zusammenarbeit bei Tag Tales beendet", `<p>Hallo ${name},</p><p>die Zusammenarbeit mit ${other} bei Tag Tales Gallery ist beendet. Bereits unterschriebene Ausstellungen bleiben bis zum Ende ihrer Verträge zu denselben Bedingungen online.</p>`],
+    },
+    es: {
+      invito: ["Un agente quiere representarte en Tag Tales", `<p>Hola ${name}:</p><p>${other} te ha invitado a trabajar con él como agente en Tag Tales Gallery. Si aceptas, podrá preparar y proponer tus próximas exposiciones. Las exposiciones ya firmadas se quedan como están.</p>${a}Responde desde tu área</a></p>`],
+      accettato: ["Invitación aceptada", `<p>Hola ${name}:</p><p>${other} ha aceptado tu invitación: ya puedes preparar sus exposiciones.</p>${a}Ir a tu área</a></p>`],
+      rifiutato: ["Invitación rechazada", `<p>Hola ${name}:</p><p>${other} no ha aceptado tu invitación.</p>`],
+      separazione: ["Colaboración terminada en Tag Tales", `<p>Hola ${name}:</p><p>la colaboración con ${other} en Tag Tales Gallery ha terminado. Las exposiciones ya firmadas siguen en línea hasta que venzan sus contratos, en las mismas condiciones.</p>`],
+    },
+  };
+  const [subject, body] = T[l][kind];
+  return { subject, html: body + "<p>Tag Tales Gallery</p>" };
+}

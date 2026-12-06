@@ -22,6 +22,8 @@ beforeEach(async () => {
     await setDoc(doc(db, "agenti/ag1"), { nome: "Giorgia", stato: "attivo", fiducia: false });
     await setDoc(doc(db, "scrittori/w1"), { slug: "shaone", slugLocked: true, published: true, bioBreve: "x" });
     await setDoc(doc(db, "scrittori/w2"), { slug: "nuovo", published: false, agenteId: "ag1" });
+    await setDoc(doc(db, "scrittori/w3own"), { slug: "w3", published: false, uid: "w3" });
+    await setDoc(doc(db, "richieste_agente/w3own_ag2"), { scrittoreId: "w3own", artistaUid: "w3", agenteId: "ag2", stato: "in_attesa" });
     await setDoc(doc(db, "mostre/pub"), { published: true, titolo: "A" });
     await setDoc(doc(db, "mostre/draftAg"), { published: false, statoFlusso: "bozza", formula: "agente", agenteId: "ag1", creatoDa: "ag1", titolo: "B" });
     await setDoc(doc(db, "mostre/draftOk"), { published: false, statoFlusso: "bozza", formula: "agente", agenteId: "ag1", creatoDa: "ag1", contrattoMostraId: "cOk" });
@@ -187,5 +189,15 @@ describe("naito, agenti pubblici, eliminazione", () => {
     await assertSucceeds(updateDoc(doc(as("ag1"), "mostre/draftAg"), { eliminata: true, eliminataAt: "x", eliminataDa: "ag1", updatedAt: "x" }));
     await assertFails(updateDoc(doc(as("ag1"), "mostre/draftLocked"), { eliminata: true, updatedAt: "x" }));
     await assertFails(updateDoc(doc(as("ag1"), "mostre/pub"), { featured: true }));
+  });
+  it("un artista legge e modifica la propria scheda ma non il legame con l'agente; gli inviti li vedono solo le due parti", async () => {
+    await assertSucceeds(getDoc(doc(as("w3"), "scrittori/w3own")));
+    await assertSucceeds(updateDoc(doc(as("w3"), "scrittori/w3own"), { bioBreve: "ciao" }));
+    await assertFails(updateDoc(doc(as("w3"), "scrittori/w3own"), { agenteId: "ag2" }));
+    await assertFails(getDoc(doc(as("w1"), "scrittori/w3own")));
+    await assertSucceeds(getDocs(query(collection(as("w3"), "richieste_agente"), where("artistaUid", "==", "w3"), where("stato", "==", "in_attesa"))));
+    await assertSucceeds(getDoc(doc(as("ag2"), "richieste_agente/w3own_ag2")));
+    await assertFails(getDoc(doc(as("ag1"), "richieste_agente/w3own_ag2")));
+    await assertFails(updateDoc(doc(as("w3"), "richieste_agente/w3own_ag2"), { stato: "accettata" }));
   });
 });

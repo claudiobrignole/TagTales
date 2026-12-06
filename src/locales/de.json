@@ -623,7 +623,13 @@
   "agentWriters": {
     "title": "Meine Writer",
     "subtitle": "Mit deinem Profil verknüpfte Writer. Nur Lesezugriff.",
-    "empty": "Keine verknüpften Writer."
+    "empty": "Keine verknüpften Writer.",
+    "separate": "Zusammenarbeit beenden",
+    "confirm1": "Möchtest du die Zusammenarbeit mit {{name}} beenden?",
+    "confirm2": "Du kannst mit diesem Künstler keine neuen Ausstellungen mehr vorschlagen. Bereits unterschriebene bleiben bis zu ihrem Ende bei dir. Bestätigen?",
+    "separated": "Zusammenarbeit beendet.",
+    "pending": "Einladung wartet auf Antwort",
+    "continue": "Weiter"
   },
   "agentProfile": {
     "title": "Agentenprofil",
@@ -777,12 +783,14 @@
     "newArtistHint": "Sein Writer-Profil wird erstellt und mit dir verknüpft. Der Künstler erhält den Ausstellungsvertrag zur Unterschrift an die angegebene Adresse.",
     "newArtistNick": "Künstlername",
     "newArtistSave": "Hinzufügen",
-    "newArtistOtherAgent": "Dieser Künstler ist bereits mit einem anderen Agenten verknüpft.",
+    "newArtistOtherAgent": "Dieser Künstler arbeitet bereits mit einem anderen Agenten. Du kannst ihm erst eine Ausstellung vorschlagen, wenn er diese Zusammenarbeit beendet hat.",
     "newArtistExists": "Dieser Künstler hat schon ein Profil auf Tag Tales: schreib an tagtales@brignole.ch.",
     "newArtistError": "Der Künstler konnte nicht hinzugefügt werden.",
     "showText": "Ausstellungstext (optional)",
     "showTextHint": "Erscheint unter der Einleitung auf schwarzem Grund: die Geschichte des Writers, der Werke, der Ausstellung.",
-    "video": "YouTube- oder Vimeo-Video (optional)"
+    "video": "YouTube- oder Vimeo-Video (optional)",
+    "newArtistInvited": "Dieser Künstler hat bereits ein Profil bei Tag Tales: Wir haben ihm eine Einladung geschickt. Sobald er annimmt, findest du ihn bei deinen Künstlern.",
+    "notLinked": "Dieser Künstler ist nicht mehr mit dir verbunden: Du kannst den Vertrag nicht erstellen."
   },
   "templates": {
     "buy": "Kaufen",
@@ -1587,5 +1595,23 @@
     "applyCta": "Agent werden",
     "homeTitle": "Agenten",
     "homeAll": "Alle Agenten"
+  },
+  "agentLink": {
+    "title": "Dein Agent",
+    "current": "Dein Agent bei Tag Tales ist {{name}}.",
+    "separate": "Zusammenarbeit beenden",
+    "invite": "{{name}} lädt dich ein, mit ihm als Agent zu arbeiten.",
+    "accept": "Annehmen",
+    "decline": "Ablehnen",
+    "oneAtATime": "Du kannst nur einen Agenten gleichzeitig haben: Um eine neue Einladung anzunehmen, beende zuerst die aktuelle Zusammenarbeit.",
+    "note": "Bereits unterschriebene Ausstellungen bleiben bis zum Vertragsende beim Agenten, der sie unterschrieben hat.",
+    "accepted": "Einladung angenommen.",
+    "declined": "Einladung abgelehnt.",
+    "separated": "Zusammenarbeit beendet.",
+    "hasAgent": "Du hast bereits einen Agenten: Beende zuerst die aktuelle Zusammenarbeit.",
+    "error": "Das hat nicht geklappt, bitte versuche es erneut.",
+    "confirm1": "Möchtest du die Zusammenarbeit mit {{name}} beenden?",
+    "confirm2": "Er kann dann keine neuen Ausstellungen mehr für dich vorbereiten. Bereits unterschriebene bleiben bis zu ihrem Ende unverändert. Bestätigen?",
+    "continue": "Weiter"
   }
 }
