@@ -729,7 +729,8 @@
     "templates": {
       "classica": "Classic",
       "galleria": "Gallery",
-      "racconto": "Story"
+      "racconto": "Story",
+      "first_line": "First Line: text, video and works like Shaone's show"
     },
     "categories": {
       "originale": "Original",
@@ -778,7 +779,10 @@
     "newArtistSave": "Add",
     "newArtistOtherAgent": "This artist is already linked to another agent.",
     "newArtistExists": "This artist already has a profile on Tag Tales: write to tagtales@brignole.ch.",
-    "newArtistError": "The artist could not be added."
+    "newArtistError": "The artist could not be added.",
+    "showText": "Show text (optional)",
+    "showTextHint": "Shown under the introduction, on a black background: the story of the writer, the works, the show.",
+    "video": "YouTube or Vimeo video (optional)"
   },
   "templates": {
     "buy": "Buy",
@@ -793,7 +797,11 @@
       "nessuno": "No book",
       "spedito": "Shipped book",
       "stampa_su_richiesta": "Print on demand"
-    }
+    },
+    "originals": "Original works",
+    "editions": "Limited edition prints",
+    "prints": "Canvases and posters",
+    "apparel": "T-shirts and hoodies"
   },
   "publicExtra": {
     "alsoRead": "You might also read...",

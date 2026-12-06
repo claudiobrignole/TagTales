@@ -18,6 +18,7 @@ import { exhibitionJsonLd, exhibitionMeta } from "../utils/seoDocument";
 import { localizedDetailPath } from "../utils/paths";
 import PreviewBanner from "../components/PreviewBanner";
 import ModularExhibitionLayout from "../components/ModularExhibitionLayout";
+import { mostraToFirstLineSections } from "../utils/mostraToBlocks";
 import ClassicaTemplate from "../components/exhibitionTemplates/ClassicaTemplate";
 import GalleriaTemplate from "../components/exhibitionTemplates/GalleriaTemplate";
 import RaccontoTemplate from "../components/exhibitionTemplates/RaccontoTemplate";
@@ -105,7 +106,7 @@ export default function PublicExhibitionDetail() {
     ...rawExhibitionData,
     titolo: getLocalizedField(rawExhibitionData, 'titolo', lang) || getLocalizedField(rawExhibitionData, 'title', lang) || "MOSTRA",
     preTitolo: getLocalizedField(rawExhibitionData, 'preTitolo', lang) || rawExhibitionData.preTitolo,
-    bannerHero: rawExhibitionData.bannerHero || rawExhibitionData.coverImageUrl,
+    bannerHero: rawExhibitionData.bannerHero || rawExhibitionData.coverImageUrl || rawExhibitionData.immagineCopertina,
     tagImage: rawExhibitionData.tagImage || "",
     intro: getLocalizedField(rawExhibitionData, 'intro', lang) || getLocalizedField(rawExhibitionData, 'sottotitolo', lang) || getLocalizedField(rawExhibitionData, 'subtitle', lang) || "",
     testoCuratela: getLocalizedField(rawExhibitionData, 'testoCuratela', lang) || getLocalizedField(rawExhibitionData, 'descrizione', lang) || getLocalizedField(rawExhibitionData, 'description', lang) || ""
@@ -152,7 +153,7 @@ export default function PublicExhibitionDetail() {
   const artistIds: string[] =
     exhibition.artistaIds ||
     exhibition.writerIds ||
-    (exhibition.artistaPrincipaleId ? [exhibition.artistaPrincipaleId] : []);
+    (exhibition.artistaPrincipaleId ? [exhibition.artistaPrincipaleId] : exhibition.scrittoreId ? [exhibition.scrittoreId] : []);
 
   const linkedWriters = artistIds
     .map((id) => writers.find((w: any) => w.id === id))
@@ -200,6 +201,18 @@ export default function PublicExhibitionDetail() {
   });
 
   const otherExhibitions = allExhibitions.filter((item: any) => item.id !== exhibition.id);
+  const writerSlugList = linkedWriters
+    .map((w: any) => (typeof w?.slug === "string" ? w.slug : ""))
+    .filter(Boolean);
+  const firstLineSections =
+    exhibition.template === "first_line"
+      ? mostraToFirstLineSections(exhibition, {
+          originali: t("templates.originals", "Opere originali"),
+          edizioni: t("templates.editions", "Stampe in edizione limitata"),
+          stampe: t("templates.prints", "Tele e poster"),
+          abbigliamento: t("templates.apparel", "T-shirt e felpe"),
+        })
+      : null;
 
   if (exhibition.template === "classica" || exhibition.template === "galleria" || exhibition.template === "racconto") {
     const templateWriter = writers.find((item: any) => item.id === exhibition.scrittoreId);
@@ -263,7 +276,7 @@ export default function PublicExhibitionDetail() {
             transition={{ delay: 0.25 }}
             className="hero-pretitle mb-2"
           >
-            {exhibition.preTitolo || exhibition.artistNames?.join(", ") || "MOSTRA"}
+            {exhibition.preTitolo || exhibition.artistNames?.join(", ") || linkedWriters.map((w: any) => w?.nickname).filter(Boolean).join(", ") || "MOSTRA"}
           </motion.p>
           <motion.h1
             initial={{ y: 12 }}
@@ -303,17 +316,33 @@ export default function PublicExhibitionDetail() {
           )}
         </FullPageHero>
 
-        <div className={`max-w-6xl mx-auto ${PAGE.GUTTER} mt-10 space-y-4`}>
-          <ShippingNote />
-          <OriginalInquiry mostraId={exhibition.id} />
-        </div>
-        {exhibition.blocks && exhibition.blocks.length > 0 ? (
-          <ModularExhibitionLayout
-            blocks={exhibition.blocks}
-            writerSlugs={linkedWriters
-              .map((w: any) => (typeof w?.slug === "string" ? w.slug : ""))
-              .filter(Boolean)}
-          />
+        {firstLineSections ? (
+          <>
+            {/* Template "First Line": testo, video e opere come la mostra di Shaone; la richiesta sugli originali sta subito dopo gli originali. */}
+            <ModularExhibitionLayout blocks={firstLineSections[0].blocks} writerSlugs={writerSlugList} />
+            {firstLineSections[1].blocks.length > 0 && (
+              <>
+                <ModularExhibitionLayout blocks={firstLineSections[1].blocks} writerSlugs={writerSlugList} />
+                <div className="bg-[#121212] text-white">
+                  <div className={`max-w-xl mx-auto ${PAGE.GUTTER} py-10`}>
+                    <OriginalInquiry mostraId={exhibition.id} />
+                  </div>
+                </div>
+              </>
+            )}
+            <div className={`max-w-6xl mx-auto ${PAGE.GUTTER} mt-10`}>
+              <ShippingNote />
+            </div>
+            <ModularExhibitionLayout blocks={firstLineSections[2].blocks} writerSlugs={writerSlugList} />
+          </>
+        ) : exhibition.blocks && exhibition.blocks.length > 0 ? (
+          <>
+            <ModularExhibitionLayout blocks={exhibition.blocks} writerSlugs={writerSlugList} />
+            <div className={`max-w-6xl mx-auto ${PAGE.GUTTER} mt-10 space-y-4`}>
+              <ShippingNote />
+              <OriginalInquiry mostraId={exhibition.id} />
+            </div>
+          </>
         ) : (
           <motion.div
             initial={{ opacity: 0, y: 20 }}

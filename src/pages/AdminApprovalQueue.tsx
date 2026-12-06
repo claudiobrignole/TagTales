@@ -8,6 +8,8 @@ import { authFetch } from "../utils/apiAuthClient";
 import ClassicaTemplate from "../components/exhibitionTemplates/ClassicaTemplate";
 import GalleriaTemplate from "../components/exhibitionTemplates/GalleriaTemplate";
 import RaccontoTemplate from "../components/exhibitionTemplates/RaccontoTemplate";
+import ModularExhibitionLayout from "../components/ModularExhibitionLayout";
+import { mostraToFirstLineSections } from "../utils/mostraToBlocks";
 
 const CHECKS = ["handmade", "files", "texts", "coherence"] as const;
 
@@ -166,7 +168,22 @@ export default function AdminApprovalQueue() {
         <div className="space-y-6 border border-[#EAE3D9] rounded-3xl p-4 bg-[#F2EEE8]">
           <h2 className="font-['Shamgod'] text-[30px] leading-none uppercase">{selected.titolo}</h2>
           <div className="bg-white rounded-3xl overflow-hidden">
-            <Template mostra={selected} writerSlug={writerSlug} t={(key: string, fallback?: string) => t(key, fallback || key)} />
+            {selected.template === "first_line" ? (
+              <div>
+                {selected.immagineCopertina && <img src={selected.immagineCopertina} alt="" className="w-full max-h-[60vh] object-cover" />}
+                <h1 className="font-['Shamgod'] uppercase text-[60px] md:text-[120px] leading-[0.8] px-[25px] md:px-[50px] py-8">{selected.titolo}</h1>
+                {mostraToFirstLineSections(selected, {
+                  originali: t("templates.originals", "Opere originali"),
+                  edizioni: t("templates.editions", "Stampe in edizione limitata"),
+                  stampe: t("templates.prints", "Tele e poster"),
+                  abbigliamento: t("templates.apparel", "T-shirt e felpe"),
+                }).map((section) => (
+                  <ModularExhibitionLayout key={section.key} blocks={section.blocks} writerSlugs={writerSlug ? [writerSlug] : []} />
+                ))}
+              </div>
+            ) : (
+              <Template mostra={selected} writerSlug={writerSlug} t={(key: string, fallback?: string) => t(key, fallback || key)} />
+            )}
           </div>
           <p className="text-sm">
             {t("adminApproval.contract")}: {contract ? `${contract.tipo || "—"} · ${contract.stato}` : t("adminApproval.noContract")}
