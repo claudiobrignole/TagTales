@@ -531,7 +531,6 @@
     "actions": "Actions",
     "makeAdmin": "Make Admin",
     "makeArtist": "Make Writer",
-    "ecwidConnection": "Ecwid Connection",
     "manageConnection": "Manage Connection",
     "noUsersFound": "No users found.",
     "roleUpdated": "User role updated to {{role}}.",
@@ -543,7 +542,6 @@
     "noAddress": "No address",
     "notProvided": "Not provided",
     "removeAdmin": "Remove Admin",
-    "ecwidSaved": "Ecwid connection saved successfully.",
     "naAdmin": "N/A (Admin)",
     "admin": "Admin",
     "artist": "Writer",
@@ -565,7 +563,6 @@
       "adminNotesPlaceholder": "Write admin notes here... (auto-saved on blur)",
       "notesSaved": "Notes saved successfully.",
       "accountInfo": "Account Information",
-      "ecwidLink": "Product Linking",
       "assignedProducts": "Assigned Products",
       "totalSales": "Total sales: {{count}}",
       "suspendAccount": "Suspend Account",
@@ -829,16 +826,6 @@
     "notActiveText": "Sales go through Aelle + Tag Tales Store, one collection per writer. The collection is active once the writer page has a slug.",
     "activeTitle": "Store collection is active.",
     "activeText": "The writer page slug matches the store collection. Sales come from there."
-  },
-  "ecwidModal": {
-    "title": "Manage Ecwid Connection",
-    "subtitle": "Link store products to",
-    "searchProducts": "Search products...",
-    "searching": "Searching...",
-    "noProductsFound": "No products found matching your search.",
-    "selectedProducts": "Selected Products",
-    "saveConnection": "Save Connection",
-    "saving": "Saving..."
   },
   "login": {
     "signIn": "Login",

@@ -531,7 +531,6 @@
     "actions": "Aktionen",
     "makeAdmin": "Zum Admin machen",
     "makeArtist": "Zum Writer machen",
-    "ecwidConnection": "Ecwid-Verbindung",
     "manageConnection": "Verbindung verwalten",
     "noUsersFound": "Keine Benutzer gefunden.",
     "roleUpdated": "Benutzerrolle aktualisiert auf {{role}}.",
@@ -543,7 +542,6 @@
     "noAddress": "Keine Adresse",
     "notProvided": "Nicht angegeben",
     "removeAdmin": "Admin-Rolle entfernen",
-    "ecwidSaved": "Ecwid-Verbindung erfolgreich gespeichert.",
     "naAdmin": "N/A (Admin)",
     "admin": "Admin",
     "artist": "Writer",
@@ -565,7 +563,6 @@
       "adminNotesPlaceholder": "Admin-Notizen hier schreiben... (wird beim Verlassen automatisch gespeichert)",
       "notesSaved": "Notizen erfolgreich gespeichert.",
       "accountInfo": "Account-Informationen",
-      "ecwidLink": "Produktverknüpfung",
       "assignedProducts": "Zugewiesene Produkte",
       "totalSales": "Gesamtverkäufe: {{count}}",
       "suspendAccount": "Account sperren",
@@ -829,16 +826,6 @@
     "notActiveText": "Der Verkauf läuft über Aelle + Tag Tales Store, eine Kollektion pro Writer. Die Kollektion ist aktiv, sobald die Writer-Seite einen Slug hat.",
     "activeTitle": "Shop-Kollektion ist aktiv.",
     "activeText": "Der Slug der Writer-Seite stimmt mit der Shop-Kollektion überein. Der Verkauf kommt von dort."
-  },
-  "ecwidModal": {
-    "title": "Ecwid-Verbindung verwalten",
-    "subtitle": "Shop-Produkte verknüpfen mit",
-    "searchProducts": "Produkte suchen...",
-    "searching": "Suchen...",
-    "noProductsFound": "Keine Produkte gefunden, die deiner Suche entsprechen.",
-    "selectedProducts": "Ausgewählte Produkte",
-    "saveConnection": "Verbindung speichern",
-    "saving": "Speichern..."
   },
   "login": {
     "signIn": "Anmelden",

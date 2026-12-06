@@ -4,11 +4,6 @@ import { Plus, Trash2, ArrowUp, ArrowDown, Image as ImageIcon, Eye, EyeOff } fro
 import ImageUpload from './ImageUpload';
 import ReactQuill from 'react-quill-new';
 import 'react-quill-new/dist/quill.snow.css';
-import {
-  type EcwidStoreLink,
-  hasEcwidLinks,
-  normalizeEcwidLinks,
-} from '../utils/ecwidStoreLinks';
 import { writerCollectionUrl } from '../utils/fourthwallStore';
 
 const quillModules = {
@@ -34,10 +29,7 @@ export interface ExhibitionBlock {
   mobileImageStack?: 'above' | 'below';
   images?: { 
     url: string; 
-    /** @deprecated prefer ecwidLinks[0]; kept in sync for legacy / webhook */
-    ecwidLink?: string;
     /** Legacy product urls. The public page ignores them and opens the writer collection. */
-    ecwidLinks?: EcwidStoreLink[];
     /** Photo opens the Fourthwall collection of the writer, one url for the whole shop. */
     linkToWriterCollection?: boolean;
     writerSlug?: string;
@@ -79,11 +71,11 @@ export default function AdminExhibitionBlocksEditor({ blocks, writers = [], onCh
       newBlock.text_en = '';
       newBlock.backgroundColor = 'light';
     } else if (type === 'image_fullscreen' || type === 'image_half_centered') {
-      newBlock.images = [{ url: '', ecwidLink: '' }];
+      newBlock.images = [{ url: '' }];
       newBlock.backgroundColor = 'light';
     } else if (type === 'text_with_image_half') {
       newBlock.text = '';
-      newBlock.images = [{ url: '', ecwidLink: '' }];
+      newBlock.images = [{ url: '' }];
       newBlock.imagePosition = 'left';
       newBlock.mobileImageStack = 'above';
       newBlock.backgroundColor = 'light';
@@ -92,14 +84,14 @@ export default function AdminExhibitionBlocksEditor({ blocks, writers = [], onCh
       newBlock.backgroundColor = 'light';
     } else if (type === 'images_grid_4') {
       newBlock.images = [
-        { url: '', ecwidLink: '' },
-        { url: '', ecwidLink: '' },
-        { url: '', ecwidLink: '' },
-        { url: '', ecwidLink: '' },
+        { url: '' },
+        { url: '' },
+        { url: '' },
+        { url: '' },
       ];
       newBlock.backgroundColor = 'light';
     } else if (type.startsWith('images_side_by_side')) {
-      newBlock.images = [{ url: '', ecwidLink: '' }, { url: '', ecwidLink: '' }];
+      newBlock.images = [{ url: '' }, { url: '' }];
       newBlock.backgroundColor = 'light';
     }
 
@@ -125,8 +117,6 @@ export default function AdminExhibitionBlocksEditor({ blocks, writers = [], onCh
 
   const updateImageFields = (blockId: string, imageIndex: number, updates: Partial<{
     url: string;
-    ecwidLink: string;
-    ecwidLinks: EcwidStoreLink[];
     linkToWriterCollection: boolean;
     writerSlug: string;
     contactType: 'email' | 'whatsapp' | 'link';
@@ -162,15 +152,9 @@ export default function AdminExhibitionBlocksEditor({ blocks, writers = [], onCh
     writerSlug?: string,
   ) => {
     const slug = (writerSlug ?? img.writerSlug ?? (writers.length === 1 ? writers[0].slug : "")).trim();
-    const href = enabled ? writerCollectionUrl(slug) : null;
-    const previous = normalizeEcwidLinks(img)[0];
     updateImageFields(blockId, imageIndex, {
       linkToWriterCollection: enabled,
       writerSlug: enabled ? slug : "",
-      ecwidLink: href || "",
-      ecwidLinks: href
-        ? [{ url: href, label: previous?.label, label_en: previous?.label_en }]
-        : [],
       contactLink: enabled ? "" : img.contactLink,
       contactType: enabled ? undefined : img.contactType,
     });
@@ -521,7 +505,7 @@ export default function AdminExhibitionBlocksEditor({ blocks, writers = [], onCh
                               <label className="relative inline-flex items-center cursor-pointer">
                                 <input
                                   type="checkbox"
-                                  checked={!!img.linkToWriterCollection || hasEcwidLinks(img)}
+                                  checked={!!img.linkToWriterCollection}
                                   onChange={(e) => setWriterCollectionLink(block.id, imgIndex, img, e.target.checked)}
                                   disabled={!!img.contactLink || writers.length === 0}
                                   className="sr-only peer"
@@ -565,7 +549,7 @@ export default function AdminExhibitionBlocksEditor({ blocks, writers = [], onCh
                               <select 
                                 value={img.contactType || 'email'} 
                                 onChange={e => updateImage(block.id, imgIndex, 'contactType', e.target.value)}
-                                disabled={hasEcwidLinks(img)}
+                                disabled={!!img.linkToWriterCollection}
                                 className="w-1/3 border border-gray-200 rounded px-2 py-1.5 text-sm disabled:bg-gray-100 disabled:text-gray-400"
                               >
                                 <option value="email">Email</option>
@@ -577,11 +561,9 @@ export default function AdminExhibitionBlocksEditor({ blocks, writers = [], onCh
                                 value={img.contactLink || ''}
                                 onChange={e => updateImageFields(block.id, imgIndex, {
                                   contactLink: e.target.value,
-                                  ecwidLink: '',
-                                  ecwidLinks: [],
                                 })}
                                 placeholder={img.contactType === 'whatsapp' ? 'es. +393331234567' : img.contactType === 'email' ? 'es. info@email.com' : 'es. https://...'}
-                                disabled={hasEcwidLinks(img)}
+                                disabled={!!img.linkToWriterCollection}
                                 className="w-2/3 border border-gray-200 rounded px-2 py-1.5 text-sm disabled:bg-gray-100 disabled:text-gray-400"
                               />
                             </div>

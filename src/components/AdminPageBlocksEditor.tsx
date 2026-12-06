@@ -27,7 +27,7 @@ export interface PageBlock {
   /** For text_with_image_half: image above or below text on mobile */
   mobileImageStack?: 'above' | 'below';
   backgroundColor?: 'black' | 'light';
-  images?: { url: string; ecwidLink?: string; fallbackUrl?: string }[];
+  images?: { url: string; fallbackUrl?: string }[];
   videoUrl?: string;
   qa?: { question: string; answer: string; question_en?: string; answer_en?: string }[];
   accordionItems?: { title: string; content: string; title_en?: string; content_en?: string }[];
@@ -53,20 +53,20 @@ export default function AdminPageBlocksEditor({ blocks, onChange, pageId }: Prop
       newBlock.text_en = '';
       newBlock.backgroundColor = 'light';
     } else if (type === 'image_fullscreen' || type === 'image_half_centered') {
-      newBlock.images = [{ url: '', ecwidLink: '' }];
+      newBlock.images = [{ url: '' }];
       newBlock.backgroundColor = 'light';
     } else if (type === 'video_embed') {
       newBlock.videoUrl = '';
       newBlock.backgroundColor = 'light';
     } else if (type === 'images_side_by_side_aligned') {
-      newBlock.images = [{ url: '', ecwidLink: '' }, { url: '', ecwidLink: '' }];
+      newBlock.images = [{ url: '' }, { url: '' }];
       newBlock.backgroundColor = 'light';
     } else if (type === 'images_grid_4') {
       newBlock.images = [
-        { url: '', ecwidLink: '' },
-        { url: '', ecwidLink: '' },
-        { url: '', ecwidLink: '' },
-        { url: '', ecwidLink: '' },
+        { url: '' },
+        { url: '' },
+        { url: '' },
+        { url: '' },
       ];
       newBlock.backgroundColor = 'light';
     } else if (type === 'qa_module') {
@@ -81,12 +81,12 @@ export default function AdminPageBlocksEditor({ blocks, onChange, pageId }: Prop
       newBlock.title = '';
       newBlock.title_en = '';
       newBlock.text = '';
-      newBlock.images = [{ url: '', ecwidLink: '' }];
+      newBlock.images = [{ url: '' }];
       newBlock.imagePosition = 'left';
       newBlock.mobileImageStack = 'above';
       newBlock.backgroundColor = 'light';
     } else if (type === 'image_width_paragraph') {
-      newBlock.images = [{ url: '', ecwidLink: '' }];
+      newBlock.images = [{ url: '' }];
       newBlock.backgroundColor = 'light';
     }
 
@@ -101,7 +101,7 @@ export default function AdminPageBlocksEditor({ blocks, onChange, pageId }: Prop
     onChange(blocks.filter(b => b.id !== id));
   };
 
-  const updateImage = (blockId: string, imageIndex: number, field: 'url' | 'ecwidLink' | 'fallbackUrl', value: string) => {
+  const updateImage = (blockId: string, imageIndex: number, field: 'url' | 'fallbackUrl', value: string) => {
     onChange(blocks.map(b => {
       if (b.id !== blockId || !b.images) return b;
       const newImages = [...b.images];

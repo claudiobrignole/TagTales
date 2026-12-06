@@ -48,7 +48,6 @@ Configurate in produzione (valori reali **solo** nel pannello Hostinger, mai in 
 
 - Unico negozio: `https://store.aelle.hiphop`, una collezione per slug writer.
 - Webhook: `POST /api/fourthwall/webhook` in `server.ts` (firma `FOURTHWALL_WEBHOOK_SECRET`).
-- La procedura Ecwid in [ECWID-WRITERS.md](./ECWID-WRITERS.md) è solo storica.
 
 ## Firebase
 

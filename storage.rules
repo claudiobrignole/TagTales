@@ -1,14 +1,43 @@
 rules_version = '2';
+// Regole di Storage. Nota: le regole di Storage non possono leggere il database Firestore con nome usato dal sito,
+// quindi l'amministratore si riconosce dall'email o dal claim "admin", come in firestore.rules.
 service firebase.storage {
   match /b/{bucket}/o {
-    match /{allPaths=**} {
+    function signedIn() {
+      return request.auth != null;
+    }
+    function isAdmin() {
+      return signedIn() && (request.auth.token.email == "claudio@brignole.ch" || request.auth.token.admin == true);
+    }
+    function isImage() {
+      return request.resource.contentType.matches('image/.*');
+    }
+    function underMb(n) {
+      return request.resource.size < n * 1024 * 1024;
+    }
+
+    // Fatture dei writer: le vede solo chi le ha caricate e l'amministratore.
+    match /invoices/{uid}/{file=**} {
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow create: if signedIn() && request.auth.uid == uid && resource == null && underMb(20)
+        && (request.resource.contentType == 'application/pdf' || isImage());
+      allow update, delete: if isAdmin();
+    }
+
+    // Immagini che writer e agenti caricano nella scheda della mostra: possono aggiungerne, non cancellare quelle degli altri.
+    match /mostre/{file=**} {
+      allow create: if signedIn() && resource == null && isImage() && underMb(50);
+      allow update, delete: if isAdmin();
+    }
+
+    // Tutte le altre cartelle (mostre pubblicate, writers, articoli, pagine): visibili a tutti, modificabili solo dall'amministratore.
+    match /{folder}/{file=**} {
+      allow read: if folder != 'invoices';
+      allow write: if isAdmin();
+    }
+    match /{file} {
       allow read: if true;
-      allow write: if request.auth != null && (
-        request.auth.token.email == "claudio@brignole.ch" ||
-        request.auth.token.admin == true ||
-        (firestore.exists(/databases/(default)/documents/users/$(request.auth.uid)) && 
-         firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role == 'admin')
-      );
+      allow write: if isAdmin();
     }
   }
 }
