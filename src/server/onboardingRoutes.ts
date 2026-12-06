@@ -23,6 +23,7 @@ import { rateLimit, requireAdmin, requireSignedIn, type AuthDeps, type RequestUs
 import { NAITO, SUPER_ADMIN_EMAIL } from "../constants/admin.ts";
 import { validateMostraForSubmit } from "../utils/mostraValidation.ts";
 import { candidateEmail } from "./emailTexts.ts";
+import { withMeasuredSizes } from "./imageMeasure.ts";
 
 export type OnboardingDeps = AuthDeps & {
   sendEmail: (to: string, subject: string, html: string) => Promise<unknown>;
@@ -581,8 +582,13 @@ ${data.messaggio ? `<p>${escapeHtml(data.messaggio).replace(/\n/g, "<br>")}</p>`
       if (req.body?.accetto !== true) return res.status(400).json({ error: "Serve la conferma esplicita" });
       const nome = clean(req.body?.nome, 120);
       if (!nome) return res.status(400).json({ error: "Scrivi nome e cognome" });
-      // Le misure delle immagini le controlla il browser prima dell'invio (qui non sono salvate).
-      const problems = validateMostraForSubmit(mostra).filter((p) => !/^(print|apparel-size|apparel-png):/.test(p));
+      // Le misure delle immagini si leggono dai file su Storage; se un file non si riesce a leggere, quella opera non viene bloccata.
+      const measured = await withMeasuredSizes(Array.isArray(mostra.opereContratto) ? mostra.opereContratto : []);
+      const sizeKey = /^(print|print-large|apparel-size|apparel-png):(\d+)$/;
+      const problems = validateMostraForSubmit({ ...mostra, opereContratto: measured.opere }).filter((p) => {
+        const m = p.match(sizeKey);
+        return !(m && measured.unmeasured.includes(Number(m[2])));
+      });
       if (problems.length) return res.status(409).json({ error: "La mostra non è completa", problemi: problems });
 
       const u = (await db().collection("users").doc(user.uid).get()).data() || {};

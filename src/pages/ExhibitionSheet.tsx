@@ -196,6 +196,9 @@ export default function ExhibitionSheet() {
           tecnica: opera.tecnica || "",
           categoria: opera.categoria,
           immagine: opera.immagine || "",
+          // Misure lette nel browser: servono a riaprire la scheda senza rifare il controllo; il server le rimisura all'invio.
+          ...(typeof opera.latoLungo === "number" ? { latoLungo: opera.latoLungo } : {}),
+          ...(typeof opera.png === "boolean" ? { png: opera.png } : {}),
           ...(opera.prezzoNettoEur !== "" && opera.prezzoNettoEur !== undefined
             ? { prezzoNettoEur: Number(opera.prezzoNettoEur) }
             : {}),
