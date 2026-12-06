@@ -7,6 +7,7 @@ import { format, subDays, startOfMonth, startOfYear, parseISO, subMonths } from 
 import { useNavigate } from 'react-router-dom';
 import clsx from 'clsx';
 import { useI18n } from '../contexts/I18nContext';
+import { canManagePayments } from '../utils/roles';
 
 
 export default function AdminSales() {
@@ -28,7 +29,7 @@ export default function AdminSales() {
       setError('');
       try {
         const userDoc = await getDoc(doc(db, 'users', user.uid));
-        if (userDoc.data()?.role !== 'admin' && user.email?.toLowerCase() !== 'claudio@brignole.ch') {
+        if (!canManagePayments(userDoc.data()?.role, user.email)) {
           navigate('/');
           return;
         }

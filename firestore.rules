@@ -41,6 +41,11 @@ service cloud.firestore {
       return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('role', '');
     }
 
+    // Naito (Luna Naito) esegue i pagamenti: legge vendite e richieste di pagamento, segna i bonifici fatti.
+    function isNaito() {
+      return isSignedIn() && userRole() == 'naito';
+    }
+
     // Agente autonomo (modello ad agenti, dicembre 2026).
     function isAgent() {
       return isSignedIn() && userRole() in ['agente', 'agent'];
@@ -123,11 +128,12 @@ service cloud.firestore {
     }
 
     match /users/{userId} {
-      allow read: if isUser(userId) || isAdmin();
+      allow read: if isUser(userId) || isAdmin() || isNaito();
       // Il profilo con ruolo, contratto quadro ed esenzione lo crea il server dall'invito (candidatura approvata):
       // da browser si crea solo un profilo senza questi campi, che non da' accesso a nulla.
       allow create: if isAdmin() || (isUser(userId) && !incoming().keys().hasAny(userProtectedKeys()));
-      allow update: if isAdmin() || (isUser(userId) && !incoming().diff(existing()).affectedKeys().hasAny(userProtectedKeys()));
+      allow update: if isAdmin() || (isUser(userId) && !incoming().diff(existing()).affectedKeys().hasAny(userProtectedKeys()))
+        || (isNaito() && incoming().diff(existing()).affectedKeys().hasOnly(['pendingBalance', 'updatedAt']));
       allow delete: if isAdmin();
     }
 
@@ -210,10 +216,10 @@ service cloud.firestore {
     }
 
     match /payouts/{payoutId} {
-      allow list: if isAdmin() || (isArtist() && resource.data.artistaId == getArtistId()) || (isAgent() && resource.data.get('agenteId', '') == request.auth.uid);
-      allow get: if isAdmin() || (isArtist() && resource.data.artistaId == getArtistId()) || (isAgent() && resource.data.get('agenteId', '') == request.auth.uid);
+      allow list: if isAdmin() || isNaito() || (isArtist() && resource.data.artistaId == getArtistId()) || (isAgent() && resource.data.get('agenteId', '') == request.auth.uid);
+      allow get: if isAdmin() || isNaito() || (isArtist() && resource.data.artistaId == getArtistId()) || (isAgent() && resource.data.get('agenteId', '') == request.auth.uid);
       allow create: if isArtist() || (isAgent() && incoming().get('agenteId', '') == request.auth.uid);
-      allow update: if isAdmin();
+      allow update: if isAdmin() || isNaito();
       allow delete: if isAdmin();
     }
 
@@ -257,6 +263,7 @@ service cloud.firestore {
       allow list: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
       allow get: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
       allow create: if isAdmin()
+        || (isNaito() && request.resource.data.type == 'payout_update')
         || (isSignedIn()
             && request.resource.data.type in ['Message', 'MessageAlert']
             && request.resource.data.senderId == request.auth.uid);
@@ -266,10 +273,10 @@ service cloud.firestore {
 
     // Sola lettura per l'artista (le sue vendite) e per l'agente (le vendite delle mostre che segue).
     match /royalties/{royaltyId} {
-      allow list: if isAdmin() || (isArtist() && resource.data.artistId == getArtistId()) || (isAgent() && resource.data.get('agentId', '') == request.auth.uid);
-      allow get: if isAdmin() || (isArtist() && resource.data.artistId == getArtistId()) || (isAgent() && resource.data.get('agentId', '') == request.auth.uid);
+      allow list: if isAdmin() || isNaito() || (isArtist() && resource.data.artistId == getArtistId()) || (isAgent() && resource.data.get('agentId', '') == request.auth.uid);
+      allow get: if isAdmin() || isNaito() || (isArtist() && resource.data.artistId == getArtistId()) || (isAgent() && resource.data.get('agentId', '') == request.auth.uid);
       allow create: if false; // Only via secure server/functions
-      allow update: if isAdmin();
+      allow update: if isAdmin() || isNaito();
       allow delete: if isAdmin();
     }
 

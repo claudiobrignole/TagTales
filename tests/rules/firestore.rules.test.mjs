@@ -35,6 +35,11 @@ beforeEach(async () => {
     await setDoc(doc(db, "mostre/sent"), { published: false, statoFlusso: "inviata", formula: "agente", agenteId: "ag1", creatoDa: "ag1", titolo: "C" });
     await setDoc(doc(db, "royalties/r1"), { artistId: "w2", agentId: "ag1", feeAmount: 7 });
     await setDoc(doc(db, "royalties/r2"), { artistId: "w1", feeAmount: 9 });
+    await setDoc(doc(db, "users/na"), { role: "naito" });
+    await setDoc(doc(db, "users/w1b"), { role: "writer", pendingBalance: 600 });
+    await setDoc(doc(db, "payouts/p1"), { artistaId: "w1b", ammontare: 600, stato: "In attesa" });
+    await setDoc(doc(db, "agenti_pubblici/ag1"), { nome: "Giorgia", visibile: true });
+    await setDoc(doc(db, "agenti_pubblici/ag2"), { nome: "Nuovo", visibile: false });
   });
 });
 const as = (uid) => env.authenticatedContext(uid).firestore();
@@ -155,5 +160,32 @@ describe("contratti", () => {
   });
   it("contract templates are admin only", async () => {
     await assertFails(getDoc(doc(as("ag1"), "contratti_testi/t1")));
+  });
+});
+
+
+describe("naito, agenti pubblici, eliminazione", () => {
+  it("Naito legge pagamenti e vendite, segna il bonifico, tocca solo il saldo", async () => {
+    await assertSucceeds(getDocs(collection(as("na"), "payouts")));
+    await assertSucceeds(getDocs(collection(as("na"), "royalties")));
+    await assertSucceeds(updateDoc(doc(as("na"), "payouts/p1"), { stato: "Pagato" }));
+    await assertSucceeds(updateDoc(doc(as("na"), "users/w1b"), { pendingBalance: 0 }));
+    await assertFails(updateDoc(doc(as("na"), "users/w1b"), { role: "admin" }));
+    await assertFails(setDoc(doc(as("na"), "mostre/x"), { titolo: "no" }));
+    await assertFails(getDocs(collection(as("w1"), "payouts")));
+  });
+  it("le schede agente si vedono solo se visibili; l'agente non si mette in evidenza da solo", async () => {
+    await assertSucceeds(getDocs(query(collection(anon(), "agenti_pubblici"), where("visibile", "==", true))));
+    await assertFails(getDoc(doc(anon(), "agenti_pubblici/ag2")));
+    await assertSucceeds(getDoc(doc(as("ag2"), "agenti_pubblici/ag2")));
+    await assertSucceeds(updateDoc(doc(as("ag1"), "agenti_pubblici/ag1"), { bio: "ciao" }));
+    await assertFails(updateDoc(doc(as("ag1"), "agenti_pubblici/ag1"), { featured: true }));
+    await assertFails(updateDoc(doc(as("ag2"), "agenti_pubblici/ag2"), { visibile: true }));
+    await assertFails(updateDoc(doc(as("ag2"), "agenti_pubblici/ag1"), { bio: "no" }));
+  });
+  it("chi crea una bozza senza contratto la può eliminare; con il contratto no", async () => {
+    await assertSucceeds(updateDoc(doc(as("ag1"), "mostre/draftAg"), { eliminata: true, eliminataAt: "x", eliminataDa: "ag1", updatedAt: "x" }));
+    await assertFails(updateDoc(doc(as("ag1"), "mostre/draftLocked"), { eliminata: true, updatedAt: "x" }));
+    await assertFails(updateDoc(doc(as("ag1"), "mostre/pub"), { featured: true }));
   });
 });

@@ -9,6 +9,7 @@ import clsx from 'clsx';
 import { useI18n } from '../contexts/I18nContext';
 import { createNotification } from '../utils/notificationService';
 import { ADMIN_MODAL } from '../constants/theme';
+import { canManagePayments } from '../utils/roles';
 
 export default function AdminPayments() {
   const { t } = useI18n();
@@ -44,7 +45,7 @@ export default function AdminPayments() {
     try {
       // Admin verification
       const userDoc = await getDoc(doc(db, 'users', user.uid));
-      if (userDoc.data()?.role !== 'admin' && user.email?.toLowerCase() !== 'claudio@brignole.ch') {
+      if (!canManagePayments(userDoc.data()?.role, user.email)) {
         navigate('/');
         return;
       }

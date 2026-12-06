@@ -104,6 +104,10 @@ export default function Dashboard() {
         let excludedSalesCount = 0;
         const recent: any[] = [];
 
+        if (userData.role === 'naito') {
+          navigate('/app/admin/payments', { replace: true });
+          return;
+        }
         const agentView = isAgentRole(userData.role);
         setIsAgent(agentView);
         const royaltiesQ = agentView
