@@ -2,6 +2,7 @@ import type { Firestore } from "firebase-admin/firestore";
 import { fetchFourthwallOrder, indexShopProducts, loadProductFacts } from "./fourthwallCatalog.ts";
 import { applyFourthwallPlan } from "./fourthwallApply.ts";
 import { planFourthwallOrder, type FourthwallOrder } from "./fourthwallOrderPlan.ts";
+import { royaltyBeneficiaries } from "./royaltyBeneficiary.ts";
 import { eurRatesFor } from "./fourthwallFx.ts";
 import type { ShopProductIndex } from "./fourthwallCatalog.ts";
 
@@ -21,19 +22,13 @@ export async function ingestFourthwallEvent(db: Firestore, event: {
 
   const order = (await fetchFourthwallOrder(orderId)) as FourthwallOrder;
   const writers = await db.collection("scrittori").get();
-  const writerUidBySlug: Record<string, string> = {};
-  // Writers represented by an agent: the agent is paid (contratto di mostra, pagamento liberatorio).
-  const agentUidBySlug: Record<string, string> = {};
-  const slugs: string[] = [];
-  writers.forEach((doc) => {
-    const slug = String(doc.data().slug || "").trim().toLowerCase();
-    const uid = doc.data().uid;
-    if (!slug || !uid) return;
-    writerUidBySlug[slug] = String(uid);
-    const agentId = String(doc.data().agenteId || "").trim();
-    if (agentId) agentUidBySlug[slug] = agentId;
-    slugs.push(slug);
-  });
+  const mostre = await db.collection("mostre").where("published", "==", true).get();
+  // Writers represented by an agent: the agent is paid (contratto di mostra, pagamento liberatorio). See royaltyBeneficiary.ts.
+  const { writerUidBySlug, agentUidBySlug, ambiguousSlugs } = royaltyBeneficiaries(
+    writers.docs.map((d) => ({ id: d.id, ...(d.data() as any) })),
+    mostre.docs.map((d) => d.data() as any),
+  );
+  const slugs = Object.keys(writerUidBySlug);
 
   const cached = await indexShopProducts(slugs);
   const index: ShopProductIndex = { ...cached };
@@ -55,7 +50,7 @@ export async function ingestFourthwallEvent(db: Firestore, event: {
   );
   // ECB rate of the order date, as the contracts require.
   const eurPerUnitByCurrency = await eurRatesFor(currencies, order.createdAt ?? null);
-  const plan = planFourthwallOrder(order, index, writerUidBySlug, eurPerUnitByCurrency, agentUidBySlug);
+  const plan = planFourthwallOrder(order, index, writerUidBySlug, eurPerUnitByCurrency, agentUidBySlug, ambiguousSlugs);
   await applyFourthwallPlan(db, plan);
   return { orderId, lines: plan.lines.length, alerts: plan.alerts.length };
 }

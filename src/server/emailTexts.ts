@@ -77,47 +77,58 @@ export function candidateEmail(lingua: string, kind: EmailKind, vars: Record<str
 }
 
 
-type AgentLinkKind = "invito" | "accettato" | "rifiutato" | "separazione";
+type AgentLinkKind = "invito" | "accettato" | "rifiutato" | "separazione" | "spostata" | "fai_da_te";
 
 /**
  * Email sul legame tra artista e agente: invito dell'agente, risposta dell'artista, separazione.
- * vars: nome (destinatario), altro (nome dell'altra parte), link (area riservata).
+ * vars: nome (destinatario), altro (nome dell'altra parte), mostra (titolo), link (area riservata).
  */
 export function agentLinkEmail(lingua: unknown, kind: AgentLinkKind, vars: Record<string, string>) {
   const l = emailLang(lingua);
   const name = escapeHtml(vars.nome || "");
   const other = `<strong>${escapeHtml(vars.altro || "")}</strong>`;
   const a = `<p><a href="${escapeHtml(vars.link || "")}">`;
+  const show = `<strong>${escapeHtml(vars.mostra || "")}</strong>`;
   const T: Record<EmailLang, Record<AgentLinkKind, [string, string]>> = {
     it: {
       invito: ["Un agente vuole rappresentarti su Tag Tales", `<p>Ciao ${name},</p><p>${other} ti ha invitato a lavorare con lui come agente su Tag Tales Gallery. Se accetti, le tue prossime mostre potrà prepararle e proporle lui. Le mostre già firmate restano come sono.</p>${a}Rispondi dalla tua area riservata</a></p>`],
       accettato: ["Invito accettato", `<p>Ciao ${name},</p><p>${other} ha accettato il tuo invito: ora puoi preparare le sue mostre.</p>${a}Vai all'area riservata</a></p>`],
       rifiutato: ["Invito non accettato", `<p>Ciao ${name},</p><p>${other} non ha accettato il tuo invito.</p>`],
       separazione: ["Collaborazione chiusa su Tag Tales", `<p>Ciao ${name},</p><p>la collaborazione con ${other} su Tag Tales Gallery è chiusa. Le mostre già firmate restano online fino alla scadenza dei loro contratti. Come prevede il contratto di mostra, il writer può chiedere per iscritto a tagtales@brignole.ch di passarle a un altro agente, alla formula fai da te oppure di chiudere la vendita; le quote maturate fino a quella scelta restano all'agente.</p>`],
+      spostata: ["Una tua mostra passa a un altro agente", `<p>Ciao ${name},</p><p>come prevede l'articolo 10.2 del contratto di mostra, il writer ${other} ha scelto di proseguire la mostra ${show} senza di te. Le quote maturate fino a oggi restano tue e vengono pagate come sempre; quelle future non più.</p>`],
+      fai_da_te: ["La tua mostra passa alla formula fai da te", `<p>Ciao ${name},</p><p>come hai chiesto, la mostra ${show} prosegue con la formula fai da te, secondo l'articolo 10.2 del contratto di mostra e il tuo contratto artista. Da oggi le quote delle vendite arrivano direttamente a te; quelle maturate prima restano a ${other}.</p>${a}Vai all'area riservata</a></p>`],
     },
     en: {
       invito: ["An agent wants to represent you on Tag Tales", `<p>Hi ${name},</p><p>${other} has invited you to work with them as your agent on Tag Tales Gallery. If you accept, they can prepare and submit your next shows. Shows already signed stay as they are.</p>${a}Reply from your dashboard</a></p>`],
       accettato: ["Invitation accepted", `<p>Hi ${name},</p><p>${other} has accepted your invitation: you can now prepare their shows.</p>${a}Go to your dashboard</a></p>`],
       rifiutato: ["Invitation declined", `<p>Hi ${name},</p><p>${other} has declined your invitation.</p>`],
       separazione: ["Collaboration ended on Tag Tales", `<p>Hi ${name},</p><p>the collaboration with ${other} on Tag Tales Gallery has ended. Shows already signed stay online until their contracts expire. As the exhibition contract provides, the writer can ask in writing at tagtales@brignole.ch to move them to another agent, to the do-it-yourself formula, or to close the sale; shares earned up to that choice remain with the agent.</p>`],
+      spostata: ["One of your shows moves to another agent", `<p>Hi ${name},</p><p>as article 10.2 of the exhibition contract provides, the writer ${other} has chosen to continue the show ${show} without you. Shares earned up to today remain yours and are paid as usual; future ones no longer.</p>`],
+      fai_da_te: ["Your show moves to the do-it-yourself formula", `<p>Hi ${name},</p><p>as you asked, the show ${show} continues with the do-it-yourself formula, under article 10.2 of the exhibition contract and your artist contract. From today the shares from sales come directly to you; those earned before remain with ${other}.</p>${a}Go to your dashboard</a></p>`],
     },
     fr: {
       invito: ["Un agent veut te représenter sur Tag Tales", `<p>Salut ${name},</p><p>${other} t'invite à travailler avec lui comme agent sur Tag Tales Gallery. Si tu acceptes, il pourra préparer et proposer tes prochaines expositions. Les expositions déjà signées restent telles quelles.</p>${a}Répondre depuis ton espace</a></p>`],
       accettato: ["Invitation acceptée", `<p>Salut ${name},</p><p>${other} a accepté ton invitation : tu peux maintenant préparer ses expositions.</p>${a}Aller à ton espace</a></p>`],
       rifiutato: ["Invitation refusée", `<p>Salut ${name},</p><p>${other} n'a pas accepté ton invitation.</p>`],
       separazione: ["Collaboration terminée sur Tag Tales", `<p>Salut ${name},</p><p>la collaboration avec ${other} sur Tag Tales Gallery est terminée. Les expositions déjà signées restent en ligne jusqu'à l'échéance de leurs contrats. Comme le prévoit le contrat d'exposition, le writer peut demander par écrit à tagtales@brignole.ch de les confier à un autre agent, de passer à la formule autonome ou de clore la vente ; les parts acquises jusqu'à ce choix restent à l'agent.</p>`],
+      spostata: ["Une de tes expositions passe à un autre agent", `<p>Salut ${name},</p><p>comme le prévoit l'article 10.2 du contrat d'exposition, le writer ${other} a choisi de poursuivre l'exposition ${show} sans toi. Les parts acquises jusqu'à aujourd'hui restent à toi et sont payées comme d'habitude ; les suivantes non.</p>`],
+      fai_da_te: ["Ton exposition passe à la formule autonome", `<p>Salut ${name},</p><p>comme tu l'as demandé, l'exposition ${show} continue avec la formule autonome, selon l'article 10.2 du contrat d'exposition et ton contrat d'artiste. À partir d'aujourd'hui, les parts des ventes te reviennent directement ; celles acquises avant restent à ${other}.</p>${a}Aller à ton espace</a></p>`],
     },
     de: {
       invito: ["Ein Agent möchte dich bei Tag Tales vertreten", `<p>Hallo ${name},</p><p>${other} lädt dich ein, mit ihm als Agent bei Tag Tales Gallery zu arbeiten. Wenn du annimmst, kann er deine nächsten Ausstellungen vorbereiten und einreichen. Bereits unterschriebene Ausstellungen bleiben, wie sie sind.</p>${a}In deinem Bereich antworten</a></p>`],
       accettato: ["Einladung angenommen", `<p>Hallo ${name},</p><p>${other} hat deine Einladung angenommen: Du kannst jetzt die Ausstellungen vorbereiten.</p>${a}Zu deinem Bereich</a></p>`],
       rifiutato: ["Einladung abgelehnt", `<p>Hallo ${name},</p><p>${other} hat deine Einladung nicht angenommen.</p>`],
       separazione: ["Zusammenarbeit bei Tag Tales beendet", `<p>Hallo ${name},</p><p>die Zusammenarbeit mit ${other} bei Tag Tales Gallery ist beendet. Bereits unterschriebene Ausstellungen bleiben bis zum Ende ihrer Verträge online. Wie im Ausstellungsvertrag vorgesehen, kann der Writer schriftlich bei tagtales@brignole.ch verlangen, sie an einen anderen Agenten oder in die Do-it-yourself-Formel zu übertragen oder den Verkauf zu beenden; die bis zu dieser Wahl entstandenen Anteile bleiben beim Agenten.</p>`],
+      spostata: ["Eine deiner Ausstellungen geht an einen anderen Agenten", `<p>Hallo ${name},</p><p>wie Artikel 10.2 des Ausstellungsvertrags vorsieht, hat der Writer ${other} entschieden, die Ausstellung ${show} ohne dich fortzuführen. Die bis heute entstandenen Anteile bleiben bei dir und werden wie gewohnt ausgezahlt; künftige nicht mehr.</p>`],
+      fai_da_te: ["Deine Ausstellung wechselt in die Do-it-yourself-Formel", `<p>Hallo ${name},</p><p>wie gewünscht wird die Ausstellung ${show} in der Do-it-yourself-Formel fortgeführt, gemäss Artikel 10.2 des Ausstellungsvertrags und deinem Künstlervertrag. Ab heute gehen die Anteile aus den Verkäufen direkt an dich; die vorher entstandenen bleiben bei ${other}.</p>${a}Zu deinem Bereich</a></p>`],
     },
     es: {
       invito: ["Un agente quiere representarte en Tag Tales", `<p>Hola ${name}:</p><p>${other} te ha invitado a trabajar con él como agente en Tag Tales Gallery. Si aceptas, podrá preparar y proponer tus próximas exposiciones. Las exposiciones ya firmadas se quedan como están.</p>${a}Responde desde tu área</a></p>`],
       accettato: ["Invitación aceptada", `<p>Hola ${name}:</p><p>${other} ha aceptado tu invitación: ya puedes preparar sus exposiciones.</p>${a}Ir a tu área</a></p>`],
       rifiutato: ["Invitación rechazada", `<p>Hola ${name}:</p><p>${other} no ha aceptado tu invitación.</p>`],
       separazione: ["Colaboración terminada en Tag Tales", `<p>Hola ${name}:</p><p>la colaboración con ${other} en Tag Tales Gallery ha terminado. Las exposiciones ya firmadas siguen en línea hasta que venzan sus contratos. Como prevé el contrato de exposición, el writer puede pedir por escrito a tagtales@brignole.ch que pasen a otro agente, a la fórmula hazlo tú mismo o que se cierre la venta; las cuotas generadas hasta esa elección siguen siendo del agente.</p>`],
+      spostata: ["Una de tus exposiciones pasa a otro agente", `<p>Hola ${name}:</p><p>como prevé el artículo 10.2 del contrato de exposición, el writer ${other} ha decidido continuar la exposición ${show} sin ti. Las cuotas generadas hasta hoy siguen siendo tuyas y se pagan como siempre; las futuras ya no.</p>`],
+      fai_da_te: ["Tu exposición pasa a la fórmula hazlo tú mismo", `<p>Hola ${name}:</p><p>como pediste, la exposición ${show} continúa con la fórmula hazlo tú mismo, según el artículo 10.2 del contrato de exposición y tu contrato de artista. Desde hoy las cuotas de las ventas te llegan directamente; las generadas antes siguen siendo de ${other}.</p>${a}Ir a tu área</a></p>`],
     },
   };
   const [subject, body] = T[l][kind];
