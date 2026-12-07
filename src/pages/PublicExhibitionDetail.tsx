@@ -22,7 +22,6 @@ import RaccontoTemplate from "../components/exhibitionTemplates/RaccontoTemplate
 import LazyImage from "../components/LazyImage";
 import FullPageHero from "../components/FullPageHero";
 import { usePublicData } from "../contexts/PublicDataContext";
-import OriginalInquiry, { ShippingNote } from "../components/OriginalInquiry";
 import { langPrefixFor, localeFor } from "../utils/lang";
 import { isItalian } from "../utils/lang";
 import { PAGE } from "../constants/theme";
@@ -34,7 +33,7 @@ export default function PublicExhibitionDetail() {
   const { isAdmin, loading: adminLoading } = useIsAdmin();
   const { t } = useTranslation();
   const { language: lang } = useI18n();
-  const { writers, exhibitions: allExhibitions } = usePublicData();
+  const { writers } = usePublicData();
   const langPrefix = langPrefixFor(lang);
   const exhibitionsListPath = `${langPrefix}/exhibitions`;
 
@@ -176,7 +175,6 @@ export default function PublicExhibitionDetail() {
     })),
   });
 
-  const otherExhibitions = allExhibitions.filter((item: any) => item.id !== exhibition.id);
   const writerSlugList = linkedWriters
     .map((w: any) => (typeof w?.slug === "string" ? w.slug : ""))
     .filter(Boolean);
@@ -293,32 +291,13 @@ export default function PublicExhibitionDetail() {
         </FullPageHero>
 
         {firstLineSections ? (
-          <>
-            {/* Template "First Line": testo, video e opere come la mostra di Shaone; la richiesta sugli originali sta subito dopo gli originali. */}
-            <ModularExhibitionLayout blocks={firstLineSections[0].blocks} writerSlugs={writerSlugList} />
-            {firstLineSections[1].blocks.length > 0 && (
-              <>
-                <ModularExhibitionLayout blocks={firstLineSections[1].blocks} writerSlugs={writerSlugList} />
-                <div className="bg-[#121212] text-white">
-                  <div className={`max-w-xl mx-auto ${PAGE.GUTTER} py-10`}>
-                    <OriginalInquiry mostraId={exhibition.id} />
-                  </div>
-                </div>
-              </>
-            )}
-            <div className={`max-w-6xl mx-auto ${PAGE.GUTTER} mt-10`}>
-              <ShippingNote />
-            </div>
-            <ModularExhibitionLayout blocks={firstLineSections[2].blocks} writerSlugs={writerSlugList} />
-          </>
+          firstLineSections.map((section) =>
+            section.blocks.length > 0 ? (
+              <ModularExhibitionLayout key={section.key} blocks={section.blocks} writerSlugs={writerSlugList} />
+            ) : null,
+          )
         ) : exhibition.blocks && exhibition.blocks.length > 0 ? (
-          <>
-            <ModularExhibitionLayout blocks={exhibition.blocks} writerSlugs={writerSlugList} />
-            <div className={`max-w-6xl mx-auto ${PAGE.GUTTER} mt-10 space-y-4`}>
-              <ShippingNote />
-              <OriginalInquiry mostraId={exhibition.id} />
-            </div>
-          </>
+          <ModularExhibitionLayout blocks={exhibition.blocks} writerSlugs={writerSlugList} />
         ) : (
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -383,60 +362,6 @@ export default function PublicExhibitionDetail() {
           </motion.div>
         )}
 
-        <section className={`max-w-6xl mx-auto mt-16 border-t border-[#121212]/10 ${PAGE.GUTTER} pb-16 pt-16`}>
-          {linkedWriters.length > 0 && (
-            <div className="mb-12">
-              <h2 className="mb-6 font-['Shamgod'] text-[30px] uppercase leading-none text-[#121212] md:text-[40px]">
-                {!isItalian(lang) ? "WRITERS" : "WRITERS"}
-              </h2>
-              <ul className="flex flex-col gap-3">
-                {linkedWriters.map((writer: any) => (
-                  <li key={writer.id}>
-                    <Link
-                      to={localizedDetailPath(lang, "/writers", writer.slug || writer.id, writer.slug_en)}
-                      className="font-['Karla'] text-lg font-bold uppercase tracking-wider text-[#121212] hover:text-[#FF4F00]"
-                    >
-                      {writer.nickname || writer.name || writer.nomeDarte}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-          <h2 className="mb-6 font-['Shamgod'] text-[30px] uppercase leading-none text-[#121212] md:text-[40px]">
-            {t('publicExtra.otherExhibitions')}
-          </h2>
-          <ul className="flex flex-col gap-3">
-            {otherExhibitions.length === 0 ? (
-              <li>
-                <Link
-                  to={exhibitionsListPath}
-                  className="font-['Karla'] text-lg font-bold uppercase tracking-wider text-[#121212] hover:text-[#FF4F00]"
-                >
-                  {t('publicExtra.allExhibitions')}
-                </Link>
-              </li>
-            ) : (
-              otherExhibitions.map((item: any) => {
-                const label =
-                  getLocalizedField(item, "titolo", lang) ||
-                  getLocalizedField(item, "title", lang) ||
-                  item.titolo ||
-                  item.title;
-                return (
-                  <li key={item.id}>
-                    <Link
-                      to={localizedDetailPath(lang, "/exhibitions", item.slug || item.id, item.slug_en)}
-                      className="font-['Karla'] text-lg font-bold uppercase tracking-wider text-[#121212] hover:text-[#FF4F00]"
-                    >
-                      {label}
-                    </Link>
-                  </li>
-                );
-              })
-            )}
-          </ul>
-        </section>
       </div>
     </PublicLayout>
   );

@@ -1337,6 +1337,44 @@ Ritorna SOLO il testo Markdown strutturato con titoli ed elenchi puntati.`;
     }
   });
 
+  app.get("/api/admin/mostre/:id/store", adminOnly, async (req, res) => {
+    try {
+      const db = getPreviewFirestore();
+      const snap = await db.collection("mostre").doc(String(req.params.id)).get();
+      if (!snap.exists) return res.status(404).json({ error: "Mostra non trovata" });
+      const data = snap.data() || {};
+      const opere = Array.isArray(data.opereContratto) ? data.opereContratto : [];
+      const works = opere.flatMap((opera: { categoria?: string; immagine?: string; titolo?: string; prodottoStoreId?: string }, index: number) => {
+        if (!["edizione_limitata", "pod_grandi_formati", "pod_abbigliamento"].includes(String(opera?.categoria))) return [];
+        if (!String(opera?.immagine || "").trim()) return [];
+        return [{ index, titolo: String(opera.titolo || ""), categoria: String(opera.categoria), prodottoStoreId: String(opera.prodottoStoreId || "") }];
+      });
+      if (works.length === 0) {
+        res.setHeader("Cache-Control", "no-store");
+        return res.json({ needed: 0, found: 0, ok: true, products: [], works: [] });
+      }
+      const writerId = String(data.scrittoreId || "");
+      const writer = writerId ? await db.collection("scrittori").doc(writerId).get() : null;
+      const slug = String(writer?.data()?.slug || "").trim();
+      if (!slug) {
+        res.setHeader("Cache-Control", "no-store");
+        return res.json({ needed: works.length, found: 0, ok: false, products: [], works });
+      }
+      const items = await listWriterCollectionProducts(slug);
+      const products = items.map((item) => ({
+        id: item.id,
+        name: item.name,
+        url: item.url,
+        slug: (item.url.match(/\/products\/([^/?#]+)/) || [])[1] || "",
+      }));
+      res.setHeader("Cache-Control", "no-store");
+      res.json({ needed: works.length, found: products.length, ok: products.length >= works.length, products, works });
+    } catch (error) {
+      console.error("Store check failed:", error instanceof Error ? error.message : error);
+      res.status(502).json({ error: "Store non raggiungibile" });
+    }
+  });
+
   app.get("/api/admin/manuale", adminOnly, (_req, res) => {
     res.setHeader("Cache-Control", "no-store");
     res.json({ pubblico: publicKnowledge(), interno: adminKnowledge() });

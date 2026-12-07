@@ -8,6 +8,8 @@ import { db } from "../firebase";
 import { authFetch } from "../utils/apiAuthClient";
 import { isAdminRole, isAgentRole } from "../utils/roles";
 import ImageUpload from "../components/ImageUpload";
+import PreviewLinkPanel from "../components/PreviewLinkPanel";
+import { buildPreviewUrl, generatePreviewToken } from "../utils/previewAccess";
 import {
   OPERA_CATEGORIE,
   inspectImageFile,
@@ -26,6 +28,11 @@ type ContractView = {
 };
 
 const inputClass = "w-full border border-[#EAE3D9] rounded-xl px-4 py-3 bg-white font-['Karla'] focus:outline-none focus:border-[#FF4F00]";
+
+function exhibitionSlug(title: string, id: string) {
+  const base = title.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
+  return `${base || "mostra"}-${id.slice(0, 6).toLowerCase()}`;
+}
 
 const emptyOpera = (): OperaDraft => ({
   titolo: "",
@@ -53,8 +60,15 @@ export default function ExhibitionSheet() {
   const [newArtist, setNewArtist] = useState<{ open: boolean; nickname: string; nomeCompleto: string; email: string; busy: boolean; error: string }>({ open: false, nickname: "", nomeCompleto: "", email: "", busy: false, error: "" });
   const [template, setTemplate] = useState("first_line");
   const [videoUrl, setVideoUrl] = useState("");
-  const [testoMostra, setTestoMostra] = useState("");
+  const [titoloEdizioni, setTitoloEdizioni] = useState("");
+  const [testoStampe, setTestoStampe] = useState("");
+  const [titoloAbbigliamento, setTitoloAbbigliamento] = useState("");
   const [cover, setCover] = useState("");
+  const [tagImage, setTagImage] = useState("");
+  const [immagineGrande, setImmagineGrande] = useState("");
+  const [slug, setSlug] = useState("");
+  const [previewToken, setPreviewToken] = useState("");
+  const [published, setPublished] = useState(false);
   const [opere, setOpere] = useState<OperaDraft[]>([emptyOpera()]);
   const [editionTipo, setEditionTipo] = useState<"fissa" | "a_tempo">("fissa");
   const [tiratura, setTiratura] = useState<number | "">(20);
@@ -104,12 +118,27 @@ export default function ExhibitionSheet() {
       setNote(String(data.noteRevisione || ""));
       setTitolo(String(data.titolo || ""));
       setSottotitolo(String(data.sottotitolo || ""));
-      setTesto(String(data.testoIntroduttivo || ""));
+      setTesto(String(data.testoIntroduttivo || data.testoMostra || ""));
       setScrittoreId(String(data.scrittoreId || ""));
       setTemplate(String(data.template || "first_line"));
       setVideoUrl(String(data.videoUrl || ""));
-      setTestoMostra(String(data.testoMostra || ""));
+      setTitoloEdizioni(String(data.titoloEdizioni || ""));
+      setTestoStampe(String(data.testoStampe || ""));
+      setTitoloAbbigliamento(String(data.titoloAbbigliamento || ""));
       setCover(String(data.immagineCopertina || ""));
+      setTagImage(String(data.tagImage || ""));
+      setImmagineGrande(String(data.immagineGrande || ""));
+      const nextSlug = String(data.slug || "") || exhibitionSlug(String(data.titolo || ""), id);
+      const nextToken = String(data.previewToken || "") || generatePreviewToken();
+      setSlug(nextSlug);
+      setPreviewToken(nextToken);
+      setPublished(data.published === true);
+      if (!data.slug || !data.previewToken) {
+        await updateDoc(doc(db, "mostre", id), {
+          ...(data.slug ? {} : { slug: nextSlug }),
+          ...(data.previewToken ? {} : { previewToken: nextToken, previewTokenCreatedAt: new Date().toISOString() }),
+        });
+      }
       setOpere(Array.isArray(data.opereContratto) && data.opereContratto.length ? data.opereContratto : [emptyOpera()]);
       if (data.edizioneLimitata?.tipo === "a_tempo") setEditionTipo("a_tempo");
       if (data.edizioneLimitata?.tiratura) setTiratura(data.edizioneLimitata.tiratura);
@@ -185,23 +214,35 @@ export default function ExhibitionSheet() {
         "libro.fourthwallProductId": bookProductId || "",
       };
       if (adminUser && quotaInput !== "") libro["libro.quotaTagTalesEur"] = Number(quotaInput);
+      const nextSlug = slug || exhibitionSlug(titolo, id);
+      const nextToken = previewToken || generatePreviewToken();
+      if (nextSlug !== slug) setSlug(nextSlug);
+      if (nextToken !== previewToken) setPreviewToken(nextToken);
       await updateDoc(doc(db, "mostre", id), {
         ...libro,
         archivioDopoFine: archivio,
         titolo,
         sottotitolo,
         testoIntroduttivo: testo,
-        testoMostra,
+        testoMostra: "",
+        titoloEdizioni,
+        testoStampe,
+        titoloAbbigliamento,
         videoUrl: videoUrl.trim(),
         scrittoreId,
         template,
         immagineCopertina: cover,
+        tagImage,
+        immagineGrande,
+        slug: nextSlug,
+        previewToken: nextToken,
         opereContratto: opere.map((opera) => ({
           titolo: opera.titolo || "",
           anno: opera.anno || "",
           tecnica: opera.tecnica || "",
           categoria: opera.categoria,
           immagine: opera.immagine || "",
+          piena: opera.categoria === "pod_grandi_formati" && opera.piena === true,
           // Misure lette nel browser: servono a riaprire la scheda senza rifare il controllo; il server le rimisura all'invio.
           ...(typeof opera.latoLungo === "number" ? { latoLungo: opera.latoLungo } : {}),
           ...(typeof opera.png === "boolean" ? { png: opera.png } : {}),
@@ -492,6 +533,29 @@ export default function ExhibitionSheet() {
         <h1 className="text-4xl md:text-6xl font-['Shamgod'] leading-[0.8] uppercase">{titolo || t("myExhibitions.untitled")}</h1>
       </header>
 
+      {slug && previewToken && !published && stato !== "pubblicata" && (
+        <div className="space-y-3">
+          <PreviewLinkPanel
+            type="exhibition"
+            slug={slug}
+            previewToken={previewToken}
+            published={false}
+            onRegenerateToken={async (newToken) => {
+              setPreviewToken(newToken);
+              if (id) await updateDoc(doc(db, "mostre", id), { previewToken: newToken, previewTokenCreatedAt: new Date().toISOString() });
+            }}
+          />
+          <a
+            href={buildPreviewUrl("exhibition", slug, previewToken)}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex font-bold uppercase tracking-wider text-sm text-[#FF4F00]"
+          >
+            {t("mostraSheet.openPreview")}
+          </a>
+        </div>
+      )}
+
       <fieldset disabled={contentLocked} className="space-y-6 disabled:opacity-80">
         <label className="block">
           <span className="text-xs font-bold uppercase tracking-wider">{t("mostraSheet.titleField")}</span>
@@ -556,17 +620,32 @@ export default function ExhibitionSheet() {
         {template === "first_line" && (
           <>
             <label className="block">
-              <span className="text-xs font-bold uppercase tracking-wider">{t("mostraSheet.showText")}</span>
-              <textarea className={`${inputClass} min-h-[160px]`} disabled={contentLocked} value={testoMostra} onChange={(e) => setTestoMostra(e.target.value)} />
-              <span className="mt-1 block text-xs text-[#59554E]">{t("mostraSheet.showTextHint")}</span>
-            </label>
-            <label className="block">
               <span className="text-xs font-bold uppercase tracking-wider">{t("mostraSheet.video")}</span>
               <input className={inputClass} disabled={contentLocked} value={videoUrl} onChange={(e) => setVideoUrl(e.target.value)} placeholder="https://www.youtube.com/watch?v=…" />
+            </label>
+            <ImageUpload label={t("mostraSheet.tag")} value={tagImage} onChange={setTagImage} folder="mostre" hideMediaPicker />
+            <p className="-mt-4 text-xs text-[#59554E]">{t("mostraSheet.tagHint")}</p>
+            <ImageUpload label={t("mostraSheet.bigImage")} value={immagineGrande} onChange={setImmagineGrande} folder="mostre" hideMediaPicker />
+            <p className="-mt-4 text-xs text-[#59554E]">{t("mostraSheet.bigImageHint")}</p>
+            <label className="block">
+              <span className="text-xs font-bold uppercase tracking-wider">{t("mostraSheet.editionTitle")}</span>
+              <input className={inputClass} disabled={contentLocked} value={titoloEdizioni} onChange={(e) => setTitoloEdizioni(e.target.value)} />
+              <span className="mt-1 block text-xs text-[#59554E]">{t("mostraSheet.editionTitleHint")}</span>
+            </label>
+            <label className="block">
+              <span className="text-xs font-bold uppercase tracking-wider">{t("mostraSheet.printsText")}</span>
+              <textarea className={`${inputClass} min-h-[100px]`} disabled={contentLocked} value={testoStampe} onChange={(e) => setTestoStampe(e.target.value)} />
+              <span className="mt-1 block text-xs text-[#59554E]">{t("mostraSheet.printsTextHint")}</span>
+            </label>
+            <label className="block">
+              <span className="text-xs font-bold uppercase tracking-wider">{t("mostraSheet.apparelTitle")}</span>
+              <input className={inputClass} disabled={contentLocked} value={titoloAbbigliamento} onChange={(e) => setTitoloAbbigliamento(e.target.value)} />
+              <span className="mt-1 block text-xs text-[#59554E]">{t("mostraSheet.apparelTitleHint")}</span>
             </label>
           </>
         )}
         <ImageUpload label={t("mostraSheet.cover")} value={cover} onChange={setCover} folder="mostre" hideMediaPicker />
+        <p className="-mt-4 text-xs text-[#59554E]">{t("mostraSheet.coverHint")}</p>
         <div className="space-y-4">
           {opere.map((opera, index) => (
             <div key={index} className="border border-[#EAE3D9] rounded-3xl p-4 space-y-3 bg-white">
@@ -581,6 +660,12 @@ export default function ExhibitionSheet() {
                 </select>
                 {opera.categoria === "edizione_limitata" && (
                   <input className={inputClass} type="number" placeholder={t("mostraSheet.netPrice")} value={opera.prezzoNettoEur} onChange={(e) => setOpere(opere.map((item, i) => i === index ? { ...item, prezzoNettoEur: e.target.value === "" ? "" : Number(e.target.value) } : item))} />
+                )}
+                {opera.categoria === "pod_grandi_formati" && (
+                  <label className="flex items-center gap-2 text-sm font-bold">
+                    <input type="checkbox" checked={opera.piena === true} onChange={(e) => setOpere(opere.map((item, i) => i === index ? { ...item, piena: e.target.checked } : item))} />
+                    {t("mostraSheet.fullPage")}
+                  </label>
                 )}
               </div>
               <ImageUpload label={t("mostraSheet.workImage")} value={opera.immagine || ""} onChange={(url) => setOpere(opere.map((item, i) => i === index ? { ...item, immagine: url, latoLungo: undefined, png: undefined } : item))} folder="mostre" hideMediaPicker original />

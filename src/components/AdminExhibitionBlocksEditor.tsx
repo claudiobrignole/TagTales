@@ -32,6 +32,8 @@ export interface ExhibitionBlock {
     /** Legacy product urls. The public page ignores them and opens the writer collection. */
     /** Photo opens the Fourthwall collection of the writer, one url for the whole shop. */
     linkToWriterCollection?: boolean;
+    /** Slug del singolo prodotto sullo store. Se c'è, Acquista apre quello. */
+    productSlug?: string;
     writerSlug?: string;
     contactType?: 'email' | 'whatsapp' | 'link'; 
     contactLink?: string; 

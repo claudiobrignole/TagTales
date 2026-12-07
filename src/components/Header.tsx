@@ -180,7 +180,10 @@ export default function Header() {
         initial={{ opacity: 1 }}
         animate={{ opacity: hiddenNav ? 0 : 1, y: hiddenNav ? -20 : 0 }}
         transition={{ duration: 0.2 }}
-        className="fixed top-0 w-full z-50 bg-[#F2EEE8] text-[#121212] px-[25px] flex justify-between items-center h-[65px] lg:h-[75px]"
+        className={clsx(
+          "fixed top-0 w-full z-50 bg-[#F2EEE8] text-[#121212] px-[25px] flex justify-between items-center h-[65px] lg:h-[75px]",
+          hiddenNav && "pointer-events-none",
+        )}
       >
         <Link to={localizedPath("/")} className="relative z-50 flex items-center h-full">
           <img

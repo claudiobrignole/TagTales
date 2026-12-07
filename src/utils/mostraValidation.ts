@@ -16,6 +16,8 @@ export type OperaDraft = {
   prezzoNettoEur?: number | "";
   latoLungo?: number;
   png?: boolean;
+  /** Foto a tutta pagina. Tele e poster restano in coppia. Vale solo per i grandi formati. */
+  piena?: boolean;
 };
 
 /** Lato lungo minimo dei file per tele e poster (6000×9000 px in proporzione 2:3). */

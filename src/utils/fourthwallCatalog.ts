@@ -165,6 +165,18 @@ export async function fetchFourthwallOrder(orderId: string): Promise<any> {
   return order;
 }
 
+/** Quanti prodotti ha la collezione del writer. Non scarica le schede prodotto. */
+export async function countWriterCollectionProducts(slug: string): Promise<number> {
+  const clean = (slug || "").trim().toLowerCase();
+  if (!writerCollectionUrl(clean)) return 0;
+  const auth = authHeader();
+  if (!auth) throw new Error("Fourthwall credentials not configured");
+  const collection = await apiGet(`/collections/${encodeURIComponent(clean)}`, auth);
+  if (!collection) return 0;
+  const ids = await collectionProductIds(String(collection.id || clean), auth);
+  return ids.length;
+}
+
 export async function listWriterCollectionProducts(slug: string): Promise<PublicStoreProduct[]> {
   const collectionUrl = writerCollectionUrl(slug);
   if (!collectionUrl) return [];
