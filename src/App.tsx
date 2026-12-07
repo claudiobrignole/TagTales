@@ -24,6 +24,7 @@ const PublicPage = React.lazy(() => import("./pages/PublicPage"));
 const PublicContractSign = React.lazy(() => import("./pages/PublicContractSign"));
 const PublicApply = React.lazy(() => import("./pages/PublicApply"));
 const PublicHomeV2 = React.lazy(() => import("./pages/PublicHomeV2"));
+const ShaoneTemplatePreview = React.lazy(() => import("./pages/ShaoneTemplatePreview"));
 const InviteAccept = React.lazy(() => import("./pages/InviteAccept"));
 const AdminCandidature = React.lazy(() => import("./pages/AdminCandidature"));
 const Login = React.lazy(() => import("./pages/Login"));
@@ -313,6 +314,14 @@ export default function App() {
               } 
             />
             <Route path="/login" element={<Login />} />
+            <Route
+              path="/anteprima/template-shaone"
+              element={
+                <ProtectedRoute>
+                  <ShaoneTemplatePreview />
+                </ProtectedRoute>
+              }
+            />
             <Route
               path="/app"
               element={

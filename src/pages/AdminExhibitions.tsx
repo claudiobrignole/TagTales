@@ -31,7 +31,7 @@ import {
 } from "lucide-react";
 import { Reorder } from "motion/react";
 import clsx from "clsx";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
 import ImageUpload from "../components/ImageUpload";
 import MultiImageUpload from "../components/MultiImageUpload";
@@ -395,6 +395,12 @@ export default function AdminExhibitions() {
         </div>
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
           <CatalogSortControl value={sortMode} onChange={(mode) => void handleExhibitionSort(mode)} />
+          <Link
+            to="/anteprima/template-shaone"
+            className="flex items-center justify-center gap-2 border border-[#121212] text-[#121212] px-6 py-3 rounded-full font-bold uppercase tracking-wider hover:bg-[#121212] hover:text-white transition-colors"
+          >
+            Anteprima Shaone
+          </Link>
           <button
             onClick={() => handleOpenModal()}
             className="bg-[#FF4F00] flex items-center gap-2 text-white px-6 py-3 rounded-full font-bold uppercase tracking-wider hover:bg-[#121212] transition-colors"

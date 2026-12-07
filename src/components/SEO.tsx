@@ -1,7 +1,6 @@
 import React, { useMemo } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
-import { useSeoConfig } from "../hooks/useSeoConfig";
 import {
   artGalleryJsonLd,
   canonicalUrl,
@@ -20,11 +19,6 @@ export interface SEOProps {
   image?: string;
   article?: boolean;
   noIndex?: boolean;
-  /**
-   * Firestore seoConfig doc id (home | writers | exhibitions | magazine | …).
-   * When set, Admin SEO Manager values override empty props for that language.
-   */
-  pageId?: string;
   /** Schema.org JSON-LD object or array of objects. */
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
   /** When true, emit ArtGallery schema (home). */
@@ -76,19 +70,15 @@ const SEO: React.FC<SEOProps> = ({
   image,
   article,
   noIndex,
-  pageId,
   jsonLd,
   artGallery,
   alternateIt,
   alternateEn,
 }) => {
   const { t } = useTranslation();
-  const { config } = useSeoConfig(pageId);
   const pathname =
     typeof window !== "undefined" ? window.location.pathname : "/";
   const pageLang = langFromPathname(pathname);
-  // Francese, tedesco e spagnolo seguono le pagine inglesi (stessi slug e testi di base).
-  const lang = pageLang === "it" ? "it" : "en";
   const enEquivalentPath = pageLang === "it" || pageLang === "en" ? pathname : `/en${stripLangPrefix(pathname) === "/" ? "" : stripLangPrefix(pathname)}`;
 
   const baseUrl = CANONICAL_ORIGIN;
@@ -100,38 +90,28 @@ const SEO: React.FC<SEOProps> = ({
   const allAlternates = withForeignHreflang({ it: itUrl, en: enUrl });
 
   const resolved = useMemo(() => {
-    const cfgTitle =
-      lang === "en" ? config?.titleEN : config?.titleIT;
-    const cfgDesc =
-      lang === "en" ? config?.descriptionEN : config?.descriptionIT;
-    const cfgKeywords =
-      lang === "en" ? config?.keywordsEN : config?.keywordsIT;
-
     const defaultDescription = t(
       "seo.defaultDescription",
       "Tag Tales Gallery — galleria internazionale di graffiti writing. Scopri mostre, writers e opere originali: esplora e visita le esposizioni.",
     );
 
-    const desc = stripHtml(
-      description || cfgDesc || defaultDescription,
-    ).slice(0, 320);
+    const desc = stripHtml(description || defaultDescription).slice(0, 320);
 
     const kw =
       normalizeKeywords(keywords) ||
-      normalizeKeywords(cfgKeywords) ||
       t(
         "seo.defaultKeywords",
         "tag tales, graffiti, graffiti writing, writers, mostre, magazine, urban art",
       );
 
     return {
-      title: buildTitle(title || cfgTitle),
+      title: buildTitle(title),
       description: desc,
       keywords: kw,
-      image: toAbsoluteUrl(image || config?.ogImageUrl || defaultImage, baseUrl),
-      imageAlt: config?.ogImageAlt || SITE_NAME_LONG,
+      image: toAbsoluteUrl(image || defaultImage, baseUrl),
+      imageAlt: SITE_NAME_LONG,
     };
-  }, [config, description, image, keywords, lang, t, title, defaultImage, baseUrl]);
+  }, [description, image, keywords, t, title, defaultImage, baseUrl]);
 
   const OG_LOCALE = { it: "it_IT", en: "en_US", fr: "fr_FR", de: "de_DE", es: "es_ES" } as const;
   const locale = OG_LOCALE[pageLang];

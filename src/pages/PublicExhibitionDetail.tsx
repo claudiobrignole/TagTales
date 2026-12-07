@@ -3,9 +3,6 @@ import { motion } from "motion/react";
 import { useParams, Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useI18n } from "../contexts/I18nContext";
-import { db } from "../firebase";
-import { collection, getDocs } from "firebase/firestore";
-import { writerCollectionUrl } from "../utils/fourthwallStore";
 import { getLocalizedField } from "../utils/localization";
 import { trackViewArtwork } from "../utils/analytics";
 import { fetchPreviewableContent } from "../utils/fetchPreviewableContent";
@@ -42,7 +39,6 @@ export default function PublicExhibitionDetail() {
   const exhibitionsListPath = `${langPrefix}/exhibitions`;
 
   const [rawExhibitionData, setRawExhibitionData] = useState<any>(null);
-  const [artworks, setArtworks] = useState<any[]>([]);
   const [isPreviewMode, setIsPreviewMode] = useState(false);
   const [loading, setLoading] = useState(true);
 
@@ -58,7 +54,6 @@ export default function PublicExhibitionDetail() {
 
         if (result.accessDenied || !result.data) {
           setRawExhibitionData(null);
-          setArtworks([]);
           return;
         }
 
@@ -73,25 +68,6 @@ export default function PublicExhibitionDetail() {
           });
         }
 
-        const artistIds =
-          exDataRaw.artistaIds ||
-          exDataRaw.writerIds ||
-          (exDataRaw.artistaPrincipaleId ? [exDataRaw.artistaPrincipaleId] : []);
-
-        if (artistIds.length > 0) {
-          const artworksSnap = await getDocs(collection(db, "opere"));
-          const artworksData = artworksSnap.docs
-            .map((aDoc) => ({ id: aDoc.id, ...aDoc.data() }))
-            .filter(
-              (a: any) =>
-                artistIds.includes(a.artistaId) &&
-                a.published !== false &&
-                a.isPublished !== false,
-            );
-          setArtworks(artworksData);
-        } else {
-          setArtworks([]);
-        }
       } catch (error) {
         console.error("Error fetching exhibition details:", error);
         setRawExhibitionData(null);
@@ -406,70 +382,6 @@ export default function PublicExhibitionDetail() {
             </div>
           </motion.div>
         )}
-
-        <motion.div
-           initial={{ opacity: 0, y: 20 }}
-           animate={{ opacity: 1, y: 0 }}
-           className={`max-w-6xl mx-auto ${PAGE.GUTTER}`}
-        >
-          {artworks.length > 0 && (
-            <div className="mt-16 pt-16 border-t border-[#121212]/10">
-              <h2 className="text-4xl md:text-5xl font-['Shamgod'] uppercase tracking-tight text-[#121212] mb-8">
-                Opere in Mostra
-              </h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                {artworks.map((artwork) => {
-                  const collectionHref = writerCollectionUrl(
-                    writers.find((w: any) => w.id === artwork.artistaId)?.slug,
-                  );
-                  return (
-                  <div key={artwork.id} className="bg-white rounded-3xl overflow-hidden shadow-sm border border-[#EAE3D9] group">
-                    <div className="aspect-[4/5] bg-[#F2EEE8] relative overflow-hidden">
-                      {artwork.immagineHiRes && artwork.immagineHiRes.trim() !== '' ? (
-                        <LazyImage 
-                          src={artwork.immagineHiRes} 
-                          alt={artwork.titolo} 
-                          className="group-hover:scale-105 transition-transform duration-500" 
-                          loading="lazy"
-                          width={600}
-                          height={750}
-                          style={{ objectFit: "cover" }}
-                        />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center text-[#59554E]">NO IMAGE</div>
-                      )}
-                    </div>
-                    <div className="p-6">
-                      <h3 className="font-bold text-2xl text-[#121212] font-['Shamgod'] uppercase mb-2 leading-none">{getLocalizedField(artwork, 'titolo', lang) || artwork.titolo}</h3>
-                      <p className="text-sm text-[#59554E] font-bold tracking-wider uppercase mb-4">{artwork.anno} • {artwork.tecnica}</p>
-                      <div className="flex justify-between items-center pt-4 border-t border-[#EAE3D9]">
-                        <span className="font-bold text-xl text-[#FF4F00]">{artwork.prezzo?.toLocaleString() || 'N/A'} Euro</span>
-                        
-                        {artwork.statoVendita === 'sold' || artwork.statoVendita === 'venduta' ? (
-                          <span className="px-6 py-3 rounded-full font-bold uppercase tracking-widest bg-[#EAE3D9] text-[#59554E]">Sold</span>
-                        ) : collectionHref ? (
-                          <a
-                            href={collectionHref}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="px-6 py-3 rounded-full font-bold uppercase tracking-widest text-white bg-[#121212] hover:bg-[#FF4F00] transition-colors"
-                          >
-                            {t('exhibition.buy', 'Acquista')}
-                          </a>
-                        ) : (
-                          <button className="px-6 py-3 rounded-full font-bold uppercase tracking-widest text-[#121212] border-2 border-[#121212] hover:bg-[#121212] hover:text-white transition-colors" disabled>
-                            Non Disponibile
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-        </motion.div>
 
         <section className={`max-w-6xl mx-auto mt-16 border-t border-[#121212]/10 ${PAGE.GUTTER} pb-16 pt-16`}>
           {linkedWriters.length > 0 && (

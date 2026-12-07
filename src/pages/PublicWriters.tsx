@@ -84,8 +84,7 @@ export default function PublicWriters() {
   return (
     <PublicLayout>
       <SEO
-        pageId="writers"
-        title={t("nav.writers", "WRITERS")}
+        title={t("seo.writersTitle", "Writers di graffiti | Tag Tales")}
         description={t(
           "seo.writersDesc",
           "Scopri i migliori writer della scena internazionale su Tag Tales Gallery.",
