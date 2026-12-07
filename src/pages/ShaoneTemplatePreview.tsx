@@ -6,9 +6,10 @@ import { useIsAdmin } from "../hooks/useIsAdmin";
 import { usePublicData } from "../contexts/PublicDataContext";
 import PublicLayout from "../components/PublicLayout";
 import SEO from "../components/SEO";
+import FullPageHero from "../components/FullPageHero";
 import ModularExhibitionLayout from "../components/ModularExhibitionLayout";
-import { blocksToFirstLineScheda, mostraToFirstLineSections, type MostraScheda } from "../utils/mostraToBlocks";
-import { IMAGE_RADIUS, PAGE } from "../constants/theme";
+import { blocksToFirstLineScheda, mostraToFirstLineSections } from "../utils/mostraToBlocks";
+import { PAGE } from "../constants/theme";
 
 function scoreShow(show: Record<string, unknown>): number {
   const slug = String(show.slug || "").toLowerCase();
@@ -62,18 +63,18 @@ export default function ShaoneTemplatePreview() {
   if (!isAdmin) return <Navigate to="/app" replace />;
 
   const blocks = Array.isArray(show?.blocks) ? (show.blocks as Array<Record<string, unknown>>) : [];
-  const fromBlocks = blocks.length > 0;
-  const scheda: MostraScheda = fromBlocks
+  const scheda = blocks.length
     ? blocksToFirstLineScheda(blocks, String(show?.id || "shaone"))
     : {
         id: String(show?.id || "shaone"),
         testoIntroduttivo: typeof show?.testoIntroduttivo === "string" ? show.testoIntroduttivo : "",
         testoMostra: typeof show?.testoMostra === "string" ? show.testoMostra : "",
         videoUrl: typeof show?.videoUrl === "string" ? show.videoUrl : "",
+        titoloEdizioni: typeof show?.titoloEdizioni === "string" ? show.titoloEdizioni : "",
+        testoStampe: typeof show?.testoStampe === "string" ? show.testoStampe : "",
+        titoloAbbigliamento: typeof show?.titoloAbbigliamento === "string" ? show.titoloAbbigliamento : "",
         opereContratto: Array.isArray(show?.opereContratto) ? show.opereContratto : [],
-        edizioneLimitata: show?.edizioneLimitata as MostraScheda["edizioneLimitata"],
       };
-  if (!scheda.videoUrl && typeof show?.videoUrl === "string") scheda.videoUrl = show.videoUrl;
 
   const artistIds = [
     ...(Array.isArray(show?.artistaIds) ? show.artistaIds : []),
@@ -97,29 +98,33 @@ export default function ShaoneTemplatePreview() {
 
   const title = String(show?.titolo || show?.title || "Mostra di Shaone");
   const banner = String(show?.bannerHero || show?.coverImageUrl || show?.immagineCopertina || "");
+  const tagImage = typeof show?.tagImage === "string" ? show.tagImage : "";
+  const preTitle = String(show?.preTitolo || "SHAONE");
+  const subtitle = String(show?.intro || show?.sottotitolo || "");
 
   return (
     <PublicLayout>
       <SEO title="Anteprima template | Tag Tales" description="Anteprima non pubblicata." noIndex />
-      <div className="bg-[#FF4F00] text-white">
-        <p className={`max-w-6xl mx-auto ${PAGE.GUTTER} py-4 font-['Karla'] font-bold uppercase tracking-wider text-sm`}>
-          Anteprima del template automatico, con immagini, video e testi della mostra di Shaone. Non viene salvata e non viene pubblicata.
-        </p>
-      </div>
       {!show ? (
         <p className={`max-w-6xl mx-auto ${PAGE.GUTTER} py-16 font-['Karla'] text-lg`}>
           Non ho trovato la mostra di Shaone.
         </p>
       ) : (
         <>
-          <header className={`max-w-6xl mx-auto ${PAGE.GUTTER} pt-10 pb-6`}>
-            <h1 className="font-['Shamgod'] text-[60px] md:text-[100px] uppercase leading-[0.8] text-[#121212]">{title}</h1>
-          </header>
-          {banner && (
-            <div className={`max-w-6xl mx-auto ${PAGE.GUTTER} pb-8`}>
-              <img src={banner} alt="" className={`w-full max-h-[70vh] object-cover ${IMAGE_RADIUS.LG}`} />
-            </div>
-          )}
+          <FullPageHero
+            src={banner}
+            alt={title}
+            tagImage={tagImage}
+            tagAlt={preTitle}
+            backLink={{ to: "/app/admin/exhibitions", label: "Mostre" }}
+          >
+            <p className="hero-pretitle mb-2">{preTitle}</p>
+            <h1 className="heading-hero mb-2 text-white md:mb-6">{title}</h1>
+            {subtitle && <p className="hero-subtitle">{subtitle}</p>}
+          </FullPageHero>
+          <p className={`max-w-6xl mx-auto ${PAGE.GUTTER} py-4 font-['Karla'] text-sm text-[#59554E]`}>
+            Anteprima del template automatico. Non viene salvata e non viene pubblicata.
+          </p>
           {sections.map((section) =>
             section.blocks.length > 0 ? (
               <ModularExhibitionLayout key={section.key} blocks={section.blocks} writerSlugs={writerSlugList} />

@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import clsx from 'clsx';
 import { ExhibitionBlock } from './AdminExhibitionBlocksEditor';
@@ -9,7 +10,7 @@ import ImageWatermarkOverlay, {
 } from './ImageWatermarkOverlay';
 import { getLocalizedField } from '../utils/localization';
 import { cleanHtml } from '../utils/cleanHtml';
-import { exhibitionCollectionHref } from '../utils/fourthwallStore';
+import { exhibitionCollectionHref, writerProductUrl } from '../utils/fourthwallStore';
 import { X, ChevronLeft, ChevronRight } from 'lucide-react';
 import { isItalian } from "../utils/lang";
 
@@ -65,6 +66,7 @@ export default function ModularExhibitionLayout({ blocks, writerSlugs = [] }: Pr
     const images: {
       url: string;
       linkToWriterCollection?: boolean;
+      productSlug?: string;
       writerSlug?: string;
       contactLink?: string;
       contactType?: string;
@@ -85,6 +87,7 @@ export default function ModularExhibitionLayout({ blocks, writerSlugs = [] }: Pr
         images.push({ 
           url: block.images[0].url, 
           linkToWriterCollection: block.images[0].linkToWriterCollection,
+          productSlug: block.images[0].productSlug,
           writerSlug: block.images[0].writerSlug,
           contactType: block.images[0].contactType, 
           contactLink: block.images[0].contactLink, 
@@ -109,6 +112,7 @@ export default function ModularExhibitionLayout({ blocks, writerSlugs = [] }: Pr
           images.push({
             url: img.url,
             linkToWriterCollection: img.linkToWriterCollection,
+            productSlug: img.productSlug,
             writerSlug: img.writerSlug,
             contactType: img.contactType,
             contactLink: img.contactLink,
@@ -221,8 +225,9 @@ export default function ModularExhibitionLayout({ blocks, writerSlugs = [] }: Pr
   const lightboxActionBtnClass =
     "inline-flex bg-[#FF4F00] text-white px-8 py-4 rounded-full uppercase font-bold tracking-widest text-sm hover:bg-white hover:text-[#FF4F00] transition-colors shadow-lg";
 
-  /** Shop buttons open the writer collection on the store; without a collection the button stays hidden. */
-  const shopHrefFor = (img: { writerSlug?: string; linkToWriterCollection?: boolean }) => {
+  /** Con un prodotto collegato, Acquista apre quel prodotto. Altrimenti apre la collezione del writer. */
+  const shopHrefFor = (img: { writerSlug?: string; linkToWriterCollection?: boolean; productSlug?: string }) => {
+    if (img.productSlug) return writerProductUrl(img.productSlug);
     if (!img.linkToWriterCollection) return null;
     return exhibitionCollectionHref(writerSlugs, img.writerSlug);
   };
@@ -350,19 +355,21 @@ export default function ModularExhibitionLayout({ blocks, writerSlugs = [] }: Pr
         if (block.type === 'paragraph') {
           const isBlack = block.backgroundColor === 'black';
           const alignment = block.alignment || 'left';
+          const narrow = alignment === 'center' || alignment === 'right';
           return (
             <div 
               key={block.id} 
               className={clsx(
                 "w-full px-[25px] md:px-[50px] py-[50px] flex",
-                alignment === 'center' ? 'justify-center' : alignment === 'right' ? 'justify-end' : 'justify-start',
+                narrow ? "justify-start md:justify-center" : "justify-start",
                 isBlack ? "bg-[#121212] text-white" : "bg-[#F2EEE8] text-[#121212]"
               )}
             >
-              <div className={clsx("w-full max-w-4xl min-w-0", alignment === 'center' ? 'mx-auto' : alignment === 'right' ? 'ml-auto' : 'mr-auto')}>
+              <div className={clsx("min-w-0", narrow ? "w-full md:max-w-3xl md:mx-auto" : "w-full max-w-4xl mr-auto")}>
                 <div 
                   className={clsx(
-                    "columns-1 md:columns-2 gap-8 text-lg leading-relaxed font-['Karla'] font-normal prose max-w-none w-full break-words whitespace-pre-wrap prose-p:my-2 prose-p:leading-[1.4] prose-headings:my-4 prose-img:my-4 text-inherit text-left [&_p]:text-left [&_h1]:text-left [&_h2]:text-left [&_h3]:text-left [&_h4]:text-left",
+                    "gap-8 text-lg leading-relaxed font-['Karla'] font-normal prose max-w-none w-full break-words whitespace-pre-wrap prose-p:my-2 prose-p:leading-[1.4] prose-headings:my-4 prose-img:my-4 text-inherit columns-1 text-left [&_p]:text-left [&_h1]:text-left [&_h2]:text-left [&_h3]:text-left [&_h4]:text-left",
+                    !narrow && "md:columns-2",
                     isBlack ? "prose-invert text-white" : "",
                   )} 
                   dangerouslySetInnerHTML={{ __html: cleanHtml(getLocalizedField(block, 'text', lang) || block.text) }} 
@@ -654,7 +661,67 @@ export default function ModularExhibitionLayout({ blocks, writerSlugs = [] }: Pr
           );
         }
 
-        // --- FOUR SQUARE IMAGES GRID ---
+        // --- IMAGE GRID ---
+        // Fondo chiaro (abbigliamento): 2 colonne sul telefono, 3 da tablet in su.
+        // Le righe consecutive si uniscono, così 4+4+4 non lascia un pezzo solo in fondo.
+        if (block.type === 'images_grid_4' && block.backgroundColor !== 'black') {
+          const prev = blocks[blockIndex - 1];
+          if (prev && !prev.hidden && prev.type === 'images_grid_4' && prev.backgroundColor !== 'black') {
+            return null;
+          }
+          const slots: { img: NonNullable<ExhibitionBlock["images"]>[number]; index: number; key: string }[] = [];
+          for (let j = blockIndex; j < blocks.length; j++) {
+            const row = blocks[j];
+            if (!row || row.hidden || row.type !== 'images_grid_4' || row.backgroundColor === 'black') break;
+            (row.images || []).forEach((img, idx) => {
+              if (!img?.url) return;
+              slots.push({
+                img,
+                index: imageIndexMap.get(`${row.id}_${idx}`) ?? -1,
+                key: `${row.id}_${idx}`,
+              });
+            });
+          }
+
+          return (
+            <div
+              key={block.id}
+              className={clsx(
+                "w-full px-[25px] md:px-[50px] bg-[#F2EEE8]",
+                getGallerySpacingClass(blockIndex),
+              )}
+            >
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-[15px] md:gap-[25px]">
+                {slots.map(({ img, index, key }, slotIdx) => (
+                  <div
+                    key={key}
+                    className="relative min-w-0 bg-black/5 overflow-hidden cursor-pointer"
+                    onClick={index >= 0 ? () => setLightboxIndex(index) : undefined}
+                  >
+                    {renderMedia(img, "w-full h-auto block", `Mostra grid ${slotIdx + 1}`)}
+                    {hasImageActions(img) && (
+                      <div className="absolute bottom-3 right-3 md:bottom-6 md:right-6 z-10">
+                        {renderImageAction(img)}
+                      </div>
+                    )}
+                    {img.caption && (
+                      <div
+                        className={clsx(
+                          "absolute z-10 p-3 md:p-4 text-[10px] md:text-xs font-['Karla'] font-bold uppercase tracking-widest",
+                          img.captionColor === 'black' ? 'text-[#121212]' : 'text-white',
+                          captionPositionClass(img.captionPosition),
+                        )}
+                      >
+                        {getLocalizedField(img, 'caption', lang) || img.caption}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          );
+        }
+
         if (block.type === 'images_grid_4') {
           const isBlack = block.backgroundColor === 'black';
           const slots = [0, 1, 2, 3].map((idx) => ({
@@ -712,9 +779,9 @@ export default function ModularExhibitionLayout({ blocks, writerSlugs = [] }: Pr
       })}
 
       {/* LIGHTBOX */}
-      {lightboxIndex !== null && allImages[lightboxIndex] && (
-        <div className="fixed inset-0 z-[100] bg-black/95 flex items-center justify-center" onClick={() => setLightboxIndex(null)}>
-          <button className="absolute top-6 right-6 text-white hover:text-[#FF4F00] z-10" onClick={() => setLightboxIndex(null)}>
+      {lightboxIndex !== null && allImages[lightboxIndex] && createPortal(
+        <div className="fixed inset-0 z-[200] bg-black/95 flex items-center justify-center" onClick={() => setLightboxIndex(null)}>
+          <button type="button" className="absolute top-6 right-6 text-white hover:text-[#FF4F00] z-20 p-2" onClick={(e) => { e.stopPropagation(); setLightboxIndex(null); }} aria-label="Chiudi">
             <X size={32} />
           </button>
           <button 
@@ -765,7 +832,8 @@ export default function ModularExhibitionLayout({ blocks, writerSlugs = [] }: Pr
                </div>
              )}
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
       {/* Inquiry Modal */}
       {inquiryLink && (

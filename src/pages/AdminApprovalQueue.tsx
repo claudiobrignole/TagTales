@@ -10,6 +10,7 @@ import GalleriaTemplate from "../components/exhibitionTemplates/GalleriaTemplate
 import RaccontoTemplate from "../components/exhibitionTemplates/RaccontoTemplate";
 import ModularExhibitionLayout from "../components/ModularExhibitionLayout";
 import { mostraToFirstLineSections } from "../utils/mostraToBlocks";
+import { buildPreviewUrl, generatePreviewToken } from "../utils/previewAccess";
 
 const CHECKS = ["handmade", "files", "texts", "coherence"] as const;
 
@@ -25,6 +26,11 @@ export default function AdminApprovalQueue() {
   const [reason, setReason] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [store, setStore] = useState<{ needed: number; found: number; ok: boolean } | null>(null);
+  const [storeProducts, setStoreProducts] = useState<{ id: string; name: string; slug: string }[]>([]);
+  const [storeWorks, setStoreWorks] = useState<{ index: number; titolo: string; categoria: string }[]>([]);
+  const [picked, setPicked] = useState<Record<number, string>>({});
+  const [storeError, setStoreError] = useState("");
 
   const load = async () => {
     const snap = await getDocs(query(collection(db, "mostre"), where("statoFlusso", "==", "inviata")));
@@ -36,11 +42,30 @@ export default function AdminApprovalQueue() {
   }, []);
 
   const open = async (row: any) => {
-    setSelected(row);
     setChecks([false, false, false, false]);
+    setStore(null);
+    setStoreProducts([]);
+    setStoreWorks([]);
+    setPicked({});
+    setStoreError("");
     setMessage("");
     setContract(null);
     setWriterSlug(undefined);
+    let current = row;
+    const patch: Record<string, string> = {};
+    if (!row.previewToken) {
+      patch.previewToken = generatePreviewToken();
+      patch.previewTokenCreatedAt = new Date().toISOString();
+    }
+    if (!row.slug) {
+      const base = String(row.titolo || "mostra").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
+      patch.slug = `${base || "mostra"}-${String(row.id).slice(0, 6).toLowerCase()}`;
+    }
+    if (Object.keys(patch).length) {
+      await updateDoc(doc(db, "mostre", row.id), patch);
+      current = { ...row, ...patch };
+    }
+    setSelected(current);
     if (row.scrittoreId) {
       const writer = await getDoc(doc(db, "scrittori", row.scrittoreId));
       setWriterSlug(writer.data()?.slug);
@@ -51,8 +76,42 @@ export default function AdminApprovalQueue() {
     }
   };
 
+  const checkStore = async () => {
+    if (!selected) return;
+    setBusy(true);
+    setStoreError("");
+    setStore(null);
+    setStoreProducts([]);
+    setStoreWorks([]);
+    setPicked({});
+    try {
+      const res = await authFetch(`/api/admin/mostre/${selected.id}/store`);
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setStoreError(body.error || t("adminApproval.storeError"));
+        return;
+      }
+      const products = Array.isArray(body.products) ? body.products : [];
+      const works = Array.isArray(body.works) ? body.works : [];
+      setStoreProducts(products);
+      setStoreWorks(works);
+      setPicked(Object.fromEntries(works.filter((work: { prodottoStoreId?: string }) => work.prodottoStoreId).map((work: { index: number; prodottoStoreId: string }) => [work.index, work.prodottoStoreId])));
+      setStore({ needed: Number(body.needed || 0), found: Number(body.found || 0), ok: body.ok === true });
+    } catch {
+      setStoreError(t("adminApproval.storeError"));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const chosenIds = storeWorks.map((work) => picked[work.index]).filter(Boolean);
+  const storeReady = storeWorks.length === 0
+    ? Boolean(store)
+    : storeWorks.every((work) => picked[work.index] && storeProducts.some((product) => product.id === picked[work.index]))
+      && new Set(chosenIds).size === chosenIds.length;
+
   const approve = async () => {
-    if (!selected || !user || checks.some((item) => !item)) return;
+    if (!selected || !user || checks.some((item) => !item) || !storeReady) return;
     setBusy(true);
     setMessage("");
     try {
@@ -89,6 +148,15 @@ export default function AdminApprovalQueue() {
         }
       }
       const now = new Date().toISOString();
+      if (storeWorks.length) {
+        const opere = Array.isArray(selected.opereContratto) ? selected.opereContratto : [];
+        const linked = opere.map((opera: Record<string, unknown>, index: number) => {
+          const product = storeProducts.find((item) => item.id === picked[index]);
+          if (!product) return opera;
+          return { ...opera, prodottoStoreId: product.id, prodottoStoreSlug: product.slug };
+        });
+        await updateDoc(doc(db, "mostre", selected.id), { opereContratto: linked, updatedAt: now });
+      }
       // Una mostra eliminata nel frattempo non si pubblica.
       if ((await getDoc(doc(db, "mostre", selected.id))).data()?.eliminata === true) {
         await load();
@@ -204,6 +272,45 @@ export default function AdminApprovalQueue() {
           {contract?.testo && (
             <pre className="max-h-64 overflow-auto whitespace-pre-wrap text-sm bg-white p-4 rounded-2xl">{contract.testo}</pre>
           )}
+          {selected.slug && selected.previewToken && (
+            <a href={buildPreviewUrl("exhibition", selected.slug, selected.previewToken)} target="_blank" rel="noreferrer" className="inline-flex font-bold uppercase tracking-wider text-sm text-[#FF4F00]">
+              {t("adminApproval.openPreview")}
+            </a>
+          )}
+          <div className="space-y-2">
+            <button type="button" onClick={checkStore} disabled={busy} className="border border-[#121212] font-bold uppercase tracking-wider rounded-full px-5 py-3 disabled:opacity-50">
+              {t("adminApproval.storeCheck")}
+            </button>
+            {storeError && <p className="text-sm text-red-700">{storeError}</p>}
+            {store && (
+              <p className="text-sm">
+                {store.needed === 0
+                  ? t("adminApproval.storeNone")
+                  : store.ok
+                    ? t("adminApproval.storeOk", { found: store.found, needed: store.needed })
+                    : t("adminApproval.storeMissing", { found: store.found, needed: store.needed })}
+              </p>
+            )}
+            {storeWorks.length > 0 && storeProducts.length > 0 && (
+              <ul className="space-y-3">
+                {storeWorks.map((work) => (
+                  <li key={work.index} className="grid gap-1">
+                    <span className="text-sm font-bold uppercase">{work.titolo || t(`mostraSheet.categories.${work.categoria}`)}</span>
+                    <select
+                      className="border border-[#EAE3D9] rounded-xl px-3 py-2 bg-white"
+                      value={picked[work.index] || ""}
+                      onChange={(e) => setPicked((current) => ({ ...current, [work.index]: e.target.value }))}
+                    >
+                      <option value="">{t("adminApproval.storePick")}</option>
+                      {storeProducts.map((product) => (
+                        <option key={product.id} value={product.id}>{product.name}</option>
+                      ))}
+                    </select>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
           <ul className="space-y-2">
             {CHECKS.map((key, index) => (
               <li key={key}>
@@ -221,7 +328,7 @@ export default function AdminApprovalQueue() {
           <div className="flex flex-wrap gap-3">
             <button
               type="button"
-              disabled={busy || checks.some((item) => !item)}
+              disabled={busy || checks.some((item) => !item) || !storeReady}
               onClick={approve}
               className="bg-[#FF4F00] text-white font-bold uppercase tracking-wider rounded-full px-5 py-3 disabled:opacity-50"
             >
