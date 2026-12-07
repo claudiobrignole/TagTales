@@ -9,7 +9,7 @@ import ConnectionBanner from '../components/ConnectionBanner';
 import DirectChat from '../components/DirectChat';
 import clsx from 'clsx';
 import { isAgentRole } from '../utils/roles';
-import QuadroStatus, { useQuadro } from '../components/QuadroStatus';
+import QuadroStatus, { quadroOk, useQuadro } from '../components/QuadroStatus';
 import GuideDownload from '../components/GuideDownload';
 import AgentLinkPanel from '../components/AgentLinkPanel';
 
@@ -32,8 +32,6 @@ export default function Dashboard() {
     show: false,
     profileComplete: false,
     bankComplete: false,
-    contractComplete: false,
-    artworksConnected: false,
     allCompletedAt: null as string | null,
   });
 
@@ -60,24 +58,7 @@ export default function Dashboard() {
         }
         const bankComplete = !!((userData.iban || userData.bankIban) && (userData.bic || userData.bankBic));
 
-        const contractsQ = query(collection(db, 'contratti'), where('artistaId', '==', user.uid), where('stato', '==', 'approvato'));
-        const contractsSnapshot = await getDocs(contractsQ);
-        const contractComplete = !contractsSnapshot.empty;
-
-        const artworksConnected = totalArtworks > 0;
-
-        let currentAllCompletedAt = userData.onboardingCompletedAt || null;
-        
-        if (profileComplete && bankComplete && contractComplete && artworksConnected && !currentAllCompletedAt) {
-          currentAllCompletedAt = new Date().toISOString();
-          try {
-            await updateDoc(doc(db, 'users', user.uid), {
-              onboardingCompletedAt: currentAllCompletedAt
-            });
-          } catch (e) {
-            console.error("Failed to update onboarding status", e);
-          }
-        }
+        const currentAllCompletedAt = userData.onboardingCompletedAt || null;
 
         let showOnboarding = true;
         
@@ -94,8 +75,6 @@ export default function Dashboard() {
           show: showOnboarding,
           profileComplete,
           bankComplete,
-          contractComplete,
-          artworksConnected,
           allCompletedAt: currentAllCompletedAt,
         });
 
@@ -141,7 +120,18 @@ export default function Dashboard() {
     };
 
     fetchDashboardData();
-  }, [user]);
+  }, [user, navigate]);
+
+  const contractComplete = quadroOk(quadro);
+
+  useEffect(() => {
+    if (!user || !onboarding.profileComplete || !onboarding.bankComplete || !contractComplete || onboarding.allCompletedAt) return;
+    const now = new Date().toISOString();
+    updateDoc(doc(db, "users", user.uid), { onboardingCompletedAt: now }).catch((error) => {
+      console.error("Failed to update onboarding status", error);
+    });
+    setOnboarding((prev) => ({ ...prev, allCompletedAt: now }));
+  }, [user, onboarding.profileComplete, onboarding.bankComplete, onboarding.allCompletedAt, contractComplete]);
 
   if (loading) {
     return <div className="flex items-center justify-center h-full">{t('common.loading')}</div>;
@@ -182,7 +172,7 @@ export default function Dashboard() {
               <div className="flex justify-between items-center mb-6">
                 <h3 className="text-xl font-bold text-[#121212]">{t('dashboard.onboarding.welcome')}</h3>
                 <div className="text-sm font-bold text-[#59554E] bg-[#F2EEE8] px-3 py-1 rounded-full">
-                  {[onboarding.profileComplete, onboarding.bankComplete, onboarding.contractComplete, onboarding.artworksConnected].filter(Boolean).length}/4 {t('dashboard.onboarding.completed')}
+                  {[onboarding.profileComplete, onboarding.bankComplete, contractComplete].filter(Boolean).length}/3 {t('dashboard.onboarding.completed')}
                 </div>
               </div>
               
@@ -204,18 +194,10 @@ export default function Dashboard() {
                 </div>
                 
                 <div className="flex items-start gap-3">
-                  {onboarding.contractComplete ? <CheckCircle2 className="text-green-500 mt-0.5" size={20} /> : <Circle className="text-[#D8D0C5] mt-0.5" size={20} />}
+                  {contractComplete ? <CheckCircle2 className="text-green-500 mt-0.5" size={20} /> : <Circle className="text-[#D8D0C5] mt-0.5" size={20} />}
                   <div>
-                    <p className={clsx("font-semibold", onboarding.contractComplete ? "text-[#A39E93] line-through" : "text-[#121212]")}>{t('dashboard.onboarding.step3')}</p>
-                    {!onboarding.contractComplete && <p className="text-sm text-[#59554E]">{t('dashboard.onboarding.step3Desc')}</p>}
-                  </div>
-                </div>
-                
-                <div className="flex items-start gap-3">
-                  {onboarding.artworksConnected ? <CheckCircle2 className="text-green-500 mt-0.5" size={20} /> : <Circle className="text-[#D8D0C5] mt-0.5" size={20} />}
-                  <div>
-                    <p className={clsx("font-semibold", onboarding.artworksConnected ? "text-[#A39E93] line-through" : "text-[#121212]")}>{t('dashboard.onboarding.step4')}</p>
-                    {!onboarding.artworksConnected && <p className="text-sm text-[#59554E]">{t('dashboard.onboarding.step4Desc')}</p>}
+                    <p className={clsx("font-semibold", contractComplete ? "text-[#A39E93] line-through" : "text-[#121212]")}>{t('dashboard.onboarding.step3')}</p>
+                    {!contractComplete && <p className="text-sm text-[#59554E]">{t('dashboard.onboarding.step3Desc')}</p>}
                   </div>
                 </div>
               </div>

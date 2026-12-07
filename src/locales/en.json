@@ -497,6 +497,21 @@
     "contractIssued": "Contract issued successfully.",
     "noContractsFound": "No contracts found.",
     "noContractsDesc": "When you start selling or participating in exhibitions, your legal agreements will appear here.",
+    "readOnlySubtitle": "Contracts you are part of. They are signed from the link sent by email.",
+    "adminReadOnlySubtitle": "Signed contracts and those still in progress. They are not created or deleted from here.",
+    "kind": {
+      "fai_da_te": "Artist contract",
+      "accordo_quadro": "Framework agreement",
+      "mostra": "Exhibition contract",
+      "storico": "Earlier contract"
+    },
+    "flow": {
+      "in_attesa": "Waiting for signatures",
+      "pronto_per_invio": "Tag Tales signature missing",
+      "firmato": "Signed",
+      "annullato": "Cancelled",
+      "approvato": "Approved"
+    },
     "status": {
       "signed": "Archived and Signed",
       "expired": "Expired",

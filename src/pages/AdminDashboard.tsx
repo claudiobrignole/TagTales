@@ -295,10 +295,10 @@ export default function AdminDashboard() {
   }
 
   const statCards = [
-    { label: t('adminDashboard.totalUsers'), value: stats.totalUsers, icon: Users, color: 'bg-blue-50 text-blue-600', link: '/admin/users' },
-    { label: t('adminDashboard.pendingArtworks'), value: stats.pendingArtworks, icon: Palette, color: 'bg-orange-50 text-orange-600', link: '/artworks' },
-    { label: t('adminDashboard.pendingPayments'), value: stats.pendingPayments, icon: CreditCard, color: 'bg-green-50 text-green-600', link: '/admin/payments' },
-    { label: t('adminDashboard.totalContracts'), value: stats.totalContracts, icon: FileText, color: 'bg-purple-50 text-purple-600', link: '/admin/contracts' },
+    { label: t('adminDashboard.totalUsers'), value: stats.totalUsers, icon: Users, color: 'bg-blue-50 text-blue-600', link: '/app/admin/users' },
+    { label: t('adminDashboard.pendingArtworks'), value: stats.pendingArtworks, icon: Palette, color: 'bg-orange-50 text-orange-600', link: '/app/admin/drive' },
+    { label: t('adminDashboard.pendingPayments'), value: stats.pendingPayments, icon: CreditCard, color: 'bg-green-50 text-green-600', link: '/app/admin/payments' },
+    { label: t('adminDashboard.totalContracts'), value: stats.totalContracts, icon: FileText, color: 'bg-purple-50 text-purple-600', link: '/app/admin/contracts' },
   ];
 
   return (

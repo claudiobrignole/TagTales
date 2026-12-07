@@ -473,6 +473,21 @@
     "contractIssued": "Contratto emesso con successo.",
     "noContractsFound": "Nessun contratto presente",
     "noContractsDesc": "Quando inizierai a vendere o a partecipare a mostre, i tuoi accordi legali appariranno qui.",
+    "readOnlySubtitle": "I contratti di cui fai parte. Si firmano dal link che arriva per email.",
+    "adminReadOnlySubtitle": "Contratti firmati e in corso. Da qui non si creano e non si cancellano.",
+    "kind": {
+      "fai_da_te": "Contratto artista",
+      "accordo_quadro": "Accordo quadro",
+      "mostra": "Contratto di mostra",
+      "storico": "Contratto precedente"
+    },
+    "flow": {
+      "in_attesa": "In attesa delle firme",
+      "pronto_per_invio": "Manca la firma di Tag Tales",
+      "firmato": "Firmato",
+      "annullato": "Annullato",
+      "approvato": "Approvato"
+    },
     "status": {
       "signed": "Archiviato e Firmato",
       "expired": "Scaduto",
