@@ -89,6 +89,18 @@ describe("addSignature", () => {
     const once = { ...c, ...sign(c, "artista") };
     expect(() => sign(once, "artista")).toThrow(/già firmato/);
   });
+
+  it("rifiuta la firma di Tag Tales su un contratto chiuso perché la mostra è stata spostata", () => {
+    const c = { ...baseContract(), stato: "pronto_per_invio" as const, chiusoPerSpostamento: "2026-12-06T23:51:47.405Z" };
+    expect(() => sign(c, "tagtales")).toThrow(SigningError);
+    try {
+      sign(c, "tagtales");
+      expect.unreachable();
+    } catch (error) {
+      expect(error).toBeInstanceOf(SigningError);
+      expect((error as SigningError).code).toBe("spostato");
+    }
+  });
 });
 
 describe("contractPdf", () => {

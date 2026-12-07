@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { authFetch } from "../utils/apiAuthClient";
+import { etichettaTab } from "../utils/candidatureTabs";
 
 type Candidatura = {
   id: string;
@@ -167,7 +168,7 @@ export default function AdminCandidature() {
       <div className="flex flex-wrap gap-2">
         {FILTRI.map(([value, label]) => (
           <button key={value} type="button" onClick={() => setFiltro(value)} className={`rounded-full px-4 py-2 text-xs font-bold uppercase tracking-wider ${filtro === value ? "bg-[#121212] text-white" : "bg-white border border-[#EAE3D9]"}`}>
-            {label} ({value === "tutte" ? rows.length : rows.filter((r) => r.stato === value).length})
+            {etichettaTab(value, label, rows)}
           </button>
         ))}
       </div>
