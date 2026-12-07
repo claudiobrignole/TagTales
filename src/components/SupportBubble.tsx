@@ -4,10 +4,10 @@ import { useI18n } from "../contexts/I18nContext";
 import SupportChat from "./SupportChat";
 
 /**
- * Assistenza del sito pubblico: un bollino in basso a destra che apre la chat con l'intelligenza
- * artificiale in una finestra. Sostituisce la vecchia pagina /assistenza.
+ * Bollino della chat: sul sito pubblico usa le domande per i visitatori,
+ * nell'area riservata quelle per writer e agenti. Il testo che risponde è lo stesso.
  */
-export default function SupportBubble() {
+export default function SupportBubble({ mode = "public" }: { mode?: "public" | "writers" }) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
 
@@ -39,7 +39,7 @@ export default function SupportBubble() {
             </button>
           </div>
           <div className="flex-1 min-h-0">
-            <SupportChat mode="public" compact maxIcebreakers={4} />
+            <SupportChat mode={mode} compact maxIcebreakers={4} />
           </div>
         </div>
       )}

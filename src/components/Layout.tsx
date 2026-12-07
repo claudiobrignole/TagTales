@@ -31,6 +31,7 @@ import NotificationsDropdown from "./NotificationsDropdown";
 import { getAvatarFallback } from "../utils/avatar";
 import { isAdminRole, isAgentRole, isNaitoRole } from "../utils/roles";
 import SEO from "./SEO";
+import SupportBubble from "./SupportBubble";
 import { isItalian } from "../utils/lang";
 
 export default function Layout() {
@@ -322,6 +323,7 @@ export default function Layout() {
           <Outlet />
         </div>
       </main>
+      <SupportBubble mode="writers" />
     </div>
   );
 }
