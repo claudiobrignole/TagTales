@@ -1222,14 +1222,6 @@ Ritorna SOLO il testo Markdown strutturato con titoli ed elenchi puntati.`;
     }
   });
 
-  app.post("/api/artworks/:id/approve", async (req, res) => {
-    res.json({
-      success: true,
-      shopProductCreated: false,
-      message: "I prodotti si creano nello store. TagTales non crea schede prodotto.",
-    });
-  });
-
   // Traduzione dei contenuti in francese, tedesco e spagnolo, in background dopo ogni salvataggio dell'admin.
   /**
    * Hostinger spegne il server dopo 5 minuti senza visite, anche a metà di un lavoro.

@@ -26,7 +26,6 @@ const PublicApply = React.lazy(() => import("./pages/PublicApply"));
 const PublicHomeV2 = React.lazy(() => import("./pages/PublicHomeV2"));
 const InviteAccept = React.lazy(() => import("./pages/InviteAccept"));
 const AdminCandidature = React.lazy(() => import("./pages/AdminCandidature"));
-const Populate = React.lazy(() => import("./pages/Populate"));
 const Login = React.lazy(() => import("./pages/Login"));
 const Dashboard = React.lazy(() => import("./pages/Dashboard"));
 const Profile = React.lazy(() => import("./pages/Profile"));
@@ -313,7 +312,6 @@ export default function App() {
                 </PublicRouteWrapper>
               } 
             />
-            <Route path="/populate" element={<Populate />} />
             <Route path="/login" element={<Login />} />
             <Route
               path="/app"

@@ -497,6 +497,21 @@
     "contractIssued": "Vertrag erfolgreich ausgestellt.",
     "noContractsFound": "Keine Verträge gefunden.",
     "noContractsDesc": "Sobald du mit dem Verkauf oder der Teilnahme an Ausstellungen beginnst, erscheinen deine rechtlichen Vereinbarungen hier.",
+    "readOnlySubtitle": "Verträge, an denen du beteiligt bist. Sie werden über den Link in der E-Mail unterschrieben.",
+    "adminReadOnlySubtitle": "Unterschriebene und laufende Verträge. Von hier aus werden sie weder erstellt noch gelöscht.",
+    "kind": {
+      "fai_da_te": "Künstlervertrag",
+      "accordo_quadro": "Rahmenvereinbarung",
+      "mostra": "Ausstellungsvertrag",
+      "storico": "Früherer Vertrag"
+    },
+    "flow": {
+      "in_attesa": "Unterschriften ausstehend",
+      "pronto_per_invio": "Unterschrift von Tag Tales fehlt",
+      "firmato": "Unterschrieben",
+      "annullato": "Annulliert",
+      "approvato": "Genehmigt"
+    },
     "status": {
       "signed": "Archiviert und unterzeichnet",
       "expired": "Abgelaufen",

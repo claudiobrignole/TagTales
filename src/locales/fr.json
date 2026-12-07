@@ -497,6 +497,21 @@
     "contractIssued": "Contrat émis avec succès.",
     "noContractsFound": "Aucun contrat trouvé.",
     "noContractsDesc": "Lorsque vous commencerez à vendre ou à participer à des expositions, vos accords juridiques apparaîtront ici.",
+    "readOnlySubtitle": "Les contrats dont tu fais partie. Ils se signent depuis le lien reçu par email.",
+    "adminReadOnlySubtitle": "Contrats signés et en cours. On ne les crée pas et on ne les supprime pas d'ici.",
+    "kind": {
+      "fai_da_te": "Contrat artiste",
+      "accordo_quadro": "Accord-cadre",
+      "mostra": "Contrat d'exposition",
+      "storico": "Contrat précédent"
+    },
+    "flow": {
+      "in_attesa": "En attente des signatures",
+      "pronto_per_invio": "Signature de Tag Tales manquante",
+      "firmato": "Signé",
+      "annullato": "Annulé",
+      "approvato": "Approuvé"
+    },
     "status": {
       "signed": "Archivé et signé",
       "expired": "Expiré",
