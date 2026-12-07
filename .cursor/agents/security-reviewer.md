@@ -8,7 +8,7 @@ Rivedi il codice modificato per TagTales Gallery:
 **Priorità alta**
 - Segreti hardcoded o loggati
 - `/api/dev/admin-login` esposto solo su localhost
-- Ecwid webhook: validazione firma/secret (`functions/src/ecwidWebhook.ts`)
+- Webhook dello store: validazione della firma in `src/utils/fourthwallWebhook.ts`
 - Firestore rules vs client bypass (role escalation su `users`)
 - Email: injection in template HTML
 
