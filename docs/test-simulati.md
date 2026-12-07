@@ -26,4 +26,4 @@ Controllo sul database, in sola lettura. La mostra è di Pinka, ancora in bozza 
 
 Problema trovato: il contratto chiuso restava «pronto per l'invio» e compariva tra quelli da firmare per Tag Tales. L'elenco ora lo salta e quella firma viene rifiutata. Il documento sul database non è stato riscritto.
 
-In Candidature, «Da valutare» conta solo lo stato «nuova». Al controllo non ce n'era nessuna. In «Tutte» una candidatura writer già approvata il 6 dicembre ha il contratto artista ancora senza firme: il badge dice «In attesa delle firme», ed è nel tab «Approvate».
+In Candidature, «Da valutare» conta solo lo stato «nuova». Al controllo non ce n'era nessuna. In «Tutte» una candidatura writer già approvata il 6 dicembre ha il contratto artista ancora senza firme: il badge dice «In attesa delle firme», ed è nel tab «Approvate». Quel tab ora mostra, accanto al totale, quante approvate hanno un contratto ancora da firmare.
