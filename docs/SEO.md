@@ -8,13 +8,13 @@ gerarchia heading corretta, meta IT/EN e link interni localizzati.
 1. **Route** in `App.tsx` (IT + `/en/...` se serve).
 2. **Un solo H1** semantico (titolo pagina). Sezioni = H2, card/sottosezioni = H3.
 3. **`<SEO />`** da `src/components/SEO.tsx`:
-   - Listing/home: `pageId="home|writers|exhibitions|magazine"` (legge `seoConfig` Firestore + Admin SEO Manager).
+   - Listing/home: titolo e descrizione dai file in `src/locales` (`seo.*`), letti da `listingSeo` e da `composePublicSeo`. La pagina admin SEO è di sola lettura.
    - Home: `artGallery` per schema ArtGallery + sameAs (Instagram, YouTube AELLE, aelle.hiphop).
    - Detail: `title`, `description`, `image`, eventuali `keywords` / `jsonLd`.
    - Pagine private/404: `noIndex`.
 4. **Link interni** con `localizedPath` / `langPrefix` (`src/utils/paths.ts`) — mai hardcodare solo path IT in vista EN. Writers: slug, non solo id.
 5. **Sitemap**: se la route è statica, aggiungerla in `server.ts` → `/sitemap.xml`. Le collection `mostre` / `scrittori` / `articoli` / `pagine` published sono già dinamiche (`lastmod` da Firestore se presente).
-6. **SSR lite**: in produzione `server.ts` inietta title/description/keywords/og/canonical/hreflang da `seoConfig` **e** da entity Firestore (`bannerHero` / `fotoProfilo`) nei placeholder di `index.html`.
+6. **SSR lite**: in produzione `server.ts` inietta title/description/keywords/og/canonical/hreflang da `composePublicSeo` e, per le schede, l'immagine da Firestore (`bannerHero` / `fotoProfilo`) nei placeholder di `index.html`.
 7. **HTTP 404**: path sconosciuti e slug non published → status **404** (non 200).
 
 ## Canonici e redirect
@@ -32,8 +32,8 @@ gerarchia heading corretta, meta IT/EN e link interni localizzati.
 | Cosa | Dove |
 |------|------|
 | Helmet client | `src/components/SEO.tsx` (`CANONICAL_ORIGIN`) |
-| Config admin | `src/pages/admin/SEOManager.tsx` → Firestore `seoConfig` |
-| Hook config | `src/hooks/useSeoConfig.ts` |
+| Pagine elenco | `src/utils/listingSeo.ts` legge `src/locales/*.json` |
+| Anteprima admin | `src/pages/admin/SEOManager.tsx` (sola lettura) |
 | Path IT/EN | `src/utils/paths.ts` |
 | Sitemap + robots + SSR + 404 | `server.ts` |
 | Placeholder HTML | `index.html` (`<!--META_*-->`) |

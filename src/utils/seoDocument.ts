@@ -3,6 +3,8 @@
  * titles, JSON-LD and the HTML snapshot injected before React boots.
  */
 
+import { listingSeo, type ListingLang, type ListingPage } from "./listingSeo";
+
 export const CANONICAL_ORIGIN = "https://tagtalesgallery.com";
 
 export const GALLERY = {
@@ -22,8 +24,8 @@ export const GALLERY = {
 } as const;
 
 export const HOME_TITLE = {
-  it: "Tag Tales – Galleria online di graffiti writing",
-  en: "Tag Tales – Online graffiti writing gallery",
+  it: listingSeo("home", "it").title,
+  en: listingSeo("home", "en").title,
 } as const;
 
 export type SeoLang = "it" | "en";
@@ -741,8 +743,6 @@ function composePublicSeoBase(input: {
     }));
     snapshot = snapshotMain(lang, lang === "en" ? "Exhibitions" : "Mostre", description, links);
   } else if (path === "/writers" || path === "/en/writers") {
-    // Curated bilingual titles — seoConfig currently stores the same IT/EN string
-    // with the old "— TagTales Gallery" style.
     title =
       lang === "en" ? "Graffiti writers | Tag Tales" : "Writers di graffiti | Tag Tales";
     description =
@@ -1233,11 +1233,44 @@ function swapLinks(text: string, lang: ForeignSeoLang): string {
     .split('href="/en"').join(`href="/${lang}"`);
 }
 
+function listingPageOf(pathname: string): ListingPage | null {
+  const path = normalizePath(pathname).replace(/^\/(en|fr|de|es)(?=\/|$)/, "") || "/";
+  if (path === "/") return "home";
+  if (path === "/writers") return "writers";
+  if (path === "/exhibitions") return "exhibitions";
+  if (path === "/magazine") return "magazine";
+  return null;
+}
+
+function listingLangOf(pathname: string): ListingLang {
+  return foreignLangOfPath(pathname) || langFromPath(pathname);
+}
+
+/** Titolo e descrizione delle pagine elenco vengono dai file di lingua. La home tiene la descrizione della mostra in evidenza. */
+function withListingCopy(seo: PublicSeo, pathname: string): PublicSeo {
+  const page = listingPageOf(pathname);
+  if (!page) return seo;
+  const copy = listingSeo(page, listingLangOf(pathname));
+  const description = page === "home" ? seo.description : copy.description;
+  const snapshot =
+    description === seo.description
+      ? seo.snapshot
+      : seo.snapshot.replace(/<p>[\s\S]*?<\/p>/, `<p>${escapeHtml(description)}</p>`);
+  return {
+    ...seo,
+    title: copy.title,
+    description,
+    keywords: seo.keywords || copy.keywords,
+    snapshot,
+  };
+}
+
 export function composePublicSeo(input: Parameters<typeof composePublicSeoBase>[0]): PublicSeo {
   const lang = foreignLangOfPath(input.pathname);
   if (!lang) {
     const seo = composePublicSeoBase(input);
-    return seo.hreflang ? { ...seo, hreflang: withForeignHreflang(seo.hreflang) } : seo;
+    const withLang = seo.hreflang ? { ...seo, hreflang: withForeignHreflang(seo.hreflang) } : seo;
+    return withListingCopy(withLang, input.pathname);
   }
   const enPath = `/en${normalizePath(input.pathname).slice(lang.length + 1)}`;
   const base = composePublicSeoBase({
@@ -1246,15 +1279,18 @@ export function composePublicSeo(input: Parameters<typeof composePublicSeoBase>[
     catalog: input.catalog ? localizeCatalog(input.catalog, lang) : input.catalog,
   });
   const fix = (text: string) => translatePhrases(swapLinks(text, lang), lang);
-  return {
-    ...base,
-    htmlLang: lang as unknown as SeoLang,
-    title: translatePhrases(base.title, lang),
-    description: translatePhrases(base.description, lang),
-    canonical: swapLinks(base.canonical, lang),
-    hreflang: base.hreflang ? withForeignHreflang(base.hreflang) : null,
-    snapshot: fix(base.snapshot),
-    jsonLd: JSON.parse(swapLinks(JSON.stringify(base.jsonLd), lang)),
-    ogImageAlt: translatePhrases(base.ogImageAlt, lang),
-  };
+  return withListingCopy(
+    {
+      ...base,
+      htmlLang: lang as unknown as SeoLang,
+      title: translatePhrases(base.title, lang),
+      description: translatePhrases(base.description, lang),
+      canonical: swapLinks(base.canonical, lang),
+      hreflang: base.hreflang ? withForeignHreflang(base.hreflang) : null,
+      snapshot: fix(base.snapshot),
+      jsonLd: JSON.parse(swapLinks(JSON.stringify(base.jsonLd), lang)),
+      ogImageAlt: translatePhrases(base.ogImageAlt, lang),
+    },
+    input.pathname,
+  );
 }

@@ -249,17 +249,6 @@ const authDeps = { getAuth: getFirebaseAdminAuth, getDb: getPreviewFirestore };
 const adminOnly = requireAdmin(authDeps);
 const signedInOnly = requireSignedIn(authDeps);
 
-async function getSeoConfig(pageId: string) {
-  try {
-    const db = getPreviewFirestore();
-    const docSnap = await db.collection("seoConfig").doc(pageId).get();
-    if (docSnap.exists) return docSnap.data();
-  } catch (e) {
-    console.error("Error fetching SEO Config", e);
-  }
-  return null;
-}
-
 function toAbsoluteUrl(url: string | undefined): string {
   if (!url?.trim()) return DEFAULT_OG_IMAGE;
   const trimmed = url.trim();
@@ -272,29 +261,6 @@ function toAbsoluteUrl(url: string | undefined): string {
 /** /fr/x, /de/x e /es/x seguono le pagine inglesi /en/x (stessi slug). */
 function asEnglishPath(reqPath: string): string {
   return reqPath.replace(/^\/(fr|de|es)(?=\/|$)/, "/en");
-}
-
-function resolveSeoPageId(rawPath: string): string | null {
-  const reqPath = asEnglishPath(rawPath);
-  if (reqPath === "/" || reqPath === "/en" || reqPath === "/en/") return "home";
-  if (reqPath === "/writers" || reqPath === "/en/writers") return "writers";
-  if (reqPath === "/exhibitions" || reqPath === "/en/exhibitions") {
-    return "exhibitions";
-  }
-  if (reqPath === "/magazine" || reqPath === "/en/magazine") return "magazine";
-
-  const writerMatch = reqPath.match(/^\/(?:en\/)?writers\/([^/]+)\/?$/);
-  if (writerMatch) return `writer_${writerMatch[1]}`;
-
-  const exhibitionMatch = reqPath.match(
-    /^\/(?:en\/)?exhibitions\/([^/]+)\/?$/,
-  );
-  if (exhibitionMatch) return `exhibition_${exhibitionMatch[1]}`;
-
-  const articleMatch = reqPath.match(/^\/(?:en\/)?magazine\/([^/]+)\/?$/);
-  if (articleMatch) return `article_${articleMatch[1]}`;
-
-  return null;
 }
 
 const STATIC_PUBLIC_PATHS = new Set([
@@ -1523,8 +1489,6 @@ ${gate}`;
           }
         }
         const foreignLang = /^\/(fr|de|es)(\/|$)/.test(req.path);
-        const lang: "it" | "en" =
-          req.path.startsWith('/en/') || req.path === '/en' || foreignLang ? 'en' : 'it';
         const resolved = await resolvePublicRoute(req.path);
         let catalog: SeoCatalog = EMPTY_CATALOG;
         try {
@@ -1549,34 +1513,11 @@ ${gate}`;
           (entity?.immagineCover as string) ||
           (entity?.immagineCopertina as string) ||
           "";
-        const pageId =
-          resolved.kind === "ok" && !entity && !isNoIndexPath(req.path)
-            ? resolveSeoPageId(req.path)
-            : null;
-        // I testi SEO dell'admin esistono in italiano e inglese: per le altre lingue valgono i modelli tradotti.
-        const seoData = pageId && !foreignLang ? await getSeoConfig(pageId) : null;
-        const listingTitle = seoData
-          ? String((lang === "en" ? seoData.titleEN : seoData.titleIT) || "")
-          : "";
-        const listingDescription = seoData
-          ? String((lang === "en" ? seoData.descriptionEN : seoData.descriptionIT) || "")
-          : "";
-        const keywordsRaw = seoData
-          ? (lang === "en" ? seoData.keywordsEN : seoData.keywordsIT)
-          : "";
-        const keywords = Array.isArray(keywordsRaw)
-          ? keywordsRaw.join(", ")
-          : String(keywordsRaw || "");
-
         const seo = composePublicSeo({
           pathname: req.path,
           catalog,
           notFound: resolved.kind === "not_found",
-          keywords,
           ogImage: banner ? toAbsoluteUrl(banner) : undefined,
-          ogImageAlt: listingTitle || undefined,
-          listingTitle: listingTitle || undefined,
-          listingDescription: listingDescription || undefined,
         });
         html = applySeoHtml(html, seo);
         if (seo.status === 404 || isNoIndexPath(req.path) || seo.robots.includes("noindex")) {

@@ -66,8 +66,7 @@ export default function PublicMagazine() {
   return (
     <PublicLayout>
       <SEO
-        pageId="magazine"
-        title={t("nav.magazine", "MAGAZINE")}
+        title={t("seo.magazineTitle", "Magazine di graffiti writing | Tag Tales")}
         description={t(
           "seo.magazineDesc",
           "Approfondimenti, interviste e storie dal mondo della graffiti culture su Tag Tales Magazine.",

@@ -161,8 +161,7 @@ export default function PublicExhibitions() {
   return (
     <PublicLayout>
       <SEO
-        pageId="exhibitions"
-        title={t("nav.mostre", "MOSTRE")}
+        title={t("seo.exhibitionsTitle", "Mostre online di graffiti writing | Tag Tales")}
         description={t(
           "seo.exhibitionsDesc",
           "Esplora le mini mostre di Tag Tales Gallery: opere originali e serie limitate.",

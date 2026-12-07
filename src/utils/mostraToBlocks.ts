@@ -30,6 +30,70 @@ function localized(source: Record<string, unknown>, field: string, target: strin
 const escape = (s: string) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c] as string);
 const paragraphs = (s: string) => s.split(/\n{2,}/).map((p) => `<p>${escape(p).replace(/\n/g, "<br>")}</p>`).join("");
 
+function plainText(html: string): string {
+  return html
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<\/p>/gi, "\n\n")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/[ \t]+\n/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
+/** Ricostruisce la scheda del template a partire dai blocchi di una mostra già composta, senza salvarla. */
+export function blocksToFirstLineScheda(blocks: Array<Record<string, unknown>>, id?: string): MostraScheda {
+  const texts: string[] = [];
+  let videoUrl = "";
+  let tiratura = 0;
+  const opere: NonNullable<MostraScheda["opereContratto"]> = [];
+
+  for (const block of blocks || []) {
+    if (block.hidden === true) continue;
+    const type = String(block.type || "");
+    if (!videoUrl && type === "video_embed" && typeof block.videoUrl === "string" && block.videoUrl.trim()) {
+      videoUrl = block.videoUrl.trim();
+    }
+    if ((type === "paragraph" || type === "text" || type === "text_with_image_half") && typeof block.text === "string") {
+      const text = plainText(block.text);
+      if (text && (type !== "text" || text.length >= 80)) texts.push(text);
+    }
+    const images = Array.isArray(block.images) ? block.images : [];
+    for (const image of images) {
+      if (!image || typeof image !== "object") continue;
+      const row = image as Record<string, unknown>;
+      const url = typeof row.url === "string" ? row.url.trim() : "";
+      if (!url) continue;
+      const limited = row.isLimitedEdition === true;
+      const qty = Number(row.limitedEditionQuantity || 0);
+      if (limited && qty > tiratura) tiratura = qty;
+      const categoria = type === "images_grid_4"
+        ? "pod_abbigliamento"
+        : limited
+          ? "edizione_limitata"
+          : block.backgroundColor === "light"
+            ? "pod_grandi_formati"
+            : "originale";
+      opere.push({
+        titolo: typeof row.caption === "string" ? plainText(row.caption) : "",
+        categoria,
+        immagine: url,
+      });
+    }
+  }
+
+  return {
+    id,
+    testoIntroduttivo: texts.join("\n\n"),
+    videoUrl,
+    edizioneLimitata: tiratura ? { tiratura } : undefined,
+    opereContratto: opere,
+  };
+}
+
 export function mostraToFirstLineSections(
   mostra: MostraScheda,
   titles: { originali: string; edizioni: string; stampe: string; abbigliamento: string },

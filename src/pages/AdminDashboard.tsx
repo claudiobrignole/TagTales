@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { db } from '../firebase';
 import { collection, query, getDocs, where, doc, getDoc, updateDoc, getCountFromServer } from 'firebase/firestore';
-import { Users, Palette, CreditCard, FileText, Globe, Loader2, Search, RefreshCw } from 'lucide-react';
+import { Users, CreditCard, FileText, Globe, Loader2, Search, RefreshCw } from 'lucide-react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useI18n } from '../contexts/I18nContext';
 import { translateText, translateObjectFields } from '../utils/translate';
@@ -22,7 +22,6 @@ export default function AdminDashboard() {
 
   const [stats, setStats] = useState({
     totalUsers: 0,
-    pendingArtworks: 0,
     pendingPayments: 0,
     totalContracts: 0
   });
@@ -75,20 +74,17 @@ export default function AdminDashboard() {
 
         const allUsersCountPromise = getCountFromServer(collection(db, 'users'));
         const deletedUsersCountPromise = getCountFromServer(query(collection(db, 'users'), where('isDeleted', '==', true)));
-        const artworksCountPromise = getCountFromServer(query(collection(db, 'opere'), where('statoApprovazione', '==', 'in_attesa')));
         const paymentsCountPromise = getCountFromServer(query(collection(db, 'payouts'), where('stato', '==', 'in_attesa')));
         const contractsCountPromise = getCountFromServer(collection(db, 'contratti'));
 
-        const [allUsersCountRes, deletedUsersCountRes, artworksCountRes, paymentsCountRes, contractsCountRes] = await Promise.all([
+        const [allUsersCountRes, deletedUsersCountRes, paymentsCountRes, contractsCountRes] = await Promise.all([
           allUsersCountPromise,
           deletedUsersCountPromise,
-          artworksCountPromise,
           paymentsCountPromise,
           contractsCountPromise
         ]);
 
         const totalUsersCount = allUsersCountRes.data().count - deletedUsersCountRes.data().count;
-        const pendingArtworksCount = artworksCountRes.data().count;
         const pendingPaymentsCount = paymentsCountRes.data().count;
         const totalContractsCount = contractsCountRes.data().count;
 
@@ -106,7 +102,6 @@ export default function AdminDashboard() {
 
         setStats({
           totalUsers: totalUsersCount,
-          pendingArtworks: pendingArtworksCount,
           pendingPayments: pendingPaymentsCount,
           totalContracts: totalContractsCount
         });
@@ -296,7 +291,6 @@ export default function AdminDashboard() {
 
   const statCards = [
     { label: t('adminDashboard.totalUsers'), value: stats.totalUsers, icon: Users, color: 'bg-blue-50 text-blue-600', link: '/app/admin/users' },
-    { label: t('adminDashboard.pendingArtworks'), value: stats.pendingArtworks, icon: Palette, color: 'bg-orange-50 text-orange-600', link: '/app/admin/drive' },
     { label: t('adminDashboard.pendingPayments'), value: stats.pendingPayments, icon: CreditCard, color: 'bg-green-50 text-green-600', link: '/app/admin/payments' },
     { label: t('adminDashboard.totalContracts'), value: stats.totalContracts, icon: FileText, color: 'bg-purple-50 text-purple-600', link: '/app/admin/contracts' },
   ];
@@ -310,7 +304,7 @@ export default function AdminDashboard() {
 
       <AdminTodo />
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {statCards.map((stat, index) => (
           <Link key={index} to={stat.link} className="bg-white p-6 rounded-3xl shadow-sm border border-[#EAE3D9] flex items-center gap-4 hover:shadow-md transition-shadow">
             <div className={`p-4 rounded-2xl ${stat.color}`}>

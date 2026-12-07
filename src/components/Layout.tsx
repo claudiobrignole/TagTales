@@ -18,7 +18,6 @@ import {
   X,
   Shield,
   Film,
-  HardDrive,
   Bell,
   HelpCircle,
   Languages,
@@ -97,7 +96,6 @@ export default function Layout() {
     { to: "/app/sales", icon: Receipt, label: "sales" },
     { to: "/app/payments", icon: CreditCard, label: "payments" },
     { to: "/app/contracts", icon: FileText, label: "contracts" },
-    { to: "/app/help", icon: HelpCircle, label: "help" },
     { to: "/app/mostre", icon: ImageIcon, label: "myExhibitions" },
     { to: "/app/profile", icon: Settings, label: "profile" },
   ];
@@ -115,7 +113,6 @@ export default function Layout() {
     { to: "/app/payments", icon: CreditCard, label: "payments" },
     { to: "/app/contracts", icon: FileText, label: "contracts" },
     { to: "/app/profilo-agente", icon: Settings, label: "agentProfile" },
-    { to: "/app/help", icon: HelpCircle, label: "help" },
   ];
 
   const adminOnlyNavItems = [
@@ -123,7 +120,6 @@ export default function Layout() {
     { to: "/app/admin/sales", icon: Receipt, label: "allSales" },
     { to: "/app/admin/payments", icon: CreditCard, label: "paymentRequests" },
     { to: "/app/admin/contracts", icon: FileText, label: "manageContracts" },
-    { to: "/app/admin/drive", icon: HardDrive, label: "drive" },
     { to: "/app/admin/users", icon: User, label: "manageUsers" },
     { to: "/app/admin/media", icon: ImageIcon, label: "mediaLibrary" },
     { to: "/app/admin/writers", icon: User, label: "manageWriters" },

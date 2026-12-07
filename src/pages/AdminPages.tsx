@@ -2,11 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence, Reorder } from 'motion/react';
 import { db } from '../firebase';
 import { collection, getDocs, doc, setDoc, updateDoc, deleteDoc, writeBatch } from 'firebase/firestore';
-import { Save, Plus, Trash2, Edit2, X, FileText, Layout, HelpCircle, Shield, Cookie, MessageSquare, GripVertical } from 'lucide-react';
+import { Save, Plus, Trash2, Edit2, X, FileText, HelpCircle, Shield, Cookie, MessageSquare, GripVertical } from 'lucide-react';
 import AdminPageBlocksEditor, { PageBlock } from '../components/AdminPageBlocksEditor';
 
 const STATIC_PAGES = [
-  { id: 'home', titolo: 'Home Page', icon: Layout },
   { id: 'su-di-noi', titolo: 'Su di noi', icon: FileText },
 ];
 
@@ -51,7 +50,7 @@ export default function AdminPages() {
       });
 
       // Add any custom pages
-      const customPages = dbPages.filter(p => !STATIC_PAGES.find(sp => sp.id === p.id));
+      const customPages = dbPages.filter(p => p.id !== "home" && !STATIC_PAGES.find(sp => sp.id === p.id));
       
       setPages([...mergedPages, ...customPages]);
     } catch(err) {
@@ -64,18 +63,7 @@ export default function AdminPages() {
   const handleOpenModal = (page: any = null) => {
     if (page) {
       setEditingId(page.id);
-      let blocks = page.blocks || [];
-      
-      // If Home and no blocks, initialize with default sections
-      if (page.id === 'home' && blocks.length === 0) {
-        blocks = [
-          { id: 'h1', type: 'home_section', sectionId: 'hero' },
-          { id: 'h2', type: 'home_section', sectionId: 'magazine' },
-          { id: 'h3', type: 'home_section', sectionId: 'mostre' },
-          { id: 'h4', type: 'home_section', sectionId: 'writers' },
-          { id: 'h5', type: 'home_section', sectionId: 'newsletter' },
-        ];
-      }
+      const blocks = page.blocks || [];
 
       setFormData({
         id: page.id,
@@ -238,6 +226,13 @@ export default function AdminPages() {
           <Plus size={20} /> {t('adminPages.newPage', 'Nuova Pagina')}
         </button>
       </header>
+
+      <div className="bg-white border border-[#EAE3D9] rounded-[32px] p-8">
+        <h2 className="font-['Shamgod'] text-[30px] uppercase leading-none text-[#121212] mb-3">Home</h2>
+        <p className="text-[#59554E] text-lg max-w-3xl">
+          {t("adminPages.homeNote", "La home non si modifica da qui. È una pagina del sito e si aggiorna insieme al sito, non con questi blocchi.")}
+        </p>
+      </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {pages.map((page) => {

@@ -74,7 +74,6 @@ export default function PublicHomeV2() {
   return (
     <PublicLayout>
       <SEO
-        pageId="home"
         artGallery
         title={HOME_TITLE[seoLang]}
         description={homeDescription(seoLang, {
