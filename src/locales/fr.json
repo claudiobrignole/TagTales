@@ -1489,7 +1489,7 @@
     "agentCard": {
       "kicker": "Tu es agent : galerie, crew, collectif ou curateur",
       "title": "Amène tes writers",
-      "text": "Tu présentes les expositions des writers avec qui tu travailles, selon tes accords et sans exclusivité. Les parts te sont versées, toi et tes writers voyez les relevés. On te demande, sans engagement, au moins deux expositions par an.",
+      "text": "Tu présentes les expositions des writers avec qui tu travailles, selon tes accords et sans exclusivité. Les parts te sont versées, toi et tes writers voyez les relevés. On te demande au moins une exposition par an. Si cela n'arrive pas, on évalue ensemble s'il est utile de poursuivre la collaboration.",
       "cta": "Postuler comme agent"
     },
     "howTitle": "Comment ça marche",

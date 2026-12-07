@@ -209,7 +209,7 @@ def agent(lang):
     ["Gli artisti", "Firmano ogni contratto di mostra e concedono le licenze direttamente a Tag Tales e a Naito."],
 ])}
 <h2>I due contratti</h2>
-<p>L'<strong>accordo quadro</strong>, firmato da te, Naito e Tag Tales, fissa le regole comuni. Dura un anno e si rinnova da solo; si disdice con 2 mesi di preavviso sulla scadenza. Ti impegni a presentare almeno <strong>due mostre all'anno</strong>, senza penali se non ci arrivi. Non c'è esclusiva in nessuna direzione.</p>
+<p>L'<strong>accordo quadro</strong>, firmato da te, Naito e Tag Tales, fissa le regole comuni. Dura un anno e si rinnova da solo; si disdice con 2 mesi di preavviso sulla scadenza. Tag Tales ti chiede di organizzare almeno <strong>una mostra all'anno</strong>. Se non avviene, si valuta insieme se ha senso proseguire la collaborazione. Non c'è esclusiva in nessuna direzione.</p>
 <p>Ogni mostra ha poi il suo <strong>contratto di mostra</strong>, firmato da quattro parti: Tag Tales, Naito, tu e l'artista. Lo generi dalla scheda della mostra; ognuno riceve il link per firmare via email.</p>
 <h2>Come nasce una mostra</h2>
 {steps([
@@ -238,7 +238,7 @@ def agent(lang):
 <p>Per chiudere, in <strong>I miei writer</strong> usi <strong>Chiudi la collaborazione</strong>. Può chiuderla anche l'artista. Non puoi più proporre mostre nuove con lui. Le mostre già firmate restano online e le quote già maturate restano tue.</p>
 <p>Non sposti tu una mostra già firmata. Lo chiede l'artista, per iscritto, a <strong>tagtales@brignole.ch</strong> (articolo 10.2 del contratto di mostra). Tag Tales può passarla a un altro agente, con un nuovo contratto di mostra a quattro firme, oppure alla formula fai da te se l'artista ha firmato il contratto artista. Le quote maturate prima restano tue.</p>
 {contact('it')}
-<div class="foot">Guida aggiornata a dicembre 2026. Riassume l'accordo quadro agente, versione 0.2. Tag Tales Gallery by Brignole, Lugano, Svizzera.</div>
+<div class="foot">Guida aggiornata a dicembre 2026. Riassume l'accordo quadro agente, versione 0.3. Tag Tales Gallery by Brignole, Lugano, Svizzera.</div>
 """
     return f"""
 <div class="kicker">Galleries, crews, collectives, curators</div>
@@ -252,7 +252,7 @@ def agent(lang):
     ["The artists", "Sign each show contract and grant the licences directly to Tag Tales and Naito."],
 ])}
 <h2>The two contracts</h2>
-<p>The <strong>framework agreement</strong>, signed by you, Naito and Tag Tales, sets the common rules. It lasts one year and renews by itself; it can be terminated with 2 months' notice before the anniversary. You commit to presenting at least <strong>two shows a year</strong>, with no penalty if you don't. There is no exclusivity either way.</p>
+<p>The <strong>framework agreement</strong>, signed by you, Naito and Tag Tales, sets the common rules. It lasts one year and renews by itself; it can be terminated with 2 months' notice before the anniversary. Tag Tales asks you to organise at least <strong>one show a year</strong>. If that does not happen, you look together at whether it makes sense to continue the collaboration. There is no exclusivity either way.</p>
 <p>Each show then has its own <strong>show contract</strong>, signed by four parties: Tag Tales, Naito, you and the artist. You generate it from the show sheet; everyone gets a signing link by email.</p>
 <h2>How a show is born</h2>
 {steps([
@@ -281,7 +281,7 @@ def agent(lang):
 <p>To end it, in <strong>My writers</strong> use <strong>End the collaboration</strong>. The artist can end it too. You can no longer propose new shows with them. Shows already signed stay online and shares already earned stay yours.</p>
 <p>You do not move a signed show yourself. The artist asks Tag Tales in writing at <strong>tagtales@brignole.ch</strong> (article 10.2 of the show contract). Tag Tales can move it to another agent, with a new four-signature show contract, or to the do-it-yourself formula if the artist has signed the artist contract. Shares earned before that stay yours.</p>
 {contact('en')}
-<div class="foot">Guide updated December 2026. It sums up the agent framework agreement, version 0.2. Tag Tales Gallery by Brignole, Lugano, Switzerland.</div>
+<div class="foot">Guide updated December 2026. It sums up the agent framework agreement, version 0.3. Tag Tales Gallery by Brignole, Lugano, Switzerland.</div>
 """
 
 def sectionize(body):
