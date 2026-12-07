@@ -1388,15 +1388,22 @@ Ritorna SOLO il testo Markdown strutturato con titoli ed elenchi puntati.`;
     try {
       const { messages, language = "it" } = req.body;
 
+      const user = await userFromRequest(req, authDeps);
+      const forAdmin = Boolean(user?.isAdmin);
+      const facts = forAdmin ? `${publicKnowledge()}\n\n${adminKnowledge()}` : publicKnowledge();
+      const gate = forAdmin
+        ? "Stai parlando con l'amministratore. Puoi spiegare anche le procedure interne scritte sopra."
+        : publicRefusal();
+
       let systemInstruction = `You are the official assistant for TagTales Gallery. Maintain a professional, authentic tone focused on supporting graffiti culture.
 CRITICAL INSTRUCTION: You MUST detect the language of the user's input and reply ENTIRELY in that exact same language. If you cannot recognize the language, use ${language}. The facts below are in Italian: translate them into the user's language. Use "writer" instead of "artist". Do not name the technical provider of the store: say "the store".
 If the facts do not contain the answer, say you do not know and suggest writing to tagtales@brignole.ch, in the user's language.
 
 === COSA SAI ===
-${publicKnowledge()}
+${facts}
 
-=== NON RISPONDERE ===
-${publicRefusal()}`;
+=== ISTRUZIONE ===
+${gate}`;
 
       const ai = getAi();
       

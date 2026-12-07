@@ -323,7 +323,7 @@ export default function Layout() {
           <Outlet />
         </div>
       </main>
-      <SupportBubble mode="writers" />
+      <SupportBubble mode="writers" asAdmin={isAdmin} />
     </div>
   );
 }
