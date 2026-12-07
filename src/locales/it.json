@@ -1196,9 +1196,14 @@
     "saveError": "Errore nel salvataggio",
     "saveChanges": "Salva Modifiche",
     "add": "Aggiungi",
-    "title": "Modifica Knowledge Base",
+    "title": "Assistenza",
     "publicExperience": "Esperienza Pubblica",
-    "writersExperience": "Esperienza Writers"
+    "writersExperience": "Esperienza Writers",
+    "manualTitle": "Manuale",
+    "manualIntro": "È lo stesso testo della chat, più le note solo per te. Si aggiorna con il sito e non si modifica da qui.",
+    "publicPart": "Per tutti",
+    "adminPart": "Solo amministrazione",
+    "manualError": "Il manuale non si carica. Rientra come amministratore e riprova."
   },
   "adminMedia": {
     "uploadError": "Errore durante il caricamento dei media",

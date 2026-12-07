@@ -46,6 +46,7 @@ import { registerOnboardingRoutes } from "./src/server/onboardingRoutes.ts";
 import { renderEmailTemplate } from "./src/server/emailTemplates.ts";
 import { checkNotify } from "./src/server/notifyPolicy.ts";
 import { SUPER_ADMIN_EMAIL } from "./src/constants/admin.ts";
+import { adminKnowledge, publicKnowledge, publicRefusal } from "./src/server/chatKnowledge.ts";
 import { translateFieldMap, translateFromEnglish, translateToEnglish } from "./src/utils/geminiTranslate.ts";
 import { TRANSLATABLE_COLLECTIONS, translateChatConfig, translateDocument } from "./src/server/contentTranslation.ts";
 
@@ -1370,6 +1371,11 @@ Ritorna SOLO il testo Markdown strutturato con titoli ed elenchi puntati.`;
     }
   });
 
+  app.get("/api/admin/manuale", adminOnly, (_req, res) => {
+    res.setHeader("Cache-Control", "no-store");
+    res.json({ pubblico: publicKnowledge(), interno: adminKnowledge() });
+  });
+
   app.get(["/api/assistance", "/api/assistance/"], async (req, res) => {
     res.status(405).json({ 
         success: false, 
@@ -1380,34 +1386,17 @@ Ritorna SOLO il testo Markdown strutturato con titoli ed elenchi puntati.`;
 
   app.post(["/api/assistance", "/api/assistance/"], async (req, res) => {
     try {
-      const { messages, mode = 'public', language = 'it' } = req.body; 
+      const { messages, language = "it" } = req.body;
 
-      const firebaseConfig = getFirebaseConfig();
-      const projectId = firebaseConfig.projectId;
-      const databaseId = firebaseConfig.databaseId;
-      const configUrl = `https://firestore.googleapis.com/v1/projects/${projectId}/databases/${databaseId}/documents/chat_config/${mode}`;
-      
       let systemInstruction = `You are the official assistant for TagTales Gallery. Maintain a professional, authentic tone focused on supporting graffiti culture.
-You are in mode: ${mode.toUpperCase()}.
-CRITICAL INSTRUCTION: You MUST detect the language of the user's input and reply ENTIRELY in that exact same language, no matter what language the user writes in. If the user writes in French, answer in French. If the user writes in Spanish, answer in Spanish. This overrides any other language instruction. The provided knowledge base may be in Italian or English, but you must translate your answer into the user's language. If you cannot recognize the language, default to English. IMPORTANT: Ensure that the term 'writer' (or 'writers') is used consistently instead of 'artist' or 'artista' in your responses, as TagTales Gallery exclusively identifies its artists as writers.`;
-      
-      // Fetch mode-specific config (knowledge base)
-      try {
-        const configResponse = await fetch(configUrl);
-        if (configResponse.ok) {
-           const configData = await configResponse.json();
-           const knowledgeBase = configData.fields?.knowledgeBase?.stringValue;
-           if (knowledgeBase) {
-systemInstruction += "\n\n=== KNOWLEDGE BASE ===\nUse EXACTLY and ONLY this information to respond. The knowledge base might be in Italian, but you MUST translate the relevant facts into the user's language before presenting the answer to them. If the knowledge base does not contain the answer or instructions to the user's question, you MUST reply that you do not know the answer and suggest that the user writes an email to tagtales@brignole.ch. Translate this suggestion to the user's language. IMPORTANT: Ensure that the term 'writer' (or 'writers') is used consistently instead of 'artist' or 'artista' in your responses, as TagTales Gallery exclusively identifies its artists as writers.\n" + knowledgeBase;
-           } else {
-             systemInstruction += "\n\nIf you do not know the answer to the user's question, you MUST reply that you do not know the answer and suggest that the user writes an email to tagtales@brignole.ch.";
-           }
-        } else {
-           systemInstruction += "\n\nIf you do not know the answer to the user's question, you MUST reply that you do not know the answer and suggest that the user writes an email to tagtales@brignole.ch.";
-        }
-      } catch (err) {
-        console.error("Error fetching chat config", err);
-      }
+CRITICAL INSTRUCTION: You MUST detect the language of the user's input and reply ENTIRELY in that exact same language. If you cannot recognize the language, use ${language}. The facts below are in Italian: translate them into the user's language. Use "writer" instead of "artist". Do not name the technical provider of the store: say "the store".
+If the facts do not contain the answer, say you do not know and suggest writing to tagtales@brignole.ch, in the user's language.
+
+=== COSA SAI ===
+${publicKnowledge()}
+
+=== NON RISPONDERE ===
+${publicRefusal()}`;
 
       const ai = getAi();
       

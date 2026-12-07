@@ -1183,9 +1183,14 @@
     "saveError": "Error saving configuration",
     "saveChanges": "Save Changes",
     "add": "Add",
-    "title": "Edit Knowledge Base",
+    "title": "Help",
     "publicExperience": "Public Experience",
-    "writersExperience": "Writers Experience"
+    "writersExperience": "Writers Experience",
+    "manualTitle": "Manual",
+    "manualIntro": "This is the same text as the chat, plus notes only for you. It updates with the site and cannot be edited here.",
+    "publicPart": "For everyone",
+    "adminPart": "Administration only",
+    "manualError": "The manual did not load. Sign in again as administrator and retry."
   },
   "adminMedia": {
     "uploadError": "Error uploading media",

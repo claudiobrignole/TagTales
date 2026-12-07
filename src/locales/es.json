@@ -1183,9 +1183,14 @@
     "saveError": "Error al guardar la configuración",
     "saveChanges": "Guardar cambios",
     "add": "Añadir",
-    "title": "Editar Knowledge Base",
+    "title": "Asistencia",
     "publicExperience": "Experiencia pública",
-    "writersExperience": "Experiencia de writers"
+    "writersExperience": "Experiencia de writers",
+    "manualTitle": "Manual",
+    "manualIntro": "Es el mismo texto del chat, más las notas solo para ti. Se actualiza con el sitio y no se modifica desde aquí.",
+    "publicPart": "Para todos",
+    "adminPart": "Solo administración",
+    "manualError": "El manual no carga. Vuelve a entrar como administrador e inténtalo de nuevo."
   },
   "adminMedia": {
     "uploadError": "Error al subir archivos multimedia",

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { requestForeignTranslation } from '../utils/translate';
+import { authFetch } from '../utils/apiAuthClient';
 import { db } from '../firebase';
 import { useI18n } from '../contexts/I18nContext';
 import { Save, Loader2, Plus, Trash2, GripVertical } from 'lucide-react';
@@ -85,15 +86,14 @@ export default function AdminHelp() {
   const [saving, setSaving] = useState(false);
 
   const [publicData, setPublicData] = useState({
-    knowledgeBase: '',
     icebreakers: [] as { id: string, it: string, en: string }[]
   });
 
   const [writersData, setWritersData] = useState({
-    knowledgeBase: '',
     actionButtons: [] as { id: string, it: string, en: string, url: string, url_en: string }[],
     icebreakers: [] as { id: string, it: string, en: string }[]
   });
+  const [manual, setManual] = useState<{ pubblico: string; interno: string } | null>(null);
 
   useEffect(() => {
     fetchConfig();
@@ -106,7 +106,6 @@ export default function AdminHelp() {
       if (pDoc.exists()) {
         const d = pDoc.data();
         setPublicData({
-          knowledgeBase: d.knowledgeBase || '',
           icebreakers: d.icebreakers || []
         });
       }
@@ -115,11 +114,12 @@ export default function AdminHelp() {
       if (wDoc.exists()) {
         const d = wDoc.data();
         setWritersData({
-          knowledgeBase: d.knowledgeBase || '',
           actionButtons: d.actionButtons || [],
           icebreakers: d.icebreakers || []
         });
       }
+      const manualRes = await authFetch('/api/admin/manuale');
+      if (manualRes.ok) setManual(await manualRes.json());
     } catch (e) {
       console.error(e);
     }
@@ -130,9 +130,9 @@ export default function AdminHelp() {
     setSaving(true);
     try {
       if (activeTab === 'public') {
-        await setDoc(doc(db, 'chat_config', 'public'), publicData);
+        await setDoc(doc(db, 'chat_config', 'public'), { icebreakers: publicData.icebreakers }, { merge: true });
       } else {
-        await setDoc(doc(db, 'chat_config', 'writers'), writersData);
+        await setDoc(doc(db, 'chat_config', 'writers'), { icebreakers: writersData.icebreakers, actionButtons: writersData.actionButtons }, { merge: true });
       }
       // Domande suggerite e pulsanti in francese, tedesco e spagnolo, partendo dall'inglese.
       requestForeignTranslation('chat_config', activeTab === 'public' ? 'public' : 'writers');
@@ -231,7 +231,7 @@ export default function AdminHelp() {
             {t('adminHelp.title', 'Gestione Assistenza AI')}
           </h1>
           <p className="font-['Karla'] text-[#121212] mt-2 text-lg">
-            {t('adminHelp.subtitle', "Configura la Knowledge Base e gli Icebreakers per l'Assistente AI.")}
+            {t('adminHelp.subtitle', 'Le domande suggerite si modificano qui. Il manuale si aggiorna con il sito.')}
           </p>
         </div>
         <button
@@ -243,6 +243,27 @@ export default function AdminHelp() {
           {t('adminHelp.saveChanges', 'Salva Modifiche')}
         </button>
       </div>
+
+      <section className="bg-white p-6 rounded-[24px] border border-[#EAE3D9] space-y-6 font-['Karla']">
+        <div>
+          <h2 className="text-2xl font-['Shamgod'] uppercase leading-[0.8] text-[#121212] mb-2">{t('adminHelp.manualTitle', 'Manuale')}</h2>
+          <p className="text-[#121212]/70 text-sm">{t('adminHelp.manualIntro', 'È lo stesso testo della chat, più le note solo per te. Si aggiorna con il sito e non si modifica da qui.')}</p>
+        </div>
+        {manual ? (
+          <>
+            <div className="min-w-0">
+              <h3 className="text-xs font-bold uppercase tracking-wider mb-2">{t('adminHelp.publicPart', 'Per tutti')}</h3>
+              <div className="whitespace-pre-wrap leading-relaxed text-[#121212]">{manual.pubblico}</div>
+            </div>
+            <div className="min-w-0 border-t border-[#EAE3D9] pt-6">
+              <h3 className="text-xs font-bold uppercase tracking-wider mb-2 text-[#FF4F00]">{t('adminHelp.adminPart', 'Solo amministrazione')}</h3>
+              <div className="whitespace-pre-wrap leading-relaxed text-[#121212]">{manual.interno}</div>
+            </div>
+          </>
+        ) : (
+          <p className="text-[#59554E]">{t('adminHelp.manualError', 'Il manuale non si carica. Rientra come amministratore e riprova.')}</p>
+        )}
+      </section>
 
       <div className="flex bg-white rounded-full p-1 border border-[#EAE3D9] max-w-fit">
         <button
@@ -266,23 +287,6 @@ export default function AdminHelp() {
       </div>
 
       <div className="bg-white p-6 rounded-[24px] border border-[#EAE3D9] space-y-6">
-        <div>
-          <h2 className="text-2xl font-['Shamgod'] uppercase leading-[0.8] text-[#121212] mb-2">{t('adminHelp.knowledgeBase', 'Knowledge Base')}</h2>
-          <p className="font-['Karla'] text-[#121212]/70 text-sm mb-4">
-            Enter all general context and support information here as a single text (use Markdown). 
-            This information will be provided to the chatbot to instruct it.
-          </p>
-          <textarea
-            rows={15}
-            // @ts-ignore
-            value={currentData.knowledgeBase}
-            // @ts-ignore
-            onChange={(e) => setCurrentData(prev => ({ ...prev, knowledgeBase: e.target.value }))}
-            className="w-full bg-[#F8F6F3] border-none rounded-xl px-4 py-3 font-['Karla'] text-[#121212] focus:ring-2 focus:ring-[#FF4F00] transition-shadow placeholder:text-[#121212]/50 font-mono text-sm leading-relaxed"
-            placeholder="# Knowledge Base..."
-          />
-        </div>
-
         {activeTab === 'writers' && (
           <div className="border-t border-[#EAE3D9] pt-6">
             <div className="flex justify-between items-center mb-4">
