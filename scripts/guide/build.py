@@ -134,7 +134,7 @@ def artist(lang):
 <h2>Durata e libertà</h2>
 <p>Il contratto è a tempo indeterminato e si disdice con 2 mesi di preavviso. Ogni mostra resta in vendita 12 mesi e si rinnova da sola di anno in anno. Le licenze non sono esclusive: puoi esporre e vendere le stesse opere altrove, ma senza superare la tiratura dichiarata su Tag Tales. Alla fine della vendita, se l'hai scelto nella scheda, la mostra resta online come archivio.</p>
 {contact('it')}
-<div class="foot">Guida aggiornata a dicembre 2026. Tag Tales Gallery by Brignole, Lugano, Svizzera.</div>
+<div class="foot">Guida aggiornata a dicembre 2026. Riassume il contratto artista, versione 0.1. Tag Tales Gallery by Brignole, Lugano, Svizzera.</div>
 """
     return f"""
 <div class="kicker">Do-it-yourself formula</div>
@@ -170,7 +170,7 @@ def artist(lang):
 <h2>Duration and freedom</h2>
 <p>The contract has no end date and can be terminated with 2 months' notice. Each show stays on sale for 12 months and renews by itself year after year. Licences are non-exclusive: you can exhibit and sell the same works elsewhere, without exceeding the edition size declared on Tag Tales. When the sale ends, if you chose it in the sheet, the show stays online as an archive.</p>
 {contact('en')}
-<div class="foot">Guide updated December 2026. Tag Tales Gallery by Brignole, Lugano, Switzerland.</div>
+<div class="foot">Guide updated December 2026. It sums up the artist contract, version 0.1. Tag Tales Gallery by Brignole, Lugano, Switzerland.</div>
 """
 
 def agent(lang):
@@ -212,7 +212,7 @@ def agent(lang):
 <h2>Promozione e marchio</h2>
 <p>Al lancio di ogni mostra pubblichi almeno un post e una storia, secondo il piano di comunicazione del contratto di mostra. Formule ammesse: "Mostra su Tag Tales Gallery" e "In mostra su tagtalesgallery.com". Non puoi presentarti come Tag Tales o come suo rappresentante.</p>
 {contact('it')}
-<div class="foot">Guida aggiornata a dicembre 2026. Tag Tales Gallery by Brignole, Lugano, Svizzera.</div>
+<div class="foot">Guida aggiornata a dicembre 2026. Riassume l'accordo quadro agente, versione 0.2. Tag Tales Gallery by Brignole, Lugano, Svizzera.</div>
 """
     return f"""
 <div class="kicker">Galleries, crews, collectives, curators</div>
@@ -251,7 +251,7 @@ def agent(lang):
 <h2>Promotion and brand</h2>
 <p>When each show launches you publish at least one post and one story, following the communication plan in the show contract. Allowed wording: "Show on Tag Tales Gallery" and "On show at tagtalesgallery.com". You may not present yourself as Tag Tales or its representative.</p>
 {contact('en')}
-<div class="foot">Guide updated December 2026. Tag Tales Gallery by Brignole, Lugano, Switzerland.</div>
+<div class="foot">Guide updated December 2026. It sums up the agent framework agreement, version 0.2. Tag Tales Gallery by Brignole, Lugano, Switzerland.</div>
 """
 
 def sectionize(body):
