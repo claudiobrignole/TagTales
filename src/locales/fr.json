@@ -1183,9 +1183,14 @@
     "saveError": "Erreur lors de l'enregistrement de la configuration",
     "saveChanges": "Enregistrer les modifications",
     "add": "Ajouter",
-    "title": "Modifier la base de connaissances",
+    "title": "Assistance",
     "publicExperience": "Expérience publique",
-    "writersExperience": "Expérience writers"
+    "writersExperience": "Expérience writers",
+    "manualTitle": "Manuel",
+    "manualIntro": "C'est le même texte que le chat, plus les notes réservées à toi. Il se met à jour avec le site et ne se modifie pas ici.",
+    "publicPart": "Pour tout le monde",
+    "adminPart": "Administration seulement",
+    "manualError": "Le manuel ne se charge pas. Reconnecte-toi comme administrateur et réessaie."
   },
   "adminMedia": {
     "uploadError": "Erreur lors du chargement des médias",

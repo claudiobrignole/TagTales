@@ -61,7 +61,7 @@ Il negozio è Aelle + Tag Tales Store (`store.aelle.hiphop`), gestito da Naito. 
 
 ### 🚧 In corso (dicembre 2026)
 - Test simulati come artista e come agente (blocco 7).
-- Pubblicazione delle nuove regole di Storage e controllo delle Cloud Functions rimaste (blocco 4).
+- Reindirizzare i vecchi indirizzi `aelle.hiphop/store/...` verso lo store (blocco 4.7).
 
 
 ## 🚀 Piano Go-Live — Maggio 2026
@@ -102,19 +102,19 @@ Task ordinati per blocco logico. Ogni blocco deve essere completato prima di apr
 - [x] **4.2** Verificare che `keys.txt` in root non contenga chiavi o token esposti; se sì, rimuovere dalla storia git con `git filter-repo` e ruotare le chiavi.
 - [x] **4.3** ~~Google Cloud Monitoring per Cloud Functions e Cloud Run~~: superato, il sito gira su Hostinger e non usa più le Cloud Functions.
 - [x] **4.4** ~~Istanza minima su Cloud Run~~: superato per lo stesso motivo.
-- [ ] **4.5** Pubblicare le nuove regole di Storage (`firebase deploy --only storage`): fatture private, writer e agenti possono solo aggiungere immagini nella cartella `mostre/`, il resto lo modifica solo l'amministratore. Le regole in produzione oggi permettono a qualunque utente con login di cancellare qualsiasi immagine. Test in `tests/rules/storage.rules.test.mjs`.
-- [ ] **4.6** Controllare se le Cloud Functions `markArtistPaid`, `initAdminClaim` e `generateSEOKeywords` sono ancora pubblicate. Il sito non le chiama più: se lo sono, eliminarle con `firebase functions:delete`, e a quel punto anche la cartella `functions/`.
+- [x] **4.5** Pubblicare le nuove regole di Storage (`firebase deploy --only storage`): fatture private, writer e agenti possono solo aggiungere immagini nella cartella `mostre/`, il resto lo modifica solo l'amministratore. Pubblicate da Claudio il 7 dicembre 2026. Test in `tests/rules/storage.rules.test.mjs`.
+- [x] **4.6** Le Cloud Functions `ecwidWebhook`, `markArtistPaid`, `initAdminClaim` e `generateSEOKeywords` erano ancora pubblicate e il sito non le chiamava. Eliminate il 7 dicembre 2026. La cartella `functions/` è stata tolta.
 - [ ] **4.7** Reindirizzare i vecchi indirizzi dei prodotti Ecwid (`aelle.hiphop/store/...`, oggi danno errore 404) verso `store.aelle.hiphop`. Si fa sul WordPress di Aelle, per esempio con una regola di Rank Math: sorgente con espressione regolare `^store/.+`, destinazione `https://store.aelle.hiphop/`, tipo 301.
 - [ ] **4.8** Se lo spam dal modulo contatti continua: attivare Cloudflare Turnstile impostando `TURNSTILE_SITE_KEY` e `TURNSTILE_SECRET_KEY` su Hostinger (il codice è già pronto).
 
 
 ### Blocco 5 — Operativo Post-Lancio
 
-- [ ] **5.1** Documentare internamente il processo di pagamento agli artisti (soglia €500, cadenza 30 giorni, verifica `pendingBalance`, richiesta fattura, esecuzione bonifico).
+- [x] **5.1** Documentare internamente il processo di pagamento agli artisti (soglia €500, cadenza 30 giorni, verifica `pendingBalance`, richiesta fattura, esecuzione bonifico). Vedi `docs/pagamenti.md`.
 - [x] **5.2** Node.js 22 nelle Cloud Functions.
-- [ ] **5.3** Aggiornare `firebase-functions` nella cartella `functions/` solo se dal punto 4.6 risulta che le funzioni servono ancora; altrimenti si elimina tutto.
+- [x] **5.3** Le funzioni non servono più: la cartella `functions/` è stata eliminata, niente aggiornamento di `firebase-functions`.
 - [x] **5.4** Sito in cinque lingue (it, en, fr, de, es) con prefisso negli indirizzi e hreflang.
-- [ ] **5.5** Allineare gli allegati dei contratti ai formati decisi a dicembre 2026: poster 61×91 cm, tele 51×76 cm e 102×152 cm, file 2:3 da almeno 6000×9000 pixel, abbigliamento PNG trasparente 3600×4800. Oggi l'Allegato 3 dell'accordo agente indica per il poster 5905×8267 pixel (proporzione A1, non 2:3) e per le felpe 1800×2400; l'Allegato B e l'Allegato 2 elencano ancora quattro misure di tela.
+- [x] **5.5** Allegati allineati ai formati di dicembre 2026 nei testi attivi (artista 0.1, agente 0.3, mostra 0.2): poster 61×91 cm, tele 51×76 cm e 102×152 cm, file 2:3 da almeno 6000×9000 pixel, abbigliamento PNG trasparente 3600×4800.
 
 
 ### Blocco 7 — Test simulati come artista e come agente

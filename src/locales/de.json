@@ -1183,9 +1183,14 @@
     "saveError": "Fehler beim Speichern der Konfiguration",
     "saveChanges": "Änderungen speichern",
     "add": "Hinzufügen",
-    "title": "Knowledge Base bearbeiten",
+    "title": "Hilfe",
     "publicExperience": "Öffentliche Erfahrung",
-    "writersExperience": "Writers Experience"
+    "writersExperience": "Writers Experience",
+    "manualTitle": "Handbuch",
+    "manualIntro": "Das ist derselbe Text wie im Chat, plus die Notizen nur für dich. Er aktualisiert sich mit der Website und lässt sich hier nicht ändern.",
+    "publicPart": "Für alle",
+    "adminPart": "Nur Verwaltung",
+    "manualError": "Das Handbuch lädt nicht. Melde dich erneut als Administrator an und versuche es noch einmal."
   },
   "adminMedia": {
     "uploadError": "Fehler beim Hochladen der Medien",
