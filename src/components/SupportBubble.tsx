@@ -7,7 +7,7 @@ import SupportChat from "./SupportChat";
  * Bollino della chat: sul sito pubblico usa le domande per i visitatori,
  * nell'area riservata quelle per writer e agenti. Il testo che risponde è lo stesso.
  */
-export default function SupportBubble({ mode = "public" }: { mode?: "public" | "writers" }) {
+export default function SupportBubble({ mode = "public", asAdmin = false }: { mode?: "public" | "writers"; asAdmin?: boolean }) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
 
@@ -39,7 +39,7 @@ export default function SupportBubble({ mode = "public" }: { mode?: "public" | "
             </button>
           </div>
           <div className="flex-1 min-h-0">
-            <SupportChat mode={mode} compact maxIcebreakers={4} />
+            <SupportChat mode={mode} compact maxIcebreakers={4} asAdmin={asAdmin} />
           </div>
         </div>
       )}

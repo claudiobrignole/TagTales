@@ -4,6 +4,7 @@ import clsx from 'clsx';
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from '../firebase';
 import { useI18n } from '../contexts/I18nContext';
+import { authFetch } from '../utils/apiAuthClient';
 import ReactMarkdown from 'react-markdown';
 import { isItalian } from "../utils/lang";
 
@@ -18,9 +19,11 @@ interface SupportChatProps {
   compact?: boolean;
   /** Quante domande suggerite mostrare al massimo. */
   maxIcebreakers?: number;
+  /** Se vero, la richiesta porta il token: il server risponde con le procedure interne solo all'amministratore. */
+  asAdmin?: boolean;
 }
 
-export default function SupportChat({ mode = 'public', compact = false, maxIcebreakers }: SupportChatProps) {
+export default function SupportChat({ mode = 'public', compact = false, maxIcebreakers, asAdmin = false }: SupportChatProps) {
   const { t, language } = useI18n();
   
   const getGreeting = () => {
@@ -95,7 +98,7 @@ export default function SupportChat({ mode = 'public', compact = false, maxIcebr
     setLoading(true);
 
     try {
-      const response = await fetch('/api/assistance', {
+      const response = await (asAdmin ? authFetch : fetch)('/api/assistance', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ messages: newMessages, mode, language })
