@@ -29,7 +29,7 @@ Italiano diretto, mai troppo formale. Niente trattino lungo come punteggiatura. 
 
 ## Dove sono le cose
 
-Contratti: testi attivi su Firestore in `contratti_testi` (`artista-0.1`, `agente-0.2`, `mostra-0.2`), copia in `docs/contratti/` con le traduzioni di cortesia in `docs/contratti/traduzioni/`. Se cambi un testo, cambialo nei file e su Firestore, in tutte le lingue, con copia di sicurezza. I contratti già firmati conservano il proprio testo.
+Contratti: testi attivi su Firestore in `contratti_testi` (`artista-0.1`, `agente-0.3`, `mostra-0.2`), copia in `docs/contratti/` con le traduzioni di cortesia in `docs/contratti/traduzioni/`. Se cambi un testo, cambialo nei file e su Firestore, in tutte le lingue, con copia di sicurezza. I contratti già firmati conservano il proprio testo.
 
 Chat di assistenza: le informazioni stanno su Firestore in `chat_config/public` e `chat_config/writers` (campo `knowledgeBase`, in italiano; il server traduce nella lingua di chi scrive). Ogni novità visibile agli utenti va aggiunta lì.
 

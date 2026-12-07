@@ -1502,7 +1502,7 @@
     "agentCard": {
       "kicker": "Sei un agente: galleria, crew, collettivo o curatore",
       "title": "Porta i tuoi writer",
-      "text": "Presenti le mostre dei writer con cui lavori, con i tuoi accordi e senza esclusiva. Le quote arrivano a te, i rendiconti li vedete tu e i tuoi writer. Ti chiediamo, senza impegno, almeno due mostre l'anno.",
+      "text": "Presenti le mostre dei writer con cui lavori, con i tuoi accordi e senza esclusiva. Le quote arrivano a te, i rendiconti li vedete tu e i tuoi writer. Ti chiediamo almeno una mostra l'anno. Se non avviene, valutiamo insieme se ha senso proseguire la collaborazione.",
       "cta": "Candidati come agente"
     },
     "howTitle": "Come funziona",

@@ -133,8 +133,19 @@ def artist(lang):
 <p>Al lancio di ogni mostra pubblichi almeno un post e una storia sui tuoi canali. Puoi usare il nome Tag Tales Gallery solo per comunicare le tue mostre, per esempio "Mostra su Tag Tales Gallery".</p>
 <h2>Durata e libertà</h2>
 <p>Il contratto è a tempo indeterminato e si disdice con 2 mesi di preavviso. Ogni mostra resta in vendita 12 mesi e si rinnova da sola di anno in anno. Le licenze non sono esclusive: puoi esporre e vendere le stesse opere altrove, ma senza superare la tiratura dichiarata su Tag Tales. Alla fine della vendita, se l'hai scelto nella scheda, la mostra resta online come archivio.</p>
+<h2>Con un agente o da solo</h2>
+<p>Puoi lavorare da solo, con questa formula, oppure con <strong>un solo agente alla volta</strong>.</p>
+<p>Per associarti a un agente, è lui che ti invita dalla scheda di una mostra. Nella tua area, sotto <strong>Il tuo agente</strong>, accetti o rifiuti. Se hai già un agente, prima chiudi quella collaborazione.</p>
+<p>Per chiudere, sempre da <strong>Il tuo agente</strong>, usi <strong>Chiudi la collaborazione</strong>. Può chiuderla anche l'agente. Le mostre nuove non le prepara più lui. Quelle già firmate restano online con lui, e le quote già maturate restano sue.</p>
+<p>Dopo la chiusura puoi scrivere a <strong>tagtales@brignole.ch</strong> e chiedere, per ogni mostra, una di queste tre cose (articolo 10.2 del contratto di mostra):</p>
+{steps([
+    "Passarla a un altro agente. Parte un nuovo contratto di mostra, con quattro firme.",
+    "Passarla alla formula fai da te, se hai già firmato il contratto artista. Da quel momento le quote arrivano a te.",
+    "Chiudere la vendita.",
+])}
+<p>Lo spostamento lo fa Tag Tales, non tu dalla dashboard. Se non hai ancora un account da artista fai da te, Tag Tales ti invita prima a registrarti e a firmare il contratto artista.</p>
 {contact('it')}
-<div class="foot">Guida aggiornata a dicembre 2026. Tag Tales Gallery by Brignole, Lugano, Svizzera.</div>
+<div class="foot">Guida aggiornata a dicembre 2026. Riassume il contratto artista, versione 0.1. Tag Tales Gallery by Brignole, Lugano, Svizzera.</div>
 """
     return f"""
 <div class="kicker">Do-it-yourself formula</div>
@@ -169,8 +180,19 @@ def artist(lang):
 <p>When each show launches you publish at least one post and one story on your channels. You may use the Tag Tales Gallery name only to announce your shows, for example "Show on Tag Tales Gallery".</p>
 <h2>Duration and freedom</h2>
 <p>The contract has no end date and can be terminated with 2 months' notice. Each show stays on sale for 12 months and renews by itself year after year. Licences are non-exclusive: you can exhibit and sell the same works elsewhere, without exceeding the edition size declared on Tag Tales. When the sale ends, if you chose it in the sheet, the show stays online as an archive.</p>
+<h2>With an agent or on your own</h2>
+<p>You can work on your own, with this formula, or with <strong>one agent at a time</strong>.</p>
+<p>To join an agent, the agent invites you from a show sheet. In your area, under <strong>Your agent</strong>, you accept or decline. If you already have an agent, end that collaboration first.</p>
+<p>To leave, still under <strong>Your agent</strong>, use <strong>End the collaboration</strong>. The agent can end it too. They no longer prepare your new shows. Shows already signed stay online with them, and shares already earned stay theirs.</p>
+<p>After that you can write to <strong>tagtales@brignole.ch</strong> and ask, for each show, for one of these three things (article 10.2 of the show contract):</p>
+{steps([
+    "Move it to another agent. A new show contract starts, with four signatures.",
+    "Move it to the do-it-yourself formula, if you have already signed the artist contract. From then on the shares come to you.",
+    "End the sale.",
+])}
+<p>Tag Tales makes the move, not you from the dashboard. If you do not yet have a do-it-yourself artist account, Tag Tales first invites you to register and sign the artist contract.</p>
 {contact('en')}
-<div class="foot">Guide updated December 2026. Tag Tales Gallery by Brignole, Lugano, Switzerland.</div>
+<div class="foot">Guide updated December 2026. It sums up the artist contract, version 0.1. Tag Tales Gallery by Brignole, Lugano, Switzerland.</div>
 """
 
 def agent(lang):
@@ -187,7 +209,7 @@ def agent(lang):
     ["Gli artisti", "Firmano ogni contratto di mostra e concedono le licenze direttamente a Tag Tales e a Naito."],
 ])}
 <h2>I due contratti</h2>
-<p>L'<strong>accordo quadro</strong>, firmato da te, Naito e Tag Tales, fissa le regole comuni. Dura un anno e si rinnova da solo; si disdice con 2 mesi di preavviso sulla scadenza. Ti impegni a presentare almeno <strong>due mostre all'anno</strong>, senza penali se non ci arrivi. Non c'è esclusiva in nessuna direzione.</p>
+<p>L'<strong>accordo quadro</strong>, firmato da te, Naito e Tag Tales, fissa le regole comuni. Dura un anno e si rinnova da solo; si disdice con 2 mesi di preavviso sulla scadenza. Tag Tales ti chiede di organizzare almeno <strong>una mostra all'anno</strong>. Se non avviene, si valuta insieme se ha senso proseguire la collaborazione. Non c'è esclusiva in nessuna direzione.</p>
 <p>Ogni mostra ha poi il suo <strong>contratto di mostra</strong>, firmato da quattro parti: Tag Tales, Naito, tu e l'artista. Lo generi dalla scheda della mostra; ognuno riceve il link per firmare via email.</p>
 <h2>Come nasce una mostra</h2>
 {steps([
@@ -211,8 +233,12 @@ def agent(lang):
 <p>Naito ti paga il credito maturato ogni 30 giorni, quando supera 500 €, con bonifico entro 10 giorni lavorativi dalla tua fattura o ricevuta intestata a Naito. Poi paghi gli artisti secondo i vostri accordi: il pagamento a te libera Naito verso l'artista per quella mostra. Il credito non scade. Tu e i tuoi artisti vedete le vendite nell'area riservata, con prodotto, data, prezzo netto, tasso di cambio e quota.</p>
 <h2>Promozione e marchio</h2>
 <p>Al lancio di ogni mostra pubblichi almeno un post e una storia, secondo il piano di comunicazione del contratto di mostra. Formule ammesse: "Mostra su Tag Tales Gallery" e "In mostra su tagtalesgallery.com". Non puoi presentarti come Tag Tales o come suo rappresentante.</p>
+<h2>Collegare un artista e chiudere</h2>
+<p>Dalla scheda della mostra usi <strong>Aggiungi un artista</strong>. Se è nuovo, la scheda writer si crea e si collega a te. Se ha già un account fai da te, gli arriva un invito: lo accetta dalla sua area, sotto <strong>Il tuo agente</strong>. Se lavora già con un altro agente, prima deve chiudere quella collaborazione. Un artista ha un solo agente alla volta.</p>
+<p>Per chiudere, in <strong>I miei writer</strong> usi <strong>Chiudi la collaborazione</strong>. Può chiuderla anche l'artista. Non puoi più proporre mostre nuove con lui. Le mostre già firmate restano online e le quote già maturate restano tue.</p>
+<p>Non sposti tu una mostra già firmata. Lo chiede l'artista, per iscritto, a <strong>tagtales@brignole.ch</strong> (articolo 10.2 del contratto di mostra). Tag Tales può passarla a un altro agente, con un nuovo contratto di mostra a quattro firme, oppure alla formula fai da te se l'artista ha firmato il contratto artista. Le quote maturate prima restano tue.</p>
 {contact('it')}
-<div class="foot">Guida aggiornata a dicembre 2026. Tag Tales Gallery by Brignole, Lugano, Svizzera.</div>
+<div class="foot">Guida aggiornata a dicembre 2026. Riassume l'accordo quadro agente, versione 0.3. Tag Tales Gallery by Brignole, Lugano, Svizzera.</div>
 """
     return f"""
 <div class="kicker">Galleries, crews, collectives, curators</div>
@@ -226,7 +252,7 @@ def agent(lang):
     ["The artists", "Sign each show contract and grant the licences directly to Tag Tales and Naito."],
 ])}
 <h2>The two contracts</h2>
-<p>The <strong>framework agreement</strong>, signed by you, Naito and Tag Tales, sets the common rules. It lasts one year and renews by itself; it can be terminated with 2 months' notice before the anniversary. You commit to presenting at least <strong>two shows a year</strong>, with no penalty if you don't. There is no exclusivity either way.</p>
+<p>The <strong>framework agreement</strong>, signed by you, Naito and Tag Tales, sets the common rules. It lasts one year and renews by itself; it can be terminated with 2 months' notice before the anniversary. Tag Tales asks you to organise at least <strong>one show a year</strong>. If that does not happen, you look together at whether it makes sense to continue the collaboration. There is no exclusivity either way.</p>
 <p>Each show then has its own <strong>show contract</strong>, signed by four parties: Tag Tales, Naito, you and the artist. You generate it from the show sheet; everyone gets a signing link by email.</p>
 <h2>How a show is born</h2>
 {steps([
@@ -250,8 +276,12 @@ def agent(lang):
 <p>Naito pays your accrued credit every 30 days once it exceeds €500, by bank transfer within 10 working days of your invoice or receipt addressed to Naito. You then pay the artists under your agreements: payment to you discharges Naito towards the artist for that show. Credit never expires. You and your artists see the sales in the private area, with product, date, net price, exchange rate and share.</p>
 <h2>Promotion and brand</h2>
 <p>When each show launches you publish at least one post and one story, following the communication plan in the show contract. Allowed wording: "Show on Tag Tales Gallery" and "On show at tagtalesgallery.com". You may not present yourself as Tag Tales or its representative.</p>
+<h2>Linking an artist and ending it</h2>
+<p>From the show sheet use <strong>Add an artist</strong>. If they are new, the writer profile is created and linked to you. If they already have a do-it-yourself account, they receive an invitation and accept it from their area, under <strong>Your agent</strong>. If they already work with another agent, they must end that collaboration first. An artist has one agent at a time.</p>
+<p>To end it, in <strong>My writers</strong> use <strong>End the collaboration</strong>. The artist can end it too. You can no longer propose new shows with them. Shows already signed stay online and shares already earned stay yours.</p>
+<p>You do not move a signed show yourself. The artist asks Tag Tales in writing at <strong>tagtales@brignole.ch</strong> (article 10.2 of the show contract). Tag Tales can move it to another agent, with a new four-signature show contract, or to the do-it-yourself formula if the artist has signed the artist contract. Shares earned before that stay yours.</p>
 {contact('en')}
-<div class="foot">Guide updated December 2026. Tag Tales Gallery by Brignole, Lugano, Switzerland.</div>
+<div class="foot">Guide updated December 2026. It sums up the agent framework agreement, version 0.3. Tag Tales Gallery by Brignole, Lugano, Switzerland.</div>
 """
 
 def sectionize(body):

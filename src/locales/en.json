@@ -1489,7 +1489,7 @@
     "agentCard": {
       "kicker": "You're an agent: gallery, crew, collective or curator",
       "title": "Bring your writers",
-      "text": "You present exhibitions by the writers you work with, on your own terms and with no exclusivity. Payments come to you, and both you and your writers see the reports. We ask, with no obligation, for at least two exhibitions a year.",
+      "text": "You present exhibitions by the writers you work with, on your own terms and with no exclusivity. Payments come to you, and both you and your writers see the reports. We ask for at least one exhibition a year. If that does not happen, we look together at whether it makes sense to continue the collaboration.",
       "cta": "Apply as an agent"
     },
     "howTitle": "How it works",
