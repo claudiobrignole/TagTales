@@ -17,3 +17,13 @@ Problemi trovati:
 Non provato: generazione e firma del contratto di mostra con agente, perché manda email vere anche a Luna Naito.
 
 Dati di prova eliminati (soft delete) dopo i test, con copia in `var/kb`.
+
+## 7 dicembre 2026, spostamento di una mostra
+
+Claudio ha creato l'agente di prova claudio+13 (Pinka), con l'accordo quadro firmato da agente, Naito e Tag Tales. Dalla scheda di claudio+11 ha chiuso la collaborazione con Test Dodici, poi da amministratore ha spostato la mostra «TEST SIMULATO contratto agente» verso Pinka. In Admin, Agenti non c'è il pulsante per chiudere una collaborazione: la chiusura si fa dall'agente.
+
+Controllo sul database, in sola lettura. La mostra è di Pinka, ancora in bozza e non pubblicata. Test Dodici è collegato a Pinka e non ha un account. Il contratto precedente è chiuso per lo spostamento e sostituito da uno nuovo, sul quale hanno firmato agente, artista e Naito. Manca la firma di Tag Tales: nel flusso normale arriva con l'approvazione, che pubblicherebbe la mostra, quindi non è stata fatta.
+
+Problema trovato: il contratto chiuso restava «pronto per l'invio» e compariva tra quelli da firmare per Tag Tales. L'elenco ora lo salta e quella firma viene rifiutata. Il documento sul database non è stato riscritto.
+
+In Candidature, «Da valutare» conta solo lo stato «nuova». Al controllo non ce n'era nessuna. In «Tutte» una candidatura writer già approvata il 6 dicembre ha il contratto artista ancora senza firme: il badge dice «In attesa delle firme», ed è nel tab «Approvate».

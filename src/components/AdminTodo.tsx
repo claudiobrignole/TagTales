@@ -4,6 +4,7 @@ import { collection, getDocs, query, where } from "firebase/firestore";
 import { Bell, FileSignature, Mail, CreditCard } from "lucide-react";
 import { db } from "../firebase";
 import { authFetch } from "../utils/apiAuthClient";
+import { isChiusoPerSpostamento } from "../utils/movedContract";
 
 type Item = { id: string; label: string; to: string };
 
@@ -24,7 +25,7 @@ export default function AdminTodo() {
         authFetch("/api/candidature").then((r) => (r.ok ? r.json() : [])).catch(() => []),
       ]);
       setContracts(
-        (cSnap?.docs || []).map((d) => {
+        (cSnap?.docs || []).filter((d) => !isChiusoPerSpostamento(d.data())).map((d) => {
           const c = d.data();
           return { id: d.id, label: String(c.titolo || d.id), to: c.tipo === "mostra" ? "/app/admin/exhibitions?coda=inviata" : "/app/admin/candidature" };
         }),

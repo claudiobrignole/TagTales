@@ -9,6 +9,7 @@
  * all'approvazione della mostra.
  */
 import { createHash, randomBytes } from "node:crypto";
+import { isChiusoPerSpostamento } from "./movedContract";
 
 export type ContractRole = "tagtales" | "agente" | "artista" | "naito";
 
@@ -46,6 +47,8 @@ export type SignableContract = {
   documentoHash: string;
   firmatari: ContractParty[];
   firme: Partial<Record<ContractRole, Signature>>;
+  /** Impostato quando la mostra passa a un altro agente o al fai da te: il contratto non si firma più. */
+  chiusoPerSpostamento?: string | null;
 };
 
 export function sha256(text: string): string {
@@ -92,7 +95,7 @@ function statusAfter(contract: SignableContract, firme: SignableContract["firme"
 }
 
 export class SigningError extends Error {
-  constructor(public code: "annullato" | "gia_firmato" | "non_firmatario" | "documento_cambiato" | "manca_accettazione" | "manca_nome" | "ordine", message: string) {
+  constructor(public code: "annullato" | "gia_firmato" | "non_firmatario" | "documento_cambiato" | "manca_accettazione" | "manca_nome" | "ordine" | "spostato", message: string) {
     super(message);
   }
 }
@@ -109,6 +112,9 @@ export function addSignature(
   now = new Date(),
 ): { firme: SignableContract["firme"]; stato: ContractStatus } {
   if (contract.stato === "annullato") throw new SigningError("annullato", "Contratto annullato");
+  if (role === "tagtales" && isChiusoPerSpostamento(contract)) {
+    throw new SigningError("spostato", "Questo contratto è chiuso: la mostra è stata spostata e ne è partito un altro");
+  }
   if (!contract.firmatari.some((p) => p.ruolo === role)) throw new SigningError("non_firmatario", "Non sei tra i firmatari");
   if (contract.firme[role]) throw new SigningError("gia_firmato", "Hai già firmato");
   if (!input.accetto) throw new SigningError("manca_accettazione", "Serve l'accettazione esplicita");
