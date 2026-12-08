@@ -173,23 +173,17 @@
     pendingTimer = setTimeout(applyTranslations, delay || 250);
   }
 
-  function renderSwitcher() {
-    var existing = document.getElementById("tt-store-lang-switcher");
-    if (existing) {
-      var sel = existing.querySelector("select");
-      if (sel && sel.value !== currentLang) sel.value = currentLang;
-      return;
-    }
-
+  function buildLangSelect() {
     var select = document.createElement("select");
     select.setAttribute("aria-label", "Language");
     select.setAttribute("data-tt-no-translate", "1");
+    select.setAttribute("data-tt-lang-select", "1");
     var arrowSvg = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath fill='%23121212' d='M0 .8L1 0l4 4 4-4 1 .8-5 5z'/%3E%3C/svg%3E\")";
     select.style.cssText =
       "appearance:none;-webkit-appearance:none;background-color:rgba(18,18,18,0.06);" +
-      "background-image:" + arrowSvg + ";background-repeat:no-repeat;background-position:right 7px center;" +
+      "background-image:" + arrowSvg + ";background-repeat:no-repeat;background-position:right 6px center;" +
       "color:inherit;border:1px solid rgba(18,18,18,0.18);border-radius:9999px;" +
-      "padding:4px 20px 4px 9px;font-family:inherit;font-size:11px;font-weight:700;" +
+      "padding:3px 18px 3px 8px;font-family:inherit;font-size:11px;font-weight:700;" +
       "letter-spacing:0.05em;text-transform:uppercase;cursor:pointer;line-height:1.2;margin:0;";
 
     for (var i = 0; i < LANGS.length; i++) {
@@ -207,29 +201,68 @@
       try {
         localStorage.setItem(STORAGE_LANG, currentLang);
       } catch (_) {}
+      var allSelects = document.querySelectorAll("select[data-tt-lang-select]");
+      for (var j = 0; j < allSelects.length; j++) {
+        if (allSelects[j].value !== currentLang) allSelects[j].value = currentLang;
+      }
       applyTranslations();
     });
 
-    var headerList = document.querySelector(".header__icons ul.header__list, .header__icons ul");
-    if (headerList) {
-      var li = document.createElement("li");
-      li.id = "tt-store-lang-switcher";
-      li.className = "header__list-item";
-      li.setAttribute("data-tt-no-translate", "1");
-      li.style.cssText = "display:flex;align-items:center;margin-right:4px;";
-      li.appendChild(select);
-      headerList.insertBefore(li, headerList.firstChild);
-      return;
+    return select;
+  }
+
+  function renderSwitcher() {
+    var allSelects = document.querySelectorAll("select[data-tt-lang-select]");
+    for (var s = 0; s < allSelects.length; s++) {
+      if (allSelects[s].value !== currentLang) allSelects[s].value = currentLang;
     }
 
-    var wrap = document.createElement("div");
-    wrap.id = "tt-store-lang-switcher";
-    wrap.setAttribute("data-tt-no-translate", "1");
-    wrap.style.cssText =
-      "position:fixed;top:12px;right:12px;z-index:2147483000;background:#ffffff;color:#121212;" +
-      "border-radius:9999px;box-shadow:0 4px 14px rgba(0,0,0,0.15);";
-    wrap.appendChild(select);
-    document.body.appendChild(wrap);
+    var placed = false;
+
+    // Mobile: a sinistra accanto al menu hamburger (.header__mobile-menu ha già hidden@sm di Fourthwall)
+    var mobileMenu = document.querySelector(".header__mobile-menu");
+    if (mobileMenu) {
+      placed = true;
+      if (!document.getElementById("tt-store-lang-mobile")) {
+        mobileMenu.style.display = mobileMenu.style.display || "";
+        var mWrap = document.createElement("span");
+        mWrap.id = "tt-store-lang-mobile";
+        mWrap.setAttribute("data-tt-no-translate", "1");
+        mWrap.style.cssText = "display:inline-flex;align-items:center;margin-left:8px;vertical-align:middle;";
+        mWrap.appendChild(buildLangSelect());
+        mobileMenu.style.whiteSpace = "nowrap";
+        mobileMenu.appendChild(mWrap);
+      }
+    }
+
+    // Desktop: a destra nella barra icone (solo visible@sm come il selettore valuta USD)
+    var headerList = document.querySelector(".header__icons ul.header__list, .header__icons ul");
+    if (headerList) {
+      placed = true;
+      if (!document.getElementById("tt-store-lang-desktop")) {
+        var li = document.createElement("li");
+        li.id = "tt-store-lang-desktop";
+        li.className = "header__list-item visible@sm";
+        li.setAttribute("data-tt-no-translate", "1");
+        li.style.cssText = "align-items:center;margin-right:4px;";
+        li.appendChild(buildLangSelect());
+        headerList.insertBefore(li, headerList.firstChild);
+      }
+    }
+
+    if (placed) return;
+
+    // Fallback se una pagina non ha l'header standard
+    if (!document.getElementById("tt-store-lang-fallback")) {
+      var wrap = document.createElement("div");
+      wrap.id = "tt-store-lang-fallback";
+      wrap.setAttribute("data-tt-no-translate", "1");
+      wrap.style.cssText =
+        "position:fixed;top:12px;right:12px;z-index:2147483000;background:#ffffff;color:#121212;" +
+        "border-radius:9999px;box-shadow:0 4px 14px rgba(0,0,0,0.15);";
+      wrap.appendChild(buildLangSelect());
+      document.body.appendChild(wrap);
+    }
   }
 
   function boot() {
