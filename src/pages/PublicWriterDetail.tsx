@@ -48,26 +48,35 @@ export default function PublicWriterDetail() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    let cancelled = false;
     const fetchWriterData = async () => {
-      if (!slug || adminLoading) return;
+      if (!slug) return;
+      // Attendi adminLoading solo se c'è un previewToken o se serve verificare accesso bozza
+      if (previewToken && adminLoading) return;
       setLoading(true);
       try {
         const result = await fetchPreviewableContent<any>("writer", slug, {
           previewToken,
-          isAdmin,
+          isAdmin: !adminLoading && isAdmin,
         });
+        if (cancelled) return;
 
         if (result.accessDenied || !result.data) {
+          if (adminLoading) return; // Ritenta quando auth ha finito di caricare (caso admin su bozza)
           setRawWriterData(null);
           setExhibitions([]);
           setStoreProducts([]);
           setStoreCollectionUrl(null);
+          setLoading(false);
           return;
         }
 
         const data = result.data;
         setRawWriterData(data);
         setIsPreviewMode(result.isPreviewMode);
+        // Mostra subito la scheda writer senza aspettare mostre e catalogo Fourthwall.
+        setLoading(false);
+
         trackViewArtist(data.id);
         if (typeof (window as any).fbq === "function") {
           (window as any).fbq("track", "ViewContent", {
@@ -76,64 +85,76 @@ export default function PublicWriterDetail() {
           });
         }
 
-        // Related exhibitions: preview token unlocks unpublished shows via Admin SDK API;
-        // admins read unpublished via Firestore; public sees published only.
-        let exhibitionsData: any[] = [];
-        if (previewToken) {
+        const loadExhibitions = async () => {
+          let exhibitionsData: any[] = [];
+          if (previewToken) {
+            try {
+              const exRes = await fetch(
+                getWriterExhibitionsPreviewApiPath(slug, previewToken),
+              );
+              if (exRes.ok) {
+                const payload = await exRes.json();
+                exhibitionsData = Array.isArray(payload.items) ? payload.items : [];
+              }
+            } catch (e) {
+              console.warn("Preview exhibitions fetch failed", e);
+            }
+          }
+
+          if (exhibitionsData.length === 0) {
+            try {
+              const exhibitionsSnap = await getDocs(query(collection(db, "mostre"), where("published", "==", true)));
+              exhibitionsData = exhibitionsSnap.docs
+                .filter((eDoc) => eDoc.data().eliminata !== true)
+                .map((eDoc) => ({ id: eDoc.id, ...eDoc.data() }))
+                .filter(
+                  (ex: any) =>
+                    (isExhibitionLinkedToWriter(ex, data.id) || ex.scrittoreId === data.id) &&
+                    (isAdmin || isPublished(ex)),
+                );
+            } catch (e) {
+              console.warn("Could not load related exhibitions", e);
+            }
+          }
+          if (!cancelled) setExhibitions(exhibitionsData);
+        };
+
+        const loadStore = async () => {
+          const collectionSlug = data.slug || slug;
           try {
-            const exRes = await fetch(
-              getWriterExhibitionsPreviewApiPath(slug, previewToken),
-            );
-            if (exRes.ok) {
-              const payload = await exRes.json();
-              exhibitionsData = Array.isArray(payload.items) ? payload.items : [];
+            const storeRes = await fetch(`/api/fourthwall/collections/${encodeURIComponent(collectionSlug)}/products`);
+            if (cancelled) return;
+            if (storeRes.ok) {
+              const storeData = await storeRes.json();
+              setStoreProducts(Array.isArray(storeData.items) ? storeData.items : []);
+              setStoreCollectionUrl(storeData.collectionUrl || null);
+            } else {
+              setStoreProducts([]);
+              setStoreCollectionUrl(null);
             }
           } catch (e) {
-            console.warn("Preview exhibitions fetch failed", e);
+            console.error("Failed to fetch writer collection", e);
+            if (!cancelled) {
+              setStoreProducts([]);
+              setStoreCollectionUrl(null);
+            }
           }
-        }
+        };
 
-        if (exhibitionsData.length === 0) {
-          try {
-            const exhibitionsSnap = await getDocs(query(collection(db, "mostre"), where("published", "==", true)));
-            exhibitionsData = exhibitionsSnap.docs
-              .filter((eDoc) => eDoc.data().eliminata !== true)
-              .map((eDoc) => ({ id: eDoc.id, ...eDoc.data() }))
-              .filter(
-                (ex: any) =>
-                  (isExhibitionLinkedToWriter(ex, data.id) || ex.scrittoreId === data.id) &&
-                  (isAdmin || isPublished(ex)),
-              );
-          } catch (e) {
-            console.warn("Could not load related exhibitions", e);
-          }
-        }
-        setExhibitions(exhibitionsData);
-
-        const collectionSlug = data.slug || slug;
-        try {
-          const storeRes = await fetch(`/api/fourthwall/collections/${encodeURIComponent(collectionSlug)}/products`);
-          if (storeRes.ok) {
-            const storeData = await storeRes.json();
-            setStoreProducts(Array.isArray(storeData.items) ? storeData.items : []);
-            setStoreCollectionUrl(storeData.collectionUrl || null);
-          } else {
-            setStoreProducts([]);
-            setStoreCollectionUrl(null);
-          }
-        } catch (e) {
-          console.error("Failed to fetch writer collection", e);
-          setStoreProducts([]);
-          setStoreCollectionUrl(null);
-        }
+        // Carica mostre e prodotti Fourthwall in parallelo, non in cascata.
+        void Promise.all([loadExhibitions(), loadStore()]);
       } catch (error) {
         console.error("Error fetching writer details:", error);
-        setRawWriterData(null);
-      } finally {
-        setLoading(false);
+        if (!cancelled) {
+          setRawWriterData(null);
+          setLoading(false);
+        }
       }
     };
     fetchWriterData();
+    return () => {
+      cancelled = true;
+    };
   }, [slug, previewToken, isAdmin, adminLoading]);
 
   const writer = rawWriterData ? {
@@ -147,7 +168,7 @@ export default function PublicWriterDetail() {
     bioBreve: getLocalizedField(rawWriterData, 'bioBreve', lang) || getLocalizedField(rawWriterData, 'bio', lang) || ""
   } : null;
 
-  if (loading || adminLoading) {
+  if (loading) {
     return (
       <PublicLayout>
         <div className="flex items-center justify-center py-32">

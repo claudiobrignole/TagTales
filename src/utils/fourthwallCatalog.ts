@@ -1,7 +1,7 @@
 import { writerCollectionUrl, writerProductUrl } from "./fourthwallStore.ts";
 
 const BASE = "https://api.fourthwall.com/open-api/v1.0";
-const CACHE_MS = 5 * 60 * 1000;
+const CACHE_MS = 15 * 60 * 1000;
 
 export type PublicStoreProduct = {
   id: string;
@@ -214,19 +214,26 @@ export async function listWriterCollectionProducts(slug: string): Promise<Public
     if (batch.length < 100) break;
   }
 
+  const validSummaries = summaries.filter((summary) => Boolean(summary?.id));
   const items: PublicStoreProduct[] = [];
-  for (const summary of summaries) {
-    const id = String(summary?.id || "");
-    if (!id) continue;
-    const product = (await apiGet(`/products/${encodeURIComponent(id)}`, auth)) || summary;
-    const productUrl = writerProductUrl(product.slug) || collectionUrl;
-    items.push({
-      id,
-      name: String(product.name || summary.name || ""),
-      image: imageOf(product),
-      price: priceOf(product),
-      url: productUrl,
-    });
+  const CONCURRENCY = 6;
+  for (let i = 0; i < validSummaries.length; i += CONCURRENCY) {
+    const chunk = validSummaries.slice(i, i + CONCURRENCY);
+    const resolved = await Promise.all(
+      chunk.map(async (summary) => {
+        const id = String(summary.id);
+        const product = (await apiGet(`/products/${encodeURIComponent(id)}`, auth).catch(() => null)) || summary;
+        const productUrl = writerProductUrl(product.slug) || collectionUrl;
+        return {
+          id,
+          name: String(product.name || summary.name || ""),
+          image: imageOf(product),
+          price: priceOf(product),
+          url: productUrl,
+        };
+      }),
+    );
+    items.push(...resolved);
   }
 
   cache.set(key, { at: Date.now(), items });
