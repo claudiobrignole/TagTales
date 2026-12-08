@@ -12,7 +12,7 @@ interface PublicLayoutProps {
 
 export default function PublicLayout({ children }: PublicLayoutProps) {
   return (
-    <div className="min-h-screen bg-[#F2EEE8] text-[#121212] font-['Karla'] font-sans selection:bg-[#FF4F00] selection:text-white overflow-x-hidden w-full max-w-[100vw]">
+    <div className="min-h-screen min-h-[100dvh] flex flex-col bg-[#F2EEE8] text-[#121212] font-['Karla'] font-sans selection:bg-[#FF4F00] selection:text-white overflow-x-hidden w-full max-w-[100vw]">
       {/* Texture Overlay */}
       <div
         className="fixed inset-0 pointer-events-none z-0"
@@ -25,7 +25,7 @@ export default function PublicLayout({ children }: PublicLayoutProps) {
       <LanguagePrompt />
       <Header />
       
-      <main className="relative z-10 pt-[65px] lg:pt-[75px] w-full min-w-0">
+      <main className="flex-1 relative z-10 pt-[65px] lg:pt-[75px] w-full min-w-0">
         {children}
       </main>
       

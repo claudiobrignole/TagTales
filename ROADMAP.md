@@ -104,7 +104,7 @@ Task ordinati per blocco logico. Ogni blocco deve essere completato prima di apr
 - [x] **4.4** ~~Istanza minima su Cloud Run~~: superato per lo stesso motivo.
 - [x] **4.5** Pubblicare le nuove regole di Storage (`firebase deploy --only storage`): fatture private, writer e agenti possono solo aggiungere immagini nella cartella `mostre/`, il resto lo modifica solo l'amministratore. Pubblicate da Claudio il 7 dicembre 2026. Test in `tests/rules/storage.rules.test.mjs`.
 - [x] **4.6** Le Cloud Functions `ecwidWebhook`, `markArtistPaid`, `initAdminClaim` e `generateSEOKeywords` erano ancora pubblicate e il sito non le chiamava. Eliminate il 7 dicembre 2026. La cartella `functions/` è stata tolta.
-- [ ] **4.7** Reindirizzare i vecchi indirizzi dei prodotti Ecwid (`aelle.hiphop/store/...`, oggi danno errore 404) verso `store.aelle.hiphop`. Si fa sul WordPress di Aelle, per esempio con una regola di Rank Math: sorgente con espressione regolare `^store/.+`, destinazione `https://store.aelle.hiphop/`, tipo 301.
+- [x] **4.7** Reindirizzare i vecchi indirizzi dei prodotti Ecwid (`aelle.hiphop/store/...`, oggi danno errore 404) verso `store.aelle.hiphop`. Si fa sul WordPress di Aelle, per esempio con una regola di Rank Math: sorgente con espressione regolare `^store/.+`, destinazione `https://store.aelle.hiphop/`, tipo 301.
 - [ ] **4.8** Se lo spam dal modulo contatti continua: attivare Cloudflare Turnstile impostando `TURNSTILE_SITE_KEY` e `TURNSTILE_SECRET_KEY` su Hostinger (il codice è già pronto).
 
 

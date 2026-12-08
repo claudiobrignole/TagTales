@@ -67,7 +67,7 @@ export default function Footer() {
   };
 
   return (
-    <footer className="bg-[#121212] flex-col text-white py-12 px-[25px] md:px-[25px] relative z-10 overflow-hidden">
+    <footer className="mt-auto shrink-0 w-full bg-[#121212] flex-col text-white py-12 px-[25px] md:px-[25px] relative z-10 overflow-hidden">
       <div className="w-full relative z-10">
         <div className="flex flex-col lg:flex-row gap-12 lg:gap-20 mb-[35px]">
           <div className="w-full lg:w-1/3">
