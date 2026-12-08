@@ -921,7 +921,9 @@
     "draftBadge": "Entwurf auf Fourthwall",
     "publishedBadge": "Im Shop veröffentlicht",
     "missingBadge": "Noch nicht erstellt",
-    "manualEditionHint": "Limitierte Edition: manuell auf Fourthwall anlegen und unten verknüpfen."
+    "manualEditionHint": "Limitierte Edition: manuell auf Fourthwall anlegen und unten verknüpfen.",
+    "canvasManualBadge": "Manuell auf Fourthwall anlegen (Leinwand nicht per API unterstützt)",
+    "canvasManualHint": "Leinwände werden vom automatischen API-Rendering von Fourthwall nicht unterstützt: Bitte manuell im Fourthwall-Dashboard anlegen und unten verknüpfen."
   },
   "connectionBanner": {
     "warningTitle": "Shop-Verbindung erforderlich",

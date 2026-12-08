@@ -29,6 +29,7 @@ type StoreWork = {
 };
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+const MANUAL_ONLY_POD_SUPPORTS = new Set(["tela_51x76", "tela_102x152"]);
 
 export default function AdminApprovalQueue() {
   const { user } = useAuth();
@@ -188,6 +189,7 @@ export default function AdminApprovalQueue() {
         if (work.categoria !== "pod_grandi_formati" && work.categoria !== "pod_abbigliamento") continue;
         const existingSupports = new Set((work.prodottiStore || []).map((p) => p.supporto));
         for (const supporto of work.supportiAttesi || []) {
+          if (MANUAL_ONLY_POD_SUPPORTS.has(supporto)) continue;
           if (!existingSupports.has(supporto)) {
             tasks.push({ workIndex: work.index, supporto });
           }
@@ -476,18 +478,23 @@ export default function AdminApprovalQueue() {
                         <div className="space-y-2">
                           <div className="flex flex-wrap gap-2">
                             {(work.supportiAttesi || []).map((supporto) => {
+                              const isManualCanvas = MANUAL_ONLY_POD_SUPPORTS.has(supporto);
                               const rec = (work.prodottiStore || []).find((p) => p.supporto === supporto);
                               const isLive = Boolean(rec && liveProductIds.has(rec.id));
                               const badgeClass = isLive
                                 ? "bg-emerald-100 text-emerald-900"
-                                : rec
-                                  ? "bg-amber-100 text-amber-900"
-                                  : "bg-[#EAE3D9] text-[#59554E]";
+                                : isManualCanvas
+                                  ? "bg-orange-100 text-orange-900"
+                                  : rec
+                                    ? "bg-amber-100 text-amber-900"
+                                    : "bg-[#EAE3D9] text-[#59554E]";
                               const badgeLabel = isLive
                                 ? t("adminApproval.publishedBadge")
-                                : rec
-                                  ? t("adminApproval.draftBadge")
-                                  : t("adminApproval.missingBadge");
+                                : isManualCanvas
+                                  ? t("adminApproval.canvasManualBadge")
+                                  : rec
+                                    ? t("adminApproval.draftBadge")
+                                    : t("adminApproval.missingBadge");
                               return (
                                 <span key={supporto} className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider ${badgeClass}`}>
                                   {t(`mostraSheet.supports.${supporto}`, supporto)} — {badgeLabel}
@@ -495,6 +502,9 @@ export default function AdminApprovalQueue() {
                               );
                             })}
                           </div>
+                          {(work.supportiAttesi || []).some((s) => MANUAL_ONLY_POD_SUPPORTS.has(s)) && (
+                            <p className="text-xs text-orange-800">{t("adminApproval.canvasManualHint")}</p>
+                          )}
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                             <input
                               className="border border-[#EAE3D9] rounded-xl px-3 py-2 text-sm bg-white"

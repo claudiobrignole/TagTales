@@ -1570,7 +1570,7 @@ Ritorna SOLO il testo Markdown strutturato con titoli ed elenchi puntati.`;
     "https://www.tagtalesgallery.com",
     ...(process.env.NODE_ENV !== "production" ? ["http://localhost:3000"] : []),
   ]);
-  const storeTranslateLimiter = rateLimit(30, 60_000);
+  const storeTranslateLimiter = rateLimit(180, 60_000);
 
   app.options("/api/store/translate", (req, res) => {
     const origin = String(req.headers.origin || "");

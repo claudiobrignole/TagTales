@@ -921,7 +921,9 @@
     "draftBadge": "Borrador en Fourthwall",
     "publishedBadge": "Publicado en la tienda",
     "missingBadge": "Pendiente de crear",
-    "manualEditionHint": "Edición limitada: crear manualmente en Fourthwall y vincular abajo."
+    "manualEditionHint": "Edición limitada: crear manualmente en Fourthwall y vincular abajo.",
+    "canvasManualBadge": "Crear manualmente en Fourthwall (lienzo no soportado por API)",
+    "canvasManualHint": "Los lienzos no son compatibles con el renderizado automático por API de Fourthwall: créalos manualmente en Fourthwall y vincúlalos abajo."
   },
   "connectionBanner": {
     "warningTitle": "Conexión con la Tienda Requerida",
