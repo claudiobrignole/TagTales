@@ -27,3 +27,34 @@ Controllo sul database, in sola lettura. La mostra è di Pinka, ancora in bozza 
 Problema trovato: il contratto chiuso restava «pronto per l'invio» e compariva tra quelli da firmare per Tag Tales. L'elenco ora lo salta e quella firma viene rifiutata. Il documento sul database non è stato riscritto.
 
 In Candidature, «Da valutare» conta solo lo stato «nuova». Al controllo non ce n'era nessuna. In «Tutte» una candidatura writer già approvata il 6 dicembre ha il contratto artista ancora senza firme: il badge dice «In attesa delle firme», ed è nel tab «Approvate». Quel tab ora mostra, accanto al totale, quante approvate hanno un contratto ancora da firmare.
+
+## 8 dicembre 2026 — Verifica completa Blocco 7 in produzione (post Blocco 8 + Code Review)
+
+Simulazione eseguita contro `https://tagtalesgallery.com` con gli account di prova `claudio+10@brignole.ch` (artista fai da te) e `claudio+11@brignole.ch` (agente) + verifica creazione reale bozze nascoste POD su `store.aelle.hiphop`.
+
+### Esito controlli (15/15 superati)
+- **Pagine pubbliche 5 lingue + `store-i18n.js`**: 17/17 HTTP 200 (`/`, `/en/`, `/fr/`, `/de/`, `/es/`, `/writers`, `/writers/shaone`, `/exhibitions`, `/magazine`, `/candidati`, `/en|fr|de|es/apply`, `/agenti`, `/en/agents`, `/store-i18n.js`).
+- **Parità traduzioni 5 lingue**: 1476 chiavi presenti al 100% in `it`, `en`, `fr`, `de`, `es`.
+- **Guide PDF**: tutte e 10 le guide (`public/guide/tagtales-*.pdf`, 5 artista + 5 agente) raggiungibili HTTP 200.
+- **Antispam candidature**: honeypot e campi mancanti bloccati (`HTTP 400`).
+- **Artista fai da te (`claudio+10`)**:
+  - Contratto quadro attivo (`HTTP 200`, `stato: firmato`).
+  - Validazione mostra (inclusi nuovi campi Blocco 8): tutti gli 8 errori negativi bloccati (tela < 9000 px, JPG su abbigliamento, descrizione prodotto mancante, supporto stampa mancante, limiti categoria).
+  - Invio senza conferma Allegato A rifiutato (`HTTP 400`); invio con conferma Allegato A riuscito (`HTTP 200`, `statoFlusso: inviata`).
+  - Admin `GET /api/admin/mostre/:id/store`: restituisce correttamente `works`, `needed`, `supportiAttesi`, `titoloProdotto`, `descrizioneProdotto`.
+  - Sicurezza: artista bloccato su endpoint admin (`HTTP 403`).
+- **Agente (`claudio+11`)**:
+  - Contratto quadro attivo (`HTTP 200`, `stato: firmato`).
+  - Tentativo di collegare un artista fai da te esistente (`claudio+10`): non viene appropriato ma genera una richiesta di consenso (`HTTP 202`).
+- **Fourthwall & Traduttore Gemini Store**:
+  - Creazione reale bozze nascoste (`publishOnCreate: false`) su collezione `claudio`: T-Shirt (\$39), Felpa (\$54), Poster 24"×36" (\$69) tutte classificate correttamente da `fourthwallSplit.ts`.
+  - `GET /api/store/dictionary/it`, `POST /api/store/translate` (FR) e `POST /api/assistance` (con rate limit): tutti `HTTP 200`.
+
+### Problemi trovati e risolti durante il Blocco 7 (in ordine di gravità)
+1. **[CRITICO — Risolto]** Su Hostinger `FIREBASE_SERVICE_ACCOUNT_BASE64` restituiva `16 UNAUTHENTICATED` su tutti gli endpoint Firestore Admin (`/api/quadro/mio`, `/api/mostre/:id/invia-fai-da-te`, `/api/agente/artisti`, `/api/admin/mostre/:id/store`, `/api/preview/...`). Risolto rigenerando il Base64 su una riga da `serviceAccountKey.json` e aggiornando Hostinger.
+2. **[ALTO — Risolto]** `POST /api/assistance` senza rate limit e `cleanHtml()` senza `DOMPurify` centralizzato (rischio XSS su bio/mostre/pagine): risolti nella review (`0a4f750`).
+3. **[MEDIO — Risolto]** `vite-plugin-pwa` (`autoUpdate`) ricaricava automaticamente la pagina dopo pochi secondi mentre l'utente scriveva; `PublicWriterDetail`, `PublicExhibitionDetail` e `PublicArticleDetail` bloccavano il rendering su `adminLoading` e chiamate sequenziali; `Header`/`Footer` ripetevano query Firestore su ogni navigazione: risolti (`1ecae9f`, `4047879`, `5a4b1d1`, `0a4f750`).
+4. **[BASSO — Risolto]** 11 chiavi di traduzione mancanti in `en`, `fr`, `de`, `es` rispetto a `it.json`: aggiunte (`99957ce`).
+
+### Pulizia
+Eliminati la mostra di prova `sim-block7-*`, i 3 file PNG di test su Firebase Storage e la richiesta di collegamento agente di prova. Nessun contenuto di prova è stato pubblicato.

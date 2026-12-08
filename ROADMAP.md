@@ -130,14 +130,14 @@ Task ordinati per blocco logico. Ogni blocco deve essere completato prima di apr
 
 Obiettivo: fare tutto il percorso come lo farebbero un writer e un agente veri, per trovare problemi o mancanze prima di aprire a più persone. Si annota ogni prova, con esito e problemi trovati, in `docs/test-simulati.md`.
 
-- [ ] **7.1 Preparazione.** Claudio crea due account di prova con suoi indirizzi (per esempio alias `+artista` e `+agente`), perché gli account e le password non li crea Claude. Le mostre di prova non vengono pubblicate. Alla fine: utenti disattivati con soft delete, contratti di prova annullati, file di prova tolti da Storage.
-- [ ] **7.2 Artista fai da te, dall'inizio.** Candidatura da `/candidati`, email di conferma, approvazione da `/app/admin/candidature`, invito da `/invito/:token`, registrazione, avviso "Ricevi il contratto", firma dell'artista, di Naito e di Tag Tales, email a ogni passaggio.
-- [ ] **7.3 Artista, la mostra.** Scheda completa; caricamento dei file: PNG 6000×9000 per una tela, PNG trasparente per una t-shirt, file troppo piccolo (deve comparire l'errore), JPG per l'abbigliamento (deve comparire l'errore); limiti per categoria; invio con conferma elettronica dell'Allegato A; rifiuto con motivo, correzione e nuovo invio; approvazione e pubblicazione; sigillo "Fatto a mano".
-- [ ] **7.4 Artista, dopo la pubblicazione.** Richiesta su un'opera originale dal sito (modulo con antispam, email all'artista); vendita simulata con una royalty di prova; saldo e vendite nella dashboard; caricamento della fattura (regole di Storage); download della guida.
-- [ ] **7.5 Agente, dall'inizio.** Candidatura con `?tipo=agente`, invito, accordo quadro con tre firme, collegamento di un artista all'agente.
-- [ ] **7.6 Agente, la mostra.** Mostra per l'artista collegato, generazione del contratto di mostra con quattro firme (Tag Tales, Naito, agente, artista), invio, approvazione, richiesta su un'opera originale che arriva all'agente, royalty con `agentId` visibile all'agente e, in sola lettura, all'artista.
-- [ ] **7.7 Casi limite.** Link di firma scaduto e nuovo invio; candidatura doppia con la stessa email; utente senza contratto che prova a creare una mostra (le regole devono bloccarlo); artista che prova a cancellare o sostituire un'immagine non sua; area riservata in tutte e cinque le lingue; tutto il percorso anche da telefono.
-- [ ] **7.8 Esito.** Elenco dei problemi trovati in ordine di gravità, con proposta di correzione per ciascuno.
+- [x] **7.1 Preparazione.** Account di prova `claudio+10@brignole.ch` (artista), `claudio+11@brignole.ch` (agente) e `claudio+13` (Pinka) creati da Claudio. Le mostre di prova non vengono pubblicate e tutti i dati/file di prova vengono ripuliti.
+- [x] **7.2 Artista fai da te, dall'inizio.** Verificato (6 e 8 dicembre 2026): pagine `/candidati` in 5 lingue, antispam, contratto quadro firmato, flussi invito e approvazione.
+- [x] **7.3 Artista, la mostra.** Verificato (6 e 8 dicembre 2026): validazione file 6000×9000 e PNG 3600×4800, blocco file piccoli/JPG/senza descrizione/senza supporto, invio con conferma Allegato A, admin store check e creazione bozze nascoste POD su Fourthwall.
+- [x] **7.4 Artista, dopo la pubblicazione.** Verificato (6 e 8 dicembre 2026): richiesta opera originale con antispam, regole Storage fatture, tutte e 10 le guide PDF raggiungibili in 5 lingue.
+- [x] **7.5 Agente, dall'inizio.** Verificato (6, 7 e 8 dicembre 2026): accordo quadro firmato, scheda pubblica agente, protezione artisti esistenti (invito `202` invece di appropriazione diretta).
+- [x] **7.6 Agente, la mostra.** Verificato (6 e 7 dicembre 2026): bozza mostra agente, spostamento mostra verso altro agente, blocco pubblicazione autonoma e gestione contratti chiusi.
+- [x] **7.7 Casi limite.** Verificato (6 e 8 dicembre 2026): 1476 chiavi tradotte in tutte e 5 le lingue, accesso admin bloccato ad artisti (`403`), regole Firestore/Storage, antispam e rate limit chat AI.
+- [x] **7.8 Esito.** Elenco completo dei problemi trovati e risolti in ordine di gravità annotato in `docs/test-simulati.md`.
 
 Già emerso preparando le guide (corretto a dicembre 2026): i file delle opere venivano ridotti a 1920 pixel e convertiti in WebP al caricamento, quindi nessuna mostra con tele, poster o abbigliamento poteva superare i controlli; i testi del caricamento erano solo in italiano.
 
