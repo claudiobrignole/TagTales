@@ -174,47 +174,61 @@
   }
 
   function renderSwitcher() {
-    if (document.getElementById("tt-store-lang-switcher")) return;
+    var existing = document.getElementById("tt-store-lang-switcher");
+    if (existing) {
+      var sel = existing.querySelector("select");
+      if (sel && sel.value !== currentLang) sel.value = currentLang;
+      return;
+    }
+
+    var select = document.createElement("select");
+    select.setAttribute("aria-label", "Language");
+    select.setAttribute("data-tt-no-translate", "1");
+    var arrowSvg = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath fill='%23121212' d='M0 .8L1 0l4 4 4-4 1 .8-5 5z'/%3E%3C/svg%3E\")";
+    select.style.cssText =
+      "appearance:none;-webkit-appearance:none;background-color:rgba(18,18,18,0.06);" +
+      "background-image:" + arrowSvg + ";background-repeat:no-repeat;background-position:right 7px center;" +
+      "color:inherit;border:1px solid rgba(18,18,18,0.18);border-radius:9999px;" +
+      "padding:4px 20px 4px 9px;font-family:inherit;font-size:11px;font-weight:700;" +
+      "letter-spacing:0.05em;text-transform:uppercase;cursor:pointer;line-height:1.2;margin:0;";
+
+    for (var i = 0; i < LANGS.length; i++) {
+      var opt = document.createElement("option");
+      opt.value = LANGS[i];
+      opt.textContent = LANGS[i].toUpperCase();
+      opt.style.color = "#121212";
+      opt.style.backgroundColor = "#ffffff";
+      select.appendChild(opt);
+    }
+    select.value = currentLang;
+
+    select.addEventListener("change", function () {
+      currentLang = select.value;
+      try {
+        localStorage.setItem(STORAGE_LANG, currentLang);
+      } catch (_) {}
+      applyTranslations();
+    });
+
+    var headerList = document.querySelector(".header__icons ul.header__list, .header__icons ul");
+    if (headerList) {
+      var li = document.createElement("li");
+      li.id = "tt-store-lang-switcher";
+      li.className = "header__list-item";
+      li.setAttribute("data-tt-no-translate", "1");
+      li.style.cssText = "display:flex;align-items:center;margin-right:4px;";
+      li.appendChild(select);
+      headerList.insertBefore(li, headerList.firstChild);
+      return;
+    }
+
     var wrap = document.createElement("div");
     wrap.id = "tt-store-lang-switcher";
     wrap.setAttribute("data-tt-no-translate", "1");
     wrap.style.cssText =
-      "position:fixed;left:16px;bottom:16px;z-index:2147483000;display:flex;gap:4px;padding:6px 8px;" +
-      "background:#121212;color:#fff;border:1px solid rgba(255,255,255,0.18);border-radius:9999px;" +
-      "font-family:system-ui,-apple-system,sans-serif;font-size:11px;font-weight:700;letter-spacing:0.06em;" +
-      "box-shadow:0 6px 20px rgba(0,0,0,0.28);";
-
-    function updateButtons() {
-      var btns = wrap.querySelectorAll("button");
-      for (var i = 0; i < btns.length; i++) {
-        var code = btns[i].getAttribute("data-lang");
-        var active = code === currentLang;
-        btns[i].style.background = active ? "#FF4F00" : "transparent";
-        btns[i].style.color = active ? "#fff" : "rgba(255,255,255,0.75)";
-      }
-    }
-
-    for (var i = 0; i < LANGS.length; i++) {
-      (function (code) {
-        var btn = document.createElement("button");
-        btn.type = "button";
-        btn.textContent = code.toUpperCase();
-        btn.setAttribute("data-lang", code);
-        btn.style.cssText =
-          "border:none;border-radius:9999px;padding:4px 8px;cursor:pointer;font-size:11px;font-weight:700;text-transform:uppercase;";
-        btn.addEventListener("click", function () {
-          currentLang = code;
-          try {
-            localStorage.setItem(STORAGE_LANG, code);
-          } catch (_) {}
-          updateButtons();
-          applyTranslations();
-        });
-        wrap.appendChild(btn);
-      })(LANGS[i]);
-    }
-
-    updateButtons();
+      "position:fixed;top:12px;right:12px;z-index:2147483000;background:#ffffff;color:#121212;" +
+      "border-radius:9999px;box-shadow:0 4px 14px rgba(0,0,0,0.15);";
+    wrap.appendChild(select);
     document.body.appendChild(wrap);
   }
 
