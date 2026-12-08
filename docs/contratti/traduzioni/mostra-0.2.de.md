@@ -72,7 +72,7 @@ d) die Werke im Buch oder Katalog der Ausstellung zu vervielfältigen, sofern vo
 
 ARTIKEL 4. ZUSAMMENSETZUNG DER AUSSTELLUNG
 
-4.1. Die Ausstellung wird mit den Vorlagen der Plattform innerhalb der folgenden Grenzen zusammengestellt: Originalwerke (ausserhalb der Plattform verkauft) von 1 bis 3; Drucke in limitierter Auflage von 0 bis 10; Print-on-Demand Grossformate (Leinwände, Poster) von 2 bis 10; Print-on-Demand Bekleidung (T-Shirts, Sweatshirts) von 2 bis 10.
+4.1. Die Ausstellung wird mit den Vorlagen der Plattform innerhalb der folgenden Grenzen zusammengestellt: Originalwerke (ausserhalb der Plattform verkauft) von 2 bis 10; Drucke in limitierter Auflage von 2 bis 10; Print-on-Demand Grossformate (Leinwände, Poster) von 2 bis 10; Print-on-Demand Bekleidung (T-Shirts, Sweatshirts) von 2 bis 10.
 
 4.2. Der Agent lädt Dateien und Texte gemäss den technischen Spezifikationen der Plattform hoch (Auflösung, Formate, transparenter Hintergrund für Bekleidung). Tag Tales genehmigt die Ausstellung vor der Veröffentlichung gemäss der Rahmenvereinbarung.
 

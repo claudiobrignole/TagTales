@@ -59,9 +59,9 @@ export type OperaDraft = {
 /** Lato lungo minimo dei file per tele e poster (6000×9000 px in proporzione 2:3). */
 export const POD_LARGE_MIN_PX = 9000;
 
-const LIMITS: Record<OperaCategoria, { min: number; max: number }> = {
-  originale: { min: 1, max: 3 },
-  edizione_limitata: { min: 0, max: 10 },
+export const LIMITS: Record<OperaCategoria, { min: number; max: number }> = {
+  originale: { min: 2, max: 10 },
+  edizione_limitata: { min: 2, max: 10 },
   pod_grandi_formati: { min: 2, max: 10 },
   pod_abbigliamento: { min: 2, max: 10 },
 };

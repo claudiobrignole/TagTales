@@ -20,6 +20,9 @@ function opera(partial: Partial<OperaDraft> & Pick<OperaDraft, "categoria">): Op
 function validDraft() {
   const opere: OperaDraft[] = [
     opera({ categoria: "originale", latoLungo: 100 }),
+    opera({ categoria: "originale", latoLungo: 100 }),
+    opera({ categoria: "edizione_limitata", latoLungo: 3500 }),
+    opera({ categoria: "edizione_limitata", latoLungo: 3500 }),
     opera({ categoria: "pod_grandi_formati", latoLungo: 9000 }),
     opera({ categoria: "pod_grandi_formati", latoLungo: 9000 }),
     opera({ categoria: "pod_abbigliamento", immagine: "https://example.com/a.png" }),
@@ -45,14 +48,28 @@ describe("validateMostraForSubmit", () => {
     expect(validateMostraForSubmit(validDraft())).toEqual([]);
   });
 
+  it("enforces min 2 and max 10 for all four categories including originale and edizione_limitata", () => {
+    const tooFew = validDraft();
+    tooFew.opereContratto = tooFew.opereContratto.filter((_, idx) => idx !== 0 && idx !== 2);
+    const fewErrors = validateMostraForSubmit(tooFew);
+    expect(fewErrors).toContain("count:originale");
+    expect(fewErrors).toContain("count:edizione_limitata");
+
+    const tooMany = validDraft();
+    for (let i = 0; i < 9; i++) {
+      tooMany.opereContratto.push(opera({ categoria: "originale", latoLungo: 100 }));
+    }
+    expect(validateMostraForSubmit(tooMany)).toContain("count:originale");
+  });
+
   it("blocks category counts and apparel that is not a large PNG", () => {
     const draft = validDraft();
     draft.opereContratto = draft.opereContratto.filter((item) => item.categoria !== "pod_abbigliamento");
     draft.opereContratto.push(opera({ categoria: "pod_abbigliamento", latoLungo: 1000, png: false, immagine: "https://example.com/a.jpg" }));
     const errors = validateMostraForSubmit(draft);
     expect(errors).toContain("count:pod_abbigliamento");
-    expect(errors).toContain("apparel-size:3");
-    expect(errors).toContain("apparel-png:3");
+    expect(errors).toContain("apparel-size:6");
+    expect(errors).toContain("apparel-png:6");
   });
 
   it("requires a print run between 20 and 100", () => {
@@ -63,20 +80,20 @@ describe("validateMostraForSubmit", () => {
 
   it("asks 9000 pixels for canvases and posters", () => {
     const draft = validDraft();
-    draft.opereContratto[1] = opera({ categoria: "pod_grandi_formati", latoLungo: 4000 });
-    expect(validateMostraForSubmit(draft)).toContain("print-large:1");
+    draft.opereContratto[4] = opera({ categoria: "pod_grandi_formati", latoLungo: 4000 });
+    expect(validateMostraForSubmit(draft)).toContain("print-large:4");
   });
 
   it("requires product description for sellable works and print supports for large formats", () => {
     const draft = validDraft();
-    draft.opereContratto[1] = opera({
+    draft.opereContratto[4] = opera({
       categoria: "pod_grandi_formati",
       latoLungo: 9000,
       descrizioneProdotto: "",
       supportiStampa: [],
     });
     const errors = validateMostraForSubmit(draft);
-    expect(errors).toContain("product-description:1");
-    expect(errors).toContain("print-support:1");
+    expect(errors).toContain("product-description:4");
+    expect(errors).toContain("print-support:4");
   });
 });

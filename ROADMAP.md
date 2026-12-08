@@ -139,6 +139,12 @@ Obiettivo: fare tutto il percorso come lo farebbero un writer e un agente veri, 
 - [x] **7.7 Casi limite.** Verificato (6 e 8 dicembre 2026): 1476 chiavi tradotte in tutte e 5 le lingue, accesso admin bloccato ad artisti (`403`), regole Firestore/Storage, antispam e rate limit chat AI.
 - [x] **7.8 Esito.** Elenco completo dei problemi trovati e risolti in ordine di gravità annotato in `docs/test-simulati.md`.
 
+
+### Blocco 9 — Aggiornamento limiti opere (2–10 per tutte le categorie) e Video Guide
+
+- [x] **9.1** Aggiornare i limiti delle opere a **minimo 2, massimo 10** per tutte le categorie (`originale`, `edizione_limitata`, `pod_grandi_formati`, `pod_abbigliamento`) in `src/utils/mostraValidation.ts`, testi UI, contratti, `chatKnowledge.ts` e guide PDF.
+- [ ] **9.2** Finalizzare video guida Writer (16:9), Agente (16:9) e Panoramica (4:5 `1080×1350`) in 5 lingue (`IT, EN con ~$540, FR` completati 9/15; `DE, ES` in coda al reset quota TTS).
+
 Già emerso preparando le guide (corretto a dicembre 2026): i file delle opere venivano ridotti a 1920 pixel e convertiti in WebP al caricamento, quindi nessuna mostra con tele, poster o abbigliamento poteva superare i controlli; i testi del caricamento erano solo in italiano.
 
 

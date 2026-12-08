@@ -72,7 +72,7 @@ d) reproduire les œuvres dans le livre ou catalogue de l'exposition, le cas éc
 
 ARTICLE 4. COMPOSITION DE L'EXPOSITION
 
-4.1. L'exposition est composée à l'aide des modèles de la plateforme, dans les limites suivantes : œuvres originales (vendues hors plateforme) de 1 à 3 ; tirages en édition limitée de 0 à 10 ; print-on-demand grands formats (toiles, posters) de 2 à 10 ; print-on-demand vêtements (t-shirts, sweats) de 2 à 10.
+4.1. L'exposition est composée à l'aide des modèles de la plateforme, dans les limites suivantes : œuvres originales (vendues hors plateforme) de 2 à 10 ; tirages en édition limitée de 2 à 10 ; print-on-demand grands formats (toiles, posters) de 2 à 10 ; print-on-demand vêtements (t-shirts, sweats) de 2 à 10.
 
 4.2. L'Agent téléverse les fichiers et les textes conformément aux spécifications techniques de la plateforme (résolution, formats, fond transparent pour les vêtements). Tag Tales approuve l'exposition avant sa publication conformément à l'Accord-cadre.
 

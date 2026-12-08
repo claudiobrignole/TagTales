@@ -758,7 +758,7 @@
     "byArtist": "Artist",
     "publishDate": "Publication date",
     "missingField": "Missing: {{field}}",
-    "badCount": "Work count out of range: {{category}}",
+    "badCount": "Work count out of range (min 2, max 10): {{category}}",
     "badWork": "Work {{index}}: check text, price or file ({{kind}})",
     "templates": {
       "classica": "Classic",

@@ -30,7 +30,7 @@ ARTICLE 1. SUBJECT MATTER
 
 ARTICLE 2. HOW AN EXHIBITION IS ADDED
 
-2.1. The Artist composes the exhibition in their reserved area using the platform's templates, within the following limits: original works (sold outside the platform) from 1 to 3; limited edition prints from 0 to 10; large-format print-on-demand (canvases, posters) from 2 to 10; apparel print-on-demand (t-shirts, sweatshirts) from 2 to 10.
+2.1. The Artist composes the exhibition in their reserved area using the platform's templates, within the following limits: original works (sold outside the platform) from 2 to 10; limited edition prints from 2 to 10; large-format print-on-demand (canvases, posters) from 2 to 10; apparel print-on-demand (t-shirts, sweatshirts) from 2 to 10.
 
 2.2. When submitting the exhibition to Tag Tales, the Artist electronically confirms the Exhibition Sheet (title, limited edition, book or catalog, archive after closing) and the list of works with their respective uses and prices. The platform logs the confirmation with date, time, IP address, and document hash. The Sheet and list become an Annex A to this contract for that exhibition.
 

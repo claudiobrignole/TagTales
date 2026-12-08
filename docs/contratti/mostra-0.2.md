@@ -72,7 +72,7 @@ d) riprodurre le opere nel libro o catalogo della mostra, se previsto.
 
 ARTICOLO 4. COMPOSIZIONE DELLA MOSTRA
 
-4.1. La mostra si compone con i template della piattaforma, nei limiti seguenti: opere originali (vendute fuori dalla piattaforma) da 1 a 3; stampe in edizione limitata da 0 a 10; print-on-demand grandi formati (tele, poster) da 2 a 10; print-on-demand abbigliamento (t-shirt, felpe) da 2 a 10.
+4.1. La mostra si compone con i template della piattaforma, nei limiti seguenti: opere originali (vendute fuori dalla piattaforma) da 2 a 10; stampe in edizione limitata da 2 a 10; print-on-demand grandi formati (tele, poster) da 2 a 10; print-on-demand abbigliamento (t-shirt, felpe) da 2 a 10.
 
 4.2. L'Agente carica file e testi secondo le specifiche tecniche della piattaforma (risoluzione, formati, fondo trasparente per l'abbigliamento). Tag Tales approva la mostra prima della pubblicazione secondo l'Accordo quadro.
 

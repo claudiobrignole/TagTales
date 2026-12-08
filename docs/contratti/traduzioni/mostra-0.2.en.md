@@ -72,7 +72,7 @@ d) to reproduce the works in the book or exhibition catalogue, if applicable.
 
 ARTICLE 4. COMPOSITION OF THE EXHIBITION
 
-4.1. The exhibition is composed using the platform's templates, within the following limits: original works (sold outside the platform) from 1 to 3; limited edition prints from 0 to 10; large format print-on-demand (canvases, posters) from 2 to 10; apparel print-on-demand (t-shirts, sweatshirts) from 2 to 10.
+4.1. The exhibition is composed using the platform's templates, within the following limits: original works (sold outside the platform) from 2 to 10; limited edition prints from 2 to 10; large format print-on-demand (canvases, posters) from 2 to 10; apparel print-on-demand (t-shirts, sweatshirts) from 2 to 10.
 
 4.2. The Agent uploads files and texts in accordance with the platform's technical specifications (resolution, formats, transparent background for apparel). Tag Tales approves the exhibition prior to publication in accordance with the Framework Agreement.
 

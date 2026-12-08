@@ -30,7 +30,7 @@ ARTICOLO 1. OGGETTO
 
 ARTICOLO 2. COME SI AGGIUNGE UNA MOSTRA
 
-2.1. L'Artista compone la mostra nella propria area riservata con i template della piattaforma, nei limiti seguenti: opere originali (vendute fuori dalla piattaforma) da 1 a 3; stampe in edizione limitata da 0 a 10; print-on-demand grandi formati (tele, poster) da 2 a 10; print-on-demand abbigliamento (t-shirt, felpe) da 2 a 10.
+2.1. L'Artista compone la mostra nella propria area riservata con i template della piattaforma, nei limiti seguenti: opere originali (vendute fuori dalla piattaforma) da 2 a 10; stampe in edizione limitata da 2 a 10; print-on-demand grandi formati (tele, poster) da 2 a 10; print-on-demand abbigliamento (t-shirt, felpe) da 2 a 10.
 
 2.2. Quando invia la mostra a Tag Tales, l'Artista conferma elettronicamente la Scheda della mostra (titolo, edizione limitata, libro o catalogo, archivio dopo la fine) e l'elenco delle opere con i rispettivi usi e prezzi. La piattaforma registra la conferma con data, ora, indirizzo IP e impronta del documento. Scheda ed elenco diventano un Allegato A del presente contratto per quella mostra.
 

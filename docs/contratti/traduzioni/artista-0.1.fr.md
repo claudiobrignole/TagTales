@@ -30,7 +30,7 @@ ARTICLE 1. OBJET
 
 ARTICLE 2. COMMENT AJOUTER UNE EXPOSITION
 
-2.1. L'Artiste compose l'exposition dans son espace réservé à l'aide des modèles de la plateforme, dans les limites suivantes : œuvres originales (vendues en dehors de la plateforme) de 1 à 3 ; tirages en édition limitée de 0 à 10 ; print-on-demand grands formats (toiles, posters) de 2 à 10 ; print-on-demand vêtements (t-shirts, sweats) de 2 à 10.
+2.1. L'Artiste compose l'exposition dans son espace réservé à l'aide des modèles de la plateforme, dans les limites suivantes : œuvres originales (vendues en dehors de la plateforme) de 2 à 10 ; tirages en édition limitée de 2 à 10 ; print-on-demand grands formats (toiles, posters) de 2 à 10 ; print-on-demand vêtements (t-shirts, sweats) de 2 à 10.
 
 2.2. Lorsqu'il soumet l'exposition à Tag Tales, l'Artiste confirme par voie électronique la Fiche de l'exposition (titre, édition limitée, livre ou catalogue, archives après la clôture) et la liste des œuvres avec leurs utilisations et prix respectifs. La plateforme enregistre la confirmation avec la date, l'heure, l'adresse IP et l'empreinte du document. La Fiche et la liste deviennent une Annexe A du présent contrat pour cette exposition.
 

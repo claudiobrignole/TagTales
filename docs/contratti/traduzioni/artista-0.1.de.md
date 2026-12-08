@@ -30,7 +30,7 @@ ARTIKEL 1. GEGENSTAND
 
 ARTIKEL 2. HINZUFÜGEN EINER AUSSTELLUNG
 
-2.1. Der Künstler stellt die Ausstellung in seinem geschützten Bereich anhand der Vorlagen der Plattform innerhalb der folgenden Grenzen zusammen: Originalwerke (ausserhalb der Plattform verkauft) von 1 bis 3; Drucke in limitierter Auflage von 0 bis 10; Print-on-Demand-Grossformate (Leinwände, Poster) von 2 bis 10; Print-on-Demand-Bekleidung (T-Shirts, Hoodies) von 2 bis 10.
+2.1. Der Künstler stellt die Ausstellung in seinem geschützten Bereich anhand der Vorlagen der Plattform innerhalb der folgenden Grenzen zusammen: Originalwerke (ausserhalb der Plattform verkauft) von 2 bis 10; Drucke in limitierter Auflage von 2 bis 10; Print-on-Demand-Grossformate (Leinwände, Poster) von 2 bis 10; Print-on-Demand-Bekleidung (T-Shirts, Hoodies) von 2 bis 10.
 
 2.2. Wenn er die Ausstellung an Tag Tales übermittelt, bestätigt der Künstler elektronisch das Ausstellungsdatenblatt (Titel, limitierte Auflage, Buch oder Katalog, Archivierung nach Beendigung) sowie die Werkliste mit den jeweiligen Verwendungsarten und Preisen. Die Plattform erfasst die Bestätigung mit Datum, Uhrzeit, IP-Adresse und Dokumenten-Prüfsumme. Das Ausstellungsdatenblatt und die Liste werden für diese Ausstellung zu einem Anhang A dieses Vertrags.
 

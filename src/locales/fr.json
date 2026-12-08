@@ -758,7 +758,7 @@
     "byArtist": "Artiste",
     "publishDate": "Date de publication",
     "missingField": "Manquant : {{field}}",
-    "badCount": "Nombre d'œuvres hors limites : {{category}}",
+    "badCount": "Nombre d'œuvres hors limites (min 2, max 10) : {{category}}",
     "badWork": "Œuvre {{index}} : vérifie les textes, le prix ou le fichier ({{kind}})",
     "templates": {
       "classica": "Classique",

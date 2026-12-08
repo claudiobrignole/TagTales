@@ -120,8 +120,8 @@ def artist(lang):
 ])}
 <h2>Cosa metti in mostra</h2>
 {table(["Categoria", "Quante", "Chi produce e spedisce", "Cosa ricevi"], [
-    ["Opere originali", "da 1 a 3", "Tu, vendita fuori dalla piattaforma: ti inoltriamo le richieste dei collezionisti", "Tutto il ricavato è tuo"],
-    ["Stampe in edizione limitata", "da 0 a 10", "Tu: spedisci entro 5 giorni lavorativi e inserisci il tracciamento", "Prezzo netto meno 90 € a copia"],
+    ["Opere originali", "da 2 a 10", "Tu, vendita fuori dalla piattaforma: ti inoltriamo le richieste dei collezionisti", "Tutto il ricavato è tuo"],
+    ["Stampe in edizione limitata", "da 2 a 10", "Tu: spedisci entro 5 giorni lavorativi e inserisci il tracciamento", "Prezzo netto meno 90 € a copia"],
     ["Tele e poster", "da 2 a 10", "Lo store, in tutto il mondo", "Quota fissa per prodotto"],
     ["T-shirt e felpe", "da 2 a 10", "Lo store, in tutto il mondo", "7 € a t-shirt, 9 € a felpa"],
 ])}
@@ -167,8 +167,8 @@ def artist(lang):
 ])}
 <h2>What goes in a show</h2>
 {table(["Category", "How many", "Who makes and ships", "What you get"], [
-    ["Original works", "1 to 3", "You, sold outside the platform: we forward collectors' requests to you", "All proceeds are yours"],
-    ["Limited edition prints", "0 to 10", "You: ship within 5 working days and add the tracking number", "Net price minus €90 per copy"],
+    ["Original works", "2 to 10", "You, sold outside the platform: we forward collectors' requests to you", "All proceeds are yours"],
+    ["Limited edition prints", "2 to 10", "You: ship within 5 working days and add the tracking number", "Net price minus €90 per copy"],
     ["Canvases and posters", "2 to 10", "The store, worldwide", "Fixed share per product"],
     ["T-shirts and hoodies", "2 to 10", "The store, worldwide", "€7 per t-shirt, €9 per hoodie"],
 ])}
@@ -222,8 +222,8 @@ def agent(lang):
 <p>Dopo tre mostre approvate senza contestazioni puoi diventare <strong>agente di fiducia</strong>, con un'approvazione semplificata.</p>
 <h2>Cosa metti in mostra</h2>
 {table(["Categoria", "Quante", "Chi produce e spedisce", "Quota all'agente"], [
-    ["Opere originali", "da 1 a 3", "Vendita fuori dalla piattaforma: rispondi entro 3 giorni lavorativi alle richieste che ti inoltriamo", "Nessun incasso passa dallo store"],
-    ["Stampe in edizione limitata", "da 0 a 10", "Tu o l'artista: spedizione entro 5 giorni lavorativi con tracciamento", "Prezzo netto meno 90 € a copia"],
+    ["Opere originali", "da 2 a 10", "Vendita fuori dalla piattaforma: rispondi entro 3 giorni lavorativi alle richieste che ti inoltriamo", "Nessun incasso passa dallo store"],
+    ["Stampe in edizione limitata", "da 2 a 10", "Tu o l'artista: spedizione entro 5 giorni lavorativi con tracciamento", "Prezzo netto meno 90 € a copia"],
     ["Tele e poster", "da 2 a 10", "Lo store, in tutto il mondo", "Quota fissa per prodotto"],
     ["T-shirt e felpe", "da 2 a 10", "Lo store, in tutto il mondo", "7 € a t-shirt, 9 € a felpa"],
 ])}
@@ -265,8 +265,8 @@ def agent(lang):
 <p>After three approved shows with no disputes you can become a <strong>trusted agent</strong>, with a simplified approval.</p>
 <h2>What goes in a show</h2>
 {table(["Category", "How many", "Who makes and ships", "Agent share"], [
-    ["Original works", "1 to 3", "Sold outside the platform: reply within 3 working days to the requests we forward", "No payment goes through the store"],
-    ["Limited edition prints", "0 to 10", "You or the artist: ship within 5 working days with tracking", "Net price minus €90 per copy"],
+    ["Original works", "2 to 10", "Sold outside the platform: reply within 3 working days to the requests we forward", "No payment goes through the store"],
+    ["Limited edition prints", "2 to 10", "You or the artist: ship within 5 working days with tracking", "Net price minus €90 per copy"],
     ["Canvases and posters", "2 to 10", "The store, worldwide", "Fixed share per product"],
     ["T-shirts and hoodies", "2 to 10", "The store, worldwide", "€7 per t-shirt, €9 per hoodie"],
 ])}
