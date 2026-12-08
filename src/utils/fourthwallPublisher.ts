@@ -313,7 +313,7 @@ export async function addProductToWriterCollection(writerSlug: string, productId
   const merged = mergeCollectionProductIds(existingIds, productId);
   await fwFetch(`/collections/${encodeURIComponent(collectionId)}/products`, {
     method: "PUT",
-    body: JSON.stringify({ productIds: merged }),
+    body: JSON.stringify({ offerIds: merged }),
   });
 }
 
