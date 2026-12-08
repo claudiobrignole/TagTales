@@ -13,12 +13,23 @@ export function hashStoreText(text: string): string {
   return crypto.createHash("sha256").update(text).digest("hex").slice(0, 24);
 }
 
+const memCache = new Map<string, string>();
+const MAX_MEM_CACHE = 5000;
+
+function setMemCache(key: string, value: string): void {
+  if (memCache.size >= MAX_MEM_CACHE) {
+    const first = memCache.keys().next().value;
+    if (first) memCache.delete(first);
+  }
+  memCache.set(key, value);
+}
+
 /**
- * Traduce un batch di stringhe inglesi dello store Fourthwall usando cache Firestore (`store_translations`)
+ * Traduce un batch di stringhe inglesi dello store Fourthwall usando cache in memoria + Firestore (`store_translations`)
  * e chiamando Gemini solo per i testi mai visti prima.
  */
 export async function translateStoreTexts(
-  db: any,
+  db: any | null,
   ai: GoogleGenAI,
   lang: StoreTargetLang,
   rawTexts: string[],
@@ -34,25 +45,42 @@ export async function translateStoreTexts(
   if (unique.length === 0) return {};
 
   const result: Record<string, string> = {};
-  const missing: { text: string; docId: string }[] = [];
+  const toCheckDb: { text: string; docId: string }[] = [];
 
-  const col = db.collection("store_translations");
-  const docRefs = unique.map((text) => ({
-    text,
-    docId: `${lang}_${hashStoreText(text)}`,
-  }));
-
-  // Lettura cache in batch
-  const snaps = await Promise.all(docRefs.map((entry) => col.doc(entry.docId).get()));
-  snaps.forEach((snap: any, i: number) => {
-    const { text, docId } = docRefs[i];
-    const cached = snap.exists ? snap.data()?.translated : undefined;
-    if (typeof cached === "string" && cached.trim()) {
-      result[text] = cached;
+  for (const text of unique) {
+    const docId = `${lang}_${hashStoreText(text)}`;
+    const memHit = memCache.get(docId);
+    if (memHit) {
+      result[text] = memHit;
     } else {
-      missing.push({ text, docId });
+      toCheckDb.push({ text, docId });
     }
-  });
+  }
+
+  if (toCheckDb.length === 0) return result;
+
+  const missing: { text: string; docId: string }[] = [];
+  const col = db ? db.collection("store_translations") : null;
+
+  if (col) {
+    try {
+      const snaps = await Promise.all(toCheckDb.map((entry) => col.doc(entry.docId).get()));
+      snaps.forEach((snap: any, i: number) => {
+        const { text, docId } = toCheckDb[i];
+        const cached = snap?.exists ? snap.data()?.translated : undefined;
+        if (typeof cached === "string" && cached.trim()) {
+          result[text] = cached;
+          setMemCache(docId, cached);
+        } else {
+          missing.push({ text, docId });
+        }
+      });
+    } catch {
+      missing.push(...toCheckDb);
+    }
+  } else {
+    missing.push(...toCheckDb);
+  }
 
   if (missing.length === 0) return result;
 
@@ -77,15 +105,22 @@ export async function translateStoreTexts(
     const { text, docId } = missing[i];
     const translated = translatedBatch?.[i] || (await translateFromEnglish(ai, text, lang));
     result[text] = translated;
-    await col.doc(docId).set(
-      {
-        lang,
-        source: text,
-        translated,
-        updatedAt: new Date().toISOString(),
-      },
-      { merge: true },
-    );
+    setMemCache(docId, translated);
+    if (col) {
+      try {
+        await col.doc(docId).set(
+          {
+            lang,
+            source: text,
+            translated,
+            updatedAt: new Date().toISOString(),
+          },
+          { merge: true },
+        );
+      } catch {
+        // Cache persistente best-effort: non blocca la traduzione live.
+      }
+    }
   }
 
   return result;

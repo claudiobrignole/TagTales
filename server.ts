@@ -99,7 +99,7 @@ const getFirebaseConfig = () => {
 
 function getAi(): GoogleGenAI {
   if (!aiInstance) {
-    let apiKey = process.env.GEMINI_API_KEY?.trim();
+    let apiKey = (process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || "").trim();
     if (apiKey) {
        apiKey = apiKey.replace(/^["']|["']$/g, '');
     }
@@ -1599,12 +1599,20 @@ Ritorna SOLO il testo Markdown strutturato con titoli ed elenchi puntati.`;
       if (texts.length === 0) {
         return res.json({ lang, translations: {} });
       }
-      const translations = await translateStoreTexts(getPreviewFirestore(), getAi(), lang, texts);
+      let db: any = null;
+      try {
+        db = getPreviewFirestore();
+      } catch (dbErr) {
+        console.warn("Store translate running without Firestore cache:", dbErr instanceof Error ? dbErr.message : dbErr);
+      }
+      const translations = await translateStoreTexts(db, getAi(), lang, texts);
       res.setHeader("Cache-Control", "no-store");
       res.json({ lang, translations });
     } catch (error) {
-      console.error("Store translate error:", error instanceof Error ? error.message : error);
-      res.status(502).json({ error: "Translation service unavailable" });
+      const msg = error instanceof Error ? error.message : String(error);
+      console.error("Store translate error:", msg);
+      const code = /GEMINI_API_KEY/i.test(msg) ? "missing_gemini_key" : "gemini_error";
+      res.status(502).json({ error: "Translation service unavailable", code });
     }
   });
 
