@@ -40,7 +40,14 @@ export default defineConfig(({mode}) => {
           ]
         },
         workbox: {
-          maximumFileSizeToCacheInBytes: 5000000
+          maximumFileSizeToCacheInBytes: 5000000,
+          globIgnores: [
+            '**/*.map',
+            '**/Spray_Texture_*.png',
+            '**/Spruzzo-*.png',
+            '**/Spruzzo-*.jpeg',
+            '**/apple-splash-*.png',
+          ],
         }
       })
     ],
@@ -54,6 +61,17 @@ export default defineConfig(({mode}) => {
     },
     build: {
       chunkSizeWarningLimit: 1000,
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            if (!id.includes('node_modules')) return;
+            if (id.includes('firebase')) return 'vendor-firebase';
+            if (id.includes('motion') || id.includes('framer-motion')) return 'vendor-motion';
+            if (id.includes('i18next')) return 'vendor-i18n';
+            if (id.includes('react-router') || id.includes('/react-dom/') || id.includes('/react/')) return 'vendor-react';
+          },
+        },
+      },
     },
     server: {
       // HMR is disabled in AI Studio via DISABLE_HMR env var.

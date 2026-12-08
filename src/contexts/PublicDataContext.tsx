@@ -8,6 +8,7 @@ interface PublicDataContextType {
   exhibitions: any[];
   articles: any[];
   agents: any[];
+  pages: any[];
   loading: boolean;
   refreshData: () => Promise<void>;
 }
@@ -27,6 +28,7 @@ export const PublicDataProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   const [exhibitions, setExhibitions] = useState<any[]>([]);
   const [agents, setAgents] = useState<any[]>([]);
   const [articles, setArticles] = useState<any[]>([]);
+  const [pages, setPages] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
   const fetchData = useCallback(async () => {
@@ -47,11 +49,13 @@ export const PublicDataProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       );
 
       const agentsQuery = query(collection(db, "agenti_pubblici"), where("visibile", "==", true));
-      const [writersSnap, exhibitionsSnap, articlesSnap, agentsSnap] = await Promise.all([
+      const pagesQuery = query(collection(db, "pagine"), where("published", "==", true));
+      const [writersSnap, exhibitionsSnap, articlesSnap, agentsSnap, pagesSnap] = await Promise.all([
         getDocs(writersQuery),
         getDocs(exhibitionsQuery),
         getDocs(articlesQuery),
         getDocs(agentsQuery).catch(() => null),
+        getDocs(pagesQuery).catch(() => null),
       ]);
 
       // Process writers
@@ -126,6 +130,7 @@ export const PublicDataProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       setExhibitions(processedExhibitions);
       setArticles(processedArticles);
       setAgents(agentsSnap ? agentsSnap.docs.map((d) => ({ id: d.id, ...d.data() })) : []);
+      setPages(pagesSnap ? pagesSnap.docs.map((d) => ({ id: d.id, ...d.data() })) : []);
     } catch (error) {
       console.error("Error loading public Firestore cached context data:", error);
     } finally {
@@ -144,6 +149,7 @@ export const PublicDataProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         exhibitions,
         articles,
         agents,
+        pages,
         loading,
         refreshData: fetchData,
       }}

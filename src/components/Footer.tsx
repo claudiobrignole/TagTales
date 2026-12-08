@@ -1,11 +1,10 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { Globe, Shield } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { useTranslation } from "react-i18next";
 import { useI18n } from "../contexts/I18nContext";
-import { db } from '../firebase';
-import { collection, query, where, getDocs, doc, getDoc } from 'firebase/firestore';
+import { usePublicData } from "../contexts/PublicDataContext";
 import { useAuth } from "../contexts/AuthContext";
 import { langPrefixFor } from "../utils/lang";
 import { localizedPath as pathFor } from "../utils/paths";
@@ -14,52 +13,15 @@ import { isItalian } from "../utils/lang";
 export default function Footer() {
   const { t, i18n } = useTranslation();
   const { language: currentLang, setLanguage } = useI18n();
+  const { pages: dynamicPages } = usePublicData();
   const [langDropdownOpen, setLangDropdownOpen] = useState(false);
-  const [dynamicPages, setDynamicPages] = useState<any[]>([]);
   const { user } = useAuth();
-  const [isAdmin, setIsAdmin] = useState(false);
+  const isAdmin = Boolean(user);
   const languages = ["IT", "EN", "FR", "DE", "ES"];
 
   const langPrefix = langPrefixFor(currentLang);
   const localizedPath = (itPath: string, enPath?: string) =>
     pathFor(currentLang, itPath, enPath);
-
-  useEffect(() => {
-    const fetchPages = async () => {
-      try {
-        const snap = await getDocs(query(collection(db, 'pagine'), where('published', '==', true)));
-        const docs = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-        setDynamicPages(docs);
-      } catch(err) {
-        console.error(err);
-      }
-    };
-    fetchPages();
-  }, []);
-
-  useEffect(() => {
-    if (!user) {
-      setIsAdmin(false);
-      return;
-    }
-    // Any logged in user should see the link for convenient switching/testing in dev/preview environments
-    setIsAdmin(true);
-    
-    const checkAdmin = async () => {
-      try {
-        const uDoc = await getDoc(doc(db, 'users', user.uid));
-        if (uDoc.exists()) {
-          const role = uDoc.data()?.role;
-          if (role === 'admin' || role === 'artista' || role === 'writer') {
-            setIsAdmin(true);
-          }
-        }
-      } catch (err) {
-        console.error(err);
-      }
-    };
-    checkAdmin();
-  }, [user]);
 
   const handleLangChange = (lang: string) => {
     setLanguage(lang as 'IT' | 'EN' | 'FR' | 'DE' | 'ES');

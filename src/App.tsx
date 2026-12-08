@@ -8,11 +8,11 @@ import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-route
 import { AuthProvider, useAuth } from "./contexts/AuthContext";
 import { I18nProvider } from "./contexts/I18nContext";
 import { PublicDataProvider } from "./contexts/PublicDataContext";
-import Layout from "./components/Layout";
 import { trackPageView } from "./utils/analytics";
 import { initCacheVersion } from "./utils/cacheManager";
 
-// Lazy-loaded pages to reduce initial bundle size and boost performance
+// Lazy-loaded layout & pages to reduce initial bundle size and boost performance
+const Layout = React.lazy(() => import("./components/Layout"));
 const PublicWriters = React.lazy(() => import("./pages/PublicWriters"));
 const PublicAgents = React.lazy(() => import("./pages/PublicAgents"));
 const PublicWriterDetail = React.lazy(() => import("./pages/PublicWriterDetail"));

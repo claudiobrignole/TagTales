@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { Link } from "react-router-dom";
 import { Search, Globe, Menu, X, ArrowRight } from "lucide-react";
 import {
@@ -10,8 +10,7 @@ import {
 import clsx from "clsx";
 import { useTranslation } from "react-i18next";
 import { useI18n } from "../contexts/I18nContext";
-import { db } from "../firebase";
-import { collection, query, where, getDocs, limit } from "firebase/firestore";
+import { usePublicData } from "../contexts/PublicDataContext";
 import { getLocalizedField } from "../utils/localization";
 import { langPrefixFor, isItalian } from "../utils/lang";
 import { localizedPath as pathFor } from "../utils/paths";
@@ -19,6 +18,7 @@ import { localizedPath as pathFor } from "../utils/paths";
 export default function Header() {
   const { t, i18n } = useTranslation();
   const { language: currentLang, setLanguage } = useI18n();
+  const { pages, exhibitions, writers, articles } = usePublicData();
   const { scrollY } = useScroll();
   const [hiddenNav, setHiddenNav] = useState(false);
   const [langDropdownOpen, setLangDropdownOpen] = useState(false);
@@ -26,30 +26,15 @@ export default function Header() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState<any[]>([]);
-  const [dynamicPages, setDynamicPages] = useState<any[]>([]);
 
   const langPrefix = langPrefixFor(currentLang);
   const localizedPath = (itPath: string, enPath?: string) =>
     pathFor(currentLang, itPath, enPath);
 
-  useEffect(() => {
-    const fetchPages = async () => {
-      try {
-        const snap = await getDocs(
-          query(
-            collection(db, "pagine"),
-            where("published", "==", true),
-            where("inHeader", "==", true),
-          ),
-        );
-        const docs = snap.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
-        setDynamicPages(docs);
-      } catch (err) {
-        console.error(err);
-      }
-    };
-    fetchPages();
-  }, []);
+  const dynamicPages = useMemo(
+    () => pages.filter((p) => p.inHeader === true),
+    [pages],
+  );
 
   const languages = ["IT", "EN", "FR", "DE", "ES"];
 
@@ -64,114 +49,90 @@ export default function Header() {
   });
 
   useEffect(() => {
-    const performSearch = async () => {
+    const performSearch = () => {
       if (searchQuery.length < 2) {
         setSearchResults([]);
         return;
       }
-      try {
-        const results: any[] = [];
-        const queryLower = searchQuery.toLowerCase();
+      const results: any[] = [];
+      const queryLower = searchQuery.toLowerCase();
 
-        // 1. Search Exhibitions (mostre)
-        // Only published exhibitions: drafts by agents and writers are not readable by visitors.
-        const qEx = query(collection(db, "mostre"), where("published", "==", true));
-        const snapEx = await getDocs(qEx);
-        snapEx.docs.forEach((doc) => {
-          const data = doc.data();
-          // Filter if explicitly set to unpublished
-          if (data.published === false || data.isPublished === false || data.eliminata === true) return;
-          
-          const titleIt = data.titolo || data.title || "";
-          const titleEn = data.titolo_en || data.title_en || "";
-          const introIt = data.intro || data.sottotitolo || data.subtitle || "";
-          const introEn = data.intro_en || data.sottotitolo_en || "";
-          
-          const localizedTitle = getLocalizedField(data, "titolo", currentLang) || titleIt;
+      exhibitions.forEach((data) => {
+        if (data.published === false || data.isPublished === false || data.eliminata === true) return;
+        const titleIt = data.titolo || data.title || "";
+        const titleEn = data.titolo_en || data.title_en || "";
+        const introIt = data.intro || data.sottotitolo || data.subtitle || "";
+        const introEn = data.intro_en || data.sottotitolo_en || "";
+        const localizedTitle = getLocalizedField(data, "titolo", currentLang) || titleIt;
 
-          if (
-            titleIt.toLowerCase().includes(queryLower) ||
-            titleEn.toLowerCase().includes(queryLower) ||
-            introIt.toLowerCase().includes(queryLower) ||
-            introEn.toLowerCase().includes(queryLower)
-          ) {
-            results.push({
-              id: doc.id,
-              title: localizedTitle,
-              type: t("common.exhibition", "Mostra"),
-              image: data.bannerHero,
-              link: `${langPrefix}/exhibitions/${!isItalian(currentLang) ? data.slug_en || data.slug || doc.id : data.slug || doc.id}`,
-            });
-          }
-        });
+        if (
+          titleIt.toLowerCase().includes(queryLower) ||
+          titleEn.toLowerCase().includes(queryLower) ||
+          introIt.toLowerCase().includes(queryLower) ||
+          introEn.toLowerCase().includes(queryLower)
+        ) {
+          results.push({
+            id: data.id,
+            title: localizedTitle,
+            type: t("common.exhibition", "Mostra"),
+            image: data.bannerHero,
+            link: `${langPrefix}/exhibitions/${!isItalian(currentLang) ? data.slug_en || data.slug || data.id : data.slug || data.id}`,
+          });
+        }
+      });
 
-        // 2. Search Writers (scrittori)
-        const qWr = query(collection(db, "scrittori"));
-        const snapWr = await getDocs(qWr);
-        snapWr.docs.forEach((doc) => {
-          const data = doc.data();
-          if (data.stato === "inattivo") return;
-          
-          const nickname = data.nickname || "";
-          const nicknameEn = data.nickname_en || "";
-          const bioIt = data.bio || "";
-          const bioEn = data.bio_en || "";
-          
-          const localizedNickname = getLocalizedField(data, "nickname", currentLang) || nickname;
+      writers.forEach((data) => {
+        if (data.stato === "inattivo") return;
+        const nickname = data.nickname || "";
+        const nicknameEn = data.nickname_en || "";
+        const bioIt = data.bio || data.bioBreve || "";
+        const bioEn = data.bio_en || data.bioBreve_en || "";
+        const localizedNickname = getLocalizedField(data, "nickname", currentLang) || nickname;
 
-          if (
-            nickname.toLowerCase().includes(queryLower) ||
-            nicknameEn.toLowerCase().includes(queryLower) ||
-            bioIt.toLowerCase().includes(queryLower) ||
-            bioEn.toLowerCase().includes(queryLower)
-          ) {
-            results.push({
-              id: doc.id,
-              title: localizedNickname,
-              type: t("common.writer", "Writer"),
-              image: data.fotoProfilo,
-              link: `${langPrefix}/writers/${!isItalian(currentLang) ? data.slug_en || data.slug || doc.id : data.slug || doc.id}`,
-            });
-          }
-        });
+        if (
+          nickname.toLowerCase().includes(queryLower) ||
+          nicknameEn.toLowerCase().includes(queryLower) ||
+          bioIt.toLowerCase().includes(queryLower) ||
+          bioEn.toLowerCase().includes(queryLower)
+        ) {
+          results.push({
+            id: data.id,
+            title: localizedNickname,
+            type: t("common.writer", "Writer"),
+            image: data.fotoProfilo,
+            link: `${langPrefix}/writers/${!isItalian(currentLang) ? data.slug_en || data.slug || data.id : data.slug || data.id}`,
+          });
+        }
+      });
 
-        // 3. Search Articles (articoli / magazine)
-        const qAr = query(collection(db, "articoli"));
-        const snapAr = await getDocs(qAr);
-        snapAr.docs.forEach((doc) => {
-          const data = doc.data();
-          if (data.published === false || data.isPublished === false || data.eliminata === true) return;
+      articles.forEach((data) => {
+        if (data.published === false || data.isPublished === false || data.eliminata === true) return;
+        const titleIt = data.titolo || data.title || "";
+        const titleEn = data.titolo_en || data.title_en || "";
+        const autor = data.autore || "";
+        const localizedTitle = getLocalizedField(data, "titolo", currentLang) || titleIt;
 
-          const titleIt = data.titolo || data.title || "";
-          const titleEn = data.titolo_en || data.title_en || "";
-          const autor = data.autore || "";
-          
-          const localizedTitle = getLocalizedField(data, "titolo", currentLang) || titleIt;
+        if (
+          titleIt.toLowerCase().includes(queryLower) ||
+          titleEn.toLowerCase().includes(queryLower) ||
+          autor.toLowerCase().includes(queryLower)
+        ) {
+          results.push({
+            id: data.id,
+            title: localizedTitle,
+            type: t("common.article", "Articolo"),
+            image: data.immagineCopertina || data.coverImageUrl || data.coverImage,
+            link: `${langPrefix}/magazine/${!isItalian(currentLang) ? data.slug_en || data.slug || data.id : data.slug || data.id}`,
+          });
+        }
+      });
 
-          if (
-            titleIt.toLowerCase().includes(queryLower) ||
-            titleEn.toLowerCase().includes(queryLower) ||
-            autor.toLowerCase().includes(queryLower)
-          ) {
-            results.push({
-              id: doc.id,
-              title: localizedTitle,
-              type: t("common.article", "Articolo"),
-              image: data.immagineCopertina || data.coverImageUrl || data.coverImage,
-              link: `${langPrefix}/magazine/${!isItalian(currentLang) ? data.slug_en || data.slug || doc.id : data.slug || doc.id}`,
-            });
-          }
-        });
-
-        setSearchResults(results);
-      } catch (error) {
-        console.error("Search error:", error);
-      }
+      setSearchResults(results);
     };
 
-    const timeoutId = setTimeout(performSearch, 400);
+    const timeoutId = setTimeout(performSearch, 150);
     return () => clearTimeout(timeoutId);
-  }, [searchQuery, currentLang]);
+  }, [searchQuery, currentLang, exhibitions, writers, articles, langPrefix, t]);
 
   return (
     <>

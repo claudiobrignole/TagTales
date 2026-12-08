@@ -1650,9 +1650,15 @@ Ritorna SOLO il testo Markdown strutturato con titoli ed elenchi puntati.`;
     });
   });
 
-  app.post(["/api/assistance", "/api/assistance/"], async (req, res) => {
+  app.post(["/api/assistance", "/api/assistance/"], rateLimit(20, 10 * 60 * 1000), async (req, res) => {
     try {
-      const { messages, language = "it" } = req.body;
+      const rawMessages = Array.isArray(req.body?.messages) ? req.body.messages : [];
+      const messages = rawMessages.slice(-20).map((m: any) => ({
+        role: m?.role === "model" || m?.role === "assistant" ? m.role : "user",
+        text: typeof m?.text === "string" ? m.text.slice(0, 2000) : "",
+        content: typeof m?.content === "string" ? m.content.slice(0, 2000) : "",
+      }));
+      const language = typeof req.body?.language === "string" ? req.body.language.slice(0, 10) : "it";
 
       const user = await userFromRequest(req, authDeps);
       const forAdmin = Boolean(user?.isAdmin);
