@@ -41,12 +41,21 @@ describe("storeTranslate", () => {
 
   it("calls Gemini only for uncached strings and saves them to Firestore", async () => {
     const db = makeMemoryDb();
-    const generateContent = vi.fn().mockResolvedValue({ text: "Aggiungi al carrello" });
+    const generateContent = vi.fn().mockResolvedValue({ text: "Stampa in edizione limitata" });
     const fakeAi = { models: { generateContent } } as any;
 
-    const out = await translateStoreTexts(db, fakeAi, "it", ["Add to cart"]);
-    expect(out).toEqual({ "Add to cart": "Aggiungi al carrello" });
+    const out = await translateStoreTexts(db, fakeAi, "it", ["Limited edition print"]);
+    expect(out).toEqual({ "Limited edition print": "Stampa in edizione limitata" });
     expect(generateContent).toHaveBeenCalledTimes(1);
-    expect(db.store.has(`it_${hashStoreText("Add to cart")}`)).toBe(true);
+    expect(db.store.has(`it_${hashStoreText("Limited edition print")}`)).toBe(true);
+  });
+
+  it("still translates via Gemini when Firestore is unavailable (db = null)", async () => {
+    const generateContent = vi.fn().mockResolvedValue({ text: "Spedizione in tutto il mondo" });
+    const fakeAi = { models: { generateContent } } as any;
+
+    const out = await translateStoreTexts(null, fakeAi, "it", ["Worldwide shipping"]);
+    expect(out).toEqual({ "Worldwide shipping": "Spedizione in tutto il mondo" });
+    expect(generateContent).toHaveBeenCalledTimes(1);
   });
 });

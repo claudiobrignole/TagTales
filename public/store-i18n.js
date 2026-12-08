@@ -20,6 +20,7 @@
   var currentLang = "en";
   var pendingTimer = null;
   var translating = false;
+  var backoffUntil = 0;
 
   function detectInitialLang() {
     try {
@@ -95,6 +96,8 @@
 
   function applyTranslations() {
     if (translating) return;
+    if (Date.now() < backoffUntil) return;
+    renderSwitcher();
     var items = collectTextNodes();
     if (currentLang === "en") {
       for (var i = 0; i < items.length; i++) {
@@ -133,7 +136,11 @@
       body: JSON.stringify({ lang: targetLang, texts: batch }),
     })
       .then(function (res) {
-        return res.ok ? res.json() : null;
+        if (!res.ok) {
+          backoffUntil = Date.now() + 30000;
+          return null;
+        }
+        return res.json();
       })
       .then(function (data) {
         if (!data || !data.translations) return;

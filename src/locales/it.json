@@ -897,7 +897,9 @@
     "draftBadge": "Bozza su Fourthwall",
     "publishedBadge": "Pubblicato sullo store",
     "missingBadge": "Da creare su Fourthwall",
-    "manualEditionHint": "Edizione limitata: va creata a mano su Fourthwall e collegata qui sotto."
+    "manualEditionHint": "Edizione limitata: va creata a mano su Fourthwall e collegata qui sotto.",
+    "canvasManualBadge": "Da creare a mano su Fourthwall (tela non supportata da API)",
+    "canvasManualHint": "Le tele non sono supportate dal rendering automatico API di Fourthwall: creale a mano sulla dashboard Fourthwall e collegale qui sotto."
   },
   "connectionBanner": {
     "warningTitle": "Connessione Negozio Richiesta",
