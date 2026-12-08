@@ -257,6 +257,13 @@
     }
   };
 
+  var CHECKOUT_NOTICE = {
+    it: "Nota: la pagina di pagamento (checkout) è disponibile solo in inglese.",
+    fr: "Remarque : la page de paiement (checkout) est disponible uniquement en anglais.",
+    de: "Hinweis: Die Bezahlseite (Checkout) ist nur auf Englisch verfügbar.",
+    es: "Nota: la página de pago (checkout) solo está disponible en inglés."
+  };
+
   var originals = new WeakMap();
   var memCache = {};
   var dictFetched = {};
@@ -372,10 +379,44 @@
     return lead + translated + tail;
   }
 
+  function renderCheckoutNotice() {
+    var msg = CHECKOUT_NOTICE[currentLang] || "";
+    var existing = document.querySelectorAll("[data-tt-checkout-notice]");
+    if (!msg) {
+      for (var i = 0; i < existing.length; i++) {
+        existing[i].style.display = "none";
+      }
+      return;
+    }
+
+    var targets = document.querySelectorAll(
+      'button[name="checkout"], .product-drawer__cta-item--checkout button[type="submit"], a[href*="/checkout"]'
+    );
+    for (var j = 0; j < targets.length; j++) {
+      var btn = targets[j];
+      var host = btn.closest(".product-drawer__cta-item--checkout, form") || btn.parentElement;
+      if (!host) continue;
+      var note = host.querySelector("[data-tt-checkout-notice]");
+      if (!note) {
+        note = document.createElement("p");
+        note.setAttribute("data-tt-checkout-notice", "1");
+        note.setAttribute("data-tt-no-translate", "1");
+        note.style.cssText =
+          "margin:8px 0 0 0;padding:8px 10px;border-radius:10px;" +
+          "background:rgba(18,18,18,0.05);border:1px solid rgba(18,18,18,0.12);" +
+          "color:inherit;font-size:12px;line-height:1.35;text-align:center;";
+        host.appendChild(note);
+      }
+      note.textContent = msg;
+      note.style.display = "block";
+    }
+  }
+
   function applyTranslations() {
     if (translating) return;
     if (Date.now() < backoffUntil) return;
     renderSwitcher();
+    renderCheckoutNotice();
     var items = collectTextNodes();
     if (currentLang === "en") {
       for (var i = 0; i < items.length; i++) {
