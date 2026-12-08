@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
-import { hashStoreText, isStoreTargetLang, translateStoreTexts } from "./storeTranslate";
+import { getStoreDictionary, hashStoreText, isStoreTargetLang, translateStoreTexts } from "./storeTranslate";
 
-function makeMemoryDb(initial: Record<string, { translated: string }> = {}) {
+function makeMemoryDb(initial: Record<string, { lang?: string; source?: string; translated: string }> = {}) {
   const store = new Map<string, any>(Object.entries(initial));
   return {
     store,
@@ -14,6 +14,13 @@ function makeMemoryDb(initial: Record<string, { translated: string }> = {}) {
         set: async (data: any) => {
           store.set(id, data);
         },
+      }),
+      where: (_field: string, _op: string, value: string) => ({
+        get: async () => ({
+          docs: Array.from(store.values())
+            .filter((row) => row.lang === value)
+            .map((row) => ({ data: () => row })),
+        }),
       }),
     }),
   };
@@ -57,5 +64,14 @@ describe("storeTranslate", () => {
     const out = await translateStoreTexts(null, fakeAi, "it", ["Worldwide shipping"]);
     expect(out).toEqual({ "Worldwide shipping": "Spedizione in tutto il mondo" });
     expect(generateContent).toHaveBeenCalledTimes(1);
+  });
+
+  it("loads the full cached dictionary for a language in one call", async () => {
+    const db = makeMemoryDb({
+      fr_1: { lang: "fr", source: "Shop the collection", translated: "Découvrir la collection" },
+      it_1: { lang: "it", source: "Shop the collection", translated: "Scopri la collezione" },
+    });
+    const dict = await getStoreDictionary(db, "fr");
+    expect(dict).toEqual({ "Shop the collection": "Découvrir la collection" });
   });
 });

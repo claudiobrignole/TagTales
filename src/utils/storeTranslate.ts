@@ -15,6 +15,8 @@ export function hashStoreText(text: string): string {
 
 const memCache = new Map<string, string>();
 const MAX_MEM_CACHE = 5000;
+const dictCache = new Map<StoreTargetLang, { at: number; map: Record<string, string> }>();
+const DICT_CACHE_MS = 5 * 60 * 1000;
 
 function setMemCache(key: string, value: string): void {
   if (memCache.size >= MAX_MEM_CACHE) {
@@ -22,6 +24,39 @@ function setMemCache(key: string, value: string): void {
     if (first) memCache.delete(first);
   }
   memCache.set(key, value);
+}
+
+/**
+ * Restituisce tutte le traduzioni già salvate su Firestore per una lingua (cachate 5 min),
+ * così i nuovi visitatori dello store scaricano l'intero dizionario in una sola richiesta CDN.
+ */
+export async function getStoreDictionary(
+  db: any | null,
+  lang: StoreTargetLang,
+): Promise<Record<string, string>> {
+  const hit = dictCache.get(lang);
+  if (hit && Date.now() - hit.at < DICT_CACHE_MS) {
+    return hit.map;
+  }
+  const map: Record<string, string> = {};
+  if (db) {
+    try {
+      const snap = await db.collection("store_translations").where("lang", "==", lang).get();
+      for (const doc of snap.docs || []) {
+        const data = doc.data?.() || {};
+        const src = typeof data.source === "string" ? data.source.trim() : "";
+        const tr = typeof data.translated === "string" ? data.translated.trim() : "";
+        if (src && tr) {
+          map[src] = tr;
+          setMemCache(`${lang}_${hashStoreText(src)}`, tr);
+        }
+      }
+    } catch {
+      // Fallback silenzioso a dizionario vuoto se Firestore non è raggiungibile.
+    }
+  }
+  dictCache.set(lang, { at: Date.now(), map });
+  return map;
 }
 
 /**
@@ -106,6 +141,8 @@ export async function translateStoreTexts(
     const translated = translatedBatch?.[i] || (await translateFromEnglish(ai, text, lang));
     result[text] = translated;
     setMemCache(docId, translated);
+    const cachedDict = dictCache.get(lang);
+    if (cachedDict) cachedDict.map[text] = translated;
     if (col) {
       try {
         await col.doc(docId).set(

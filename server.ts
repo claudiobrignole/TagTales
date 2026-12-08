@@ -46,7 +46,7 @@ import {
 import { writerCollectionUrl } from "./src/utils/fourthwallStore.ts";
 import { verifyFourthwallSignature } from "./src/utils/fourthwallWebhook.ts";
 import { expectedPodSupports, type PodSupporto } from "./src/utils/mostraValidation.ts";
-import { isStoreTargetLang, STORE_TARGET_LANGS, translateStoreTexts } from "./src/utils/storeTranslate.ts";
+import { getStoreDictionary, isStoreTargetLang, STORE_TARGET_LANGS, translateStoreTexts } from "./src/utils/storeTranslate.ts";
 import { rateLimit, requireAdmin, requireSignedIn, userFromRequest } from "./src/utils/apiAuthServer.ts";
 import { HONEYPOT_FIELD, checkFormToken, contentSpamReason, issueFormToken, makeLimiter, turnstileSiteKey, verifyTurnstile } from "./src/server/formGuard.ts";
 import { registerContractRoutes } from "./src/server/contractRoutes.ts";
@@ -1571,6 +1571,27 @@ Ritorna SOLO il testo Markdown strutturato con titoli ed elenchi puntati.`;
     ...(process.env.NODE_ENV !== "production" ? ["http://localhost:3000"] : []),
   ]);
   const storeTranslateLimiter = rateLimit(180, 60_000);
+
+  app.get("/api/store/dictionary/:lang", async (req, res) => {
+    const origin = String(req.headers.origin || "");
+    if (STORE_TRANSLATE_ORIGINS.has(origin)) {
+      res.setHeader("Access-Control-Allow-Origin", origin);
+      res.setHeader("Vary", "Origin");
+    }
+    const lang = String(req.params.lang || "").trim().toLowerCase();
+    if (!isStoreTargetLang(lang)) {
+      return res.status(400).json({ error: "Unsupported language. Use it, fr, de, or es." });
+    }
+    let db: any = null;
+    try {
+      db = getPreviewFirestore();
+    } catch {
+      db = null;
+    }
+    const translations = await getStoreDictionary(db, lang);
+    res.setHeader("Cache-Control", "public, max-age=300");
+    res.json({ lang, translations });
+  });
 
   app.options("/api/store/translate", (req, res) => {
     const origin = String(req.headers.origin || "");

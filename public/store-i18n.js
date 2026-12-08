@@ -9,14 +9,257 @@
   "use strict";
 
   var API_URL = "https://tagtalesgallery.com/api/store/translate";
+  var DICT_URL = "https://tagtalesgallery.com/api/store/dictionary/";
   var LANGS = ["en", "it", "fr", "de", "es"];
   var STORAGE_LANG = "tt_store_lang";
   var STORAGE_CACHE_PREFIX = "tt_store_tr_v1_";
+  var SESSION_DICT_PREFIX = "tt_store_dict_v1_";
   var SKIP_TAGS = { SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, CODE: 1, PRE: 1, TEXTAREA: 1, INPUT: 1, SELECT: 1, OPTION: 1, SVG: 1 };
   var SKIP_TEXT_RE = /^[\s\d.,€$£¥%+\-×x"'°/#:()]+$|^(XXS|XS|S|M|L|XL|XXL|2XL|3XL|4XL|5XL|USD|EUR|GBP|CHF)$/i;
 
+  // Dizionario istantaneo (0ms) per le voci fisse dell'interfaccia Fourthwall
+  var STATIC_UI = {
+    it: {
+      "Add to Cart": "Aggiungi al carrello",
+      "Add to cart": "Aggiungi al carrello",
+      "Shop the collection": "Scopri la collezione",
+      "Shop now": "Acquista ora",
+      "Shop All": "Tutti i prodotti",
+      "Shop all": "Tutti i prodotti",
+      "All Products": "Tutti i prodotti",
+      "All products": "Tutti i prodotti",
+      "View all": "Vedi tutto",
+      "View details": "Vedi dettagli",
+      "Collections": "Collezioni",
+      "Search": "Cerca",
+      "Cart": "Carrello",
+      "Your cart": "Il tuo carrello",
+      "Your cart is empty": "Il tuo carrello è vuoto",
+      "Checkout": "Vai alla cassa",
+      "Proceed to checkout": "Procedi al pagamento",
+      "Continue shopping": "Continua gli acquisti",
+      "Subtotal": "Subtotale",
+      "Total": "Totale",
+      "Shipping": "Spedizione",
+      "Free shipping": "Spedizione gratuita",
+      "Calculated at checkout": "Calcolata alla cassa",
+      "Taxes and shipping calculated at checkout": "Tasse e spedizione calcolate alla cassa",
+      "Quantity": "Quantità",
+      "Size": "Taglia",
+      "Sizes": "Taglie",
+      "Color": "Colore",
+      "Colour": "Colore",
+      "Size guide": "Guida alle taglie",
+      "Size Guide": "Guida alle taglie",
+      "Sold out": "Esaurito",
+      "Sold Out": "Esaurito",
+      "Out of stock": "Non disponibile",
+      "In stock": "Disponibile",
+      "Description": "Descrizione",
+      "Details": "Dettagli",
+      "Product details": "Dettagli prodotto",
+      "Related products": "Prodotti correlati",
+      "You may also like": "Potrebbe piacerti anche",
+      "Filter": "Filtra",
+      "Sort by": "Ordina per",
+      "Featured": "In evidenza",
+      "Best selling": "Più venduti",
+      "Price: Low to High": "Prezzo: crescente",
+      "Price: High to Low": "Prezzo: decrescente",
+      "Newest": "Più recenti",
+      "Remove": "Rimuovi",
+      "Apply": "Applica",
+      "Promo code": "Codice sconto",
+      "Order summary": "Riepilogo ordine",
+      "Contact": "Contatti",
+      "Contact us": "Contattaci",
+      "Returns": "Resi",
+      "Returns & Exchanges": "Resi e cambi",
+      "Privacy Policy": "Privacy Policy",
+      "Terms of Service": "Termini di servizio"
+    },
+    fr: {
+      "Add to Cart": "Ajouter au panier",
+      "Add to cart": "Ajouter au panier",
+      "Shop the collection": "Découvrir la collection",
+      "Shop now": "Acheter",
+      "Shop All": "Tous les produits",
+      "Shop all": "Tous les produits",
+      "All Products": "Tous les produits",
+      "All products": "Tous les produits",
+      "View all": "Voir tout",
+      "View details": "Voir les détails",
+      "Collections": "Collections",
+      "Search": "Rechercher",
+      "Cart": "Panier",
+      "Your cart": "Votre panier",
+      "Your cart is empty": "Votre panier est vide",
+      "Checkout": "Commander",
+      "Proceed to checkout": "Passer à la caisse",
+      "Continue shopping": "Continuer vos achats",
+      "Subtotal": "Sous-total",
+      "Total": "Total",
+      "Shipping": "Livraison",
+      "Free shipping": "Livraison gratuite",
+      "Calculated at checkout": "Calculée à la caisse",
+      "Taxes and shipping calculated at checkout": "Taxes et livraison calculées à la caisse",
+      "Quantity": "Quantité",
+      "Size": "Taille",
+      "Sizes": "Tailles",
+      "Color": "Couleur",
+      "Colour": "Couleur",
+      "Size guide": "Guide des tailles",
+      "Size Guide": "Guide des tailles",
+      "Sold out": "Épuisé",
+      "Sold Out": "Épuisé",
+      "Out of stock": "Rupture de stock",
+      "In stock": "En stock",
+      "Description": "Description",
+      "Details": "Détails",
+      "Product details": "Détails du produit",
+      "Related products": "Produits associés",
+      "You may also like": "Vous aimerez aussi",
+      "Filter": "Filtrer",
+      "Sort by": "Trier par",
+      "Featured": "En vedette",
+      "Best selling": "Meilleures ventes",
+      "Price: Low to High": "Prix : croissant",
+      "Price: High to Low": "Prix : décroissant",
+      "Newest": "Nouveautés",
+      "Remove": "Supprimer",
+      "Apply": "Appliquer",
+      "Promo code": "Code promo",
+      "Order summary": "Récapitulatif",
+      "Contact": "Contact",
+      "Contact us": "Nous contacter",
+      "Returns": "Retours",
+      "Returns & Exchanges": "Retours et échanges",
+      "Privacy Policy": "Politique de confidentialité",
+      "Terms of Service": "Conditions d'utilisation"
+    },
+    de: {
+      "Add to Cart": "In den Warenkorb",
+      "Add to cart": "In den Warenkorb",
+      "Shop the collection": "Kollektion entdecken",
+      "Shop now": "Jetzt kaufen",
+      "Shop All": "Alle Produkte",
+      "Shop all": "Alle Produkte",
+      "All Products": "Alle Produkte",
+      "All products": "Alle Produkte",
+      "View all": "Alle ansehen",
+      "View details": "Details ansehen",
+      "Collections": "Kollektionen",
+      "Search": "Suchen",
+      "Cart": "Warenkorb",
+      "Your cart": "Dein Warenkorb",
+      "Your cart is empty": "Dein Warenkorb ist leer",
+      "Checkout": "Zur Kasse",
+      "Proceed to checkout": "Zur Kasse gehen",
+      "Continue shopping": "Weiter einkaufen",
+      "Subtotal": "Zwischensumme",
+      "Total": "Gesamt",
+      "Shipping": "Versand",
+      "Free shipping": "Kostenloser Versand",
+      "Calculated at checkout": "Wird an der Kasse berechnet",
+      "Taxes and shipping calculated at checkout": "Steuern und Versand werden an der Kasse berechnet",
+      "Quantity": "Menge",
+      "Size": "Größe",
+      "Sizes": "Größen",
+      "Color": "Farbe",
+      "Colour": "Farbe",
+      "Size guide": "Größentabelle",
+      "Size Guide": "Größentabelle",
+      "Sold out": "Ausverkauft",
+      "Sold Out": "Ausverkauft",
+      "Out of stock": "Nicht vorrätig",
+      "In stock": "Auf Lager",
+      "Description": "Beschreibung",
+      "Details": "Details",
+      "Product details": "Produktdetails",
+      "Related products": "Ähnliche Produkte",
+      "You may also like": "Das könnte dir auch gefallen",
+      "Filter": "Filtern",
+      "Sort by": "Sortieren nach",
+      "Featured": "Empfohlen",
+      "Best selling": "Bestseller",
+      "Price: Low to High": "Preis: aufsteigend",
+      "Price: High to Low": "Preis: absteigend",
+      "Newest": "Neueste",
+      "Remove": "Entfernen",
+      "Apply": "Anwenden",
+      "Promo code": "Gutscheincode",
+      "Order summary": "Bestellübersicht",
+      "Contact": "Kontakt",
+      "Contact us": "Kontakt",
+      "Returns": "Rückgaben",
+      "Returns & Exchanges": "Rückgabe & Umtausch",
+      "Privacy Policy": "Datenschutz",
+      "Terms of Service": "Nutzungsbedingungen"
+    },
+    es: {
+      "Add to Cart": "Añadir al carrito",
+      "Add to cart": "Añadir al carrito",
+      "Shop the collection": "Ver la colección",
+      "Shop now": "Comprar ahora",
+      "Shop All": "Todos los productos",
+      "Shop all": "Todos los productos",
+      "All Products": "Todos los productos",
+      "All products": "Todos los productos",
+      "View all": "Ver todo",
+      "View details": "Ver detalles",
+      "Collections": "Colecciones",
+      "Search": "Buscar",
+      "Cart": "Carrito",
+      "Your cart": "Tu carrito",
+      "Your cart is empty": "Tu carrito está vacío",
+      "Checkout": "Finalizar compra",
+      "Proceed to checkout": "Ir al pago",
+      "Continue shopping": "Seguir comprando",
+      "Subtotal": "Subtotal",
+      "Total": "Total",
+      "Shipping": "Envío",
+      "Free shipping": "Envío gratis",
+      "Calculated at checkout": "Calculado al pagar",
+      "Taxes and shipping calculated at checkout": "Impuestos y envío calculados al pagar",
+      "Quantity": "Cantidad",
+      "Size": "Talla",
+      "Sizes": "Tallas",
+      "Color": "Color",
+      "Colour": "Color",
+      "Size guide": "Guía de tallas",
+      "Size Guide": "Guía de tallas",
+      "Sold out": "Agotado",
+      "Sold Out": "Agotado",
+      "Out of stock": "Sin stock",
+      "In stock": "En stock",
+      "Description": "Descripción",
+      "Details": "Detalles",
+      "Product details": "Detalles del producto",
+      "Related products": "Productos relacionados",
+      "You may also like": "También te puede gustar",
+      "Filter": "Filtrar",
+      "Sort by": "Ordenar por",
+      "Featured": "Destacados",
+      "Best selling": "Más vendidos",
+      "Price: Low to High": "Precio: menor a mayor",
+      "Price: High to Low": "Precio: mayor a menor",
+      "Newest": "Más recientes",
+      "Remove": "Eliminar",
+      "Apply": "Aplicar",
+      "Promo code": "Código promocional",
+      "Order summary": "Resumen del pedido",
+      "Contact": "Contacto",
+      "Contact us": "Contáctanos",
+      "Returns": "Devoluciones",
+      "Returns & Exchanges": "Devoluciones y cambios",
+      "Privacy Policy": "Política de privacidad",
+      "Terms of Service": "Términos de servicio"
+    }
+  };
+
   var originals = new WeakMap();
   var memCache = {};
+  var dictFetched = {};
   var currentLang = "en";
   var pendingTimer = null;
   var translating = false;
@@ -39,13 +282,48 @@
 
   function loadLangCache(lang) {
     if (memCache[lang]) return memCache[lang];
+    var base = Object.assign({}, STATIC_UI[lang] || {});
     try {
       var raw = localStorage.getItem(STORAGE_CACHE_PREFIX + lang);
-      memCache[lang] = raw ? JSON.parse(raw) : {};
-    } catch (_) {
-      memCache[lang] = {};
-    }
+      if (raw) Object.assign(base, JSON.parse(raw));
+    } catch (_) {}
+    memCache[lang] = base;
     return memCache[lang];
+  }
+
+  function preloadDictionary(lang, onDone) {
+    if (lang === "en") {
+      if (onDone) onDone();
+      return;
+    }
+    var sessionKey = SESSION_DICT_PREFIX + lang;
+    var already = dictFetched[lang];
+    try {
+      if (!already && sessionStorage.getItem(sessionKey) === "1") already = true;
+    } catch (_) {}
+    if (already) {
+      dictFetched[lang] = true;
+      if (onDone) onDone();
+      return;
+    }
+    dictFetched[lang] = true;
+    fetch(DICT_URL + encodeURIComponent(lang))
+      .then(function (res) {
+        return res.ok ? res.json() : null;
+      })
+      .then(function (data) {
+        if (data && data.translations) {
+          var merged = Object.assign({}, loadLangCache(lang), data.translations);
+          saveLangCache(lang, merged);
+          try {
+            sessionStorage.setItem(sessionKey, "1");
+          } catch (_) {}
+        }
+      })
+      .catch(function () {})
+      .finally(function () {
+        if (onDone) onDone();
+      });
   }
 
   function saveLangCache(lang, map) {
@@ -206,6 +484,7 @@
         if (allSelects[j].value !== currentLang) allSelects[j].value = currentLang;
       }
       applyTranslations();
+      preloadDictionary(currentLang, applyTranslations);
     });
 
     return select;
@@ -273,7 +552,9 @@
   function boot() {
     currentLang = detectInitialLang();
     renderSwitcher();
+    // Applica subito (0ms) il dizionario UI integrato + cache locale, poi pre-carica il dizionario completo Firestore.
     applyTranslations();
+    preloadDictionary(currentLang, applyTranslations);
 
     var observer = new MutationObserver(function () {
       if (currentLang !== "en") scheduleApply(350);
