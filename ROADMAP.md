@@ -113,7 +113,7 @@ Task ordinati per blocco logico. Ogni blocco deve essere completato prima di apr
 - [x] **8.1** Scheda mostra (`ExhibitionSheet.tsx`, `mostraValidation.ts`, 5 lingue): titolo prodotto, descrizione prodotto obbligatoria e scelta supporti stampa (`Poster 61×91`, `Tela 51×76`, `Tela 102×152`); abbigliamento sempre T-Shirt + Felpa.
 - [x] **8.2** Backend creazione bozze POD (`src/utils/fourthwallPublisher.ts`, `server.ts`, `AdminApprovalQueue.tsx`): traduzione in inglese con Gemini modificabile da admin, upload media su Fourthwall, creazione bozze (`publishOnCreate: false`) una alla volta per rispettare il rate limit (5/min) e aggiunta sicura alla collezione del writer.
 - [x] **8.3** Traduttore multilingua Gemini per `store.aelle.hiphop` (`public/store-i18n.js`, `src/utils/storeTranslate.ts`, `POST /api/store/translate` con cache Firestore `store_translations`, link `?lang=` dai pulsanti Acquista).
-- [ ] **8.4** Configurare su Hostinger le 5 variabili `FOURTHWALL_TEMPLATE_*` e verificare il nuovo `FOURTHWALL_API_USER` (`fw_api_...`).
+- [x] **8.4** Configurate su Hostinger le 5 variabili `FOURTHWALL_TEMPLATE_*` e il nuovo `FOURTHWALL_API_USER` (`fw_api_...`).
 - [x] **8.5** Sostituito lo script Google Translate su Fourthwall (`store.aelle.hiphop`) con `<script src="https://tagtalesgallery.com/store-i18n.js" defer></script>`, testato cambio lingua IT/EN/FR/DE/ES (con dizionario UI a 0ms, cache Firestore e avviso checkout solo inglese) + test E2E reale creazione bozze nascoste POD su collezione `claudio` (`T-Shirt $39`, `Felpa $54`, `Poster 24"×36" $69`).
 
 
