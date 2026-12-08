@@ -169,7 +169,7 @@ function RouteTracker() {
   useEffect(() => {
     trackPageView(location.pathname);
     window.scrollTo(0, 0);
-  }, [location]);
+  }, [location.pathname]);
   return null;
 }
 

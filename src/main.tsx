@@ -12,7 +12,8 @@ import './firebase';
 import './i18n';
 
 if ('serviceWorker' in navigator && typeof window !== 'undefined') {
-  registerSW({ immediate: true });
+  // Non forzare il reload automatico mentre l'utente sta scrivendo o scorrendo la pagina.
+  registerSW({ immediate: false });
 }
 
 createRoot(document.getElementById('root')!).render(
