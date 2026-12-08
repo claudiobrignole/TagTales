@@ -42,23 +42,29 @@ export default function PublicExhibitionDetail() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    let cancelled = false;
     const fetchExhibitionAndArtworks = async () => {
-      if (!slug || adminLoading) return;
+      if (!slug) return;
+      if (previewToken && adminLoading) return;
       setLoading(true);
       try {
         const result = await fetchPreviewableContent<any>("exhibition", slug, {
           previewToken,
-          isAdmin,
+          isAdmin: !adminLoading && isAdmin,
         });
+        if (cancelled) return;
 
         if (result.accessDenied || !result.data) {
+          if (adminLoading) return;
           setRawExhibitionData(null);
+          setLoading(false);
           return;
         }
 
         const exDataRaw = result.data;
         setRawExhibitionData(exDataRaw);
         setIsPreviewMode(result.isPreviewMode);
+        setLoading(false);
         trackViewArtwork(exDataRaw.id);
         if (typeof (window as any).fbq === "function") {
           (window as any).fbq("track", "ViewContent", {
@@ -69,13 +75,17 @@ export default function PublicExhibitionDetail() {
 
       } catch (error) {
         console.error("Error fetching exhibition details:", error);
-        setRawExhibitionData(null);
-      } finally {
-        setLoading(false);
+        if (!cancelled) {
+          setRawExhibitionData(null);
+          setLoading(false);
+        }
       }
     };
     fetchExhibitionAndArtworks();
-  }, [slug, lang, previewToken, isAdmin, adminLoading]);
+    return () => {
+      cancelled = true;
+    };
+  }, [slug, previewToken, isAdmin, adminLoading]);
 
   const exhibition = rawExhibitionData ? {
     ...rawExhibitionData,
@@ -96,7 +106,7 @@ export default function PublicExhibitionDetail() {
     return !isNaN(parsed);
   };
 
-  if (loading || adminLoading) {
+  if (loading) {
     return (
       <PublicLayout>
         <div className="flex items-center justify-center py-32">

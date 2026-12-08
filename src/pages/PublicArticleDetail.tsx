@@ -45,24 +45,32 @@ export default function PublicArticleDetail() {
   const closeLightbox = useCallback(() => setLightboxIndex(null), []);
 
   useEffect(() => {
+    let cancelled = false;
     const fetchArticle = async () => {
-      if (!slug || adminLoading) return;
+      if (!slug) return;
+      if (previewToken && adminLoading) return;
       setLoading(true);
       try {
         const result = await fetchPreviewableContent<any>("article", slug, {
           previewToken,
-          isAdmin,
+          isAdmin: !adminLoading && isAdmin,
         });
+        if (cancelled) return;
 
         if (result.accessDenied || !result.data) {
+          if (adminLoading) return;
           setRawData(null);
           setRelatedArticles([]);
+          setLoading(false);
           return;
         }
 
         const data = result.data;
         setRawData(data);
         setIsPreviewMode(result.isPreviewMode);
+        // Mostra subito l'articolo senza aspettare gli articoli correlati.
+        setLoading(false);
+
         trackViewArtwork(data.id);
         if (typeof (window as any).fbq === "function") {
           (window as any).fbq("track", "ViewContent", {
@@ -71,32 +79,43 @@ export default function PublicArticleDetail() {
           });
         }
 
-        const snapshotArticles = await getDocs(collection(db, "articoli"));
-        let articlesData = snapshotArticles.docs
-          .map((docSnap) => {
-            const docData = docSnap.data();
-            return {
-              id: docSnap.id,
-              ...docData,
-              img: docData.immagineCopertina || docData.coverImageUrl,
-              title: docData.titolo || docData.title,
-              tag: docData.tag?.[0] || docData.tags?.[0] || "ARTICOLO",
-            };
-          })
-          .filter((a: any) => a.published !== false && a.isPublished !== false)
-          .filter((a) => a.id !== data.id) as any[];
+        void (async () => {
+          try {
+            const snapshotArticles = await getDocs(collection(db, "articoli"));
+            if (cancelled) return;
+            let articlesData = snapshotArticles.docs
+              .map((docSnap) => {
+                const docData = docSnap.data();
+                return {
+                  id: docSnap.id,
+                  ...docData,
+                  img: docData.immagineCopertina || docData.coverImageUrl,
+                  title: docData.titolo || docData.title,
+                  tag: docData.tag?.[0] || docData.tags?.[0] || "ARTICOLO",
+                };
+              })
+              .filter((a: any) => a.published !== false && a.isPublished !== false)
+              .filter((a) => a.id !== data.id) as any[];
 
-        articlesData = articlesData.sort(() => 0.5 - Math.random());
-        setRelatedArticles(articlesData.slice(0, 2));
+            articlesData = articlesData.sort(() => 0.5 - Math.random());
+            setRelatedArticles(articlesData.slice(0, 2));
+          } catch (relErr) {
+            console.warn("Could not load related articles:", relErr);
+          }
+        })();
       } catch (error) {
         console.error("Error fetching article:", error);
-        setRawData(null);
-      } finally {
-        setLoading(false);
+        if (!cancelled) {
+          setRawData(null);
+          setLoading(false);
+        }
       }
     };
     fetchArticle();
-  }, [slug, lang, previewToken, isAdmin, adminLoading]);
+    return () => {
+      cancelled = true;
+    };
+  }, [slug, previewToken, isAdmin, adminLoading]);
 
   const article = rawData ? {
     ...rawData,
@@ -111,7 +130,7 @@ export default function PublicArticleDetail() {
     ? (article.galleria || []).filter((url: string) => typeof url === "string" && url.trim() !== "")
     : [];
 
-  if (loading || adminLoading) {
+  if (loading) {
     return (
       <PublicLayout>
         <div className="flex items-center justify-center py-32">
