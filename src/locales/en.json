@@ -650,7 +650,16 @@
     "confirm2": "You will no longer be able to propose new shows with this artist. Shows already signed stay online and the shares earned remain yours; the artist can ask to move them as the exhibition contract provides. Confirm?",
     "separated": "Collaboration ended.",
     "pending": "Invitation awaiting reply",
-    "continue": "Continue"
+    "continue": "Continue",
+    "selfTitle": "Are you a writer too?",
+    "selfHint": "You can exhibit your own works as well: activate your personal writer profile to appear on the site both as an agent and as a writer.",
+    "selfActiveHint": "Your personal writer profile is active: you appear both as an agent (if listed) and as a writer, and you can create your own exhibitions.",
+    "selfActivate": "Activate my writer profile",
+    "selfEdit": "Edit my writer profile",
+    "selfBadge": "You",
+    "selfCreated": "Personal writer profile activated: you can now create your own exhibitions too.",
+    "selfUpdated": "Personal writer profile updated.",
+    "selfSaveError": "Unable to save your personal writer profile."
   },
   "agentProfile": {
     "title": "Agent profile",
@@ -676,7 +685,10 @@
     "bio": "Introduction (max 600 characters)",
     "publicEmail": "Public contact email",
     "website": "Website",
-    "publicHint": "The public card shows name, organisation, city, image, introduction and the contacts you fill in: public email, Instagram and website. Phone and tax details stay private."
+    "publicHint": "The public card shows name, organisation, city, image, introduction and the contacts you fill in: public email, Instagram and website. Phone and tax details stay private.",
+    "hideFromDirectory": "Do not appear in the public directory of available agents",
+    "hideFromDirectoryHint": "Check this option if you only represent a friend or specific artists and do not want inquiries from other writers.",
+    "publicOptOutActive": "You chose not to appear in the public directory of available agents. You can still manage your own writers as usual."
   },
   "adminAgents": {
     "title": "Agents",

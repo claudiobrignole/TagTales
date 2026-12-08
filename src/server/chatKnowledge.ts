@@ -18,6 +18,8 @@ Ci sono due formule. Fai da te: il writer firma il contratto artista e prepara d
 
 Tag Tales chiede all'agente di organizzare almeno una mostra all'anno. Se non avviene, Tag Tales e l'agente valutano insieme se ha senso proseguire. Non ci sono penali. Le mostre già pubblicate restano online fino alla scadenza del loro contratto.
 
+Un agente può essere anche un writer ed esporre le proprie opere: dalla sezione «I miei writer» della sua area riservata può attivare e modificare la propria scheda writer con un clic, apparendo così sul sito sia come agente (se lo desidera) sia come writer. Inoltre, se un agente rappresenta solo un amico o artisti specifici e non vuole gestire altri writer, dal proprio profilo agente può spuntare l'opzione per non comparire nell'elenco pubblico degli agenti disponibili.
+
 Formati dello store: poster 61×91 cm, tele 51×76 cm e 102×152 cm, tutte in proporzione 2:3. File per tele e poster: almeno 6000×9000 pixel. Abbigliamento: PNG con fondo trasparente, almeno 3600×4800 pixel. Edizioni limitate e originali: foto con il lato lungo di almeno 3000 pixel. Per ogni mostra si caricano da 2 a 10 opere per ciascuna tipologia (originali, edizioni limitate, grandi formati e abbigliamento). Solo opere fatte a mano, niente intelligenza artificiale.
 
 Quote per ogni prodotto venduto, a prezzo pieno e in sconto: t-shirt 7 euro (sconto 4), felpa 9 euro (sconto 5), poster 19 euro (sconto 13), tela 51×76 cm 124 euro (sconto 90), tela 102×152 cm 164 euro (sconto 104). Gli sconti dello store arrivano al massimo al 20% e al massimo tre volte l'anno.

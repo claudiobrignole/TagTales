@@ -650,7 +650,16 @@
     "confirm2": "Ya no podrás proponer exposiciones nuevas con este artista. Las ya firmadas siguen en línea y las cuotas generadas siguen siendo tuyas; el artista puede pedir trasladarlas como prevé el contrato de exposición. ¿Confirmas?",
     "separated": "Colaboración terminada.",
     "pending": "Invitación pendiente de respuesta",
-    "continue": "Continuar"
+    "continue": "Continuar",
+    "selfTitle": "¿También eres writer?",
+    "selfHint": "También puedes exponer tus propias obras: activa tu ficha personal de writer para aparecer en la web tanto como agente como writer.",
+    "selfActiveHint": "Tu ficha personal de writer está activa: apareces como agente (si es visible) y como writer, y puedes crear tus propias exposiciones.",
+    "selfActivate": "Activar mi ficha de writer",
+    "selfEdit": "Editar mi ficha de writer",
+    "selfBadge": "Tú",
+    "selfCreated": "Ficha personal de writer activada: ya puedes crear también tus propias exposiciones.",
+    "selfUpdated": "Ficha personal de writer actualizada.",
+    "selfSaveError": "No se pudo guardar tu ficha personal de writer."
   },
   "agentProfile": {
     "title": "Perfil de agente",
@@ -676,7 +685,10 @@
     "bio": "Presentación (máx. 600 caracteres)",
     "publicEmail": "Email público de contacto",
     "website": "Sitio web",
-    "publicHint": "La ficha pública muestra nombre, organización, ciudad, imagen, presentación y los contactos que rellenes: email público, Instagram y sitio web. El teléfono y los datos fiscales son privados."
+    "publicHint": "La ficha pública muestra nombre, organización, ciudad, imagen, presentación y los contactos que rellenes: email público, Instagram y sitio web. El teléfono y los datos fiscales son privados.",
+    "hideFromDirectory": "No aparecer en el directorio público de agentes disponibles",
+    "hideFromDirectoryHint": "Marca esta opción si solo representas a un amigo o a artistas concretos y no quieres gestionar a otros writers.",
+    "publicOptOutActive": "Has elegido no aparecer en el directorio público de agentes disponibles. Sigues gestionando a tus writers con normalidad."
   },
   "adminAgents": {
     "title": "Agentes",

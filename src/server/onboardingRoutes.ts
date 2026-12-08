@@ -508,17 +508,30 @@ ${data.messaggio ? `<p>${escapeHtml(data.messaggio).replace(/\n/g, "<br>")}</p>`
         return res.status(400).json({ error: "Servono nome d'arte, nome e cognome, email valida", code: "campi" });
       }
       const now = new Date().toISOString();
+      const ownEmail = String(user.email || "").trim().toLowerCase();
+      const isSelf = Boolean(ownEmail && email === ownEmail);
       const same = await db().collection("scrittori").where("emailContatto", "==", email).limit(1).get();
       if (!same.empty) {
         const existing = same.docs[0];
         const w = existing.data();
         if (w.agenteId && w.agenteId !== user.uid) return res.status(409).json({ error: "Questo artista è già collegato a un altro agente", code: "altro_agente" });
         if (w.agenteId === user.uid) return res.json({ id: existing.id, nickname: w.nickname, gia: true });
+        const agenteNome = await agentName(user.uid, u);
+        if (isSelf) {
+          await existing.ref.update({
+            uid: user.uid,
+            agenteId: user.uid,
+            agenteNome,
+            agenteDal: now,
+            published: true,
+            updatedAt: now,
+          });
+          return res.json({ id: existing.id, nickname: w.nickname || nickname, self: true });
+        }
         // Scheda già esistente senza agente (per esempio un artista fai da te): non la si prende in automatico,
         // si manda un invito che l'artista accetta dalla sua area.
         const artistUid = await writerAccount(existing.id, w);
         if (!artistUid) return res.status(409).json({ error: "Questo artista ha già una scheda su Tag Tales: scrivi a tagtales@brignole.ch", code: "esiste" });
-        const agenteNome = await agentName(user.uid, u);
         const richiesta = db().collection("richieste_agente").doc(`${existing.id}_${user.uid}`);
         const prev = (await richiesta.get()).data();
         if (prev?.stato === "in_attesa") return res.status(202).json({ id: existing.id, invito: true, gia: true });
@@ -531,22 +544,122 @@ ${data.messaggio ? `<p>${escapeHtml(data.messaggio).replace(/\n/g, "<br>")}</p>`
         }
         return res.status(202).json({ id: existing.id, invito: true });
       }
+      const agenteNome = await agentName(user.uid, u);
       const ref = await db().collection("scrittori").add({
+        ...(isSelf ? { uid: user.uid, agenteDal: now } : {}),
         nickname,
         nomeCompleto,
         emailContatto: email,
         paese: clean(req.body?.paese, 80),
         citta: clean(req.body?.citta, 80),
         agenteId: user.uid,
+        agenteNome,
         slug: await uniqueSlug(db(), nickname),
-        published: false,
+        published: isSelf,
         creatoDaAgente: true,
         createdAt: now,
         updatedAt: now,
       });
-      res.status(201).json({ id: ref.id, nickname });
+      res.status(201).json({ id: ref.id, nickname, ...(isSelf ? { self: true } : {}) });
     } catch (error) {
       fail(res, error, "nuovo artista");
+    }
+  });
+
+  // Agente che è anche writer: attiva o collega la propria scheda writer (appare sia come agente che come writer).
+  app.post("/api/agente/mio-writer", signedIn, rateLimit(20, 60 * 60 * 1000), async (req, res) => {
+    try {
+      const user = res.locals.user as RequestUser;
+      const u = (await db().collection("users").doc(user.uid).get()).data() || {};
+      if (!["agente", "agent"].includes(String(u.role || ""))) return res.status(403).json({ error: "Solo per agenti" });
+      const nickname = clean(req.body?.nickname, 80);
+      const nomeCompleto = clean(req.body?.nomeCompleto || u.displayName || "", 120);
+      if (!nickname || !nomeCompleto) {
+        return res.status(400).json({ error: "Servono nome d'arte e nome completo", code: "campi" });
+      }
+      const now = new Date().toISOString();
+      const email = String(user.email || u.email || "").trim().toLowerCase();
+      const agenteNome = await agentName(user.uid, u);
+      const profileFields = {
+        nickname,
+        nomeCompleto,
+        paese: clean(req.body?.paese, 80),
+        citta: clean(req.body?.citta, 80),
+        bio: String(req.body?.bio || "").trim().slice(0, 2000),
+        fotoProfilo: clean(req.body?.fotoProfilo, 500),
+        linkInstagram: clean(req.body?.linkInstagram, 200),
+        sitoWeb: clean(req.body?.sitoWeb, 200),
+      };
+
+      const byUid = await db().collection("scrittori").where("uid", "==", user.uid).limit(1).get();
+      const byEmail = byUid.empty && email
+        ? await db().collection("scrittori").where("emailContatto", "==", email).limit(1).get()
+        : null;
+      const existing = !byUid.empty ? byUid.docs[0] : byEmail && !byEmail.empty ? byEmail.docs[0] : null;
+
+      if (existing) {
+        const w = existing.data();
+        if (w.agenteId && w.agenteId !== user.uid) {
+          return res.status(409).json({ error: "Questa scheda writer è già collegata a un altro agente", code: "altro_agente" });
+        }
+        await existing.ref.update({
+          ...profileFields,
+          uid: user.uid,
+          agenteId: user.uid,
+          agenteNome,
+          agenteDal: w.agenteDal || now,
+          published: true,
+          updatedAt: now,
+        });
+        return res.json({ id: existing.id, ...profileFields });
+      }
+
+      const ref = await db().collection("scrittori").add({
+        ...profileFields,
+        uid: user.uid,
+        emailContatto: email,
+        agenteId: user.uid,
+        agenteNome,
+        agenteDal: now,
+        slug: await uniqueSlug(db(), nickname),
+        published: true,
+        creatoDaAgente: true,
+        createdAt: now,
+        updatedAt: now,
+      });
+      res.status(201).json({ id: ref.id, ...profileFields });
+    } catch (error) {
+      fail(res, error, "mio writer agente");
+    }
+  });
+
+  // Agente che è anche writer: aggiorna la propria scheda writer (bio, foto, tag, social).
+  app.patch("/api/agente/mio-writer", signedIn, rateLimit(40, 60 * 60 * 1000), async (req, res) => {
+    try {
+      const user = res.locals.user as RequestUser;
+      const u = (await db().collection("users").doc(user.uid).get()).data() || {};
+      if (!["agente", "agent"].includes(String(u.role || ""))) return res.status(403).json({ error: "Solo per agenti" });
+      const snap = await db().collection("scrittori").where("uid", "==", user.uid).where("agenteId", "==", user.uid).limit(1).get();
+      if (snap.empty) return res.status(404).json({ error: "Scheda writer personale non trovata" });
+      const target = snap.docs[0];
+      const nickname = clean(req.body?.nickname, 80);
+      const nomeCompleto = clean(req.body?.nomeCompleto, 120);
+      if (!nickname || !nomeCompleto) return res.status(400).json({ error: "Servono nome d'arte e nome completo" });
+      const updates = {
+        nickname,
+        nomeCompleto,
+        paese: clean(req.body?.paese, 80),
+        citta: clean(req.body?.citta, 80),
+        bio: String(req.body?.bio || "").trim().slice(0, 2000),
+        fotoProfilo: clean(req.body?.fotoProfilo, 500),
+        linkInstagram: clean(req.body?.linkInstagram, 200),
+        sitoWeb: clean(req.body?.sitoWeb, 200),
+        updatedAt: new Date().toISOString(),
+      };
+      await target.ref.update(updates);
+      res.json({ id: target.id, ...updates });
+    } catch (error) {
+      fail(res, error, "aggiorna mio writer agente");
     }
   });
 

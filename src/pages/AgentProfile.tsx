@@ -36,6 +36,7 @@ export default function AgentProfile() {
   const [emailPubblica, setEmailPubblica] = useState("");
   const [sito, setSito] = useState("");
   const [visibile, setVisibile] = useState(false);
+  const [disponibilePerAltri, setDisponibilePerAltri] = useState(true);
 
   useEffect(() => {
     if (!user) return;
@@ -60,6 +61,8 @@ export default function AgentProfile() {
         setEmailPubblica(p.emailPubblica || "");
         setSito(p.sito || "");
         setVisibile(Boolean(p.visibile));
+        const rawAvail = p.disponibilePerAltriArtisti ?? snap.data()?.disponibilePerAltriArtisti;
+        setDisponibilePerAltri(rawAvail !== false);
         if (p.instagram && !snap.data()?.linkInstagram) setLinkInstagram(p.instagram);
       }).catch(() => {}).finally(() => setLoading(false));
     });
@@ -78,6 +81,7 @@ export default function AgentProfile() {
         citta,
         telefono,
         linkInstagram,
+        disponibilePerAltriArtisti: disponibilePerAltri,
         datiFiscali: {
           codiceFiscaleOIva: fiscali.codiceFiscaleOIva || "",
           indirizzo: fiscali.indirizzo || "",
@@ -97,6 +101,7 @@ export default function AgentProfile() {
         emailPubblica: emailPubblica.trim(),
         instagram: linkInstagram.trim(),
         sito: sito.trim(),
+        disponibilePerAltriArtisti: disponibilePerAltri,
         updatedAt: new Date().toISOString(),
       }, { merge: true });
       setMessage(t("agentProfile.saved"));
@@ -162,9 +167,25 @@ export default function AgentProfile() {
             <span className="text-xs font-bold uppercase tracking-wider text-[#59554E]">{t("agentProfile.holder")}</span>
             <input className={inputClass} value={fiscali.intestatario || ""} onChange={(e) => setFiscali({ ...fiscali, intestatario: e.target.value })} />
           </label>
-          <div className="md:col-span-2 border-t border-[#EAE3D9] pt-6 mt-2 space-y-2">
+          <div className="md:col-span-2 border-t border-[#EAE3D9] pt-6 mt-2 space-y-3">
             <h2 className="font-['Shamgod'] uppercase text-3xl leading-none">{t("agentProfile.publicTitle")}</h2>
-            <p className="text-sm text-[#59554E]">{t(visibile ? "agentProfile.publicVisible" : "agentProfile.publicHidden")}</p>
+            <p className="text-sm text-[#59554E]">
+              {!disponibilePerAltri
+                ? t("agentProfile.publicOptOutActive")
+                : t(visibile ? "agentProfile.publicVisible" : "agentProfile.publicHidden")}
+            </p>
+            <label className="flex items-start gap-3 p-4 rounded-2xl border border-[#EAE3D9] bg-white cursor-pointer">
+              <input
+                type="checkbox"
+                checked={!disponibilePerAltri}
+                onChange={(e) => setDisponibilePerAltri(!e.target.checked)}
+                className="mt-1 h-4 w-4 accent-[#FF4F00]"
+              />
+              <span className="text-sm leading-snug">
+                <strong className="block font-bold text-[#121212]">{t("agentProfile.hideFromDirectory")}</strong>
+                <span className="text-[#59554E]">{t("agentProfile.hideFromDirectoryHint")}</span>
+              </span>
+            </label>
           </div>
           <div className="md:col-span-2">
             <ImageUpload label={t("agentProfile.image")} value={immagine} onChange={setImmagine} folder={`agenti/${user?.uid}`} hideMediaPicker />

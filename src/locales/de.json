@@ -650,7 +650,16 @@
     "confirm2": "Du kannst mit diesem Künstler keine neuen Ausstellungen mehr vorschlagen. Bereits unterschriebene bleiben online und die entstandenen Anteile bleiben bei dir; der Künstler kann verlangen, sie zu übertragen, wie es der Ausstellungsvertrag vorsieht. Bestätigen?",
     "separated": "Zusammenarbeit beendet.",
     "pending": "Einladung wartet auf Antwort",
-    "continue": "Weiter"
+    "continue": "Weiter",
+    "selfTitle": "Bist du selbst auch Writer?",
+    "selfHint": "Du kannst auch eigene Werke ausstellen: aktiviere dein persönliches Writer-Profil, um sowohl als Agent als auch als Writer zu erscheinen.",
+    "selfActiveHint": "Dein persönliches Writer-Profil ist aktiv: du erscheinst als Agent (falls sichtbar) und als Writer und kannst eigene Ausstellungen erstellen.",
+    "selfActivate": "Mein Writer-Profil aktivieren",
+    "selfEdit": "Mein Writer-Profil bearbeiten",
+    "selfBadge": "Du",
+    "selfCreated": "Persönliches Writer-Profil aktiviert: du kannst jetzt auch eigene Ausstellungen erstellen.",
+    "selfUpdated": "Persönliches Writer-Profil aktualisiert.",
+    "selfSaveError": "Persönliches Writer-Profil konnte nicht gespeichert werden."
   },
   "agentProfile": {
     "title": "Agentenprofil",
@@ -676,7 +685,10 @@
     "bio": "Vorstellung (max. 600 Zeichen)",
     "publicEmail": "Öffentliche Kontakt-E-Mail",
     "website": "Website",
-    "publicHint": "Im öffentlichen Profil erscheinen Name, Organisation, Stadt, Bild, Vorstellung und die Kontakte, die du ausfüllst: öffentliche E-Mail, Instagram und Website. Telefon und Steuerdaten bleiben privat."
+    "publicHint": "Im öffentlichen Profil erscheinen Name, Organisation, Stadt, Bild, Vorstellung und die Kontakte, die du ausfüllst: öffentliche E-Mail, Instagram und Website. Telefon und Steuerdaten bleiben privat.",
+    "hideFromDirectory": "Nicht im öffentlichen Verzeichnis verfügbarer Agenten erscheinen",
+    "hideFromDirectoryHint": "Aktiviere diese Option, wenn du nur einen Freund oder bestimmte Künstler vertrittst und keine Anfragen anderer Writer möchtest.",
+    "publicOptOutActive": "Du erscheinst derzeit nicht im öffentlichen Agenten-Verzeichnis. Deine bestehenden Writer verwaltest du wie gewohnt weiter."
   },
   "adminAgents": {
     "title": "Agenten",

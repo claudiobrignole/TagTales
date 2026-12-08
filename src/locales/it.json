@@ -620,7 +620,16 @@
     "confirm2": "Non potrai più proporre mostre nuove con questo artista. Le mostre già firmate restano online e le quote maturate restano tue; l'artista può chiedere di spostarle come prevede il contratto di mostra. Confermi?",
     "separated": "Collaborazione chiusa.",
     "pending": "Invito in attesa di risposta",
-    "continue": "Continua"
+    "continue": "Continua",
+    "selfTitle": "Sei anche un writer?",
+    "selfHint": "Puoi esporre anche le tue opere: attiva la tua scheda writer personale per apparire sul sito sia come agente che come writer.",
+    "selfActiveHint": "La tua scheda writer personale è attiva: appari sia come agente (se visibile) sia come writer e puoi creare le tue mostre.",
+    "selfActivate": "Attiva la mia scheda writer",
+    "selfEdit": "Modifica la mia scheda writer",
+    "selfBadge": "Sei tu",
+    "selfCreated": "Scheda writer personale attivata: ora puoi creare anche le tue mostre.",
+    "selfUpdated": "Scheda writer personale aggiornata.",
+    "selfSaveError": "Impossibile salvare la scheda writer personale."
   },
   "agentProfile": {
     "title": "Profilo agente",
@@ -646,7 +655,10 @@
     "bio": "Presentazione (max 600 caratteri)",
     "publicEmail": "Email pubblica per i contatti",
     "website": "Sito web",
-    "publicHint": "Nella scheda pubblica compaiono nome, realtà, città, immagine, presentazione e i contatti che compili: email pubblica, Instagram e sito. Telefono e dati fiscali restano privati."
+    "publicHint": "Nella scheda pubblica compaiono nome, realtà, città, immagine, presentazione e i contatti che compili: email pubblica, Instagram e sito. Telefono e dati fiscali restano privati.",
+    "hideFromDirectory": "Non comparire nell’elenco pubblico degli agenti disponibili",
+    "hideFromDirectoryHint": "Spunta questa opzione se rappresenti solo un amico o artisti specifici e non vuoi ricevere richieste da altri writer.",
+    "publicOptOutActive": "Hai scelto di non comparire nell’elenco pubblico degli agenti disponibili. Continui a gestire normalmente i tuoi writer."
   },
   "adminAgents": {
     "title": "Agenti",

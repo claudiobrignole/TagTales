@@ -650,7 +650,16 @@
     "confirm2": "Tu ne pourras plus proposer de nouvelles expositions avec cet artiste. Celles déjà signées restent en ligne et les parts acquises restent à toi ; l'artiste peut demander à les déplacer comme le prévoit le contrat d'exposition. Tu confirmes ?",
     "separated": "Collaboration terminée.",
     "pending": "Invitation en attente de réponse",
-    "continue": "Continuer"
+    "continue": "Continuer",
+    "selfTitle": "Tu es aussi writer ?",
+    "selfHint": "Tu peux également exposer tes propres œuvres : active ta fiche writer personnelle pour apparaître à la fois comme agent et comme writer.",
+    "selfActiveHint": "Ta fiche writer personnelle est active : tu apparais comme agent (si visible) et comme writer, et tu peux créer tes propres expositions.",
+    "selfActivate": "Activer ma fiche writer",
+    "selfEdit": "Modifier ma fiche writer",
+    "selfBadge": "C’est toi",
+    "selfCreated": "Fiche writer personnelle activée : tu peux désormais créer tes propres expositions.",
+    "selfUpdated": "Fiche writer personnelle mise à jour.",
+    "selfSaveError": "Impossible d’enregistrer ta fiche writer personnelle."
   },
   "agentProfile": {
     "title": "Profil agent",
@@ -676,7 +685,10 @@
     "bio": "Présentation (600 caractères max.)",
     "publicEmail": "E-mail public de contact",
     "website": "Site web",
-    "publicHint": "La fiche publique affiche nom, structure, ville, image, présentation et les contacts que tu remplis : e-mail public, Instagram et site. Téléphone et données fiscales restent privés."
+    "publicHint": "La fiche publique affiche nom, structure, ville, image, présentation et les contacts que tu remplis : e-mail public, Instagram et site. Téléphone et données fiscales restent privés.",
+    "hideFromDirectory": "Ne pas apparaître dans l’annuaire public des agents disponibles",
+    "hideFromDirectoryHint": "Coche cette option si tu représentes uniquement un ami ou des artistes précis et que tu ne souhaites pas gérer d’autres writers.",
+    "publicOptOutActive": "Tu as choisi de ne pas apparaître dans l’annuaire public des agents disponibles. Tu continues à gérer tes writers normalement."
   },
   "adminAgents": {
     "title": "Agents",

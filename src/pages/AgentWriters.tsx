@@ -5,15 +5,24 @@ import { useI18n } from "../contexts/I18nContext";
 import { db } from "../firebase";
 import { authFetch } from "../utils/apiAuthClient";
 import DoubleConfirmDialog from "../components/DoubleConfirmDialog";
+import ImageUpload from "../components/ImageUpload";
 
 type WriterRow = {
   id: string;
+  uid?: string;
   nickname?: string;
   nomeCompleto?: string;
   paese?: string;
   citta?: string;
+  bio?: string;
+  fotoProfilo?: string;
+  linkInstagram?: string;
+  sitoWeb?: string;
   emailContatto?: string;
 };
+
+const inputClass =
+  "w-full border border-[#EAE3D9] rounded-xl px-4 py-3 bg-white font-['Karla'] focus:outline-none focus:border-[#FF4F00]";
 
 export default function AgentWriters() {
   const { user } = useAuth();
@@ -25,12 +34,41 @@ export default function AgentWriters() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
 
+  // Scheda writer personale dell'agente (agente che espone anche le proprie opere)
+  const [selfOpen, setSelfOpen] = useState(false);
+  const [selfSaving, setSelfSaving] = useState(false);
+  const [selfForm, setSelfForm] = useState({
+    nickname: "",
+    nomeCompleto: "",
+    citta: "",
+    paese: "",
+    bio: "",
+    fotoProfilo: "",
+    linkInstagram: "",
+    sitoWeb: "",
+  });
+
+  const isSelfWriter = useCallback(
+    (row: WriterRow) =>
+      Boolean(
+        user &&
+          (row.uid === user.uid ||
+            (user.email && row.emailContatto && row.emailContatto.toLowerCase() === user.email.toLowerCase())),
+      ),
+    [user],
+  );
+
+  const selfWriter = rows.find(isSelfWriter) || null;
+
   const load = useCallback(async () => {
     if (!user) return;
     try {
       const snap = await getDocs(query(collection(db, "scrittori"), where("agenteId", "==", user.uid)));
-      setRows(snap.docs.map((item) => ({ id: item.id, ...item.data() }) as WriterRow));
-      const inv = await getDocs(query(collection(db, "richieste_agente"), where("agenteId", "==", user.uid), where("stato", "==", "in_attesa")));
+      const loaded = snap.docs.map((item) => ({ id: item.id, ...item.data() }) as WriterRow);
+      setRows(loaded);
+      const inv = await getDocs(
+        query(collection(db, "richieste_agente"), where("agenteId", "==", user.uid), where("stato", "==", "in_attesa")),
+      );
       setPending(inv.docs.map((d) => ({ id: d.id, nickname: (d.data() as any).nickname })));
     } finally {
       setLoading(false);
@@ -40,6 +78,59 @@ export default function AgentWriters() {
   useEffect(() => {
     load();
   }, [load]);
+
+  const openSelfEditor = () => {
+    if (selfWriter) {
+      setSelfForm({
+        nickname: selfWriter.nickname || "",
+        nomeCompleto: selfWriter.nomeCompleto || "",
+        citta: selfWriter.citta || "",
+        paese: selfWriter.paese || "",
+        bio: selfWriter.bio || "",
+        fotoProfilo: selfWriter.fotoProfilo || "",
+        linkInstagram: selfWriter.linkInstagram || "",
+        sitoWeb: selfWriter.sitoWeb || "",
+      });
+    } else {
+      setSelfForm({
+        nickname: "",
+        nomeCompleto: user?.displayName || "",
+        citta: "",
+        paese: "",
+        bio: "",
+        fotoProfilo: "",
+        linkInstagram: "",
+        sitoWeb: "",
+      });
+    }
+    setMessage("");
+    setSelfOpen(true);
+  };
+
+  const saveSelfWriter = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!selfForm.nickname.trim() || !selfForm.nomeCompleto.trim()) return;
+    setSelfSaving(true);
+    setMessage("");
+    try {
+      const method = selfWriter ? "PATCH" : "POST";
+      const res = await authFetch("/api/agente/mio-writer", {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(selfForm),
+      });
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        setMessage(body.error || t("agentWriters.selfSaveError"));
+      } else {
+        setMessage(selfWriter ? t("agentWriters.selfUpdated") : t("agentWriters.selfCreated"));
+        setSelfOpen(false);
+        await load();
+      }
+    } finally {
+      setSelfSaving(false);
+    }
+  };
 
   const separate = async () => {
     if (!target) return;
@@ -62,6 +153,120 @@ export default function AgentWriters() {
         </h1>
         <p className="text-[#59554E] text-lg mt-4">{t("agentWriters.subtitle")}</p>
       </header>
+
+      {/* Sezione: Agente che è anche writer */}
+      <section className="bg-white border border-[#EAE3D9] rounded-3xl p-6 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="space-y-1 max-w-2xl">
+            <h2 className="text-2xl md:text-3xl font-['Shamgod'] uppercase leading-[0.85] text-[#121212]">
+              {t("agentWriters.selfTitle")}
+            </h2>
+            <p className="text-sm text-[#59554E]">
+              {selfWriter ? t("agentWriters.selfActiveHint") : t("agentWriters.selfHint")}
+            </p>
+          </div>
+          {!selfOpen && (
+            <button
+              type="button"
+              onClick={openSelfEditor}
+              className="px-5 py-2.5 rounded-full bg-[#121212] text-white text-xs font-bold uppercase tracking-wider hover:bg-[#FF4F00] transition-colors"
+            >
+              {selfWriter ? t("agentWriters.selfEdit") : t("agentWriters.selfActivate")}
+            </button>
+          )}
+        </div>
+
+        {selfOpen && (
+          <form onSubmit={saveSelfWriter} className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t border-[#EAE3D9]">
+            <label className="block">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#59554E]">{t("mostraSheet.newArtistNick")} *</span>
+              <input
+                className={inputClass}
+                value={selfForm.nickname}
+                onChange={(e) => setSelfForm({ ...selfForm, nickname: e.target.value })}
+                required
+              />
+            </label>
+            <label className="block">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#59554E]">{t("agentProfile.name")} *</span>
+              <input
+                className={inputClass}
+                value={selfForm.nomeCompleto}
+                onChange={(e) => setSelfForm({ ...selfForm, nomeCompleto: e.target.value })}
+                required
+              />
+            </label>
+            <label className="block">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#59554E]">{t("agentProfile.city")}</span>
+              <input
+                className={inputClass}
+                value={selfForm.citta}
+                onChange={(e) => setSelfForm({ ...selfForm, citta: e.target.value })}
+              />
+            </label>
+            <label className="block">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#59554E]">{t("agentProfile.country")}</span>
+              <input
+                className={inputClass}
+                value={selfForm.paese}
+                onChange={(e) => setSelfForm({ ...selfForm, paese: e.target.value })}
+              />
+            </label>
+            <div className="md:col-span-2">
+              <ImageUpload
+                label={t("agentProfile.image")}
+                value={selfForm.fotoProfilo}
+                onChange={(url) => setSelfForm({ ...selfForm, fotoProfilo: url })}
+                folder={`scrittori/${user?.uid}`}
+                hideMediaPicker
+              />
+            </div>
+            <label className="block md:col-span-2">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#59554E]">{t("agentProfile.bio")}</span>
+              <textarea
+                className={`${inputClass} min-h-[110px]`}
+                maxLength={2000}
+                value={selfForm.bio}
+                onChange={(e) => setSelfForm({ ...selfForm, bio: e.target.value })}
+              />
+            </label>
+            <label className="block">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#59554E]">{t("agentProfile.instagram")}</span>
+              <input
+                className={inputClass}
+                value={selfForm.linkInstagram}
+                onChange={(e) => setSelfForm({ ...selfForm, linkInstagram: e.target.value })}
+              />
+            </label>
+            <label className="block">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#59554E]">{t("agentProfile.website")}</span>
+              <input
+                className={inputClass}
+                value={selfForm.sitoWeb}
+                onChange={(e) => setSelfForm({ ...selfForm, sitoWeb: e.target.value })}
+                placeholder="https://"
+              />
+            </label>
+            <div className="md:col-span-2 flex flex-wrap items-center gap-3 pt-2">
+              <button
+                type="submit"
+                disabled={selfSaving}
+                className="px-6 py-2.5 rounded-full bg-[#FF4F00] text-white text-xs font-bold uppercase tracking-wider hover:bg-[#121212] disabled:opacity-50"
+              >
+                {selfSaving ? t("common.loading") : t("common.save")}
+              </button>
+              <button
+                type="button"
+                onClick={() => setSelfOpen(false)}
+                className="px-5 py-2.5 rounded-full border border-[#121212] text-xs font-bold uppercase tracking-wider"
+              >
+                {t("common.cancel")}
+              </button>
+            </div>
+          </form>
+        )}
+      </section>
+
       {message ? <p className="text-sm font-bold text-[#121212]">{message}</p> : null}
       {loading ? (
         <p>{t("common.loading")}</p>
@@ -69,20 +274,44 @@ export default function AgentWriters() {
         <p className="text-[#59554E]">{t("agentWriters.empty")}</p>
       ) : (
         <ul className="divide-y divide-[#EAE3D9] bg-white border border-[#EAE3D9] rounded-3xl overflow-hidden">
-          {rows.map((row) => (
-            <li key={row.id} className="p-5 flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <p className="font-bold uppercase text-[#121212]">{row.nickname || row.nomeCompleto || row.id}</p>
-                <p className="text-sm text-[#59554E] mt-1">
-                  {[row.citta, row.paese].filter(Boolean).join(", ") || "—"}
-                  {row.emailContatto ? ` · ${row.emailContatto}` : ""}
-                </p>
-              </div>
-              <button type="button" onClick={() => setTarget(row)} className="px-4 py-2 rounded-full border border-[#121212] text-xs font-bold uppercase">
-                {t("agentWriters.separate")}
-              </button>
-            </li>
-          ))}
+          {rows.map((row) => {
+            const mine = isSelfWriter(row);
+            return (
+              <li key={row.id} className="p-5 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <p className="font-bold uppercase text-[#121212]">{row.nickname || row.nomeCompleto || row.id}</p>
+                    {mine && (
+                      <span className="px-2.5 py-0.5 rounded-full bg-[#FF4F00] text-white text-[11px] font-bold uppercase tracking-wider">
+                        {t("agentWriters.selfBadge")}
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-sm text-[#59554E] mt-1">
+                    {[row.citta, row.paese].filter(Boolean).join(", ") || "—"}
+                    {row.emailContatto ? ` · ${row.emailContatto}` : ""}
+                  </p>
+                </div>
+                {mine ? (
+                  <button
+                    type="button"
+                    onClick={openSelfEditor}
+                    className="px-4 py-2 rounded-full border border-[#121212] text-xs font-bold uppercase"
+                  >
+                    {t("agentWriters.selfEdit")}
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setTarget(row)}
+                    className="px-4 py-2 rounded-full border border-[#121212] text-xs font-bold uppercase"
+                  >
+                    {t("agentWriters.separate")}
+                  </button>
+                )}
+              </li>
+            );
+          })}
           {pending.map((p) => (
             <li key={p.id} className="p-5">
               <p className="font-bold uppercase text-[#121212]">{p.nickname || p.id}</p>

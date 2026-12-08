@@ -129,7 +129,13 @@ export const PublicDataProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       setWriters(processedWriters);
       setExhibitions(processedExhibitions);
       setArticles(processedArticles);
-      setAgents(agentsSnap ? agentsSnap.docs.map((d) => ({ id: d.id, ...d.data() })) : []);
+      setAgents(
+        agentsSnap
+          ? agentsSnap.docs
+              .map((d) => ({ id: d.id, ...d.data() }))
+              .filter((a: any) => a.disponibilePerAltriArtisti !== false)
+          : []
+      );
       setPages(pagesSnap ? pagesSnap.docs.map((d) => ({ id: d.id, ...d.data() })) : []);
     } catch (error) {
       console.error("Error loading public Firestore cached context data:", error);
