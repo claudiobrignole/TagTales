@@ -223,14 +223,19 @@
     var mobileMenu = document.querySelector(".header__mobile-menu");
     if (mobileMenu) {
       placed = true;
+      if (!document.getElementById("tt-store-lang-style")) {
+        var style = document.createElement("style");
+        style.id = "tt-store-lang-style";
+        style.textContent =
+          "@media (max-width: 767px) { .header__mobile-menu { display: flex !important; flex-direction: row !important; align-items: center !important; flex-wrap: nowrap !important; gap: 10px !important; } .header__mobile-menu > .header__icon { flex: 0 0 auto; } }";
+        document.head.appendChild(style);
+      }
       if (!document.getElementById("tt-store-lang-mobile")) {
-        mobileMenu.style.display = mobileMenu.style.display || "";
         var mWrap = document.createElement("span");
         mWrap.id = "tt-store-lang-mobile";
         mWrap.setAttribute("data-tt-no-translate", "1");
-        mWrap.style.cssText = "display:inline-flex;align-items:center;margin-left:8px;vertical-align:middle;";
+        mWrap.style.cssText = "display:inline-flex;align-items:center;flex:0 0 auto;";
         mWrap.appendChild(buildLangSelect());
-        mobileMenu.style.whiteSpace = "nowrap";
         mobileMenu.appendChild(mWrap);
       }
     }
