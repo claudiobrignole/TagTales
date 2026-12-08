@@ -108,6 +108,15 @@ Task ordinati per blocco logico. Ogni blocco deve essere completato prima di apr
 - [ ] **4.8** Se lo spam dal modulo contatti continua: attivare Cloudflare Turnstile impostando `TURNSTILE_SITE_KEY` e `TURNSTILE_SECRET_KEY` su Hostinger (il codice è già pronto).
 
 
+### Blocco 8 — Creazione automatica prodotti POD su Fourthwall e Traduttore Store Gemini
+
+- [x] **8.1** Scheda mostra (`ExhibitionSheet.tsx`, `mostraValidation.ts`, 5 lingue): titolo prodotto, descrizione prodotto obbligatoria e scelta supporti stampa (`Poster 61×91`, `Tela 51×76`, `Tela 102×152`); abbigliamento sempre T-Shirt + Felpa.
+- [x] **8.2** Backend creazione bozze POD (`src/utils/fourthwallPublisher.ts`, `server.ts`, `AdminApprovalQueue.tsx`): traduzione in inglese con Gemini modificabile da admin, upload media su Fourthwall, creazione bozze (`publishOnCreate: false`) una alla volta per rispettare il rate limit (5/min) e aggiunta sicura alla collezione del writer.
+- [x] **8.3** Traduttore multilingua Gemini per `store.aelle.hiphop` (`public/store-i18n.js`, `src/utils/storeTranslate.ts`, `POST /api/store/translate` con cache Firestore `store_translations`, link `?lang=` dai pulsanti Acquista).
+- [ ] **8.4** Deploy su Hostinger e configurazione delle 5 variabili `FOURTHWALL_TEMPLATE_*` (verificate con `node scripts/fourthwall-discover.ts --template pro_...`).
+- [ ] **8.5** Sostituire lo script Google Translate su Fourthwall (`store.aelle.hiphop`) con `<script src="https://tagtalesgallery.com/store-i18n.js" defer></script>` e testare il cambio lingua IT/EN/FR/DE/ES + creazione bozza reale su collezione di prova.
+
+
 ### Blocco 5 — Operativo Post-Lancio
 
 - [x] **5.1** Documentare internamente il processo di pagamento agli artisti (soglia €500, cadenza 30 giorni, verifica `pendingBalance`, richiesta fattura, esecuzione bonifico). Vedi `docs/pagamenti.md`.

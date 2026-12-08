@@ -764,7 +764,9 @@
       "print": "Opera {{index}}: l'immagine deve avere il lato lungo di almeno 3000 pixel.",
       "apparel-size": "Opera {{index}}: per l'abbigliamento serve un'immagine con il lato lungo di almeno 3600 pixel.",
       "apparel-png": "Opera {{index}}: per l'abbigliamento serve un file PNG con fondo trasparente.",
-      "print-large": "Opera {{index}}: per tele e poster serve un file con il lato lungo di almeno 9000 pixel (6000×9000 in proporzione 2:3)."
+      "print-large": "Opera {{index}}: per tele e poster serve un file con il lato lungo di almeno 9000 pixel (6000×9000 in proporzione 2:3).",
+      "product-description": "Opera {{index}}: manca la descrizione del prodotto per lo store.",
+      "print-support": "Opera {{index}}: scegli almeno un supporto di stampa (poster o tela)."
     },
     "contractStatus": {
       "in_attesa": "in attesa delle firme",
@@ -794,7 +796,20 @@
     "apparelTitle": "Titolo dell'abbigliamento",
     "apparelTitleHint": "Compare centrato prima di t-shirt e felpe.",
     "newArtistInvited": "Questo artista ha già una scheda su Tag Tales: gli abbiamo mandato un invito. Quando accetta lo trovi nell'elenco dei tuoi artisti.",
-    "notLinked": "Questo artista non è più collegato a te: non puoi generare il contratto."
+    "notLinked": "Questo artista non è più collegato a te: non puoi generare il contratto.",
+    "storeSection": "Dati per lo store",
+    "productTitle": "Titolo del prodotto sullo store",
+    "productDescription": "Descrizione del prodotto per lo store (storia dell'opera, dettagli, materiali)",
+    "productDescriptionHint": "Puoi scrivere nella tua lingua: il testo verrà tradotto automaticamente in inglese per lo store.",
+    "printSupportsLabel": "Supporti di stampa da creare sullo store",
+    "apparelSupportsNote": "Per l'abbigliamento vengono create automaticamente sia la bozza T-Shirt sia la bozza Felpa (i colori si rifiniscono sullo store).",
+    "supports": {
+      "poster": "Poster 61×91 cm",
+      "tela_51x76": "Tela 51×76 cm",
+      "tela_102x152": "Tela 102×152 cm",
+      "tshirt": "T-Shirt",
+      "felpa": "Felpa"
+    }
   },
   "templates": {
     "buy": "Acquista",
@@ -869,7 +884,20 @@
     "storeMissing": "Sullo store ci sono {{found}} prodotti, ne servono almeno {{needed}}. Non si pubblica.",
     "storeError": "Non riesco a leggere lo store. Non si pubblica.",
     "storeConfirm": "I prodotti sullo store sono quelli di questa mostra",
-    "storePick": "Scegli il prodotto"
+    "storePick": "Scegli il prodotto",
+    "translateCopy": "Traduci testi store in inglese (Gemini)",
+    "translatingCopy": "Traduzione testi in inglese...",
+    "createDrafts": "Crea bozze POD mancanti su Fourthwall",
+    "creatingDrafts": "Creazione bozza {{current}} di {{total}}...",
+    "draftsDone": "Bozze create: {{created}}, già presenti: {{skipped}}.",
+    "draftsPartialError": "Alcune bozze non sono state create: {{errors}}",
+    "englishTitleLabel": "Titolo inglese (store)",
+    "englishDescLabel": "Descrizione inglese (store)",
+    "saveEnglishCopy": "Salva testi inglesi",
+    "draftBadge": "Bozza su Fourthwall",
+    "publishedBadge": "Pubblicato sullo store",
+    "missingBadge": "Da creare su Fourthwall",
+    "manualEditionHint": "Edizione limitata: va creata a mano su Fourthwall e collegata qui sotto."
   },
   "connectionBanner": {
     "warningTitle": "Connessione Negozio Richiesta",

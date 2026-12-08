@@ -3,7 +3,7 @@ import { translateMarkup } from "./translateContent.ts";
 
 const MODELS = ["gemini-3.8-flash", "gemini-3.5-flash", "gemini-flash-latest"];
 
-const LANGUAGE_NAMES: Record<string, string> = { en: "English", fr: "French", de: "German", es: "Spanish" };
+const LANGUAGE_NAMES: Record<string, string> = { it: "Italian", en: "English", fr: "French", de: "German", es: "Spanish" };
 
 function promptFor(chunk: string, target = "en", source = "Italian"): string {
   if (target !== "en") {
@@ -17,8 +17,10 @@ Do not add markdown, quotes, or commentary.
 
 ${chunk}`;
   }
-  return `You translate Italian into English for Tag Tales, a graffiti writing magazine.
+  const sourceClause = source === "any" ? "the following text" : source;
+  return `You translate ${sourceClause} into English for Tag Tales, a graffiti writing magazine and art gallery.
 Return only the English text.
+If the input is already in natural English, return it unchanged.
 Keep every HTML tag, attribute, line break, and placeholder written as [[TT0]].
 Never translate or inflect the names "Tag Tales Gallery", "Tag Tales" and "Aelle", nor the words "writer" and "writers": write them exactly like that, also in German (for example "die Writer", never "Writern" or "writern").
 Keep unchanged the titles of books, magazines, albums, films, exhibitions and artworks, even without quotes (for example "Time Against Us" stays "Time Against Us" and the exhibition "First Line" stays "First Line"), and all proper names of people, crews and brands.
@@ -77,9 +79,9 @@ async function translateChunkOnce(ai: GoogleGenAI, chunk: string, target = "en",
   throw lastError instanceof Error ? lastError : new Error("Traduzione non disponibile");
 }
 
-export async function translateToEnglish(ai: GoogleGenAI, source: string): Promise<string> {
+export async function translateToEnglish(ai: GoogleGenAI, source: string, fromLang = "Italian"): Promise<string> {
   if (!source.trim()) return source;
-  return translateMarkup(source, (chunk) => translateChunk(ai, chunk));
+  return translateMarkup(source, (chunk) => translateChunk(ai, chunk, "en", fromLang));
 }
 
 export async function translateFieldMap(
@@ -97,8 +99,8 @@ export async function translateFieldMap(
   return translated;
 }
 
-/** Traduce dall'inglese in francese, tedesco o spagnolo (le pagine non italiane partono dal testo inglese). */
-export async function translateFromEnglish(ai: GoogleGenAI, source: string, target: "fr" | "de" | "es"): Promise<string> {
+/** Traduce dall'inglese in italiano, francese, tedesco o spagnolo. */
+export async function translateFromEnglish(ai: GoogleGenAI, source: string, target: "it" | "fr" | "de" | "es"): Promise<string> {
   if (!source.trim()) return source;
   return translateMarkup(source, (chunk) => translateChunk(ai, chunk, target, "English"));
 }

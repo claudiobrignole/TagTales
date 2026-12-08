@@ -18,6 +18,15 @@ export function writerProductUrl(productSlug: string | null | undefined): string
   return `${FOURTHWALL_STORE_ORIGIN}/products/${clean}`;
 }
 
+/** Aggiunge ?lang=xx ai link verso store.aelle.hiphop per attivare lo script traduttore Gemini nella lingua scelta. */
+export function withStoreLang(url: string | null | undefined, lang?: string | null): string | null {
+  if (!url) return null;
+  const clean = (lang || "").trim().toLowerCase().slice(0, 2);
+  if (!clean || clean === "en" || !["it", "fr", "de", "es"].includes(clean)) return url;
+  const sep = url.includes("?") ? "&" : "?";
+  return `${url}${sep}lang=${clean}`;
+}
+
 /**
  * Exhibition photos open the writer collection, never a single product.
  * One writer on the show: that collection. Several writers: the slug stored on the photo.

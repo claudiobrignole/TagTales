@@ -10,6 +10,9 @@ function opera(partial: Partial<OperaDraft> & Pick<OperaDraft, "categoria">): Op
     latoLungo: 4000,
     png: partial.categoria === "pod_abbigliamento",
     prezzoNettoEur: partial.categoria === "edizione_limitata" ? 80 : undefined,
+    titoloProdotto: partial.categoria === "originale" ? undefined : "Opera Store Title",
+    descrizioneProdotto: partial.categoria === "originale" ? undefined : "Descrizione prodotto per lo store.",
+    supportiStampa: partial.categoria === "pod_grandi_formati" ? ["poster"] : undefined,
     ...partial,
   };
 }
@@ -62,5 +65,18 @@ describe("validateMostraForSubmit", () => {
     const draft = validDraft();
     draft.opereContratto[1] = opera({ categoria: "pod_grandi_formati", latoLungo: 4000 });
     expect(validateMostraForSubmit(draft)).toContain("print-large:1");
+  });
+
+  it("requires product description for sellable works and print supports for large formats", () => {
+    const draft = validDraft();
+    draft.opereContratto[1] = opera({
+      categoria: "pod_grandi_formati",
+      latoLungo: 9000,
+      descrizioneProdotto: "",
+      supportiStampa: [],
+    });
+    const errors = validateMostraForSubmit(draft);
+    expect(errors).toContain("product-description:1");
+    expect(errors).toContain("print-support:1");
   });
 });

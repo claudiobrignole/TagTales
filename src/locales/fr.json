@@ -788,7 +788,9 @@
       "print": "Œuvre {{index}} : l'image doit avoir un grand côté d'au moins 3000 pixels.",
       "apparel-size": "Œuvre {{index}} : les vêtements nécessitent une image avec un grand côté d'au moins 3600 pixels.",
       "apparel-png": "Œuvre {{index}} : les vêtements nécessitent un fichier PNG avec un fond transparent.",
-      "print-large": "Œuvre {{index}} : pour les toiles et les posters, il faut un fichier d'au moins 9000 pixels sur le grand côté (6000×9000 au format 2:3)."
+      "print-large": "Œuvre {{index}} : pour les toiles et les posters, il faut un fichier d'au moins 9000 pixels sur le grand côté (6000×9000 au format 2:3).",
+      "product-description": "Œuvre {{index}} : description du produit manquante pour la boutique.",
+      "print-support": "Œuvre {{index}} : choisissez au moins un support d'impression (poster ou toile)."
     },
     "contractStatus": {
       "in_attesa": "en attente des signatures",
@@ -818,7 +820,20 @@
     "apparelTitle": "Titre des vêtements",
     "apparelTitleHint": "S'affiche centré avant les t-shirts et les sweats.",
     "newArtistInvited": "Cet artiste a déjà une fiche sur Tag Tales : nous lui avons envoyé une invitation. Quand il accepte, tu le trouves dans la liste de tes artistes.",
-    "notLinked": "Cet artiste n'est plus lié à toi : tu ne peux pas générer le contrat."
+    "notLinked": "Cet artiste n'est plus lié à toi : tu ne peux pas générer le contrat.",
+    "storeSection": "Détails du produit pour la boutique",
+    "productTitle": "Titre du produit sur la boutique",
+    "productDescription": "Description du produit pour la boutique (histoire de l'œuvre, détails)",
+    "productDescriptionHint": "Vous pouvez écrire dans votre langue : le texte sera traduit automatiquement en anglais pour la boutique.",
+    "printSupportsLabel": "Supports d'impression à créer sur la boutique",
+    "apparelSupportsNote": "Les vêtements créent automatiquement un brouillon T-Shirt et un brouillon Sweat (les couleurs sont réglées sur la boutique).",
+    "supports": {
+      "poster": "Poster 61×91 cm",
+      "tela_51x76": "Toile 51×76 cm",
+      "tela_102x152": "Toile 102×152 cm",
+      "tshirt": "T-Shirt",
+      "felpa": "Sweat"
+    }
   },
   "templates": {
     "buy": "Acheter",
@@ -893,7 +908,20 @@
     "storeMissing": "Le store a {{found}} produits, il en faut au moins {{needed}}. On ne publie pas.",
     "storeError": "Impossible de lire le store. On ne publie pas.",
     "storeConfirm": "Les produits du store sont ceux de cette exposition",
-    "storePick": "Choisis le produit"
+    "storePick": "Choisis le produit",
+    "translateCopy": "Traduire les textes boutique en anglais (Gemini)",
+    "translatingCopy": "Traduction en anglais...",
+    "createDrafts": "Créer les brouillons POD manquants sur Fourthwall",
+    "creatingDrafts": "Création du brouillon {{current}} sur {{total}}...",
+    "draftsDone": "Brouillons créés : {{created}}, déjà présents : {{skipped}}.",
+    "draftsPartialError": "Certains brouillons ont échoué : {{errors}}",
+    "englishTitleLabel": "Titre anglais (boutique)",
+    "englishDescLabel": "Description anglaise (boutique)",
+    "saveEnglishCopy": "Enregistrer les textes anglais",
+    "draftBadge": "Brouillon sur Fourthwall",
+    "publishedBadge": "Publié sur la boutique",
+    "missingBadge": "À créer sur Fourthwall",
+    "manualEditionHint": "Édition limitée : à créer manuellement sur Fourthwall puis lier ci-dessous."
   },
   "connectionBanner": {
     "warningTitle": "Connexion à la boutique requise",

@@ -32,7 +32,7 @@ function argValue(flag: string): string | undefined {
 }
 
 function positional(): string | undefined {
-  const flagsWithValue = new Set(["--slug", "--max"]);
+  const flagsWithValue = new Set(["--slug", "--max", "--template"]);
   const args = process.argv.slice(2);
   for (let i = 0; i < args.length; i++) {
     if (flagsWithValue.has(args[i])) {
@@ -44,6 +44,7 @@ function positional(): string | undefined {
   return undefined;
 }
 
+const templateId = argValue("--template");
 const slug = argValue("--slug") ?? positional() ?? "shaone";
 const maxProducts = Number(argValue("--max") ?? "0") || 0;
 
@@ -199,6 +200,27 @@ function label(row: Json): string {
 }
 
 async function main() {
+  if (templateId) {
+    console.log(`Fourthwall — dettaglio template "${templateId}"\n`);
+    const tpl = (await apiGet(`/product-templates/${encodeURIComponent(templateId)}`)) as Json;
+    console.log(`productId: ${str(tpl.productId)}`);
+    console.log(`name: ${str(tpl.name)}`);
+    console.log(`category: ${str(tpl.category)}`);
+    console.log(`brand: ${str(tpl.brand)}`);
+    console.log(`supportsBackendRendering: ${String(tpl.supportsBackendRendering)}`);
+    console.log(`priceFrom: ${money(tpl.priceFrom)}  priceTo: ${money(tpl.priceTo)}`);
+    const areas = Array.isArray(tpl.customizableAreas) ? (tpl.customizableAreas as Json[]) : [];
+    console.log(`\ncustomizableAreas (${areas.length}):`);
+    for (const area of areas) {
+      console.log(
+        `  - regionId=${str(area.regionId)}  name=${str(area.name)}  available=${String(area.available)}  backend=${String(area.supportsBackendRendering)}  dims=${JSON.stringify(area.dimensions || {})}`,
+      );
+    }
+    const colors = Array.isArray(tpl.colorVariants) ? (tpl.colorVariants as Json[]) : [];
+    console.log(`\ncolorVariants (${colors.length}): ${colors.map((c) => str((c.color as Json)?.name)).filter(Boolean).join(", ")}`);
+    return;
+  }
+
   console.log("Fourthwall — elenco collection\n");
   const collections = await getAll("/collections");
   if (collections.length === 0) {

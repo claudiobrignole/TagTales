@@ -35,10 +35,18 @@ import {
   isAllowedWatermarkSrc,
   parseWatermarkBakeMode,
 } from "./src/utils/watermarkImageServer.ts";
-import { listWriterCollectionProducts } from "./src/utils/fourthwallCatalog.ts";
+import { clearWriterCollectionCache, listWriterCollectionProducts } from "./src/utils/fourthwallCatalog.ts";
 import { ingestFourthwallEvent } from "./src/utils/fourthwallIngest.ts";
+import {
+  buildFourthwallProductName,
+  createDraftDesignProduct,
+  downloadStorageImage,
+  uploadMediaToFourthwall,
+} from "./src/utils/fourthwallPublisher.ts";
 import { writerCollectionUrl } from "./src/utils/fourthwallStore.ts";
 import { verifyFourthwallSignature } from "./src/utils/fourthwallWebhook.ts";
+import { expectedPodSupports, type PodSupporto } from "./src/utils/mostraValidation.ts";
+import { isStoreTargetLang, STORE_TARGET_LANGS, translateStoreTexts } from "./src/utils/storeTranslate.ts";
 import { rateLimit, requireAdmin, requireSignedIn, userFromRequest } from "./src/utils/apiAuthServer.ts";
 import { HONEYPOT_FIELD, checkFormToken, contentSpamReason, issueFormToken, makeLimiter, turnstileSiteKey, verifyTurnstile } from "./src/server/formGuard.ts";
 import { registerContractRoutes } from "./src/server/contractRoutes.ts";
@@ -1344,11 +1352,26 @@ Ritorna SOLO il testo Markdown strutturato con titoli ed elenchi puntati.`;
       if (!snap.exists) return res.status(404).json({ error: "Mostra non trovata" });
       const data = snap.data() || {};
       const opere = Array.isArray(data.opereContratto) ? data.opereContratto : [];
-      const works = opere.flatMap((opera: { categoria?: string; immagine?: string; titolo?: string; prodottoStoreId?: string }, index: number) => {
+      const works = opere.flatMap((opera: Record<string, any>, index: number) => {
         if (!["edizione_limitata", "pod_grandi_formati", "pod_abbigliamento"].includes(String(opera?.categoria))) return [];
         if (!String(opera?.immagine || "").trim()) return [];
-        return [{ index, titolo: String(opera.titolo || ""), categoria: String(opera.categoria), prodottoStoreId: String(opera.prodottoStoreId || "") }];
+        const supportiAttesi = expectedPodSupports(opera);
+        const prodottiStore = Array.isArray(opera.prodottiStore) ? opera.prodottiStore : [];
+        return [{
+          index,
+          titolo: String(opera.titolo || ""),
+          categoria: String(opera.categoria),
+          titoloProdotto: String(opera.titoloProdotto || opera.titolo || ""),
+          descrizioneProdotto: String(opera.descrizioneProdotto || ""),
+          titoloProdottoEn: String(opera.titoloProdottoEn || ""),
+          descrizioneProdottoEn: String(opera.descrizioneProdottoEn || ""),
+          supportiAttesi,
+          prodottiStore,
+          prodottoStoreId: String(opera.prodottoStoreId || ""),
+          prodottoStoreSlug: String(opera.prodottoStoreSlug || ""),
+        }];
       });
+      const needed = works.reduce((acc, w) => acc + (w.categoria === "edizione_limitata" ? 1 : Math.max(1, w.supportiAttesi.length)), 0);
       if (works.length === 0) {
         res.setHeader("Cache-Control", "no-store");
         return res.json({ needed: 0, found: 0, ok: true, products: [], works: [] });
@@ -1358,7 +1381,7 @@ Ritorna SOLO il testo Markdown strutturato con titoli ed elenchi puntati.`;
       const slug = String(writer?.data()?.slug || "").trim();
       if (!slug) {
         res.setHeader("Cache-Control", "no-store");
-        return res.json({ needed: works.length, found: 0, ok: false, products: [], works });
+        return res.json({ needed, found: 0, ok: false, products: [], works });
       }
       const items = await listWriterCollectionProducts(slug);
       const products = items.map((item) => ({
@@ -1368,10 +1391,220 @@ Ritorna SOLO il testo Markdown strutturato con titoli ed elenchi puntati.`;
         slug: (item.url.match(/\/products\/([^/?#]+)/) || [])[1] || "",
       }));
       res.setHeader("Cache-Control", "no-store");
-      res.json({ needed: works.length, found: products.length, ok: products.length >= works.length, products, works });
+      res.json({ needed, found: products.length, ok: products.length >= needed, products, works, writerSlug: slug });
     } catch (error) {
       console.error("Store check failed:", error instanceof Error ? error.message : error);
       res.status(502).json({ error: "Store non raggiungibile" });
+    }
+  });
+
+  app.post("/api/admin/mostre/:id/store/translate-copy", adminOnly, async (req, res) => {
+    try {
+      const db = getPreviewFirestore();
+      const ref = db.collection("mostre").doc(String(req.params.id));
+      const snap = await ref.get();
+      if (!snap.exists) return res.status(404).json({ error: "Mostra non trovata" });
+      const data = snap.data() || {};
+      const opere: Record<string, any>[] = Array.isArray(data.opereContratto) ? [...data.opereContratto] : [];
+      const ai = getAi();
+      let translatedCount = 0;
+
+      for (let i = 0; i < opere.length; i++) {
+        const opera = opere[i];
+        if (!["edizione_limitata", "pod_grandi_formati", "pod_abbigliamento"].includes(String(opera?.categoria))) continue;
+        const srcTitle = String(opera.titoloProdotto || opera.titolo || "").trim();
+        const srcDesc = String(opera.descrizioneProdotto || "").trim();
+        const titoloProdottoEn = srcTitle ? await translateToEnglish(ai, srcTitle, "any") : "";
+        const descrizioneProdottoEn = srcDesc ? await translateToEnglish(ai, srcDesc, "any") : "";
+        opere[i] = { ...opera, titoloProdottoEn, descrizioneProdottoEn };
+        translatedCount += 1;
+      }
+
+      await ref.update({ opereContratto: opere, updatedAt: new Date().toISOString() });
+      res.json({ ok: true, translatedCount });
+    } catch (error) {
+      console.error("Store copy translation failed:", error instanceof Error ? error.message : error);
+      res.status(502).json({ error: error instanceof Error ? error.message : "Traduzione non riuscita" });
+    }
+  });
+
+  app.post("/api/admin/mostre/:id/store/save-copy", adminOnly, async (req, res) => {
+    try {
+      const db = getPreviewFirestore();
+      const ref = db.collection("mostre").doc(String(req.params.id));
+      const snap = await ref.get();
+      if (!snap.exists) return res.status(404).json({ error: "Mostra non trovata" });
+      const updates = Array.isArray(req.body?.items) ? req.body.items : [];
+      const data = snap.data() || {};
+      const opere: Record<string, any>[] = Array.isArray(data.opereContratto) ? [...data.opereContratto] : [];
+
+      for (const item of updates) {
+        const idx = Number(item?.index);
+        if (!Number.isInteger(idx) || idx < 0 || idx >= opere.length) continue;
+        opere[idx] = {
+          ...opere[idx],
+          ...(typeof item.titoloProdottoEn === "string" ? { titoloProdottoEn: item.titoloProdottoEn.trim() } : {}),
+          ...(typeof item.descrizioneProdottoEn === "string" ? { descrizioneProdottoEn: item.descrizioneProdottoEn.trim() } : {}),
+        };
+      }
+
+      await ref.update({ opereContratto: opere, updatedAt: new Date().toISOString() });
+      res.json({ ok: true });
+    } catch (error) {
+      console.error("Store copy save failed:", error instanceof Error ? error.message : error);
+      res.status(500).json({ error: "Salvataggio testi inglesi non riuscito" });
+    }
+  });
+
+  app.post("/api/admin/mostre/:id/store/create-product", adminOnly, async (req, res) => {
+    try {
+      const db = getPreviewFirestore();
+      const ref = db.collection("mostre").doc(String(req.params.id));
+      const snap = await ref.get();
+      if (!snap.exists) return res.status(404).json({ error: "Mostra non trovata" });
+
+      const data = snap.data() || {};
+      const opere: Record<string, any>[] = Array.isArray(data.opereContratto) ? [...data.opereContratto] : [];
+      const workIndex = Number(req.body?.workIndex);
+      const supporto = String(req.body?.supporto || "") as PodSupporto;
+
+      if (!Number.isInteger(workIndex) || workIndex < 0 || workIndex >= opere.length) {
+        return res.status(400).json({ error: "Indice opera non valido." });
+      }
+      const opera = opere[workIndex];
+      const allowedSupports = expectedPodSupports(opera);
+      if (!allowedSupports.includes(supporto)) {
+        return res.status(400).json({ error: `Supporto "${supporto}" non previsto per questa opera.` });
+      }
+
+      const existingList: any[] = Array.isArray(opera.prodottiStore) ? [...opera.prodottiStore] : [];
+      const already = existingList.find((p) => p?.supporto === supporto && p?.id);
+      if (already) {
+        return res.json({ ok: true, skipped: true, product: already, imageId: req.body?.imageId || null });
+      }
+
+      const writerId = String(data.scrittoreId || "");
+      const writerSnap = writerId ? await db.collection("scrittori").doc(writerId).get() : null;
+      const writerData = writerSnap?.data() || {};
+      const writerSlug = String(writerData.slug || "").trim();
+      const writerName = String(writerData.nickname || writerData.nomeCompleto || "").trim();
+      if (!writerSlug) {
+        return res.status(400).json({ error: "Lo slug del writer manca: impossibile collegare la collezione Fourthwall." });
+      }
+
+      const imageUrl = String(opera.immagine || "").trim();
+      if (!imageUrl) {
+        return res.status(400).json({ error: "Immagine opera mancante." });
+      }
+
+      // Usa testi inglesi già salvati, oppure traducili ora con Gemini.
+      let titleEn = String(opera.titoloProdottoEn || "").trim();
+      let descEn = String(opera.descrizioneProdottoEn || "").trim();
+      if (!titleEn || !descEn) {
+        const ai = getAi();
+        const srcTitle = String(opera.titoloProdotto || opera.titolo || "").trim();
+        const srcDesc = String(opera.descrizioneProdotto || "").trim();
+        if (!titleEn && srcTitle) titleEn = await translateToEnglish(ai, srcTitle, "any");
+        if (!descEn && srcDesc) descEn = await translateToEnglish(ai, srcDesc, "any");
+      }
+
+      const productName = buildFourthwallProductName(titleEn || String(opera.titolo || ""), writerName, supporto);
+      const productDesc = descEn || String(opera.descrizioneProdotto || "").trim();
+
+      let imageId = typeof req.body?.imageId === "string" && req.body.imageId.trim() ? req.body.imageId.trim() : "";
+      if (!imageId) {
+        const img = await downloadStorageImage(imageUrl);
+        imageId = await uploadMediaToFourthwall(img);
+      }
+
+      const created = await createDraftDesignProduct({
+        supporto,
+        imageId,
+        name: productName,
+        description: productDesc,
+        writerSlug,
+      });
+
+      const record = {
+        supporto,
+        id: created.id,
+        slug: created.slug,
+        stato: "bozza" as const,
+        createdAt: new Date().toISOString(),
+      };
+      const nextProducts = [...existingList, record];
+      opere[workIndex] = {
+        ...opera,
+        titoloProdottoEn: titleEn,
+        descrizioneProdottoEn: descEn,
+        prodottiStore: nextProducts,
+        ...(opera.prodottoStoreId ? {} : { prodottoStoreId: created.id, prodottoStoreSlug: created.slug }),
+      };
+
+      await ref.update({ opereContratto: opere, updatedAt: new Date().toISOString() });
+      clearWriterCollectionCache(writerSlug);
+
+      // Pre-scalda la cache multilingua Gemini dello store (non bloccante).
+      void (async () => {
+        try {
+          const ai = getAi();
+          const texts = [productName, productDesc].filter(Boolean);
+          for (const lang of STORE_TARGET_LANGS) {
+            await translateStoreTexts(db, ai, lang, texts);
+          }
+        } catch (err) {
+          console.warn("Store translation pre-warm skipped:", err instanceof Error ? err.message : err);
+        }
+      })();
+
+      res.json({ ok: true, skipped: false, product: record, imageId });
+    } catch (error) {
+      console.error("Fourthwall draft creation failed:", error instanceof Error ? error.message : error);
+      res.status(502).json({ error: error instanceof Error ? error.message : "Creazione bozza Fourthwall fallita" });
+    }
+  });
+
+  const STORE_TRANSLATE_ORIGINS = new Set([
+    "https://store.aelle.hiphop",
+    "https://tagtalesgallery.com",
+    "https://www.tagtalesgallery.com",
+    ...(process.env.NODE_ENV !== "production" ? ["http://localhost:3000"] : []),
+  ]);
+  const storeTranslateLimiter = rateLimit(30, 60_000);
+
+  app.options("/api/store/translate", (req, res) => {
+    const origin = String(req.headers.origin || "");
+    if (STORE_TRANSLATE_ORIGINS.has(origin)) {
+      res.setHeader("Access-Control-Allow-Origin", origin);
+      res.setHeader("Vary", "Origin");
+      res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
+      res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+      res.setHeader("Access-Control-Max-Age", "86400");
+    }
+    res.status(204).end();
+  });
+
+  app.post("/api/store/translate", storeTranslateLimiter, async (req, res) => {
+    const origin = String(req.headers.origin || "");
+    if (STORE_TRANSLATE_ORIGINS.has(origin)) {
+      res.setHeader("Access-Control-Allow-Origin", origin);
+      res.setHeader("Vary", "Origin");
+    }
+    try {
+      const lang = String(req.body?.lang || "").trim().toLowerCase();
+      const texts = Array.isArray(req.body?.texts) ? req.body.texts : [];
+      if (!isStoreTargetLang(lang)) {
+        return res.status(400).json({ error: "Unsupported language. Use it, fr, de, or es." });
+      }
+      if (texts.length === 0) {
+        return res.json({ lang, translations: {} });
+      }
+      const translations = await translateStoreTexts(getPreviewFirestore(), getAi(), lang, texts);
+      res.setHeader("Cache-Control", "no-store");
+      res.json({ lang, translations });
+    } catch (error) {
+      console.error("Store translate error:", error instanceof Error ? error.message : error);
+      res.status(502).json({ error: "Translation service unavailable" });
     }
   });
 
@@ -1500,7 +1733,9 @@ ${gate}`;
       index: false,
       maxAge: '1y',
       setHeaders: (res, filePath) => {
-        if (filePath.includes('/assets/') || filePath.endsWith('.woff2') || filePath.endsWith('.woff') || filePath.endsWith('.js') || filePath.endsWith('.css') || filePath.endsWith('.png') || filePath.endsWith('.jpg') || filePath.endsWith('.jpeg') || filePath.endsWith('.webp') || filePath.endsWith('.ico') || filePath.endsWith('.svg')) {
+        if (filePath.endsWith('store-i18n.js')) {
+          res.setHeader('Cache-Control', 'public, max-age=300, must-revalidate');
+        } else if (filePath.includes('/assets/') || filePath.endsWith('.woff2') || filePath.endsWith('.woff') || filePath.endsWith('.js') || filePath.endsWith('.css') || filePath.endsWith('.png') || filePath.endsWith('.jpg') || filePath.endsWith('.jpeg') || filePath.endsWith('.webp') || filePath.endsWith('.ico') || filePath.endsWith('.svg')) {
           res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
         } else {
           res.setHeader('Cache-Control', 'public, max-age=3600, must-revalidate');

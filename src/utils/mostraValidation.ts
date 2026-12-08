@@ -7,6 +7,33 @@ export const OPERA_CATEGORIE = [
 
 export type OperaCategoria = (typeof OPERA_CATEGORIE)[number];
 
+export const POD_SUPPORTI_STAMPA = ["poster", "tela_51x76", "tela_102x152"] as const;
+export type PodSupportoStampa = (typeof POD_SUPPORTI_STAMPA)[number];
+
+export const POD_SUPPORTI_ABBIGLIAMENTO = ["tshirt", "felpa"] as const;
+export type PodSupportoAbbigliamento = (typeof POD_SUPPORTI_ABBIGLIAMENTO)[number];
+
+export type PodSupporto = PodSupportoStampa | PodSupportoAbbigliamento;
+
+export type ProdottoStoreRecord = {
+  supporto: PodSupporto;
+  id: string;
+  slug: string;
+  stato: "bozza" | "pubblicato";
+  createdAt: string;
+};
+
+export function expectedPodSupports(opera: { categoria?: string; supportiStampa?: string[] }): PodSupporto[] {
+  if (opera.categoria === "pod_abbigliamento") return [...POD_SUPPORTI_ABBIGLIAMENTO];
+  if (opera.categoria === "pod_grandi_formati") {
+    const valid = new Set<string>(POD_SUPPORTI_STAMPA);
+    return (Array.isArray(opera.supportiStampa) ? opera.supportiStampa : []).filter((s): s is PodSupportoStampa =>
+      valid.has(s),
+    );
+  }
+  return [];
+}
+
 export type OperaDraft = {
   titolo: string;
   anno?: string;
@@ -18,6 +45,15 @@ export type OperaDraft = {
   png?: boolean;
   /** Foto a tutta pagina. Tele e poster restano in coppia. Vale solo per i grandi formati. */
   piena?: boolean;
+  /** Dati prodotto per lo store Fourthwall (richiesti a writer/agente per opere vendibili). */
+  titoloProdotto?: string;
+  descrizioneProdotto?: string;
+  titoloProdottoEn?: string;
+  descrizioneProdottoEn?: string;
+  supportiStampa?: PodSupportoStampa[];
+  prodottoStoreId?: string;
+  prodottoStoreSlug?: string;
+  prodottiStore?: ProdottoStoreRecord[];
 };
 
 /** Lato lungo minimo dei file per tele e poster (6000×9000 px in proporzione 2:3). */
@@ -84,6 +120,13 @@ export function validateMostraForSubmit(mostra: MostraDraft): string[] {
     }
     if (opera.categoria === "edizione_limitata" && !(Number(opera.prezzoNettoEur) > 0)) {
       errors.push(`price:${index}`);
+    }
+    const isSellable = opera.categoria !== "originale";
+    if (isSellable && !opera.descrizioneProdotto?.trim()) {
+      errors.push(`product-description:${index}`);
+    }
+    if (opera.categoria === "pod_grandi_formati" && expectedPodSupports(opera).length === 0) {
+      errors.push(`print-support:${index}`);
     }
     const longSide = Number(opera.latoLungo || 0);
     // Tele e poster stampati dallo store: il formato più grande è la tela 102×152 cm (40×60"), a 150 DPI servono 9000 pixel sul lato lungo.

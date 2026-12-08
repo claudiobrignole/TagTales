@@ -788,7 +788,9 @@
       "print": "Werk {{index}}: Das Bild muss an der langen Seite mindestens 3000 Pixel haben.",
       "apparel-size": "Werk {{index}}: Für Kleidung wird ein Bild mit einer langen Seite von mindestens 3600 Pixeln benötigt.",
       "apparel-png": "Werk {{index}}: Für Kleidung wird eine PNG-Datei mit transparentem Hintergrund benötigt.",
-      "print-large": "Werk {{index}}: Für Leinwände und Poster braucht es eine Datei mit mindestens 9000 Pixeln an der langen Seite (6000×9000 im Verhältnis 2:3)."
+      "print-large": "Werk {{index}}: Für Leinwände und Poster braucht es eine Datei mit mindestens 9000 Pixeln an der langen Seite (6000×9000 im Verhältnis 2:3).",
+      "product-description": "Werk {{index}}: Produktbeschreibung für den Shop fehlt.",
+      "print-support": "Werk {{index}}: Wähle mindestens ein Druckformat (Poster oder Leinwand)."
     },
     "contractStatus": {
       "in_attesa": "wartet auf Unterschriften",
@@ -818,7 +820,20 @@
     "apparelTitle": "Titel der Kleidung",
     "apparelTitleHint": "Steht zentriert vor T-Shirts und Hoodies.",
     "newArtistInvited": "Dieser Künstler hat bereits ein Profil bei Tag Tales: Wir haben ihm eine Einladung geschickt. Sobald er annimmt, findest du ihn bei deinen Künstlern.",
-    "notLinked": "Dieser Künstler ist nicht mehr mit dir verbunden: Du kannst den Vertrag nicht erstellen."
+    "notLinked": "Dieser Künstler ist nicht mehr mit dir verbunden: Du kannst den Vertrag nicht erstellen.",
+    "storeSection": "Produktdaten für den Shop",
+    "productTitle": "Produkttitel im Shop",
+    "productDescription": "Produktbeschreibung für den Shop (Geschichte des Werks, Details)",
+    "productDescriptionHint": "Du kannst in deiner Sprache schreiben: Der Text wird automatisch ins Englische für den Shop übersetzt.",
+    "printSupportsLabel": "Druckformate für den Shop",
+    "apparelSupportsNote": "Bei Kleidung werden automatisch sowohl ein T-Shirt- als auch ein Sweatshirt-Entwurf angelegt (Farben werden im Shop festgelegt).",
+    "supports": {
+      "poster": "Poster 61×91 cm",
+      "tela_51x76": "Leinwand 51×76 cm",
+      "tela_102x152": "Leinwand 102×152 cm",
+      "tshirt": "T-Shirt",
+      "felpa": "Sweatshirt"
+    }
   },
   "templates": {
     "buy": "Kaufen",
@@ -893,7 +908,20 @@
     "storeMissing": "Im Store sind {{found}} Produkte, es braucht mindestens {{needed}}. Veröffentlichung gesperrt.",
     "storeError": "Der Store ist nicht lesbar. Veröffentlichung gesperrt.",
     "storeConfirm": "Die Produkte im Store sind die dieser Ausstellung",
-    "storePick": "Produkt wählen"
+    "storePick": "Produkt wählen",
+    "translateCopy": "Shop-Texte ins Englische übersetzen (Gemini)",
+    "translatingCopy": "Übersetzung ins Englische...",
+    "createDrafts": "Fehlende POD-Entwürfe auf Fourthwall erstellen",
+    "creatingDrafts": "Erstelle Entwurf {{current}} von {{total}}...",
+    "draftsDone": "Entwürfe erstellt: {{created}}, bereits vorhanden: {{skipped}}.",
+    "draftsPartialError": "Einige Entwürfe konnten nicht erstellt werden: {{errors}}",
+    "englishTitleLabel": "Englischer Titel (Shop)",
+    "englishDescLabel": "Englische Beschreibung (Shop)",
+    "saveEnglishCopy": "Englische Texte speichern",
+    "draftBadge": "Entwurf auf Fourthwall",
+    "publishedBadge": "Im Shop veröffentlicht",
+    "missingBadge": "Noch nicht erstellt",
+    "manualEditionHint": "Limitierte Edition: manuell auf Fourthwall anlegen und unten verknüpfen."
   },
   "connectionBanner": {
     "warningTitle": "Shop-Verbindung erforderlich",

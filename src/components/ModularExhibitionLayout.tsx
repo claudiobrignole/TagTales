@@ -10,7 +10,7 @@ import ImageWatermarkOverlay, {
 } from './ImageWatermarkOverlay';
 import { getLocalizedField } from '../utils/localization';
 import { cleanHtml } from '../utils/cleanHtml';
-import { exhibitionCollectionHref, writerProductUrl } from '../utils/fourthwallStore';
+import { exhibitionCollectionHref, withStoreLang, writerProductUrl } from '../utils/fourthwallStore';
 import { X, ChevronLeft, ChevronRight } from 'lucide-react';
 import { isItalian } from "../utils/lang";
 
@@ -227,9 +227,9 @@ export default function ModularExhibitionLayout({ blocks, writerSlugs = [] }: Pr
 
   /** Con un prodotto collegato, Acquista apre quel prodotto. Altrimenti apre la collezione del writer. */
   const shopHrefFor = (img: { writerSlug?: string; linkToWriterCollection?: boolean; productSlug?: string }) => {
-    if (img.productSlug) return writerProductUrl(img.productSlug);
+    if (img.productSlug) return withStoreLang(writerProductUrl(img.productSlug), lang);
     if (!img.linkToWriterCollection) return null;
-    return exhibitionCollectionHref(writerSlugs, img.writerSlug);
+    return withStoreLang(exhibitionCollectionHref(writerSlugs, img.writerSlug), lang);
   };
 
   const hasImageActions = (img: {

@@ -14,6 +14,22 @@ import { buildPreviewUrl, generatePreviewToken } from "../utils/previewAccess";
 
 const CHECKS = ["handmade", "files", "texts", "coherence"] as const;
 
+type StoreWork = {
+  index: number;
+  titolo: string;
+  categoria: string;
+  titoloProdotto?: string;
+  descrizioneProdotto?: string;
+  titoloProdottoEn?: string;
+  descrizioneProdottoEn?: string;
+  supportiAttesi?: string[];
+  prodottiStore?: { supporto: string; id: string; slug: string; stato: string; createdAt: string }[];
+  prodottoStoreId?: string;
+  prodottoStoreSlug?: string;
+};
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
 export default function AdminApprovalQueue() {
   const { user } = useAuth();
   const { t } = useI18n();
@@ -28,8 +44,10 @@ export default function AdminApprovalQueue() {
   const [busy, setBusy] = useState(false);
   const [store, setStore] = useState<{ needed: number; found: number; ok: boolean } | null>(null);
   const [storeProducts, setStoreProducts] = useState<{ id: string; name: string; slug: string }[]>([]);
-  const [storeWorks, setStoreWorks] = useState<{ index: number; titolo: string; categoria: string }[]>([]);
+  const [storeWorks, setStoreWorks] = useState<StoreWork[]>([]);
   const [picked, setPicked] = useState<Record<number, string>>({});
+  const [copyEdits, setCopyEdits] = useState<Record<number, { titoloProdottoEn: string; descrizioneProdottoEn: string }>>({});
+  const [storeProgress, setStoreProgress] = useState("");
   const [storeError, setStoreError] = useState("");
 
   const load = async () => {
@@ -47,6 +65,8 @@ export default function AdminApprovalQueue() {
     setStoreProducts([]);
     setStoreWorks([]);
     setPicked({});
+    setCopyEdits({});
+    setStoreProgress("");
     setStoreError("");
     setMessage("");
     setContract(null);
@@ -80,10 +100,6 @@ export default function AdminApprovalQueue() {
     if (!selected) return;
     setBusy(true);
     setStoreError("");
-    setStore(null);
-    setStoreProducts([]);
-    setStoreWorks([]);
-    setPicked({});
     try {
       const res = await authFetch(`/api/admin/mostre/${selected.id}/store`);
       const body = await res.json().catch(() => ({}));
@@ -92,10 +108,27 @@ export default function AdminApprovalQueue() {
         return;
       }
       const products = Array.isArray(body.products) ? body.products : [];
-      const works = Array.isArray(body.works) ? body.works : [];
+      const works: StoreWork[] = Array.isArray(body.works) ? body.works : [];
       setStoreProducts(products);
       setStoreWorks(works);
-      setPicked(Object.fromEntries(works.filter((work: { prodottoStoreId?: string }) => work.prodottoStoreId).map((work: { index: number; prodottoStoreId: string }) => [work.index, work.prodottoStoreId])));
+      setPicked(
+        Object.fromEntries(
+          works
+            .filter((work) => work.prodottoStoreId)
+            .map((work) => [work.index, String(work.prodottoStoreId)]),
+        ),
+      );
+      setCopyEdits(
+        Object.fromEntries(
+          works.map((work) => [
+            work.index,
+            {
+              titoloProdottoEn: work.titoloProdottoEn || "",
+              descrizioneProdottoEn: work.descrizioneProdottoEn || "",
+            },
+          ]),
+        ),
+      );
       setStore({ needed: Number(body.needed || 0), found: Number(body.found || 0), ok: body.ok === true });
     } catch {
       setStoreError(t("adminApproval.storeError"));
@@ -104,11 +137,131 @@ export default function AdminApprovalQueue() {
     }
   };
 
-  const chosenIds = storeWorks.map((work) => picked[work.index]).filter(Boolean);
-  const storeReady = storeWorks.length === 0
-    ? Boolean(store)
-    : storeWorks.every((work) => picked[work.index] && storeProducts.some((product) => product.id === picked[work.index]))
-      && new Set(chosenIds).size === chosenIds.length;
+  const saveEnglishCopy = async () => {
+    if (!selected || storeWorks.length === 0) return;
+    const items = storeWorks.map((work) => ({
+      index: work.index,
+      titoloProdottoEn: copyEdits[work.index]?.titoloProdottoEn ?? work.titoloProdottoEn ?? "",
+      descrizioneProdottoEn: copyEdits[work.index]?.descrizioneProdottoEn ?? work.descrizioneProdottoEn ?? "",
+    }));
+    const res = await authFetch(`/api/admin/mostre/${selected.id}/store/save-copy`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ items }),
+    });
+    if (!res.ok) {
+      const body = await res.json().catch(() => ({}));
+      throw new Error(body.error || "Salvataggio testi inglesi fallito.");
+    }
+  };
+
+  const translateStoreCopy = async () => {
+    if (!selected) return;
+    setBusy(true);
+    setStoreError("");
+    setStoreProgress(t("adminApproval.translatingCopy"));
+    try {
+      const res = await authFetch(`/api/admin/mostre/${selected.id}/store/translate-copy`, { method: "POST" });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setStoreError(body.error || t("adminApproval.storeError"));
+        return;
+      }
+      setStoreProgress("");
+      await checkStore();
+    } catch {
+      setStoreError(t("adminApproval.storeError"));
+    } finally {
+      setStoreProgress("");
+      setBusy(false);
+    }
+  };
+
+  const createMissingPodDrafts = async () => {
+    if (!selected) return;
+    setBusy(true);
+    setStoreError("");
+    try {
+      await saveEnglishCopy();
+      const tasks: { workIndex: number; supporto: string }[] = [];
+      for (const work of storeWorks) {
+        if (work.categoria !== "pod_grandi_formati" && work.categoria !== "pod_abbigliamento") continue;
+        const existingSupports = new Set((work.prodottiStore || []).map((p) => p.supporto));
+        for (const supporto of work.supportiAttesi || []) {
+          if (!existingSupports.has(supporto)) {
+            tasks.push({ workIndex: work.index, supporto });
+          }
+        }
+      }
+      if (tasks.length === 0) {
+        setStoreProgress(t("adminApproval.draftsDone", { created: 0, skipped: storeWorks.length }));
+        setBusy(false);
+        return;
+      }
+
+      let created = 0;
+      let skipped = 0;
+      const errors: string[] = [];
+      const uploadedImageByWork = new Map<number, string>();
+
+      for (let i = 0; i < tasks.length; i++) {
+        const task = tasks[i];
+        setStoreProgress(t("adminApproval.creatingDrafts", { current: i + 1, total: tasks.length }));
+        const res = await authFetch(`/api/admin/mostre/${selected.id}/store/create-product`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            workIndex: task.workIndex,
+            supporto: task.supporto,
+            imageId: uploadedImageByWork.get(task.workIndex) || undefined,
+          }),
+        });
+        const body = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          errors.push(`${task.supporto}: ${body.error || res.status}`);
+          continue;
+        }
+        if (body.imageId) uploadedImageByWork.set(task.workIndex, String(body.imageId));
+        if (body.skipped) {
+          skipped += 1;
+        } else {
+          created += 1;
+          // Rispetta il limite Fourthwall di 5 creazioni/minuto tra una chiamata e la successiva.
+          if (i < tasks.length - 1) await sleep(13000);
+        }
+      }
+
+      setStoreProgress(t("adminApproval.draftsDone", { created, skipped }));
+      if (errors.length) {
+        setStoreError(t("adminApproval.draftsPartialError", { errors: errors.join(" · ") }));
+      }
+      await checkStore();
+    } catch (err) {
+      setStoreError(err instanceof Error ? err.message : t("adminApproval.storeError"));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const liveProductIds = new Set(storeProducts.map((product) => product.id));
+  const editionWorks = storeWorks.filter((work) => work.categoria === "edizione_limitata");
+  const podWorks = storeWorks.filter((work) => work.categoria === "pod_grandi_formati" || work.categoria === "pod_abbigliamento");
+  const chosenEditionIds = editionWorks.map((work) => picked[work.index]).filter(Boolean);
+  const editionsReady =
+    editionWorks.every((work) => picked[work.index] && liveProductIds.has(picked[work.index])) &&
+    new Set(chosenEditionIds).size === chosenEditionIds.length;
+  const podsReady = podWorks.every((work) => {
+    const supports = work.supportiAttesi || [];
+    const createdBySupport = new Map((work.prodottiStore || []).map((p) => [p.supporto, p.id]));
+    const allSupportsLive =
+      supports.length > 0 && supports.every((sup) => {
+        const pid = createdBySupport.get(sup);
+        return Boolean(pid && liveProductIds.has(pid));
+      });
+    const manualPickedLive = Boolean(picked[work.index] && liveProductIds.has(picked[work.index]));
+    return allSupportsLive || manualPickedLive;
+  });
+  const storeReady = storeWorks.length === 0 ? Boolean(store) : Boolean(store) && editionsReady && podsReady;
 
   const approve = async () => {
     if (!selected || !user || checks.some((item) => !item) || !storeReady) return;
@@ -277,10 +430,23 @@ export default function AdminApprovalQueue() {
               {t("adminApproval.openPreview")}
             </a>
           )}
-          <div className="space-y-2">
-            <button type="button" onClick={checkStore} disabled={busy} className="border border-[#121212] font-bold uppercase tracking-wider rounded-full px-5 py-3 disabled:opacity-50">
-              {t("adminApproval.storeCheck")}
-            </button>
+          <div className="space-y-4">
+            <div className="flex flex-wrap gap-3">
+              <button type="button" onClick={checkStore} disabled={busy} className="border border-[#121212] font-bold uppercase tracking-wider rounded-full px-5 py-3 disabled:opacity-50">
+                {t("adminApproval.storeCheck")}
+              </button>
+              {storeWorks.length > 0 && (
+                <button type="button" onClick={translateStoreCopy} disabled={busy} className="border border-[#121212] bg-white font-bold uppercase tracking-wider rounded-full px-5 py-3 disabled:opacity-50">
+                  {t("adminApproval.translateCopy")}
+                </button>
+              )}
+              {podWorks.length > 0 && (
+                <button type="button" onClick={createMissingPodDrafts} disabled={busy} className="bg-[#121212] text-white font-bold uppercase tracking-wider rounded-full px-5 py-3 disabled:opacity-50">
+                  {t("adminApproval.createDrafts")}
+                </button>
+              )}
+            </div>
+            {storeProgress && <p className="text-sm font-bold text-[#121212]">{storeProgress}</p>}
             {storeError && <p className="text-sm text-red-700">{storeError}</p>}
             {store && (
               <p className="text-sm">
@@ -291,23 +457,89 @@ export default function AdminApprovalQueue() {
                     : t("adminApproval.storeMissing", { found: store.found, needed: store.needed })}
               </p>
             )}
-            {storeWorks.length > 0 && storeProducts.length > 0 && (
-              <ul className="space-y-3">
-                {storeWorks.map((work) => (
-                  <li key={work.index} className="grid gap-1">
-                    <span className="text-sm font-bold uppercase">{work.titolo || t(`mostraSheet.categories.${work.categoria}`)}</span>
-                    <select
-                      className="border border-[#EAE3D9] rounded-xl px-3 py-2 bg-white"
-                      value={picked[work.index] || ""}
-                      onChange={(e) => setPicked((current) => ({ ...current, [work.index]: e.target.value }))}
-                    >
-                      <option value="">{t("adminApproval.storePick")}</option>
-                      {storeProducts.map((product) => (
-                        <option key={product.id} value={product.id}>{product.name}</option>
-                      ))}
-                    </select>
-                  </li>
-                ))}
+            {storeWorks.length > 0 && (
+              <ul className="space-y-4">
+                {storeWorks.map((work) => {
+                  const isPod = work.categoria === "pod_grandi_formati" || work.categoria === "pod_abbigliamento";
+                  const edit = copyEdits[work.index] || { titoloProdottoEn: "", descrizioneProdottoEn: "" };
+                  return (
+                    <li key={work.index} className="bg-white border border-[#EAE3D9] rounded-2xl p-4 space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-sm font-bold uppercase">
+                          {work.titolo || t(`mostraSheet.categories.${work.categoria}`)} · {t(`mostraSheet.categories.${work.categoria}`)}
+                        </span>
+                      </div>
+                      {work.descrizioneProdotto && (
+                        <p className="text-xs text-[#59554E] whitespace-pre-wrap">{work.descrizioneProdotto}</p>
+                      )}
+                      {isPod && (
+                        <div className="space-y-2">
+                          <div className="flex flex-wrap gap-2">
+                            {(work.supportiAttesi || []).map((supporto) => {
+                              const rec = (work.prodottiStore || []).find((p) => p.supporto === supporto);
+                              const isLive = Boolean(rec && liveProductIds.has(rec.id));
+                              const badgeClass = isLive
+                                ? "bg-emerald-100 text-emerald-900"
+                                : rec
+                                  ? "bg-amber-100 text-amber-900"
+                                  : "bg-[#EAE3D9] text-[#59554E]";
+                              const badgeLabel = isLive
+                                ? t("adminApproval.publishedBadge")
+                                : rec
+                                  ? t("adminApproval.draftBadge")
+                                  : t("adminApproval.missingBadge");
+                              return (
+                                <span key={supporto} className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider ${badgeClass}`}>
+                                  {t(`mostraSheet.supports.${supporto}`, supporto)} — {badgeLabel}
+                                </span>
+                              );
+                            })}
+                          </div>
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                            <input
+                              className="border border-[#EAE3D9] rounded-xl px-3 py-2 text-sm bg-white"
+                              placeholder={t("adminApproval.englishTitleLabel")}
+                              value={edit.titoloProdottoEn}
+                              onChange={(e) =>
+                                setCopyEdits((cur) => ({
+                                  ...cur,
+                                  [work.index]: { ...edit, titoloProdottoEn: e.target.value },
+                                }))
+                              }
+                            />
+                            <textarea
+                              className="border border-[#EAE3D9] rounded-xl px-3 py-2 text-sm bg-white"
+                              rows={2}
+                              placeholder={t("adminApproval.englishDescLabel")}
+                              value={edit.descrizioneProdottoEn}
+                              onChange={(e) =>
+                                setCopyEdits((cur) => ({
+                                  ...cur,
+                                  [work.index]: { ...edit, descrizioneProdottoEn: e.target.value },
+                                }))
+                              }
+                            />
+                          </div>
+                        </div>
+                      )}
+                      {!isPod && (
+                        <p className="text-xs text-[#59554E]">{t("adminApproval.manualEditionHint")}</p>
+                      )}
+                      {storeProducts.length > 0 && (
+                        <select
+                          className="w-full border border-[#EAE3D9] rounded-xl px-3 py-2 bg-white"
+                          value={picked[work.index] || ""}
+                          onChange={(e) => setPicked((current) => ({ ...current, [work.index]: e.target.value }))}
+                        >
+                          <option value="">{t("adminApproval.storePick")}</option>
+                          {storeProducts.map((product) => (
+                            <option key={product.id} value={product.id}>{product.name}</option>
+                          ))}
+                        </select>
+                      )}
+                    </li>
+                  );
+                })}
               </ul>
             )}
           </div>
