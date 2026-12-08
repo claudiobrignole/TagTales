@@ -243,7 +243,13 @@
     "salesExcluded": "{{count}} sales excluded because they are missing production/shipping costs.",
     "productsConnected": "Connected Products",
     "productId": "Product ID: {{pid}}",
-    "view": "View"
+    "view": "View",
+    "openDocument": "Open Document",
+    "status": {
+      "signed": "Archived & Signed",
+      "expired": "Expired",
+      "pending": "Pending"
+    }
   },
   "artworks": {
     "myArtworks": "My Artworks",
@@ -1687,5 +1693,12 @@
     "confirm1": "Do you want to end the collaboration with {{name}}?",
     "confirm2": "They will no longer be able to prepare new shows for you. Shows already signed stay online; to move them, write to tagtales@brignole.ch. Confirm?",
     "continue": "Continue"
-  }
+  },
+  "social1": "Other Social 1",
+  "social2": "Other Social 2",
+  "social3": "Other Social 3",
+  "linkUsernameNumber": "Link / Username / Number",
+  "select": "Select...",
+  "vatWarning": "Warning: The VAT number entered may not be formally valid.",
+  "vatConfirm": "I confirm the VAT number is correct and want to save it"
 }

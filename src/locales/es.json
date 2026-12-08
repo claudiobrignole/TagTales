@@ -243,7 +243,13 @@
     "salesExcluded": "{{count}} ventas excluidas porque faltan los costos de producción/envío.",
     "productsConnected": "Productos conectados",
     "productId": "ID de producto: {{pid}}",
-    "view": "Ver"
+    "view": "Ver",
+    "openDocument": "Abrir documento",
+    "status": {
+      "signed": "Archivado y firmado",
+      "expired": "Caducado",
+      "pending": "Pendiente"
+    }
   },
   "artworks": {
     "myArtworks": "Mis obras",
@@ -1687,5 +1693,12 @@
     "confirm1": "¿Quieres terminar la colaboración con {{name}}?",
     "confirm2": "Ya no podrá preparar exposiciones nuevas para ti. Las ya firmadas siguen en línea; para trasladarlas escribe a tagtales@brignole.ch. ¿Confirmas?",
     "continue": "Continuar"
-  }
+  },
+  "social1": "Otra red social 1",
+  "social2": "Otra red social 2",
+  "social3": "Otra red social 3",
+  "linkUsernameNumber": "Enlace / Usuario / Número",
+  "select": "Seleccionar...",
+  "vatWarning": "Atención: el número de IVA introducido podría no ser formalmente válido.",
+  "vatConfirm": "Confirmo que el número de IVA es correcto y quiero guardarlo"
 }

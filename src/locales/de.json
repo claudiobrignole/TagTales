@@ -243,7 +243,13 @@
     "salesExcluded": "{{count}} Verkäufe ausgeschlossen, da Produktions-/Versandkosten fehlen.",
     "productsConnected": "Verknüpfte Produkte",
     "productId": "Produkt-ID: {{pid}}",
-    "view": "Anzeigen"
+    "view": "Anzeigen",
+    "openDocument": "Dokument öffnen",
+    "status": {
+      "signed": "Archiviert & unterschrieben",
+      "expired": "Abgelaufen",
+      "pending": "Ausstehend"
+    }
   },
   "artworks": {
     "myArtworks": "Meine Werke",
@@ -1687,5 +1693,12 @@
     "confirm1": "Möchtest du die Zusammenarbeit mit {{name}} beenden?",
     "confirm2": "Er kann dann keine neuen Ausstellungen mehr für dich vorbereiten. Bereits unterschriebene bleiben online; um sie zu übertragen, schreib an tagtales@brignole.ch. Bestätigen?",
     "continue": "Weiter"
-  }
+  },
+  "social1": "Weiteres Netzwerk 1",
+  "social2": "Weiteres Netzwerk 2",
+  "social3": "Weiteres Netzwerk 3",
+  "linkUsernameNumber": "Link / Benutzername / Nummer",
+  "select": "Auswählen...",
+  "vatWarning": "Achtung: Die eingegebene USt-IdNr. ist möglicherweise formal ungültig.",
+  "vatConfirm": "Ich bestätige, dass die USt-IdNr. korrekt ist und möchte sie speichern"
 }
