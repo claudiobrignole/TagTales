@@ -18,6 +18,18 @@ const SUPPORT_TITLE_SUFFIX: Record<PodSupporto, string> = {
   tela_102x152: "Canvas 40x60",
 };
 
+/** Margini USD di default allineati al listino store TagTales (T-shirt $39, Felpa $54, Poster 24x36" $69). */
+export const DEFAULT_PROFIT_MARGIN_USD: Partial<Record<PodSupporto, number>> = {
+  tshirt: 23.55,
+  felpa: 32.25,
+  poster: 51,
+};
+
+/** Taglie di default da richiedere alla creazione (per il poster: 24" x 36" = 61x91 cm). */
+export const DEFAULT_SUPPORT_SIZES: Partial<Record<PodSupporto, string[]>> = {
+  poster: ['24" x 36"'],
+};
+
 const ALLOWED_IMAGE_HOSTS = new Set([
   "firebasestorage.googleapis.com",
   "storage.googleapis.com",
@@ -325,23 +337,45 @@ export async function createDraftDesignProduct(params: {
   writerSlug: string;
 }): Promise<{ id: string; slug: string }> {
   const spec = await getTemplateSpec(params.supporto);
-  const created = await fwFetch("/products", {
-    method: "POST",
-    body: JSON.stringify({
-      type: "design",
-      productTemplateId: spec.productTemplateId,
-      name: params.name,
-      description: params.description,
-      publishOnCreate: false,
-      regions: [
-        {
-          region: spec.regionId,
-          imageId: params.imageId,
-          placementStrategy: "AUTO",
-        },
-      ],
-    }),
-  });
+  const profitMargin = DEFAULT_PROFIT_MARGIN_USD[params.supporto];
+  const sizes = DEFAULT_SUPPORT_SIZES[params.supporto];
+
+  const basePayload: Record<string, unknown> = {
+    type: "design",
+    productTemplateId: spec.productTemplateId,
+    name: params.name,
+    description: params.description,
+    publishOnCreate: false,
+    ...(typeof profitMargin === "number" ? { profitMargin } : {}),
+    regions: [
+      {
+        region: spec.regionId,
+        imageId: params.imageId,
+        placementStrategy: "AUTO",
+      },
+    ],
+  };
+
+  let created: any;
+  try {
+    created = await fwFetch("/products", {
+      method: "POST",
+      body: JSON.stringify({
+        ...basePayload,
+        ...(sizes?.length ? { sizes } : {}),
+      }),
+    });
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    if (sizes?.length && /CUSTOMIZATION_OPTION_DO_NOT_EXISTS|size/i.test(msg)) {
+      created = await fwFetch("/products", {
+        method: "POST",
+        body: JSON.stringify(basePayload),
+      });
+    } else {
+      throw err;
+    }
+  }
 
   const id = String(created?.productId || created?.id || "");
   if (!id) {

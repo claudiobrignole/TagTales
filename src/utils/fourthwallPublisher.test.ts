@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   assertAllowedImageUrl,
   buildFourthwallProductName,
+  DEFAULT_PROFIT_MARGIN_USD,
+  DEFAULT_SUPPORT_SIZES,
   mergeCollectionProductIds,
   pickRenderableRegion,
   readImageDimensions,
@@ -64,5 +66,12 @@ describe("fourthwallPublisher helpers", () => {
     expect(withStoreLang("https://store.aelle.hiphop/collections/shaone", "en")).toBe(
       "https://store.aelle.hiphop/collections/shaone",
     );
+  });
+
+  it("sets TagTales store list profit margins and 24x36 poster size by default", () => {
+    expect(DEFAULT_PROFIT_MARGIN_USD.tshirt).toBe(23.55);
+    expect(DEFAULT_PROFIT_MARGIN_USD.felpa).toBe(32.25);
+    expect(DEFAULT_PROFIT_MARGIN_USD.poster).toBe(51);
+    expect(DEFAULT_SUPPORT_SIZES.poster).toEqual(['24" x 36"']);
   });
 });
