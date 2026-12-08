@@ -14,6 +14,17 @@ export type PublicStoreProduct = {
 type CacheEntry = { at: number; items: PublicStoreProduct[] };
 const cache = new Map<string, CacheEntry>();
 
+export function clearWriterCollectionCache(slug?: string): void {
+  if (!slug) {
+    cache.clear();
+    indexCache = null;
+    return;
+  }
+  const url = writerCollectionUrl(slug);
+  if (url) cache.delete(url);
+  indexCache = null;
+}
+
 function authHeader(): string | null {
   const username = process.env.FOURTHWALL_API_USER || process.env.FOURTHWALL_API_USERNAME || "";
   const password = process.env.FOURTHWALL_API_PASSWORD || "";

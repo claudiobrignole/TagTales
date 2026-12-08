@@ -788,7 +788,9 @@
       "print": "Obra {{index}}: la imagen debe tener un lado mayor de al menos 3000 píxeles.",
       "apparel-size": "Obra {{index}}: la ropa requiere una imagen con un lado mayor de al menos 3600 píxeles.",
       "apparel-png": "Obra {{index}}: la ropa requiere un archivo PNG con fondo transparente.",
-      "print-large": "Obra {{index}}: para lienzos y pósteres hace falta un archivo con al menos 9000 píxeles en el lado largo (6000×9000 en proporción 2:3)."
+      "print-large": "Obra {{index}}: para lienzos y pósteres hace falta un archivo con al menos 9000 píxeles en el lado largo (6000×9000 en proporción 2:3).",
+      "product-description": "Obra {{index}}: falta la descripción del producto para la tienda.",
+      "print-support": "Obra {{index}}: elige al menos un soporte de impresión (póster o lienzo)."
     },
     "contractStatus": {
       "in_attesa": "pendiente de firmas",
@@ -818,7 +820,20 @@
     "apparelTitle": "Título de la ropa",
     "apparelTitleHint": "Se muestra centrado antes de las camisetas y las sudaderas.",
     "newArtistInvited": "Este artista ya tiene una ficha en Tag Tales: le hemos enviado una invitación. Cuando acepte, lo encontrarás en la lista de tus artistas.",
-    "notLinked": "Este artista ya no está vinculado a ti: no puedes generar el contrato."
+    "notLinked": "Este artista ya no está vinculado a ti: no puedes generar el contrato.",
+    "storeSection": "Datos del producto para la tienda",
+    "productTitle": "Título del producto en la tienda",
+    "productDescription": "Descripción del producto para la tienda (historia de la obra, detalles)",
+    "productDescriptionHint": "Puedes escribir en tu idioma: el texto se traducirá automáticamente al inglés para la tienda.",
+    "printSupportsLabel": "Soportes de impresión a crear en la tienda",
+    "apparelSupportsNote": "La ropa crea automáticamente un borrador de camiseta y otro de sudadera (los colores se ajustan en la tienda).",
+    "supports": {
+      "poster": "Póster 61×91 cm",
+      "tela_51x76": "Lienzo 51×76 cm",
+      "tela_102x152": "Lienzo 102×152 cm",
+      "tshirt": "Camiseta",
+      "felpa": "Sudadera"
+    }
   },
   "templates": {
     "buy": "Comprar",
@@ -893,7 +908,20 @@
     "storeMissing": "En el store hay {{found}} productos, hacen falta al menos {{needed}}. No se publica.",
     "storeError": "No se puede leer el store. No se publica.",
     "storeConfirm": "Los productos del store son los de esta exposición",
-    "storePick": "Elige el producto"
+    "storePick": "Elige el producto",
+    "translateCopy": "Traducir textos de tienda al inglés (Gemini)",
+    "translatingCopy": "Traduciendo al inglés...",
+    "createDrafts": "Crear borradores POD faltantes en Fourthwall",
+    "creatingDrafts": "Creando borrador {{current}} de {{total}}...",
+    "draftsDone": "Borradores creados: {{created}}, ya existentes: {{skipped}}.",
+    "draftsPartialError": "Algunos borradores fallaron: {{errors}}",
+    "englishTitleLabel": "Título en inglés (tienda)",
+    "englishDescLabel": "Descripción en inglés (tienda)",
+    "saveEnglishCopy": "Guardar textos en inglés",
+    "draftBadge": "Borrador en Fourthwall",
+    "publishedBadge": "Publicado en la tienda",
+    "missingBadge": "Pendiente de crear",
+    "manualEditionHint": "Edición limitada: crear manualmente en Fourthwall y vincular abajo."
   },
   "connectionBanner": {
     "warningTitle": "Conexión con la Tienda Requerida",

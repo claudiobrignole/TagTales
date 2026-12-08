@@ -788,7 +788,9 @@
       "print": "Work {{index}}: the image needs a long side of at least 3000 pixels.",
       "apparel-size": "Work {{index}}: apparel needs an image with a long side of at least 3600 pixels.",
       "apparel-png": "Work {{index}}: apparel needs a PNG file with a transparent background.",
-      "print-large": "Work {{index}}: canvases and posters need a file with a long side of at least 9000 pixels (6000×9000 in a 2:3 ratio)."
+      "print-large": "Work {{index}}: canvases and posters need a file with a long side of at least 9000 pixels (6000×9000 in a 2:3 ratio).",
+      "product-description": "Artwork {{index}}: missing product description for the store.",
+      "print-support": "Artwork {{index}}: choose at least one print format (poster or canvas)."
     },
     "contractStatus": {
       "in_attesa": "waiting for signatures",
@@ -818,7 +820,20 @@
     "apparelTitle": "Apparel title",
     "apparelTitleHint": "Shown centered before t-shirts and hoodies.",
     "newArtistInvited": "This artist already has a profile on Tag Tales: we have sent them an invitation. Once they accept, you will find them in your artists.",
-    "notLinked": "This artist is no longer linked to you: you cannot generate the contract."
+    "notLinked": "This artist is no longer linked to you: you cannot generate the contract.",
+    "storeSection": "Store product details",
+    "productTitle": "Product title on the store",
+    "productDescription": "Product description for the store (artwork story, details, notes)",
+    "productDescriptionHint": "You can write in your language: the text will be automatically translated into English for the store.",
+    "printSupportsLabel": "Print formats to create on the store",
+    "apparelSupportsNote": "Apparel automatically creates both a T-Shirt draft and a Sweatshirt draft on the store (colors are finalized on the store).",
+    "supports": {
+      "poster": "Poster 61×91 cm",
+      "tela_51x76": "Canvas 51×76 cm",
+      "tela_102x152": "Canvas 102×152 cm",
+      "tshirt": "T-Shirt",
+      "felpa": "Sweatshirt"
+    }
   },
   "templates": {
     "buy": "Buy",
@@ -893,7 +908,20 @@
     "storeMissing": "The store has {{found}} products, at least {{needed}} are needed. It cannot be published.",
     "storeError": "The store cannot be read. It cannot be published.",
     "storeConfirm": "The products on the store are the ones in this show",
-    "storePick": "Choose the product"
+    "storePick": "Choose the product",
+    "translateCopy": "Translate store copy to English (Gemini)",
+    "translatingCopy": "Translating store copy to English...",
+    "createDrafts": "Create missing POD drafts on Fourthwall",
+    "creatingDrafts": "Creating draft {{current}} of {{total}}...",
+    "draftsDone": "Drafts created: {{created}}, already existing: {{skipped}}.",
+    "draftsPartialError": "Some drafts could not be created: {{errors}}",
+    "englishTitleLabel": "English title (store)",
+    "englishDescLabel": "English description (store)",
+    "saveEnglishCopy": "Save English copy",
+    "draftBadge": "Draft on Fourthwall",
+    "publishedBadge": "Live on store",
+    "missingBadge": "Not created yet",
+    "manualEditionHint": "Limited edition: create manually on Fourthwall and link below."
   },
   "connectionBanner": {
     "warningTitle": "Store Connection Required",

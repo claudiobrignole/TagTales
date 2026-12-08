@@ -12,10 +12,12 @@ import PreviewLinkPanel from "../components/PreviewLinkPanel";
 import { buildPreviewUrl, generatePreviewToken } from "../utils/previewAccess";
 import {
   OPERA_CATEGORIE,
+  POD_SUPPORTI_STAMPA,
   inspectImageFile,
   validateMostraForSubmit,
   type OperaCategoria,
   type OperaDraft,
+  type PodSupportoStampa,
 } from "../utils/mostraValidation";
 
 type ContractView = {
@@ -41,6 +43,9 @@ const emptyOpera = (): OperaDraft => ({
   categoria: "originale",
   immagine: "",
   prezzoNettoEur: "",
+  titoloProdotto: "",
+  descrizioneProdotto: "",
+  supportiStampa: ["poster"],
 });
 
 export default function ExhibitionSheet() {
@@ -243,6 +248,20 @@ export default function ExhibitionSheet() {
           categoria: opera.categoria,
           immagine: opera.immagine || "",
           piena: opera.categoria === "pod_grandi_formati" && opera.piena === true,
+          ...(opera.categoria !== "originale"
+            ? {
+                titoloProdotto: (opera.titoloProdotto || opera.titolo || "").trim(),
+                descrizioneProdotto: (opera.descrizioneProdotto || "").trim(),
+              }
+            : {}),
+          ...(opera.categoria === "pod_grandi_formati"
+            ? { supportiStampa: Array.isArray(opera.supportiStampa) ? opera.supportiStampa : [] }
+            : {}),
+          ...(opera.titoloProdottoEn ? { titoloProdottoEn: opera.titoloProdottoEn } : {}),
+          ...(opera.descrizioneProdottoEn ? { descrizioneProdottoEn: opera.descrizioneProdottoEn } : {}),
+          ...(opera.prodottoStoreId ? { prodottoStoreId: opera.prodottoStoreId } : {}),
+          ...(opera.prodottoStoreSlug ? { prodottoStoreSlug: opera.prodottoStoreSlug } : {}),
+          ...(Array.isArray(opera.prodottiStore) && opera.prodottiStore.length ? { prodottiStore: opera.prodottiStore } : {}),
           // Misure lette nel browser: servono a riaprire la scheda senza rifare il controllo; il server le rimisura all'invio.
           ...(typeof opera.latoLungo === "number" ? { latoLungo: opera.latoLungo } : {}),
           ...(typeof opera.png === "boolean" ? { png: opera.png } : {}),
@@ -650,7 +669,19 @@ export default function ExhibitionSheet() {
           {opere.map((opera, index) => (
             <div key={index} className="border border-[#EAE3D9] rounded-3xl p-4 space-y-3 bg-white">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <input className={inputClass} placeholder={t("mostraSheet.workTitle")} value={opera.titolo} onChange={(e) => setOpere(opere.map((item, i) => i === index ? { ...item, titolo: e.target.value } : item))} />
+                <input
+                  className={inputClass}
+                  placeholder={t("mostraSheet.workTitle")}
+                  value={opera.titolo}
+                  onChange={(e) => {
+                    const nextTitle = e.target.value;
+                    setOpere(opere.map((item, i) => {
+                      if (i !== index) return item;
+                      const syncProductTitle = !item.titoloProdotto || item.titoloProdotto === item.titolo;
+                      return { ...item, titolo: nextTitle, ...(syncProductTitle ? { titoloProdotto: nextTitle } : {}) };
+                    }));
+                  }}
+                />
                 <input className={inputClass} placeholder={t("mostraSheet.year")} value={opera.anno || ""} onChange={(e) => setOpere(opere.map((item, i) => i === index ? { ...item, anno: e.target.value } : item))} />
                 <input className={inputClass} placeholder={t("mostraSheet.technique")} value={opera.tecnica || ""} onChange={(e) => setOpere(opere.map((item, i) => i === index ? { ...item, tecnica: e.target.value } : item))} />
                 <select className={inputClass} value={opera.categoria} onChange={(e) => setOpere(opere.map((item, i) => i === index ? { ...item, categoria: e.target.value as OperaCategoria } : item))}>
@@ -668,6 +699,53 @@ export default function ExhibitionSheet() {
                   </label>
                 )}
               </div>
+              {opera.categoria !== "originale" && (
+                <div className="space-y-3 rounded-2xl bg-[#F2EEE8] p-4">
+                  <p className="text-xs font-bold uppercase tracking-wider text-[#59554E]">{t("mostraSheet.storeSection")}</p>
+                  <input
+                    className={inputClass}
+                    placeholder={t("mostraSheet.productTitle")}
+                    value={opera.titoloProdotto ?? opera.titolo ?? ""}
+                    onChange={(e) => setOpere(opere.map((item, i) => i === index ? { ...item, titoloProdotto: e.target.value } : item))}
+                  />
+                  <textarea
+                    className={`${inputClass} min-h-[90px]`}
+                    placeholder={t("mostraSheet.productDescription")}
+                    value={opera.descrizioneProdotto || ""}
+                    onChange={(e) => setOpere(opere.map((item, i) => i === index ? { ...item, descrizioneProdotto: e.target.value } : item))}
+                  />
+                  <p className="text-xs text-[#59554E]">{t("mostraSheet.productDescriptionHint")}</p>
+                  {opera.categoria === "pod_grandi_formati" && (
+                    <div className="space-y-2">
+                      <span className="block text-xs font-bold uppercase tracking-wider">{t("mostraSheet.printSupportsLabel")}</span>
+                      <div className="flex flex-wrap gap-4">
+                        {POD_SUPPORTI_STAMPA.map((supporto: PodSupportoStampa) => {
+                          const current = Array.isArray(opera.supportiStampa) ? opera.supportiStampa : [];
+                          const checked = current.includes(supporto);
+                          return (
+                            <label key={supporto} className="flex items-center gap-2 text-sm font-bold">
+                              <input
+                                type="checkbox"
+                                checked={checked}
+                                onChange={(e) => {
+                                  const nextSupports = e.target.checked
+                                    ? Array.from(new Set([...current, supporto]))
+                                    : current.filter((item) => item !== supporto);
+                                  setOpere(opere.map((item, i) => i === index ? { ...item, supportiStampa: nextSupports } : item));
+                                }}
+                              />
+                              {t(`mostraSheet.supports.${supporto}`)}
+                            </label>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+                  {opera.categoria === "pod_abbigliamento" && (
+                    <p className="text-xs font-bold text-[#59554E]">{t("mostraSheet.apparelSupportsNote")}</p>
+                  )}
+                </div>
+              )}
               <ImageUpload label={t("mostraSheet.workImage")} value={opera.immagine || ""} onChange={(url) => setOpere(opere.map((item, i) => i === index ? { ...item, immagine: url, latoLungo: undefined, png: undefined } : item))} folder="mostre" hideMediaPicker original />
               {opere.length > 1 && !contentLocked && (
                 <button type="button" className="text-xs font-bold uppercase text-red-700" onClick={() => setOpere(opere.filter((_, i) => i !== index))}>

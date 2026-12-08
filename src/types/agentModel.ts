@@ -81,6 +81,25 @@ export type MostraAgentFields = {
     categoria: "originale" | "edizione_limitata" | "pod_grandi_formati" | "pod_abbigliamento";
     immagine?: string;
     prezzoNettoEur?: number;
+    /** Titolo e descrizione del prodotto sullo store Fourthwall (scritti da writer/agente). */
+    titoloProdotto?: string;
+    descrizioneProdotto?: string;
+    /** Traduzione inglese generata con Gemini (modificabile dall'admin prima del caricamento). */
+    titoloProdottoEn?: string;
+    descrizioneProdottoEn?: string;
+    /** Solo per pod_grandi_formati: supporti scelti (poster, tela 51x76, tela 102x152). */
+    supportiStampa?: ("poster" | "tela_51x76" | "tela_102x152")[];
+    /** Collegamento prodotto principale sullo store (retrocompatibile con edizioni limitate). */
+    prodottoStoreId?: string;
+    prodottoStoreSlug?: string;
+    /** Prodotti POD creati sullo store (es. T-Shirt + Felpa, o Poster + Tela). */
+    prodottiStore?: {
+      supporto: "poster" | "tela_51x76" | "tela_102x152" | "tshirt" | "felpa";
+      id: string;
+      slug: string;
+      stato: "bozza" | "pubblicato";
+      createdAt: string;
+    }[];
   }[];
   libro?: {
     modalita: "nessuno" | "spedito" | "stampa_su_richiesta";
