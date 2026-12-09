@@ -314,7 +314,14 @@ export default function ExhibitionSheet() {
       });
       const body = await res.json().catch(() => ({}));
       if (!res.ok) {
-        const key = body.code === "altro_agente" ? "mostraSheet.newArtistOtherAgent" : body.code === "esiste" ? "mostraSheet.newArtistExists" : "mostraSheet.newArtistError";
+        const key =
+          body.code === "altro_agente"
+            ? "mostraSheet.newArtistOtherAgent"
+            : body.code === "nome_esistente"
+              ? "agentWriters.addNameExists"
+              : body.code === "esiste"
+                ? "mostraSheet.newArtistExists"
+                : "mostraSheet.newArtistError";
         setNewArtist((s) => ({ ...s, busy: false, error: t(key) }));
         return;
       }
@@ -609,6 +616,9 @@ export default function ExhibitionSheet() {
             ) : (
               <>
                 <p className="text-sm text-[#59554E]">{t("mostraSheet.newArtistHint")}</p>
+                <p className="text-sm font-bold text-[#121212] bg-[#FF4F00]/10 border border-[#FF4F00]/30 rounded-2xl px-4 py-3 leading-relaxed">
+                  {t("agentWriters.addEmailWarning")}
+                </p>
                 <div className="grid gap-3 md:grid-cols-3">
                   <input className={inputClass} placeholder={t("mostraSheet.newArtistNick")} value={newArtist.nickname} onChange={(e) => setNewArtist((s) => ({ ...s, nickname: e.target.value }))} />
                   <input className={inputClass} placeholder={t("mostraSheet.artistName")} value={newArtist.nomeCompleto} onChange={(e) => setNewArtist((s) => ({ ...s, nomeCompleto: e.target.value }))} />

@@ -167,6 +167,8 @@ export default function AgentWriters() {
         await load();
       } else if (body.code === "altro_agente") {
         setMessage(t("agentWriters.addOtherAgent"));
+      } else if (body.code === "nome_esistente") {
+        setMessage(t("agentWriters.addNameExists"));
       } else {
         setMessage(body.error || t("agentWriters.addError"));
       }
@@ -214,11 +216,14 @@ export default function AgentWriters() {
       {/* Sezione: Aggiungi o invita un writer (registrato o non registrato) */}
       {addOpen && (
         <section className="bg-white border-2 border-[#FF4F00]/40 rounded-3xl p-6 space-y-4">
-          <div className="space-y-1 max-w-3xl">
+          <div className="space-y-2 max-w-3xl">
             <h2 className="text-2xl md:text-3xl font-['Shamgod'] uppercase leading-[0.85] text-[#121212]">
               {t("agentWriters.addTitle")}
             </h2>
             <p className="text-sm text-[#59554E] leading-relaxed">{t("agentWriters.addHint")}</p>
+            <p className="text-sm font-bold text-[#121212] bg-[#FF4F00]/10 border border-[#FF4F00]/30 rounded-2xl px-4 py-3 leading-relaxed">
+              {t("agentWriters.addEmailWarning")}
+            </p>
           </div>
           <form onSubmit={saveNewWriter} className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
             <label className="block">

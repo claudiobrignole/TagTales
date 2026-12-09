@@ -670,7 +670,9 @@
     "addInvited": "Ce writer a déjà un compte sur Tag Tales : nous lui avons envoyé une invitation. Dès qu’il accepte, il apparaîtra dans ta liste.",
     "addAlready": "Ce writer est déjà relié à ton profil agent.",
     "addOtherAgent": "Ce writer travaille déjà avec un autre agent : il doit d’abord clôturer cette collaboration.",
-    "addError": "Impossible d’ajouter ou d’inviter ce writer."
+    "addError": "Impossible d’ajouter ou d’inviter ce writer.",
+    "addEmailWarning": "Attention : si le writer est déjà inscrit sur Tag Tales, saisis exactement la même adresse email qu’il a utilisée pour s’inscrire. En cas de doute, demande-lui d’abord afin d’éviter les doublons.",
+    "addNameExists": "Un writer portant ce nom d’artiste existe déjà sur Tag Tales : vérifie que tu as saisi l’email exact de son compte, ou écris à tagtales@brignole.ch."
   },
   "agentProfile": {
     "title": "Profil agent",

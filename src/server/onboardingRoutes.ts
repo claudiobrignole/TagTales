@@ -510,10 +510,25 @@ ${data.messaggio ? `<p>${escapeHtml(data.messaggio).replace(/\n/g, "<br>")}</p>`
       const now = new Date().toISOString();
       const ownEmail = String(user.email || "").trim().toLowerCase();
       const isSelf = Boolean(ownEmail && email === ownEmail);
-      const same = await db().collection("scrittori").where("emailContatto", "==", email).limit(1).get();
-      if (!same.empty) {
-        const existing = same.docs[0];
-        const w = existing.data();
+
+      // 1. Cerca scheda writer per emailContatto oppure tramite account in users (se emailContatto mancava o aveva maiuscole).
+      let existing = (await db().collection("scrittori").where("emailContatto", "==", email).limit(1).get()).docs[0] || null;
+      if (!existing) {
+        const userByEmail = await db().collection("users").where("email", "==", email).limit(1).get();
+        if (!userByEmail.empty) {
+          const matchedUid = userByEmail.docs[0].id;
+          const byUid = await db().collection("scrittori").where("uid", "==", matchedUid).limit(1).get();
+          if (!byUid.empty) {
+            existing = byUid.docs[0];
+          } else {
+            const byId = await db().collection("scrittori").doc(matchedUid).get();
+            if (byId.exists) existing = byId as any;
+          }
+        }
+      }
+
+      if (existing) {
+        const w = existing.data() || {};
         if (w.agenteId && w.agenteId !== user.uid) return res.status(409).json({ error: "Questo artista è già collegato a un altro agente", code: "altro_agente" });
         if (w.agenteId === user.uid) return res.json({ id: existing.id, nickname: w.nickname, gia: true });
         const agenteNome = await agentName(user.uid, u);
@@ -543,6 +558,20 @@ ${data.messaggio ? `<p>${escapeHtml(data.messaggio).replace(/\n/g, "<br>")}</p>`
           await deps.sendEmail(to, m.subject, m.html).catch((e) => console.warn("Email invito agente:", e?.message || e));
         }
         return res.status(202).json({ id: existing.id, invito: true });
+      }
+
+      // 2. Controllo anti-doppione sul nome d'arte (case-insensitive): evita di creare un doppione se l'agente ha usato un'email diversa.
+      const normalizedNick = nickname.toLowerCase();
+      const allWritersSnap = await db().collection("scrittori").select("nickname", "slug").get();
+      const nickCollision = allWritersSnap.docs.find((d) => {
+        const data = d.data() || {};
+        return String(data.nickname || "").trim().toLowerCase() === normalizedNick;
+      });
+      if (nickCollision) {
+        return res.status(409).json({
+          error: "Esiste già un writer con questo nome d'arte su Tag Tales: verifica di aver inserito la stessa email con cui è registrato, oppure scrivi a tagtales@brignole.ch.",
+          code: "nome_esistente",
+        });
       }
       const agenteNome = await agentName(user.uid, u);
       const ref = await db().collection("scrittori").add({
