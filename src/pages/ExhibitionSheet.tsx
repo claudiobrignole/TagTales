@@ -39,6 +39,19 @@ const INTRO_QUILL_MODULES = {
 
 const INTRO_QUILL_FORMATS = ["bold", "italic"];
 
+const DEFAULT_UNTITLED_TITLES = new Set([
+  "nuova mostra",
+  "new exhibition",
+  "nouvelle exposition",
+  "neue ausstellung",
+  "nueva exposición",
+]);
+
+function normalizeDraftTitle(raw: unknown): string {
+  const s = String(raw || "").trim();
+  return DEFAULT_UNTITLED_TITLES.has(s.toLowerCase()) ? "" : s;
+}
+
 function exhibitionSlug(title: string, id: string) {
   const base = title.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
   return `${base || "mostra"}-${id.slice(0, 6).toLowerCase()}`;
@@ -129,7 +142,7 @@ export default function ExhibitionSheet() {
       setFormula(String(data.formula || (agent ? "agente" : "fai_da_te")));
       setStato(String(data.statoFlusso || "bozza"));
       setNote(String(data.noteRevisione || ""));
-      setTitolo(String(data.titolo || ""));
+      setTitolo(normalizeDraftTitle(data.titolo));
       setSottotitolo(String(data.sottotitolo || ""));
       setTesto(String(data.testoIntroduttivo || data.testoMostra || ""));
       setScrittoreId(String(data.scrittoreId || ""));
@@ -500,9 +513,9 @@ export default function ExhibitionSheet() {
         {note && <p className="text-sm text-[#FF4F00]">{t("mostraSheet.revision")}: {note}</p>}
         {formula === "agente" && !locked && !contractId && (
           <div className="flex flex-col md:flex-row gap-3">
-            <input className={inputClass} placeholder={t("mostraSheet.artistName")} value={artistaNome} onChange={(e) => setArtistaNome(e.target.value)} />
-            <input className={inputClass} placeholder={t("mostraSheet.artistEmail")} value={artistaEmail} onChange={(e) => setArtistaEmail(e.target.value)} />
-            <button type="button" disabled={busy} onClick={generateContract} className="bg-[#121212] text-white font-bold uppercase tracking-wider rounded-full px-5">
+            <input className={`${inputClass} md:flex-1 md:min-w-0`} placeholder={t("mostraSheet.artistName")} value={artistaNome} onChange={(e) => setArtistaNome(e.target.value)} />
+            <input className={`${inputClass} md:flex-1 md:min-w-0`} placeholder={t("mostraSheet.artistEmail")} value={artistaEmail} onChange={(e) => setArtistaEmail(e.target.value)} />
+            <button type="button" disabled={busy} onClick={generateContract} className="bg-[#121212] text-white font-bold uppercase tracking-wider rounded-full px-6 py-3 whitespace-nowrap shrink-0">
               {t("mostraSheet.generate")}
             </button>
           </div>
@@ -522,7 +535,7 @@ export default function ExhibitionSheet() {
                   <input type="checkbox" checked={accepted} onChange={(e) => setAccepted(e.target.checked)} />
                   {t("mostraSheet.accept")}
                 </label>
-                <button type="button" disabled={busy || !accepted || !signName.trim()} onClick={signContract} className="bg-[#FF4F00] text-white font-bold uppercase tracking-wider rounded-full px-5 py-3">
+                <button type="button" disabled={busy || !accepted || !signName.trim()} onClick={signContract} className="bg-[#FF4F00] text-white font-bold uppercase tracking-wider rounded-full px-6 py-3 whitespace-nowrap shrink-0">
                   {t("mostraSheet.sign")}
                 </button>
               </div>
@@ -542,7 +555,7 @@ export default function ExhibitionSheet() {
           </div>
         )}
         {!locked && (
-          <button type="button" disabled={busy} onClick={sendShow} className="bg-[#FF4F00] text-white font-bold uppercase tracking-wider rounded-full px-5 py-3">
+          <button type="button" disabled={busy} onClick={sendShow} className="bg-[#FF4F00] text-white font-bold uppercase tracking-wider rounded-full px-6 py-3 whitespace-nowrap shrink-0">
             {t("mostraSheet.send")}
           </button>
         )}
@@ -593,7 +606,7 @@ export default function ExhibitionSheet() {
       <fieldset disabled={contentLocked} className="space-y-6 disabled:opacity-80">
         <label className="block">
           <span className="text-xs font-bold uppercase tracking-wider">{t("mostraSheet.titleField")}</span>
-          <input className={inputClass} value={titolo} onChange={(e) => setTitolo(e.target.value)} />
+          <input className={inputClass} placeholder={t("myExhibitions.untitled")} value={titolo} onChange={(e) => setTitolo(e.target.value)} />
         </label>
         <label className="block">
           <span className="text-xs font-bold uppercase tracking-wider">{t("mostraSheet.subtitleField")}</span>
@@ -602,7 +615,7 @@ export default function ExhibitionSheet() {
         <div className="block space-y-1.5">
           <span className="text-xs font-bold uppercase tracking-wider block">{t("mostraSheet.intro")}</span>
           <p className="text-xs text-[#59554E]">{t("mostraSheet.introHint")}</p>
-          <div className="bg-white border border-[#EAE3D9] rounded-xl overflow-hidden font-['Karla']">
+          <div className="exhibition-intro-quill bg-white border border-[#EAE3D9] rounded-xl overflow-hidden font-['Karla']">
             <ReactQuill
               theme="snow"
               value={testo}

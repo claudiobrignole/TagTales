@@ -7,6 +7,7 @@ import {
 } from '../utils/previewAccess';
 import clsx from 'clsx';
 import { ADMIN_MODAL } from '../constants/theme';
+import { useI18n } from '../contexts/I18nContext';
 
 type PreviewLinkPanelProps = {
   type: PreviewContentType;
@@ -23,6 +24,7 @@ export default function PreviewLinkPanel({
   published,
   onRegenerateToken,
 }: PreviewLinkPanelProps) {
+  const { t } = useI18n();
   const [copied, setCopied] = useState(false);
   const [confirmRegenerate, setConfirmRegenerate] = useState(false);
 
@@ -50,33 +52,33 @@ export default function PreviewLinkPanel({
       <div className="flex items-center gap-2 text-[#FF4F00]">
         <Link2 size={18} />
         <span className="font-['Karla'] font-bold uppercase tracking-wider text-sm">
-          Link anteprima
+          {t('previewLink.title')}
         </span>
       </div>
       <p className="text-sm text-[#59554E] font-['Karla']">
-        Condividi questo link per far vedere la pagina senza pubblicarla. Chi non ha il link non può accedervi.
+        {t('previewLink.description')}
       </p>
       <div className="flex flex-col sm:flex-row gap-2">
         <input
           readOnly
           value={previewUrl}
-          className="flex-1 text-xs font-mono bg-white border border-[#EAE3D9] rounded-xl px-3 py-2 text-[#121212]"
+          className="flex-1 min-w-0 text-xs font-mono bg-white border border-[#EAE3D9] rounded-xl px-3 py-2 text-[#121212]"
         />
         <button
           type="button"
           onClick={handleCopy}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full bg-[#121212] text-white text-xs font-bold uppercase tracking-wider hover:bg-[#FF4F00] transition-colors"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full bg-[#121212] text-white text-xs font-bold uppercase tracking-wider hover:bg-[#FF4F00] transition-colors whitespace-nowrap shrink-0"
         >
           <Copy size={14} />
-          {copied ? 'Copiato' : 'Copia'}
+          {copied ? t('previewLink.copied') : t('previewLink.copy')}
         </button>
         <button
           type="button"
           onClick={() => setConfirmRegenerate(true)}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full border border-[#EAE3D9] text-[#59554E] text-xs font-bold uppercase tracking-wider hover:border-[#121212] hover:text-[#121212] transition-colors"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full border border-[#EAE3D9] text-[#59554E] text-xs font-bold uppercase tracking-wider hover:border-[#121212] hover:text-[#121212] transition-colors whitespace-nowrap shrink-0"
         >
           <RefreshCw size={14} />
-          Rigenera
+          {t('previewLink.regenerate')}
         </button>
       </div>
 
@@ -84,10 +86,10 @@ export default function PreviewLinkPanel({
         <div className={clsx(ADMIN_MODAL.backdropTop, "bg-black/50")}>
           <div className="bg-white rounded-2xl p-6 max-w-md w-full shadow-xl border border-[#EAE3D9]">
             <h3 className="font-['Karla'] font-bold uppercase tracking-wider text-[#121212] mb-2">
-              Rigenerare link anteprima?
+              {t('previewLink.confirmTitle')}
             </h3>
             <p className="text-sm text-[#59554E] font-['Karla'] mb-6">
-              Il link attuale smetterà di funzionare. Dovrai condividere il nuovo link.
+              {t('previewLink.confirmBody')}
             </p>
             <div className="flex justify-end gap-3">
               <button
@@ -95,14 +97,14 @@ export default function PreviewLinkPanel({
                 onClick={() => setConfirmRegenerate(false)}
                 className="px-4 py-2 rounded-full font-bold uppercase tracking-wider text-sm text-[#59554E] hover:bg-[#F2EEE8]"
               >
-                Annulla
+                {t('previewLink.cancel')}
               </button>
               <button
                 type="button"
                 onClick={handleRegenerate}
                 className="px-4 py-2 rounded-full font-bold uppercase tracking-wider text-sm text-white bg-[#FF4F00] hover:bg-[#121212]"
               >
-                Rigenera link
+                {t('previewLink.confirmAction')}
               </button>
             </div>
           </div>

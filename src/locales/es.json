@@ -1732,5 +1732,16 @@
   "linkUsernameNumber": "Enlace / Usuario / Número",
   "select": "Seleccionar...",
   "vatWarning": "Atención: el número de IVA introducido podría no ser formalmente válido.",
-  "vatConfirm": "Confirmo que el número de IVA es correcto y quiero guardarlo"
+  "vatConfirm": "Confirmo que el número de IVA es correcto y quiero guardarlo",
+  "previewLink": {
+    "title": "Enlace de vista previa",
+    "description": "Comparte este enlace para mostrar la página sin publicarla. Quien no tenga el enlace no podrá acceder.",
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "regenerate": "Regenerar",
+    "confirmTitle": "¿Regenerar enlace de vista previa?",
+    "confirmBody": "El enlace actual dejará de funcionar. Tendrás que compartir el nuevo enlace.",
+    "cancel": "Cancelar",
+    "confirmAction": "Regenerar enlace"
+  }
 }

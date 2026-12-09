@@ -1732,5 +1732,16 @@
   "linkUsernameNumber": "Lien / Pseudo / Numéro",
   "select": "Sélectionner...",
   "vatWarning": "Attention : le numéro de TVA saisi pourrait ne pas être valide.",
-  "vatConfirm": "Je confirme que le numéro de TVA est correct et je souhaite l'enregistrer"
+  "vatConfirm": "Je confirme que le numéro de TVA est correct et je souhaite l'enregistrer",
+  "previewLink": {
+    "title": "Lien d'aperçu",
+    "description": "Partagez ce lien pour prévisualiser la page sans la publier. Toute personne sans le lien ne peut pas y accéder.",
+    "copy": "Copier",
+    "copied": "Copié",
+    "regenerate": "Régénérer",
+    "confirmTitle": "Régénérer le lien d'aperçu ?",
+    "confirmBody": "Le lien actuel cessera de fonctionner. Vous devrez partager le nouveau lien.",
+    "cancel": "Annuler",
+    "confirmAction": "Régénérer le lien"
+  }
 }

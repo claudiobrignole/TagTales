@@ -124,6 +124,18 @@ img {
 .admin-pages-form .ql-toolbar.ql-snow {
   top: 0 !important;
 }
+.exhibition-intro-quill .ql-toolbar.ql-snow {
+  position: static !important;
+  top: auto !important;
+  z-index: auto !important;
+  background-color: #f8f6f3 !important;
+  border-top-left-radius: 12px;
+  border-top-right-radius: 12px;
+}
+.exhibition-intro-quill .ql-editor {
+  min-height: 180px;
+  font-size: 1rem;
+}
 .bg-white .ql-toolbar.ql-snow {
   background-color: white;
 }

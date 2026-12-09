@@ -1732,5 +1732,16 @@
   "linkUsernameNumber": "Link / Username / Number",
   "select": "Select...",
   "vatWarning": "Warning: The VAT number entered may not be formally valid.",
-  "vatConfirm": "I confirm the VAT number is correct and want to save it"
+  "vatConfirm": "I confirm the VAT number is correct and want to save it",
+  "previewLink": {
+    "title": "Preview link",
+    "description": "Share this link to preview the page before publishing. Anyone without the link cannot access it.",
+    "copy": "Copy",
+    "copied": "Copied",
+    "regenerate": "Regenerate",
+    "confirmTitle": "Regenerate preview link?",
+    "confirmBody": "The current link will stop working. You will need to share the new link.",
+    "cancel": "Cancel",
+    "confirmAction": "Regenerate link"
+  }
 }

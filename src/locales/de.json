@@ -1732,5 +1732,16 @@
   "linkUsernameNumber": "Link / Benutzername / Nummer",
   "select": "Auswählen...",
   "vatWarning": "Achtung: Die eingegebene USt-IdNr. ist möglicherweise formal ungültig.",
-  "vatConfirm": "Ich bestätige, dass die USt-IdNr. korrekt ist und möchte sie speichern"
+  "vatConfirm": "Ich bestätige, dass die USt-IdNr. korrekt ist und möchte sie speichern",
+  "previewLink": {
+    "title": "Vorschaulink",
+    "description": "Teile diesen Link, um die Seite vor der Veröffentlichung anzusehen. Ohne diesen Link hat niemand Zugriff.",
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "regenerate": "Neu erstellen",
+    "confirmTitle": "Vorschaulink neu erstellen?",
+    "confirmBody": "Der aktuelle Link funktioniert danach nicht mehr. Du musst den neuen Link teilen.",
+    "cancel": "Abbrechen",
+    "confirmAction": "Link neu erstellen"
+  }
 }

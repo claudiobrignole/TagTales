@@ -1732,5 +1732,16 @@
     "confirm1": "Vuoi chiudere la collaborazione con {{name}}?",
     "confirm2": "Le mostre nuove non potrà più prepararle lui. Quelle già firmate restano online; se vuoi spostarle scrivi a tagtales@brignole.ch. Confermi?",
     "continue": "Continua"
+  },
+  "previewLink": {
+    "title": "Link anteprima",
+    "description": "Condividi questo link per far vedere la pagina senza pubblicarla. Chi non ha il link non può accedervi.",
+    "copy": "Copia",
+    "copied": "Copiato",
+    "regenerate": "Rigenera",
+    "confirmTitle": "Rigenerare link anteprima?",
+    "confirmBody": "Il link attuale smetterà di funzionare. Dovrai condividere il nuovo link.",
+    "cancel": "Annulla",
+    "confirmAction": "Rigenera link"
   }
 }

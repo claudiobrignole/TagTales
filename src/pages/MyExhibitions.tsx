@@ -88,7 +88,7 @@ export default function MyExhibitions() {
       const agent = isAgentRole(userDoc.data()?.role);
       const now = new Date().toISOString();
       const payload: Record<string, unknown> = {
-        titolo: t("myExhibitions.untitled"),
+        titolo: "",
         creatoDa: user.uid,
         published: false,
         statoFlusso: "bozza",
@@ -140,7 +140,11 @@ export default function MyExhibitions() {
           {rows.map((row) => (
             <li key={row.id} className="flex items-center">
               <Link to={`/app/mostre/${row.id}`} className="flex-1 min-w-0 flex items-center justify-between gap-4 p-5 hover:bg-[#F2EEE8]">
-                <span className="font-bold text-[#121212] uppercase">{row.titolo || t("myExhibitions.untitled")}</span>
+                <span className="font-bold text-[#121212] uppercase">
+                  {row.titolo && !["nuova mostra", "new exhibition", "nouvelle exposition", "neue ausstellung", "nueva exposición"].includes(row.titolo.trim().toLowerCase())
+                    ? row.titolo
+                    : t("myExhibitions.untitled")}
+                </span>
                 <span className="text-xs font-bold uppercase tracking-wider text-[#59554E]">
                   {t(`myExhibitions.status.${row.statoFlusso || "bozza"}`)}
                 </span>
