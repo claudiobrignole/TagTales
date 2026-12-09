@@ -11,8 +11,18 @@ import { langFromPathname, normalizeLang, pickBrowserLang, stripLangPrefix, with
 type Language = 'IT' | 'EN' | 'FR' | 'DE' | 'ES';
 
 /** Pagine che in italiano hanno un nome diverso da quello delle altre lingue. */
-const IT_TO_FOREIGN: Record<string, string> = { '/su-di-noi': '/about', '/assistenza': '/support' };
-const FOREIGN_TO_IT: Record<string, string> = { '/about': '/su-di-noi', '/support': '/assistenza' };
+const IT_TO_FOREIGN: Record<string, string> = {
+  '/su-di-noi': '/about',
+  '/assistenza': '/support',
+  '/candidati': '/apply',
+  '/agenti': '/agents',
+};
+const FOREIGN_TO_IT: Record<string, string> = {
+  '/about': '/su-di-noi',
+  '/support': '/assistenza',
+  '/apply': '/candidati',
+  '/agents': '/agenti',
+};
 
 interface I18nContextType {
   language: Language;
@@ -149,7 +159,7 @@ export const I18nProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (!skipRedirect && !location.pathname.startsWith('/app')) {
       const currentPath = location.pathname;
       const fromLang = langFromPathname(currentPath);
-      const bare = stripLangPrefix(currentPath);
+      const bare = stripLangPrefix(currentPath).replace(/\/+$/, '') || '/';
       const detail = bare.match(/^\/(exhibitions|writers|magazine)\/([^/]+)$/);
       let nextBare = bare;
 

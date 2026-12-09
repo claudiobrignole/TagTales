@@ -227,7 +227,9 @@ export default function App() {
               <Route key={`${lang}-info`} path={`/${lang}/info/:id`} element={<PublicRouteWrapper><PublicPage id="dynamic" /></PublicRouteWrapper>} />,
               <Route key={`${lang}-login`} path={`/${lang}/login`} element={<Login />} />,
               <Route key={`${lang}-apply`} path={`/${lang}/apply`} element={<PublicRouteWrapper><PublicApply /></PublicRouteWrapper>} />,
+              <Route key={`${lang}-candidati`} path={`/${lang}/candidati`} element={<Navigate to={`/${lang}/apply`} replace />} />,
               <Route key={`${lang}-agents`} path={`/${lang}/agents`} element={<PublicRouteWrapper><PublicAgents /></PublicRouteWrapper>} />,
+              <Route key={`${lang}-agenti`} path={`/${lang}/agenti`} element={<Navigate to={`/${lang}/agents`} replace />} />,
             ])}
             <Route 
               path="/" 
@@ -286,7 +288,9 @@ export default function App() {
               } 
             />
             <Route path="/candidati" element={<PublicRouteWrapper><PublicApply /></PublicRouteWrapper>} />
+            <Route path="/apply" element={<Navigate to="/candidati" replace />} />
             <Route path="/agenti" element={<PublicRouteWrapper><PublicAgents /></PublicRouteWrapper>} />
+            <Route path="/agents" element={<Navigate to="/agenti" replace />} />
             <Route path="/invito/:token" element={<PublicRouteWrapper><InviteAccept /></PublicRouteWrapper>} />
             <Route 
               path="/firma/:token" 
