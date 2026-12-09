@@ -160,28 +160,42 @@ export const I18nProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const currentPath = location.pathname;
       const fromLang = langFromPathname(currentPath);
       const bare = stripLangPrefix(currentPath).replace(/\/+$/, '') || '/';
-      const detail = bare.match(/^\/(exhibitions|writers|magazine)\/([^/]+)$/);
+      const detail = bare.match(/^\/(exhibitions|writers|magazine|info)\/([^/]+)$/);
       let nextBare = bare;
 
       if (detail) {
-        // Le pagine di dettaglio hanno lo slug italiano (slug) e quello delle altre lingue (slug_en).
-        const collectionName = { exhibitions: 'mostre', writers: 'scrittori', magazine: 'articoli' }[detail[1] as 'exhibitions' | 'writers' | 'magazine'];
+        // Le pagine di dettaglio (e le pagine dinamiche /info/:id) hanno lo slug italiano e quello estero (slug_en).
+        const section = detail[1] as 'exhibitions' | 'writers' | 'magazine' | 'info';
+        const collectionName = { exhibitions: 'mostre', writers: 'scrittori', magazine: 'articoli', info: 'pagine' }[section];
         let slug = detail[2];
         if ((fromLang === 'it') !== (target === 'it')) {
           try {
-            const { collection: col, query: q, where, getDocs, limit } = await import('firebase/firestore');
+            const { collection: col, doc: fsDoc, query: q, where, getDoc: fsGetDoc, getDocs, limit } = await import('firebase/firestore');
             const { db: firestoreDb } = await import('../firebase');
-            const field = fromLang === 'it' ? 'slug' : 'slug_en';
-            const snap = await getDocs(q(col(firestoreDb, collectionName), where(field, '==', slug), limit(1)));
-            if (!snap.empty) {
-              const data = snap.docs[0].data();
-              slug = (target === 'it' ? data.slug : data.slug_en || data.slug) || slug;
+            if (section === 'info') {
+              if (fromLang === 'it') {
+                const byId = await fsGetDoc(fsDoc(firestoreDb, 'pagine', slug));
+                if (byId.exists()) {
+                  const data = byId.data();
+                  slug = data.slug_en || byId.id;
+                }
+              } else {
+                const snap = await getDocs(q(col(firestoreDb, 'pagine'), where('slug_en', '==', slug), limit(1)));
+                if (!snap.empty) slug = snap.docs[0].id;
+              }
+            } else {
+              const field = fromLang === 'it' ? 'slug' : 'slug_en';
+              const snap = await getDocs(q(col(firestoreDb, collectionName), where(field, '==', slug), limit(1)));
+              if (!snap.empty) {
+                const data = snap.docs[0].data();
+                slug = (target === 'it' ? data.slug : data.slug_en || data.slug) || slug;
+              }
             }
           } catch (err) {
             console.error('[i18n] Slug translation failed, falling back:', err);
           }
         }
-        nextBare = `/${detail[1]}/${slug}`;
+        nextBare = `/${section}/${slug}`;
       } else if (fromLang === 'it' && target !== 'it') {
         nextBare = IT_TO_FOREIGN[bare] || bare;
       } else if (fromLang !== 'it' && target === 'it') {

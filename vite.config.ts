@@ -17,8 +17,8 @@ export default defineConfig(({mode}) => {
           name: 'TagTales Gallery',
           short_name: 'TagTales',
           description: 'The story of every writer begins with a tag',
-          theme_color: '#121212',
-          background_color: '#F2EEE8',
+          theme_color: '#000000',
+          background_color: '#000000',
           display: 'standalone',
           icons: [
             {
