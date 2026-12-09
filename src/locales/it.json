@@ -929,7 +929,7 @@
   "login": {
     "createAccount": "Crea Account",
     "forgot": "Password dimenticata?",
-    "subtitle": "Accedi per gestire le tue opere, vendite e contratti.",
+    "subtitle": "per gestire le tue opere, vendite e contratti.",
     "signInWithGoogle": "Accedi con Google",
     "verifyEmailTitle": "Verifica la tua email",
     "verifyEmailText": "Abbiamo inviato un link di verifica al tuo indirizzo email. Per favore verifica la tua email per continuare.",
@@ -943,7 +943,7 @@
     "email": "Email",
     "password": "Password",
     "submit": "Login",
-    "title": "Writers Dashboard",
+    "title": "Accedi",
     "enterEmail": "Inserisci la tua email per reimpostare la password.",
     "resetSent": "Ti abbiamo inviato un'email per reimpostare la password.",
     "googleNotEnabled": "L'accesso con Google non è attivo.",

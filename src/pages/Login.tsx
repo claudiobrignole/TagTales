@@ -23,7 +23,7 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
   
   const navigate = useNavigate();
-  const { language, setLanguage, t } = useI18n();
+  const { language, t } = useI18n();
 
   const ensureUserProfile = async (user: User, options?: { isNewGoogleUser?: boolean }) => {
     const userDocRef = doc(db, 'users', user.uid);
@@ -198,20 +198,27 @@ export default function Login() {
     setLoading(true);
     try {
       const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
       if (isLocalDev) {
         await signInWithRedirect(auth, provider);
         return;
       }
-      const result = await signInWithPopup(auth, provider);
-      await processGoogleUser(result.user);
+      try {
+        const result = await signInWithPopup(auth, provider);
+        await processGoogleUser(result.user);
+      } catch (popupErr: any) {
+        if (popupErr?.code === 'auth/popup-blocked') {
+          await signInWithRedirect(auth, provider);
+          return;
+        }
+        throw popupErr;
+      }
     } catch (err: any) {
       handleGoogleError(err);
     } finally {
       setLoading(false);
     }
   };
-
-  const languages: ('EN' | 'IT')[] = ['EN', 'IT'];
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center p-6 antialiased bg-[#F2EEE8] font-['Karla']">
@@ -234,8 +241,10 @@ export default function Login() {
       <div className="fixed top-[10%] right-[-10%] w-[30%] h-[30%] bg-[#121212]/5 blur-[100px] rounded-full pointer-events-none z-0"></div>
 
       {/* Header Logo */}
-      <header className="mb-12 relative z-10 flex justify-center">
-        <img src="/logo.png" alt="Tag Tales Logo" className="h-[138px] w-auto object-contain" />
+      <header className="mb-10 relative z-10 flex justify-center">
+        <Link to={localizedPath(language, "/")} aria-label="Tag Tales Gallery">
+          <img src="/logo.png" alt="Tag Tales Logo" className="h-[138px] w-auto object-contain" />
+        </Link>
       </header>
 
       {/* Main Card */}
@@ -385,30 +394,9 @@ export default function Login() {
         </div>
       </main>
 
-      {/* Language Selector */}
-      <section className="mt-10 flex flex-wrap justify-center gap-3 relative z-10">
-        {languages.map(lang => (
-          <button 
-            key={lang}
-            onClick={() => setLanguage(lang)}
-            className={clsx(
-              "px-3 py-1 rounded-full border text-[0.7rem] font-bold transition-all",
-              language === lang 
-                ? "border-[#FF4F00] text-[#FF4F00]" 
-                : "border-[#EAE3D9] text-[#59554E] hover:border-[#FF4F00] hover:text-[#FF4F00]"
-            )}
-          >
-            {lang}
-          </button>
-        ))}
-      </section>
-
       {/* Footer */}
-      <footer className="mt-12 mb-8 text-center relative z-10">
-        <p className="text-[13px] font-medium text-[#59554E] tracking-tight">Tag Tales Gallery © 2026</p>
-        <div className="flex gap-4 mt-2 justify-center">
-          <a href="#" className="text-[0.65rem] font-bold uppercase tracking-widest text-[#59554E] hover:text-[#FF4F00]">Support</a>
-        </div>
+      <footer className="mt-10 mb-8 text-center relative z-10">
+        <p className="text-[13px] font-medium text-[#59554E] tracking-tight">Tag Tales Gallery © {new Date().getFullYear()}</p>
       </footer>
     </div>
   );
