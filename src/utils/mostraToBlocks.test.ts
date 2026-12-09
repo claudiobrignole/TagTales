@@ -82,4 +82,18 @@ describe("mostraToFirstLineSections", () => {
     expect(scheda.titoloAbbigliamento).toBe("T-shirts e felpe");
     expect(scheda.edizioneLimitata?.tiratura).toBe(20);
   });
+
+  it("preserva grassetto e corsivo HTML nel testo introduttivo", () => {
+    const sections = mostraToFirstLineSections(
+      {
+        id: "m2",
+        testoIntroduttivo: "<p>Storia <strong>vera</strong> in <em>corsivo</em>.</p>",
+      },
+      titles,
+    );
+    const introBlock = sections[0]?.blocks[0];
+    expect(introBlock?.type).toBe("paragraph");
+    expect(introBlock?.text).toContain("<strong>vera</strong>");
+    expect(introBlock?.text).toContain("<em>corsivo</em>");
+  });
 });

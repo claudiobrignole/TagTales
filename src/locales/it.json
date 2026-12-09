@@ -834,7 +834,10 @@
       "tela_102x152": "Tela 102×152 cm",
       "tshirt": "T-Shirt",
       "felpa": "Felpa"
-    }
+    },
+    "introHint": "Puoi usare grassetto e corsivo per mettere in risalto parti del testo introduttivo.",
+    "planHint": "Descrivi come promuoverai la mostra prima e dopo l'apertura (es. post e storie Instagram, newsletter, canali della crew, collaborazioni o date di lancio). Serve a Tag Tales per coordinare la comunicazione insieme a te.",
+    "planPlaceholder": "Es. 3 storie Instagram la settimana del lancio, post in collaborazione con @tagtales.gallery, condivisione nei canali della crew..."
   },
   "templates": {
     "buy": "Acquista",

@@ -864,7 +864,10 @@
       "tela_102x152": "Leinwand 102×152 cm",
       "tshirt": "T-Shirt",
       "felpa": "Sweatshirt"
-    }
+    },
+    "introHint": "Du kannst Fett- und Kursivschrift verwenden, um Teile des Einführungstextes hervorzuheben.",
+    "planHint": "Beschreibe, wie du die Ausstellung vor und nach der Eröffnung bewerben möchtest (z. B. Instagram-Posts und -Stories, Newsletter, Crew-Kanäle, Kooperationen oder Launch-Termine). Das hilft Tag Tales, die Kommunikation mit dir abzustimmen.",
+    "planPlaceholder": "z. B. 3 Instagram-Stories in der Launch-Woche, Collab-Post mit @tagtales.gallery, Teilen in den Crew-Kanälen..."
   },
   "templates": {
     "buy": "Kaufen",

@@ -864,7 +864,10 @@
       "tela_102x152": "Canvas 102×152 cm",
       "tshirt": "T-Shirt",
       "felpa": "Sweatshirt"
-    }
+    },
+    "introHint": "You can use bold and italic formatting to highlight parts of your introduction.",
+    "planHint": "Describe how you plan to promote the exhibition before and after launch (e.g. Instagram posts and stories, newsletter, crew channels, collaborations, or launch dates). This helps Tag Tales coordinate promotion with you.",
+    "planPlaceholder": "e.g. 3 Instagram stories during launch week, collab post with @tagtales.gallery, sharing across crew channels..."
   },
   "templates": {
     "buy": "Buy",

@@ -94,7 +94,9 @@ export function validateMostraForSubmit(mostra: MostraDraft): string[] {
     "dataPubblicazione",
   ];
   for (const key of required) {
-    if (!String(mostra[key] || "").trim()) errors.push(`field:${key}`);
+    const raw = String(mostra[key] || "");
+    const plain = key === "testoIntroduttivo" ? raw.replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").trim() : raw.trim();
+    if (!plain) errors.push(`field:${key}`);
   }
   if (!mostra.libro?.modalita) errors.push("field:libro");
   const edition = mostra.edizioneLimitata;

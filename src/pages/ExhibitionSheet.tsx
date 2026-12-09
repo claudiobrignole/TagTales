@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import ReactQuill from "react-quill-new";
+import "react-quill-new/dist/quill.snow.css";
 import { collection, doc, getDoc, getDocs, query, updateDoc, where } from "firebase/firestore";
 import { useAuth } from "../contexts/AuthContext";
 import { useI18n } from "../contexts/I18nContext";
@@ -30,6 +32,12 @@ type ContractView = {
 };
 
 const inputClass = "w-full border border-[#EAE3D9] rounded-xl px-4 py-3 bg-white font-['Karla'] focus:outline-none focus:border-[#FF4F00]";
+
+const INTRO_QUILL_MODULES = {
+  toolbar: [["bold", "italic"], ["clean"]],
+};
+
+const INTRO_QUILL_FORMATS = ["bold", "italic"];
 
 function exhibitionSlug(title: string, id: string) {
   const base = title.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
@@ -591,10 +599,20 @@ export default function ExhibitionSheet() {
           <span className="text-xs font-bold uppercase tracking-wider">{t("mostraSheet.subtitleField")}</span>
           <input className={inputClass} value={sottotitolo} onChange={(e) => setSottotitolo(e.target.value)} />
         </label>
-        <label className="block">
-          <span className="text-xs font-bold uppercase tracking-wider">{t("mostraSheet.intro")}</span>
-          <textarea className={inputClass} rows={6} value={testo} onChange={(e) => setTesto(e.target.value)} />
-        </label>
+        <div className="block space-y-1.5">
+          <span className="text-xs font-bold uppercase tracking-wider block">{t("mostraSheet.intro")}</span>
+          <p className="text-xs text-[#59554E]">{t("mostraSheet.introHint")}</p>
+          <div className="bg-white border border-[#EAE3D9] rounded-xl overflow-hidden font-['Karla']">
+            <ReactQuill
+              theme="snow"
+              value={testo}
+              onChange={setTesto}
+              readOnly={contentLocked}
+              modules={INTRO_QUILL_MODULES}
+              formats={INTRO_QUILL_FORMATS}
+            />
+          </div>
+        </div>
         <label className="block">
           <span className="text-xs font-bold uppercase tracking-wider">{t("mostraSheet.writer")}</span>
           <select className={inputClass} value={scrittoreId} onChange={(e) => setScrittoreId(e.target.value)}>
@@ -807,9 +825,16 @@ export default function ExhibitionSheet() {
               {t("mostraSheet.bookFee")}: {typeof quota === "number" ? `${quota} EUR` : t("mostraSheet.feePending")}
             </p>
           )}
-          <label className="block md:col-span-2">
-            <span className="text-xs font-bold uppercase tracking-wider">{t("mostraSheet.plan")}</span>
-            <textarea className={inputClass} rows={3} value={piano} onChange={(e) => setPiano(e.target.value)} />
+          <label className="block md:col-span-2 space-y-1.5">
+            <span className="text-xs font-bold uppercase tracking-wider block">{t("mostraSheet.plan")}</span>
+            <p className="text-xs text-[#59554E] leading-relaxed">{t("mostraSheet.planHint")}</p>
+            <textarea
+              className={inputClass}
+              rows={3}
+              value={piano}
+              placeholder={t("mostraSheet.planPlaceholder")}
+              onChange={(e) => setPiano(e.target.value)}
+            />
           </label>
           <label className="block">
             <span className="text-xs font-bold uppercase tracking-wider">{t("mostraSheet.ships")}</span>

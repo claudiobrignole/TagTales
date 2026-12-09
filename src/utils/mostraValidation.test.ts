@@ -96,4 +96,14 @@ describe("validateMostraForSubmit", () => {
     expect(errors).toContain("product-description:4");
     expect(errors).toContain("print-support:4");
   });
+
+  it("treats empty Quill HTML as missing intro text but accepts bold/italic HTML", () => {
+    const emptyIntro = validDraft();
+    emptyIntro.testoIntroduttivo = "<p><br></p>";
+    expect(validateMostraForSubmit(emptyIntro)).toContain("field:testoIntroduttivo");
+
+    const richIntro = validDraft();
+    richIntro.testoIntroduttivo = "<p>Testo <strong>in grassetto</strong> e <em>corsivo</em></p>";
+    expect(validateMostraForSubmit(richIntro)).toEqual([]);
+  });
 });

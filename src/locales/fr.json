@@ -864,7 +864,10 @@
       "tela_102x152": "Toile 102×152 cm",
       "tshirt": "T-Shirt",
       "felpa": "Sweat"
-    }
+    },
+    "introHint": "Vous pouvez utiliser le gras et l'italique pour mettre en valeur certains passages du texte d'introduction.",
+    "planHint": "Indiquez comment vous comptez promouvoir l'exposition avant et après son ouverture (ex. posts et stories Instagram, newsletter, réseaux du crew, collaborations ou dates de lancement). Cela aide Tag Tales à coordonner la communication avec vous.",
+    "planPlaceholder": "Ex. 3 stories Instagram la semaine du lancement, post en collaboration avec @tagtales.gallery, partage sur les réseaux du crew..."
   },
   "templates": {
     "buy": "Acheter",

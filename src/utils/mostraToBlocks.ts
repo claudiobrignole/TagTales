@@ -37,7 +37,11 @@ export type FirstLineSection = { key: "intro" | "originali" | "rest"; blocks: Ex
 const LANGS = ["en", "fr", "de", "es"];
 
 const escape = (s: string) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c] as string);
-const paragraphs = (s: string) => s.split(/\n{2,}/).map((p) => `<p>${escape(p).replace(/\n/g, "<br>")}</p>`).join("");
+const hasRichHtml = (s: string) => /<(p|strong|em|b|i|br)\b/i.test(s);
+const paragraphs = (s: string) =>
+  hasRichHtml(s)
+    ? s
+    : s.split(/\n{2,}/).map((p) => `<p>${escape(p).replace(/\n/g, "<br>")}</p>`).join("");
 
 function plainText(html: string): string {
   return html

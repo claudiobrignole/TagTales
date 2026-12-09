@@ -864,7 +864,10 @@
       "tela_102x152": "Lienzo 102×152 cm",
       "tshirt": "Camiseta",
       "felpa": "Sudadera"
-    }
+    },
+    "introHint": "Puedes usar negrita y cursiva para destacar partes del texto introductorio.",
+    "planHint": "Indica cómo vas a promocionar la exposición antes y después de su apertura (p. ej. publicaciones e historias de Instagram, newsletter, canales de la crew, colaboraciones o fechas de lanzamiento). Ayuda a Tag Tales a coordinar la comunicación contigo.",
+    "planPlaceholder": "Ej. 3 historias de Instagram la semana del lanzamiento, publicación en colaboración con @tagtales.gallery, difusión en los canales de la crew..."
   },
   "templates": {
     "buy": "Comprar",
