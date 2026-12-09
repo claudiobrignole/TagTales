@@ -5,7 +5,6 @@ import { motion, AnimatePresence } from "motion/react";
 import { useTranslation } from "react-i18next";
 import { useI18n } from "../contexts/I18nContext";
 import { usePublicData } from "../contexts/PublicDataContext";
-import { useAuth } from "../contexts/AuthContext";
 import { langPrefixFor } from "../utils/lang";
 import { localizedPath as pathFor } from "../utils/paths";
 import { isItalian } from "../utils/lang";
@@ -15,8 +14,6 @@ export default function Footer() {
   const { language: currentLang, setLanguage } = useI18n();
   const { pages: dynamicPages } = usePublicData();
   const [langDropdownOpen, setLangDropdownOpen] = useState(false);
-  const { user } = useAuth();
-  const isAdmin = Boolean(user);
   const languages = ["IT", "EN", "FR", "DE", "ES"];
 
   const langPrefix = langPrefixFor(currentLang);
@@ -194,30 +191,6 @@ export default function Footer() {
                     {t('pwa.downloadApp', "Scarica l'App")}
                   </button>
                 </li>
-                {isAdmin && (
-                  <li>
-                    <Link
-                      to="/app"
-                      className="hover:text-[#FF4F00] transition-colors uppercase flex items-center gap-2"
-                    >
-                      {t('footer.writersDashboard', 'Writers login')}{" "}
-                      <svg
-                        width="16"
-                        height="16"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        className="lucide lucide-lock"
-                      >
-                        <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
-                        <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-                      </svg>
-                    </Link>
-                  </li>
-                )}
               </ul>
             </div>
           </div>

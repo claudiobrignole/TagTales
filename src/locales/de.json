@@ -49,7 +49,10 @@
     "apply": "Auf Tag Tales ausstellen",
     "applications": "Bewerbungen",
     "applyCta": "Kostenlos ausstellen",
-    "agents": "AGENTEN"
+    "agents": "AGENTEN",
+    "login": "Log-in",
+    "goToBackend": "Zum Dashboard",
+    "goToAdmin": "Zum Admin-Bereich"
   },
   "footer": {
     "description": "Die Geschichte jedes Writers beginnt mit einem Tag. Tag Tales Gallery verbindet Graffiti-Writers und Sammler durch Ausstellungen: Originalwerke, limitierte Kunstdrucke, Print-on-Demand. Zero KI, nur originaler Style.",

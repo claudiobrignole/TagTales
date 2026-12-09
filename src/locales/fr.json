@@ -49,7 +49,10 @@
     "apply": "Exposer sur Tag Tales",
     "applications": "Candidatures",
     "applyCta": "Expose gratuitement",
-    "agents": "AGENTS"
+    "agents": "AGENTS",
+    "login": "Connexion",
+    "goToBackend": "Espace privé",
+    "goToAdmin": "Panneau Admin"
   },
   "footer": {
     "description": "L'histoire de chaque writer commence par un tag. Tag Tales Gallery connecte graffiti writers et collectionneurs à travers des expositions : œuvres originales, tirages en édition limitée, print-on-demand. Zéro IA, uniquement du style original.",

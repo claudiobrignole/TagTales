@@ -10,7 +10,9 @@ import {
 import clsx from "clsx";
 import { useTranslation } from "react-i18next";
 import { useI18n } from "../contexts/I18nContext";
+import { useAuth } from "../contexts/AuthContext";
 import { usePublicData } from "../contexts/PublicDataContext";
+import HeaderUserMenu from "./HeaderUserMenu";
 import { getLocalizedField } from "../utils/localization";
 import { langPrefixFor, isItalian } from "../utils/lang";
 import { localizedPath as pathFor } from "../utils/paths";
@@ -18,6 +20,7 @@ import { localizedPath as pathFor } from "../utils/paths";
 export default function Header() {
   const { t, i18n } = useTranslation();
   const { language: currentLang, setLanguage } = useI18n();
+  const { user } = useAuth();
   const { pages, exhibitions, writers, articles } = usePublicData();
   const { scrollY } = useScroll();
   const [hiddenNav, setHiddenNav] = useState(false);
@@ -193,12 +196,14 @@ export default function Header() {
             );
           })}
 
-          <Link
-            to={localizedPath("/candidati", "/apply")}
-            className="rounded-full bg-[#FF4F00] text-white px-4 xl:px-5 py-2 xl:py-3 hover:bg-[#121212] hover:text-[#F2EEE8] transition-colors"
-          >
-            {t("nav.applyCta", "Esponi gratis")}
-          </Link>
+          {!user && (
+            <Link
+              to={localizedPath("/candidati", "/apply")}
+              className="rounded-full bg-[#FF4F00] text-white px-4 xl:px-5 py-2 xl:py-3 hover:bg-[#121212] hover:text-[#F2EEE8] transition-colors"
+            >
+              {t("nav.applyCta", "Esponi gratis")}
+            </Link>
+          )}
           <div className="relative">
             <button
               onClick={() => setLangDropdownOpen(!langDropdownOpen)}
@@ -243,22 +248,27 @@ export default function Header() {
           >
             <Search size={22} />
           </button>
+
+          <HeaderUserMenu />
         </div>
 
         {/* Mobile Menu Icon */}
-        <div className="lg:hidden flex items-center gap-4 relative z-50">
-          <Link
-            to={localizedPath("/candidati", "/apply")}
-            className="hidden sm:inline-flex rounded-full bg-[#FF4F00] text-white px-3 py-2 text-[0.7rem] font-bold uppercase tracking-wider whitespace-nowrap"
-          >
-            {t("nav.applyCta", "Esponi gratis")}
-          </Link>
+        <div className="lg:hidden flex items-center gap-3 relative z-50">
+          {!user && (
+            <Link
+              to={localizedPath("/candidati", "/apply")}
+              className="hidden sm:inline-flex rounded-full bg-[#FF4F00] text-white px-3 py-2 text-[0.7rem] font-bold uppercase tracking-wider whitespace-nowrap"
+            >
+              {t("nav.applyCta", "Esponi gratis")}
+            </Link>
+          )}
           <button
             onClick={() => setSearchOpen(true)}
             className="hover:text-[#FF4F00] transition-colors"
           >
             <Search size={22} />
           </button>
+          <HeaderUserMenu compact />
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             className="text-[#121212] hover:text-[#FF4F00] transition-colors focus:outline-none"
@@ -314,13 +324,24 @@ export default function Header() {
               >
                 {t("nav.magazine", "MAGAZINE")}
               </Link>
-              <Link
-                to={localizedPath("/candidati", "/apply")}
-                onClick={() => setMobileMenuOpen(false)}
-                className="text-[#FF4F00]"
-              >
-                {t("nav.applyCta", "Esponi gratis")}
-              </Link>
+              {!user && (
+                <>
+                  <Link
+                    to={localizedPath("/candidati", "/apply")}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="text-[#FF4F00]"
+                  >
+                    {t("nav.applyCta", "Esponi gratis")}
+                  </Link>
+                  <Link
+                    to={localizedPath("/login")}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="hover:text-[#FF4F00]"
+                  >
+                    {t("nav.login", "LOG-IN")}
+                  </Link>
+                </>
+              )}
               {dynamicPages.map((p) => {
                 const l = currentLang.toLowerCase();
                 return (
