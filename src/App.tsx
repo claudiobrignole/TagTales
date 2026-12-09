@@ -21,6 +21,7 @@ const PublicExhibitionDetail = React.lazy(() => import("./pages/PublicExhibition
 const PublicMagazine = React.lazy(() => import("./pages/PublicMagazine"));
 const PublicArticleDetail = React.lazy(() => import("./pages/PublicArticleDetail"));
 const PublicPage = React.lazy(() => import("./pages/PublicPage"));
+const PublicAbout = React.lazy(() => import("./pages/PublicAbout"));
 const PublicContractSign = React.lazy(() => import("./pages/PublicContractSign"));
 const PublicApply = React.lazy(() => import("./pages/PublicApply"));
 const PublicHomeV2 = React.lazy(() => import("./pages/PublicHomeV2"));
@@ -223,7 +224,7 @@ export default function App() {
               <Route key={`${lang}-magazine`} path={`/${lang}/magazine`} element={<PublicRouteWrapper><PublicMagazine /></PublicRouteWrapper>} />,
               <Route key={`${lang}-article`} path={`/${lang}/magazine/:slug`} element={<PublicRouteWrapper><PublicArticleDetail /></PublicRouteWrapper>} />,
               <Route key={`${lang}-support`} path={`/${lang}/support`} element={<Navigate to={`/${lang}`} replace />} />,
-              <Route key={`${lang}-about`} path={`/${lang}/about`} element={<PublicRouteWrapper><PublicPage id="su-di-noi" /></PublicRouteWrapper>} />,
+              <Route key={`${lang}-about`} path={`/${lang}/about`} element={<PublicRouteWrapper><PublicAbout /></PublicRouteWrapper>} />,
               <Route key={`${lang}-info`} path={`/${lang}/info/:id`} element={<PublicRouteWrapper><PublicPage id="dynamic" /></PublicRouteWrapper>} />,
               <Route key={`${lang}-login`} path={`/${lang}/login`} element={<Login />} />,
               <Route key={`${lang}-apply`} path={`/${lang}/apply`} element={<PublicRouteWrapper><PublicApply /></PublicRouteWrapper>} />,
@@ -305,7 +306,7 @@ export default function App() {
               path="/su-di-noi" 
               element={
                 <PublicRouteWrapper>
-                  <PublicPage id="su-di-noi" />
+                  <PublicAbout />
                 </PublicRouteWrapper>
               } 
             />
