@@ -137,7 +137,11 @@ export default function PublicAbout() {
               </blockquote>
               <p className={`${label} text-[11px] text-[#FF4F00]`}>{copy.credoAttribution}</p>
               <a
-                href="https://aelle.hiphop/aelle-hip-hop-magazine-la-storia/"
+                href={
+                  lang === "it"
+                    ? "https://aelle.hiphop/aelle-hip-hop-magazine-la-storia/"
+                    : "https://aelle.hiphop/en/aelle-hip-hop-magazine-the-history/"
+                }
                 target="_blank"
                 rel="noopener noreferrer"
                 className={`${label} inline-flex items-center gap-2 text-xs text-white border border-white/30 rounded-full px-4 py-2.5 hover:bg-[#FF4F00] hover:border-[#FF4F00] transition-colors`}

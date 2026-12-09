@@ -75,7 +75,7 @@ export const ABOUT_CONTENT: Record<SiteLangCode, AboutCopy> = {
     heritageKicker: "LE RADICI · 1991 — 2001",
     heritageTitle: "AELLE HIP HOP MAGAZINE",
     heritageParagraphs: [
-      "Tutto cominciò a Genova nel 1991, quando un ragazzo fresco di diploma da graphic designer — Claudio Brignole, per tutti semplicemente Sid — assemblò una fanzine partendo da una manciata di fogli fotocopiati. La battezzò Alleanza Latina, ispirato dalla Latin Alliance di Kid Frost incontrato l'anno prima al Palladium di Vicenza.",
+      "Tutto cominciò a Genova, in Italia, nel 1991, quando un ragazzo fresco di diploma da graphic designer — Claudio Brignole, per tutti semplicemente Sid — assemblò una fanzine partendo da una manciata di fogli fotocopiati. La battezzò Alleanza Latina, ispirato dalla Latin Alliance di Kid Frost incontrato l'anno prima al Palladium di Vicenza.",
       "Distribuita in poche decine di copie ai concerti e nei negozi di dischi, finì tra le mani di un'altra giovanissima appassionata genovese, Paola «ZKR» Zukar, che rintracciò Sid e si unì al progetto. Dal numero 7 la fanzine passò al colore diventando Aelle; nel settembre 1995 (numero 13) arrivò nelle edicole di tutta Italia, trasformandosi poi nel mensile AL Magazine fino al cinquantatreesimo e ultimo numero nel marzo 2001.",
       "In un'epoca in cui Internet era appena agli albori, Aelle è stata «il nostro internet»: cronaca delle jam, decine di pagine dedicate al writing, interviste ai pionieri internazionali e agli artisti che avrebbero scritto la storia dell'hip hop italiano. Nel 2022 quel patrimonio è tornato online nell'archivio aelle.hiphop. Oggi Tag Tales ne raccoglie l'eredità: allora si usava la carta per dare dignità al movimento; oggi usiamo il digitale per renderlo sostenibile e globale.",
     ],
@@ -159,7 +159,7 @@ export const ABOUT_CONTENT: Record<SiteLangCode, AboutCopy> = {
     heritageKicker: "THE ROOTS · 1991 — 2001",
     heritageTitle: "AELLE HIP HOP MAGAZINE",
     heritageParagraphs: [
-      "It all started in Genoa in 1991, when a freshly graduated graphic designer — Claudio Brignole, known to everyone simply as Sid — stapled together a photocopied fanzine called Alleanza Latina, inspired by Kid Frost's Latin Alliance whom he had met in 1990 in Vicenza.",
+      "It all started in Genoa, Italy, in 1991, when a freshly graduated graphic designer — Claudio Brignole, known to everyone simply as Sid — stapled together a photocopied fanzine called Alleanza Latina, inspired by Kid Frost's Latin Alliance whom he had met in 1990 in Vicenza.",
       "Hand-distributed in small batches at jams and record shops, it reached another young Genoa hip hop head, Paola 'ZKR' Zukar, who tracked Sid down and joined forces. From issue #7 the zine went full color as Aelle; in September 1995 (issue #13) it hit newsstands nationwide across Italy, later becoming the monthly AL Magazine until its 53rd and final print issue in March 2001.",
       "Before social media existed, Aelle was 'our internet': jam reports, dozens of pages of aerosol art, interviews with global pioneers and the voices who shaped Italian hip hop. In 2022 the historic archive came back online at aelle.hiphop. Today Tag Tales carries that torch forward: back then paper gave dignity to the movement; today digital makes it sustainable and worldwide.",
     ],
@@ -178,7 +178,7 @@ export const ABOUT_CONTENT: Record<SiteLangCode, AboutCopy> = {
     founderKicker: "BEHIND THE GALLERY",
     founderTitle: "CLAUDIO 'SID' BRIGNOLE",
     founderIntro:
-      "From late-80s walls to the Aelle newsroom in the alleys of Genoa, all the way to Tag Tales Gallery: over thirty-five years in the same culture — and a few extra gray hairs along the way.",
+      "From late-80s walls to the Aelle newsroom in the alleys of Genoa, Italy, all the way to Tag Tales Gallery: over thirty-five years in the same culture — and a few extra gray hairs along the way.",
     progression: [
       {
         src: "/about/sid-1989.webp",
@@ -189,7 +189,7 @@ export const ABOUT_CONTENT: Record<SiteLangCode, AboutCopy> = {
       {
         src: "/about/sid-anni-90.webp",
         year: "1990s",
-        caption: "With Paola ZKR in the Aelle newsroom, Genoa",
+        caption: "With Paola ZKR in the Aelle newsroom, Genoa, Italy",
         position: "object-center",
       },
       {
@@ -243,7 +243,7 @@ export const ABOUT_CONTENT: Record<SiteLangCode, AboutCopy> = {
     heritageKicker: "LES RACINES · 1991 — 2001",
     heritageTitle: "AELLE HIP HOP MAGAZINE",
     heritageParagraphs: [
-      "Tout commence à Gênes en 1991, lorsqu'un jeune graphiste fraîchement diplômé — Claudio Brignole, connu de tous sous le nom de Sid — assemble un fanzine photocopié baptisé Alleanza Latina, inspiré par la Latin Alliance de Kid Frost rencontré en 1990 à Vicence.",
+      "Tout commence à Gênes, en Italie, en 1991, lorsqu'un jeune graphiste fraîchement diplômé — Claudio Brignole, connu de tous sous le nom de Sid — assemble un fanzine photocopié baptisé Alleanza Latina, inspiré par la Latin Alliance de Kid Frost rencontré en 1990 à Vicence.",
       "Distribué à la main dans les jams et chez les disquaires, il tombe entre les mains d'une autre passionnée génoise, Paola « ZKR » Zukar, qui retrouve Sid et rejoint l'aventure. Dès le numéro 7 le fanzine passe en couleur sous le nom Aelle ; en septembre 1995 (numéro 13) il arrive dans tous les kiosques d'Italie, puis devient le mensuel AL Magazine jusqu'au 53e et dernier numéro en mars 2001.",
       "Avant les réseaux sociaux, Aelle était « notre internet » : reportages de jams, dizaines de pages dédiées au graffiti, interviews des pionniers. En 2022, les archives reviennent en ligne sur aelle.hiphop. Aujourd'hui Tag Tales prolonge cet héritage : hier le papier donnait de la dignité au mouvement ; aujourd'hui le numérique le rend durable et mondial.",
     ],
@@ -262,7 +262,7 @@ export const ABOUT_CONTENT: Record<SiteLangCode, AboutCopy> = {
     founderKicker: "DERRIÈRE LA GALERIE",
     founderTitle: "CLAUDIO « SID » BRIGNOLE",
     founderIntro:
-      "Des murs de la fin des années 80 à la rédaction d'Aelle dans les ruelles de Gênes, jusqu'à Tag Tales Gallery : plus de trente-cinq ans dans la même culture — et quelques cheveux blancs en plus.",
+      "Des murs de la fin des années 80 à la rédaction d'Aelle dans les ruelles de Gênes, en Italie, jusqu'à Tag Tales Gallery : plus de trente-cinq ans dans la même culture — et quelques cheveux blancs en plus.",
     progression: [
       {
         src: "/about/sid-1989.webp",
@@ -273,7 +273,7 @@ export const ABOUT_CONTENT: Record<SiteLangCode, AboutCopy> = {
       {
         src: "/about/sid-anni-90.webp",
         year: "ANNÉES 90",
-        caption: "Avec Paola ZKR à la rédaction d'Aelle, Gênes",
+        caption: "Avec Paola ZKR à la rédaction d'Aelle, Gênes (Italie)",
         position: "object-center",
       },
       {
@@ -327,7 +327,7 @@ export const ABOUT_CONTENT: Record<SiteLangCode, AboutCopy> = {
     heritageKicker: "DIE WURZELN · 1991 — 2001",
     heritageTitle: "AELLE HIP HOP MAGAZINE",
     heritageParagraphs: [
-      "Alles begann 1991 in Genua, als ein frisch diplomierter Grafikdesigner — Claudio Brignole, für alle einfach Sid — aus ein paar fotokopierten Blättern ein Fanzine namens Alleanza Latina zusammenstellte, inspiriert von Kid Frosts Latin Alliance.",
+      "Alles begann 1991 in Genua, Italien, als ein frisch diplomierter Grafikdesigner — Claudio Brignole, für alle einfach Sid — aus ein paar fotokopierten Blättern ein Fanzine namens Alleanza Latina zusammenstellte, inspiriert von Kid Frosts Latin Alliance.",
       "In kleinen Auflagen auf Jams und in Plattenläden verteilt, landete es bei Paola «ZKR» Zukar, die Sid ausfindig machte und einstieg. Ab Ausgabe 7 erschien das Heft in Farbe als Aelle; im September 1995 (Ausgabe 13) kam es landesweit an alle Kioske Italiens und wuchs später zum monatlichen AL Magazine bis zur 53. und letzten Druckausgabe im März 2001.",
       "Vor dem Zeitalter der sozialen Medien war Aelle «unser Internet»: Jam-Berichte, unzählige Graffiti-Seiten und Interviews mit den Pionieren der Szene. 2022 kehrte das Archiv unter aelle.hiphop online zurück. Heute führt Tag Tales dieses Erbe fort: damals gab Papier der Bewegung Würde; heute macht das Digitale sie nachhaltig und weltweit.",
     ],
@@ -346,7 +346,7 @@ export const ABOUT_CONTENT: Record<SiteLangCode, AboutCopy> = {
     founderKicker: "HINTER DER GALERIE",
     founderTitle: "CLAUDIO «SID» BRIGNOLE",
     founderIntro:
-      "Von den Wänden der späten 80er über die Aelle-Redaktion in den Gassen Genuas bis zur Tag Tales Gallery: über fünfunddreißig Jahre in derselben Kultur — und ein paar graue Haare mehr.",
+      "Von den Wänden der späten 80er über die Aelle-Redaktion in den Gassen von Genua, Italien, bis zur Tag Tales Gallery: über fünfunddreißig Jahre in derselben Kultur — und ein paar graue Haare mehr.",
     progression: [
       {
         src: "/about/sid-1989.webp",
@@ -357,7 +357,7 @@ export const ABOUT_CONTENT: Record<SiteLangCode, AboutCopy> = {
       {
         src: "/about/sid-anni-90.webp",
         year: "90ER JAHRE",
-        caption: "Mit Paola ZKR in der Aelle-Redaktion, Genua",
+        caption: "Mit Paola ZKR in der Aelle-Redaktion, Genua (Italien)",
         position: "object-center",
       },
       {
@@ -411,7 +411,7 @@ export const ABOUT_CONTENT: Record<SiteLangCode, AboutCopy> = {
     heritageKicker: "LAS RAÍCES · 1991 — 2001",
     heritageTitle: "AELLE HIP HOP MAGAZINE",
     heritageParagraphs: [
-      "Todo comenzó en Génova en 1991, cuando un joven recién diplomado en diseño gráfico — Claudio Brignole, conocido por todos como Sid — montó un fanzine con unas pocas hojas fotocopiadas llamado Alleanza Latina, inspirado por la Latin Alliance de Kid Frost.",
+      "Todo comenzó en Génova, Italia, en 1991, cuando un joven recién diplomado en diseño gráfico — Claudio Brignole, conocido por todos como Sid — montó un fanzine con unas pocas hojas fotocopiadas llamado Alleanza Latina, inspirado por la Latin Alliance de Kid Frost.",
       "Distribuido mano a mano en jams y tiendas de discos, llegó a Paola «ZKR» Zukar, que encontró a Sid y se sumó al proyecto. Desde el número 7 pasó al color como Aelle; en septiembre de 1995 (número 13) llegó a los quioscos de toda Italia, convirtiéndose en la revista mensual AL Magazine hasta su número 53 y último en marzo de 2001.",
       "Antes de las redes sociales, Aelle fue «nuestro internet»: crónicas de jams, decenas de páginas de graffiti y entrevistas a pioneros. En 2022 el archivo volvió online en aelle.hiphop. Hoy Tag Tales recoge ese testigo: entonces el papel daba dignidad al movimiento; hoy lo digital lo hace sostenible y global.",
     ],
@@ -430,7 +430,7 @@ export const ABOUT_CONTENT: Record<SiteLangCode, AboutCopy> = {
     founderKicker: "QUIÉN ESTÁ DETRÁS",
     founderTitle: "CLAUDIO «SID» BRIGNOLE",
     founderIntro:
-      "De los muros de finales de los 80 a la redacción de Aelle en las callejuelas de Génova, hasta Tag Tales Gallery: más de treinta y cinco años en la misma cultura — y algunas canas más.",
+      "De los muros de finales de los 80 a la redacción de Aelle en las callejuelas de Génova, Italia, hasta Tag Tales Gallery: más de treinta y cinco años en la misma cultura — y algunas canas más.",
     progression: [
       {
         src: "/about/sid-1989.webp",
@@ -441,7 +441,7 @@ export const ABOUT_CONTENT: Record<SiteLangCode, AboutCopy> = {
       {
         src: "/about/sid-anni-90.webp",
         year: "AÑOS 90",
-        caption: "Con Paola ZKR en la redacción de Aelle, Génova",
+        caption: "Con Paola ZKR en la redacción de Aelle, Génova (Italia)",
         position: "object-center",
       },
       {
