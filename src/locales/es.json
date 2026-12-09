@@ -1421,7 +1421,11 @@
     "sentText": "Te hemos enviado un email de confirmación. Revisamos tu trabajo y te respondemos pronto.",
     "errorDuplicate": "Ya tienes una candidatura en revisión con este email.",
     "errorFields": "Revisa estos campos: {{fields}}.",
-    "errorGeneric": "No se pudo enviar. Inténtalo de nuevo en un momento."
+    "errorGeneric": "No se pudo enviar. Inténtalo de nuevo en un momento.",
+    "videoLabel": {
+      "writer": "Mira cómo funciona para writers (90 seg)",
+      "agente": "Mira cómo funciona para agentes (90 seg)"
+    }
   },
   "invite": {
     "seoTitle": "Invitación a Tag Tales Gallery",

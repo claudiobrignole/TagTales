@@ -1421,7 +1421,11 @@
     "sentText": "We've sent you a confirmation email. We'll look at your work and reply soon.",
     "errorDuplicate": "You already have an application under review with this email.",
     "errorFields": "Please check these fields: {{fields}}.",
-    "errorGeneric": "Sending failed. Please try again shortly."
+    "errorGeneric": "Sending failed. Please try again shortly.",
+    "videoLabel": {
+      "writer": "Watch how it works for writers (90 sec)",
+      "agente": "Watch how it works for agents (90 sec)"
+    }
   },
   "invite": {
     "seoTitle": "Invitation to Tag Tales Gallery",

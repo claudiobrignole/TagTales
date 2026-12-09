@@ -1421,7 +1421,11 @@
     "sentText": "On t'a envoyé un e-mail de confirmation. On regarde ton travail et on te répond vite.",
     "errorDuplicate": "Tu as déjà une candidature en cours avec cet e-mail.",
     "errorFields": "Vérifie ces champs : {{fields}}.",
-    "errorGeneric": "L'envoi a échoué. Réessaie dans un instant."
+    "errorGeneric": "L'envoi a échoué. Réessaie dans un instant.",
+    "videoLabel": {
+      "writer": "Découvre comment ça marche pour les writers (90 sec)",
+      "agente": "Découvre comment ça marche pour les agents (90 sec)"
+    }
   },
   "invite": {
     "seoTitle": "Invitation à Tag Tales Gallery",

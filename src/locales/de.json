@@ -1421,7 +1421,11 @@
     "sentText": "Wir haben dir eine Bestätigung geschickt. Wir sehen uns deine Arbeiten an und melden uns bald.",
     "errorDuplicate": "Mit dieser E-Mail läuft bereits eine Bewerbung.",
     "errorFields": "Bitte prüfe diese Felder: {{fields}}.",
-    "errorGeneric": "Senden fehlgeschlagen. Bitte versuche es gleich noch einmal."
+    "errorGeneric": "Senden fehlgeschlagen. Bitte versuche es gleich noch einmal.",
+    "videoLabel": {
+      "writer": "So funktioniert es für Writer (90 Sek.)",
+      "agente": "So funktioniert es für Agenten (90 Sek.)"
+    }
   },
   "invite": {
     "seoTitle": "Einladung zu Tag Tales Gallery",

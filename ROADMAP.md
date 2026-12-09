@@ -143,7 +143,7 @@ Obiettivo: fare tutto il percorso come lo farebbero un writer e un agente veri, 
 ### Blocco 9 — Aggiornamento limiti opere (2–10 per tutte le categorie) e Video Guide
 
 - [x] **9.1** Aggiornare i limiti delle opere a **minimo 2, massimo 10** per tutte le categorie (`originale`, `edizione_limitata`, `pod_grandi_formati`, `pod_abbigliamento`) in `src/utils/mostraValidation.ts`, testi UI, contratti, `chatKnowledge.ts` e guide PDF.
-- [ ] **9.2** Finalizzare video guida Writer (16:9), Agente (16:9) e Panoramica (4:5 `1080×1350`) in 5 lingue (`IT, EN con ~$540, FR` completati 9/15; `DE, ES` in coda al reset quota TTS).
+- [x] **9.2** Finalizzare video guida Writer (16:9), Agente (16:9) e Panoramica (4:5 `1080×1350`) in 5 lingue (`IT, EN con ~$540, FR, DE, ES` — 15/15 completati), caricamento dei 10 video su Firebase Storage (`guide-video/`) e integrazione player reattivo a tab/lingua in `PublicApply.tsx`.
 - [x] **9.3** Flusso fluido **Agente che è anche Writer** (`POST/PATCH /api/agente/mio-writer`, scheda writer attivabile/modificabile da «I miei writer»), opzione agente per **non comparire nell'elenco pubblico degli agenti disponibili** (`disponibilePerAltriArtisti`) e aggiornamento `chatKnowledge.ts`.
 
 Già emerso preparando le guide (corretto a dicembre 2026): i file delle opere venivano ridotti a 1920 pixel e convertiti in WebP al caricamento, quindi nessuna mostra con tele, poster o abbigliamento poteva superare i controlli; i testi del caricamento erano solo in italiano.

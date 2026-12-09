@@ -3,6 +3,7 @@ import { useI18n } from "../contexts/I18nContext";
 import PublicLayout from "../components/PublicLayout";
 import SEO from "../components/SEO";
 import { PAGE } from "../constants/theme";
+import { getApplyGuideVideo } from "../constants/guideVideos";
 
 type Tipo = "writer" | "agente";
 
@@ -104,6 +105,35 @@ export default function PublicApply() {
                   ))}
                 </div>
               </fieldset>
+
+              {(() => {
+                const video = getApplyGuideVideo(tipo, language);
+                return (
+                  <div className="space-y-2">
+                    <span className="block font-['Karla'] font-bold uppercase tracking-wider text-xs text-[#59554E]">
+                      {t(`apply.videoLabel.${tipo}`)}
+                    </span>
+                    <div className="rounded-2xl overflow-hidden bg-[#121212] border border-[#EAE3D9] aspect-video w-full">
+                      <video
+                        key={`${tipo}-${video.lang}`}
+                        className="w-full h-full object-cover"
+                        controls
+                        playsInline
+                        preload="metadata"
+                        poster={video.poster}
+                      >
+                        <source src={video.src} type="video/mp4" />
+                        <track
+                          kind="subtitles"
+                          src={video.vtt}
+                          srcLang={video.lang}
+                          label={video.lang.toUpperCase()}
+                        />
+                      </video>
+                    </div>
+                  </div>
+                );
+              })()}
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <label className="block space-y-1">
