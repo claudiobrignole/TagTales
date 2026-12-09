@@ -662,7 +662,15 @@
     "selfBadge": "Tú",
     "selfCreated": "Ficha personal de writer activada: ya puedes crear también tus propias exposiciones.",
     "selfUpdated": "Ficha personal de writer actualizada.",
-    "selfSaveError": "No se pudo guardar tu ficha personal de writer."
+    "selfSaveError": "No se pudo guardar tu ficha personal de writer.",
+    "addButton": "Añadir o invitar a un writer",
+    "addTitle": "Añadir o invitar a un writer",
+    "addHint": "No hace falta que el writer esté registrado en Tag Tales: si aún no tiene cuenta, su ficha se crea y se vincula a ti al instante y firmará los contratos de exposición por email sin registrarse. Si ya tiene cuenta, le enviaremos una invitación para aceptar en su panel.",
+    "addCreated": "Writer añadido y vinculado a tu perfil de agente.",
+    "addInvited": "Este writer ya tiene una cuenta en Tag Tales: le hemos enviado una invitación. En cuanto la acepte aparecerá en tu lista.",
+    "addAlready": "Este writer ya está vinculado a tu perfil de agente.",
+    "addOtherAgent": "Este writer ya trabaja con otro agente y debe cerrar primero esa colaboración.",
+    "addError": "No se pudo añadir ni invitar al writer."
   },
   "agentProfile": {
     "title": "Perfil de agente",

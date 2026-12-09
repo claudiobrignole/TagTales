@@ -662,7 +662,15 @@
     "selfBadge": "You",
     "selfCreated": "Personal writer profile activated: you can now create your own exhibitions too.",
     "selfUpdated": "Personal writer profile updated.",
-    "selfSaveError": "Unable to save your personal writer profile."
+    "selfSaveError": "Unable to save your personal writer profile.",
+    "addButton": "Add or invite a writer",
+    "addTitle": "Add or invite a writer",
+    "addHint": "The writer does not need to be registered on Tag Tales yet: if they have no account, their profile is created and linked to you right away, and they will sign exhibition contracts by email without creating an account. If they already have an account, we will send them an invite to accept in their dashboard.",
+    "addCreated": "Writer added and linked to your agent profile.",
+    "addInvited": "This writer already has a Tag Tales account: we sent them an invite. Once accepted, they will appear in your list.",
+    "addAlready": "This writer is already linked to your agent profile.",
+    "addOtherAgent": "This writer is already represented by another agent and must end that collaboration first.",
+    "addError": "Unable to add or invite the writer."
   },
   "agentProfile": {
     "title": "Agent profile",

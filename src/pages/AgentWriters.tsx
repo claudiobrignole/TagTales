@@ -34,6 +34,17 @@ export default function AgentWriters() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
 
+  // Aggiungi o invita un writer (nuovo senza account oppure già registrato su Tag Tales)
+  const [addOpen, setAddOpen] = useState(false);
+  const [addSaving, setAddSaving] = useState(false);
+  const [addForm, setAddForm] = useState({
+    nickname: "",
+    nomeCompleto: "",
+    email: "",
+    citta: "",
+    paese: "",
+  });
+
   // Scheda writer personale dell'agente (agente che espone anche le proprie opere)
   const [selfOpen, setSelfOpen] = useState(false);
   const [selfSaving, setSelfSaving] = useState(false);
@@ -132,6 +143,38 @@ export default function AgentWriters() {
     }
   };
 
+  const saveNewWriter = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!addForm.nickname.trim() || !addForm.nomeCompleto.trim() || !addForm.email.trim()) return;
+    setAddSaving(true);
+    setMessage("");
+    try {
+      const res = await authFetch("/api/agente/artisti", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(addForm),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (res.status === 202 || body.invito) {
+        setMessage(t("agentWriters.addInvited"));
+        setAddOpen(false);
+        setAddForm({ nickname: "", nomeCompleto: "", email: "", citta: "", paese: "" });
+        await load();
+      } else if (res.ok) {
+        setMessage(body.gia ? t("agentWriters.addAlready") : t("agentWriters.addCreated"));
+        setAddOpen(false);
+        setAddForm({ nickname: "", nomeCompleto: "", email: "", citta: "", paese: "" });
+        await load();
+      } else if (body.code === "altro_agente") {
+        setMessage(t("agentWriters.addOtherAgent"));
+      } else {
+        setMessage(body.error || t("agentWriters.addError"));
+      }
+    } finally {
+      setAddSaving(false);
+    }
+  };
+
   const separate = async () => {
     if (!target) return;
     setBusy(true);
@@ -147,12 +190,100 @@ export default function AgentWriters() {
 
   return (
     <div className="w-full space-y-8 font-['Karla']">
-      <header>
-        <h1 className="text-4xl md:text-6xl font-['Shamgod'] leading-[0.8] text-[#121212] uppercase">
-          {t("agentWriters.title")}
-        </h1>
-        <p className="text-[#59554E] text-lg mt-4">{t("agentWriters.subtitle")}</p>
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="text-4xl md:text-6xl font-['Shamgod'] leading-[0.8] text-[#121212] uppercase">
+            {t("agentWriters.title")}
+          </h1>
+          <p className="text-[#59554E] text-lg mt-4">{t("agentWriters.subtitle")}</p>
+        </div>
+        {!addOpen && (
+          <button
+            type="button"
+            onClick={() => {
+              setMessage("");
+              setAddOpen(true);
+            }}
+            className="px-6 py-3 rounded-full bg-[#FF4F00] text-white text-xs font-bold uppercase tracking-wider hover:bg-[#121212] transition-colors"
+          >
+            + {t("agentWriters.addButton")}
+          </button>
+        )}
       </header>
+
+      {/* Sezione: Aggiungi o invita un writer (registrato o non registrato) */}
+      {addOpen && (
+        <section className="bg-white border-2 border-[#FF4F00]/40 rounded-3xl p-6 space-y-4">
+          <div className="space-y-1 max-w-3xl">
+            <h2 className="text-2xl md:text-3xl font-['Shamgod'] uppercase leading-[0.85] text-[#121212]">
+              {t("agentWriters.addTitle")}
+            </h2>
+            <p className="text-sm text-[#59554E] leading-relaxed">{t("agentWriters.addHint")}</p>
+          </div>
+          <form onSubmit={saveNewWriter} className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+            <label className="block">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#59554E]">{t("mostraSheet.newArtistNick")} *</span>
+              <input
+                className={inputClass}
+                value={addForm.nickname}
+                onChange={(e) => setAddForm({ ...addForm, nickname: e.target.value })}
+                required
+              />
+            </label>
+            <label className="block">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#59554E]">{t("agentProfile.name")} *</span>
+              <input
+                className={inputClass}
+                value={addForm.nomeCompleto}
+                onChange={(e) => setAddForm({ ...addForm, nomeCompleto: e.target.value })}
+                required
+              />
+            </label>
+            <label className="block md:col-span-2">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#59554E]">{t("login.email")} *</span>
+              <input
+                type="email"
+                className={inputClass}
+                value={addForm.email}
+                onChange={(e) => setAddForm({ ...addForm, email: e.target.value })}
+                required
+              />
+            </label>
+            <label className="block">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#59554E]">{t("agentProfile.city")}</span>
+              <input
+                className={inputClass}
+                value={addForm.citta}
+                onChange={(e) => setAddForm({ ...addForm, citta: e.target.value })}
+              />
+            </label>
+            <label className="block">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#59554E]">{t("agentProfile.country")}</span>
+              <input
+                className={inputClass}
+                value={addForm.paese}
+                onChange={(e) => setAddForm({ ...addForm, paese: e.target.value })}
+              />
+            </label>
+            <div className="md:col-span-2 flex flex-wrap items-center gap-3 pt-2">
+              <button
+                type="submit"
+                disabled={addSaving}
+                className="px-6 py-2.5 rounded-full bg-[#FF4F00] text-white text-xs font-bold uppercase tracking-wider hover:bg-[#121212] disabled:opacity-50"
+              >
+                {addSaving ? t("common.loading") : t("agentWriters.addButton")}
+              </button>
+              <button
+                type="button"
+                onClick={() => setAddOpen(false)}
+                className="px-5 py-2.5 rounded-full border border-[#121212] text-xs font-bold uppercase tracking-wider"
+              >
+                {t("common.cancel")}
+              </button>
+            </div>
+          </form>
+        </section>
+      )}
 
       {/* Sezione: Agente che è anche writer */}
       <section className="bg-white border border-[#EAE3D9] rounded-3xl p-6 space-y-4">

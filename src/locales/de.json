@@ -662,7 +662,15 @@
     "selfBadge": "Du",
     "selfCreated": "Persönliches Writer-Profil aktiviert: du kannst jetzt auch eigene Ausstellungen erstellen.",
     "selfUpdated": "Persönliches Writer-Profil aktualisiert.",
-    "selfSaveError": "Persönliches Writer-Profil konnte nicht gespeichert werden."
+    "selfSaveError": "Persönliches Writer-Profil konnte nicht gespeichert werden.",
+    "addButton": "Writer hinzufügen oder einladen",
+    "addTitle": "Writer hinzufügen oder einladen",
+    "addHint": "Der Writer muss noch nicht bei Tag Tales registriert sein: ohne Konto wird sein Profil sofort erstellt und mit dir verknüpft, und er unterschreibt Ausstellungsverträge einfach per E-Mail ohne Registrierung. Hat er bereits ein Konto, senden wir ihm eine Einladung für sein Dashboard.",
+    "addCreated": "Writer hinzugefügt und mit deinem Agenten-Profil verknüpft.",
+    "addInvited": "Dieser Writer hat bereits ein Tag Tales Konto: wir haben ihm eine Einladung gesendet. Sobald er annimmt, erscheint er in deiner Liste.",
+    "addAlready": "Dieser Writer ist bereits mit deinem Agenten-Profil verknüpft.",
+    "addOtherAgent": "Dieser Writer arbeitet bereits mit einem anderen Agenten zusammen und muss diese Zusammenarbeit zuerst beenden.",
+    "addError": "Writer konnte nicht hinzugefügt oder eingeladen werden."
   },
   "agentProfile": {
     "title": "Agentenprofil",
