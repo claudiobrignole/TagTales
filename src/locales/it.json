@@ -496,7 +496,10 @@
       "expired": "Scaduto",
       "pending": "In attesa"
     },
-    "openDocument": "Apri Documento"
+    "openDocument": "Apri Documento",
+    "downloadPdf": "Scarica PDF",
+    "downloading": "Download...",
+    "downloadError": "Non è stato possibile scaricare il PDF del contratto."
   },
   "adminDashboard": {
     "title": "Dashboard Amministratore",

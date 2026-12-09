@@ -526,7 +526,10 @@
       "expired": "Abgelaufen",
       "pending": "Ausstehend"
     },
-    "openDocument": "Dokument öffnen"
+    "openDocument": "Dokument öffnen",
+    "downloadPdf": "PDF herunterladen",
+    "downloading": "Wird geladen...",
+    "downloadError": "Das Vertrags-PDF konnte nicht heruntergeladen werden."
   },
   "adminDashboard": {
     "title": "Admin-Dashboard",

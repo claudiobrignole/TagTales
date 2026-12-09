@@ -526,7 +526,10 @@
       "expired": "Expiré",
       "pending": "En attente"
     },
-    "openDocument": "Ouvrir le document"
+    "openDocument": "Ouvrir le document",
+    "downloadPdf": "Télécharger le PDF",
+    "downloading": "Téléchargement...",
+    "downloadError": "Impossible de télécharger le PDF du contrat."
   },
   "adminDashboard": {
     "title": "Dashboard Admin",
