@@ -47,6 +47,8 @@ export type SignableContract = {
   documentoHash: string;
   firmatari: ContractParty[];
   firme: Partial<Record<ContractRole, Signature>>;
+  /** Lingua del testo legalmente vincolante ("en" per i contratti nuovi, "it" per i precedenti). */
+  linguaLegale?: string;
   /** Impostato quando la mostra passa a un altro agente o al fai da te: il contratto non si firma più. */
   chiusoPerSpostamento?: string | null;
 };
@@ -146,21 +148,32 @@ export function addSignature(
 
 /** Plain-text summary of the signatures, appended to the archived PDF. */
 export function signatureLog(contract: SignableContract): string {
-  const lines = ["Registro delle firme elettroniche", `Impronta SHA-256 del documento: ${contract.documentoHash}`, ""];
+  const isEn = (contract.linguaLegale || "it").toLowerCase().startsWith("en");
+  const lines = isEn
+    ? ["Electronic Signature Log", `Document SHA-256 fingerprint: ${contract.documentoHash}`, ""]
+    : ["Registro delle firme elettroniche", `Impronta SHA-256 del documento: ${contract.documentoHash}`, ""];
   for (const party of contract.firmatari) {
     const s = contract.firme[party.ruolo];
-    lines.push(
-      s
-        ? `${party.ruolo.toUpperCase()}: ${s.nome} <${s.email}>, firmato il ${s.firmatoAt} (${s.metodo}), IP ${s.ip ?? "n.d."}`
-        : `${party.ruolo.toUpperCase()}: ${party.nome} <${party.email}>, non ancora firmato`,
-    );
+    if (isEn) {
+      lines.push(
+        s
+          ? `${party.ruolo.toUpperCase()}: ${s.nome} <${s.email}>, signed on ${s.firmatoAt} (${s.metodo}), IP ${s.ip ?? "n/a"}`
+          : `${party.ruolo.toUpperCase()}: ${party.nome} <${party.email}>, not yet signed`,
+      );
+    } else {
+      lines.push(
+        s
+          ? `${party.ruolo.toUpperCase()}: ${s.nome} <${s.email}>, firmato il ${s.firmatoAt} (${s.metodo}), IP ${s.ip ?? "n.d."}`
+          : `${party.ruolo.toUpperCase()}: ${party.nome} <${party.email}>, non ancora firmato`,
+      );
+    }
   }
   return lines.join("\n");
 }
 
-export const CONTRACT_TRANSLATION_LANGS = ["en", "fr", "de", "es"] as const;
+export const CONTRACT_TRANSLATION_LANGS = ["it", "en", "fr", "de", "es"] as const;
 
-/** Traduzioni di cortesia del contratto, con gli stessi valori del testo italiano. Fa fede l'italiano firmato. */
+/** Traduzioni di cortesia del contratto, con gli stessi valori del testo legale vincolante. */
 export function renderTranslations(
   traduzioni: unknown,
   values: Record<string, string | number | null | undefined>,

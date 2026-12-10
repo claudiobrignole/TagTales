@@ -39,7 +39,7 @@ function pdfFileName(row: ListedContract): string {
 
 /** Elenco in sola lettura. I contratti si firmano dal link email, non da questa pagina. */
 export default function SignedContractList({ rows }: { rows: ListedContract[] }) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
   const [downloadError, setDownloadError] = useState("");
 
@@ -47,7 +47,7 @@ export default function SignedContractList({ rows }: { rows: ListedContract[] })
     setDownloadingId(row.id);
     setDownloadError("");
     try {
-      const res = await authFetch(`/api/contracts/${encodeURIComponent(row.id)}/pdf`);
+      const res = await authFetch(`/api/contracts/${encodeURIComponent(row.id)}/pdf?lang=${encodeURIComponent(String(language))}`);
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
         setDownloadError(data?.error || t("contracts.downloadError"));

@@ -13,6 +13,7 @@ type ContractView = {
   stato: "in_attesa" | "pronto_per_invio" | "firmato" | "annullato";
   testo: string;
   traduzioni?: Record<string, string>;
+  linguaLegale?: string;
   testoVersione: string;
   documentoHash: string;
   ruolo: "tagtales" | "agente" | "artista" | "naito";
@@ -199,6 +200,7 @@ export default function PublicContractSign() {
                 <ContractText
                   testo={contract.testo}
                   traduzioni={contract.traduzioni}
+                  legalLang={contract.linguaLegale}
                   language={String(language)}
                   className="font-['Karla'] text-base leading-relaxed whitespace-pre-wrap break-words text-[#121212]"
                 />
@@ -257,7 +259,7 @@ export default function PublicContractSign() {
 
               {contract.stato === "firmato" ? (
                 <a
-                  href={`/api/contracts/token/${encodeURIComponent(token)}/pdf`}
+                  href={`/api/contracts/token/${encodeURIComponent(token)}/pdf?lang=${encodeURIComponent(String(language))}`}
                   className="inline-block font-['Karla'] font-bold uppercase tracking-wider text-sm underline"
                 >
                   {t.pdf}

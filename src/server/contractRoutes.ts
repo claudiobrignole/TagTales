@@ -42,8 +42,9 @@ export type ContractRouteDeps = AuthDeps & {
 type StoredContract = SignableContract & {
   titolo: string;
   testo: string;
-  /** Traduzioni di cortesia (en, fr, de, es): non si firmano, fa fede l'italiano. */
+  /** Traduzioni di cortesia (non vincolanti; fa fede linguaLegale). */
   traduzioni?: Record<string, string>;
+  linguaLegale?: string;
   testoVersioneId: string;
   testoVersione: string;
   testoHash: string;
@@ -72,6 +73,7 @@ function publicView(id: string, c: StoredContract) {
     stato: c.stato,
     testo: c.testo,
     traduzioni: c.traduzioni || {},
+    linguaLegale: c.linguaLegale || "it",
     testoVersione: c.testoVersione,
     documentoHash: c.documentoHash,
     mostraId: c.mostraId ?? null,
@@ -92,7 +94,22 @@ function pdfSafe(text: string): string {
     .replace(/[^\x09\x0A\x0D\x20-\x7E -ÿ€]/g, "?");
 }
 
-export async function contractPdf(c: StoredContract): Promise<Uint8Array> {
+const PDF_COURTESY_NOTE: Record<string, Record<string, string>> = {
+  en: {
+    it: "TRADUZIONE DI CORTESIA (ITALIANO). Il testo legalmente vincolante e la versione in inglese riportata di seguito con il registro delle firme elettroniche.",
+    fr: "TRADUCTION DE COURTOISIE (FRANCAIS). Le texte juridiquement contraignant est la version anglaise ci-apres, accompagnee du registre des signatures electroniques.",
+    de: "UEBERSETZUNG ZUR BESSEREN LESBARKEIT (DEUTSCH). Rechtlich verbindlich ist ausschliesslich die nachfolgende englische Fassung mit dem elektronischen Signaturprotokoll.",
+    es: "TRADUCCION DE CORTESIA (ESPANOL). El texto legalmente vinculante es la version en ingles que figura a continuacion junto con el registro de firmas electronicas.",
+  },
+  it: {
+    en: "COURTESY TRANSLATION (ENGLISH). The legally binding text is the Italian version below with the electronic signature log.",
+    fr: "TRADUCTION DE COURTOISIE (FRANCAIS). Le texte juridiquement contraignant est la version italienne ci-apres avec le registre des signatures.",
+    de: "UEBERSETZUNG ZUR BESSEREN LESBARKEIT (DEUTSCH). Rechtlich verbindlich ist die nachfolgende italienische Fassung mit dem Signaturprotokoll.",
+    es: "TRADUCCION DE CORTESIA (ESPANOL). El texto legalmente vinculante es la version en italiano que figura a continuacion con el registro de firmas.",
+  },
+};
+
+export async function contractPdf(c: StoredContract, preferredLang?: string): Promise<Uint8Array> {
   const pdf = await PDFDocument.create();
   const font = await pdf.embedFont(StandardFonts.Helvetica);
   const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
@@ -104,11 +121,12 @@ export async function contractPdf(c: StoredContract): Promise<Uint8Array> {
   let page = pdf.addPage([width, height]);
   let y = height - margin;
 
+  const newPage = () => {
+    page = pdf.addPage([width, height]);
+    y = height - margin;
+  };
   const writeLine = (line: string, f = font, s = size) => {
-    if (y < margin) {
-      page = pdf.addPage([width, height]);
-      y = height - margin;
-    }
+    if (y < margin) newPage();
     page.drawText(line, { x: margin, y, size: s, font: f });
     y -= s * 1.45;
   };
@@ -129,8 +147,30 @@ export async function contractPdf(c: StoredContract): Promise<Uint8Array> {
     }
   };
 
+  const legalLang = (c.linguaLegale || "it").toLowerCase().slice(0, 2);
+  const reqLang = (preferredLang || legalLang).toLowerCase().slice(0, 2);
+  const courtesyText = reqLang !== legalLang ? c.traduzioni?.[reqLang] : undefined;
+
+  if (courtesyText) {
+    const note = PDF_COURTESY_NOTE[legalLang]?.[reqLang] || "";
+    writeParagraph(c.titolo, bold, 14);
+    if (note) {
+      y -= 4;
+      writeParagraph(note, bold, 9);
+    }
+    y -= 6;
+    writeParagraph(courtesyText);
+    newPage();
+  }
+
   writeParagraph(c.titolo, bold, 14);
-  writeParagraph(`Versione del testo: ${c.testoVersione}`);
+  writeParagraph(
+    legalLang === "en"
+      ? `Binding English version — Text version: ${c.testoVersione}`
+      : `Versione del testo: ${c.testoVersione}`,
+    bold,
+    9,
+  );
   y -= 6;
   writeParagraph(c.testo);
   y -= 10;
@@ -308,6 +348,7 @@ export function registerContractRoutes(app: Express, deps: ContractRouteDeps) {
         titolo,
         testo,
         traduzioni: renderTranslations(tpl.traduzioni, values),
+        linguaLegale: String(tpl.linguaLegale || "it"),
         testoVersioneId: template.id,
         testoVersione: String(tpl.versione || template.id),
         testoHash: sha256(String(tpl.testo || "")),
@@ -581,8 +622,8 @@ export function registerContractRoutes(app: Express, deps: ContractRouteDeps) {
     }
   });
 
-  const sendPdf = async (res: Response, contract: StoredContract) => {
-    const bytes = await contractPdf(contract);
+  const sendPdf = async (res: Response, contract: StoredContract, lang?: string) => {
+    const bytes = await contractPdf(contract, lang);
     res.setHeader("Content-Type", "application/pdf");
     res.setHeader("Content-Disposition", `attachment; filename="contratto-${(contract.mostraId || "tagtales").replace(/[^a-zA-Z0-9_-]/g, "")}.pdf"`);
     res.setHeader("Cache-Control", "no-store");
@@ -593,7 +634,8 @@ export function registerContractRoutes(app: Express, deps: ContractRouteDeps) {
     try {
       const found = await loadForUser(String(req.params.id), res.locals.user);
       if (!found) return res.status(404).json({ error: "Contratto non trovato" });
-      await sendPdf(res, found.contract);
+      const lang = typeof req.query.lang === "string" ? req.query.lang : undefined;
+      await sendPdf(res, found.contract, lang);
     } catch (error) {
       sendError(res, error);
     }
@@ -603,7 +645,8 @@ export function registerContractRoutes(app: Express, deps: ContractRouteDeps) {
     try {
       const found = await findByToken(String(req.params.token));
       if (!found) return res.status(404).json({ error: "Link non valido o scaduto" });
-      await sendPdf(res, found.contract);
+      const lang = typeof req.query.lang === "string" ? req.query.lang : undefined;
+      await sendPdf(res, found.contract, lang);
     } catch (error) {
       sendError(res, error);
     }

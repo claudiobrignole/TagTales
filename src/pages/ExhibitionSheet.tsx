@@ -525,6 +525,7 @@ export default function ExhibitionSheet() {
             <ContractText
               testo={contract.testo}
               traduzioni={(contract as { traduzioni?: Record<string, string> }).traduzioni}
+              legalLang={(contract as { linguaLegale?: string }).linguaLegale}
               language={String(language)}
               className="max-h-80 overflow-auto whitespace-pre-wrap font-['Karla'] text-sm bg-[#F2EEE8] p-4 rounded-2xl"
             />

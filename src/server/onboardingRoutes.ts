@@ -372,6 +372,7 @@ ${data.messaggio ? `<p>${escapeHtml(data.messaggio).replace(/\n/g, "<br>")}</p>`
       titolo,
       testo,
       traduzioni: renderTranslations(tpl.traduzioni, values),
+      linguaLegale: String(tpl.linguaLegale || "it"),
       testoVersioneId: template.id,
       testoVersione: String(tpl.versione || template.id),
       testoHash: sha256(String(tpl.testo || "")),
