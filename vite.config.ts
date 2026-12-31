@@ -40,8 +40,21 @@ export default defineConfig(({mode}) => {
           ]
         },
         workbox: {
-          skipWaiting: true,
-          clientsClaim: true,
+          // MAI skipWaiting/clientsClaim: facevano ricaricare la pagina (e tornare in cima) a chi stava leggendo
+          // subito dopo una pubblicazione. La versione nuova entra in uso quando il visitatore chiude il sito.
+          skipWaiting: false,
+          clientsClaim: false,
+          // Le pagine arrivano sempre dal server, così sono aggiornate; la copia salvata serve solo senza rete.
+          globPatterns: ['**/*.{js,css}'],
+          navigateFallback: null,
+          runtimeCaching: [
+            {
+              urlPattern: ({ request, url }) =>
+                request.mode === 'navigate' && !url.pathname.startsWith('/api/') && !url.pathname.startsWith('/app'),
+              handler: 'NetworkFirst',
+              options: { cacheName: 'pagine', expiration: { maxEntries: 30 }, cacheableResponse: { statuses: [200] } },
+            },
+          ],
           cleanupOutdatedCaches: true,
           maximumFileSizeToCacheInBytes: 5000000,
           globIgnores: [

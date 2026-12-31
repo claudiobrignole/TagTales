@@ -12,9 +12,10 @@ import './firebase';
 import './i18n';
 
 if ('serviceWorker' in navigator && typeof window !== 'undefined') {
-  // Non forzare il reload automatico mentre l'utente sta scrivendo o scorrendo la pagina.
   registerSW({
-    immediate: false,
+    // Senza onNeedReload la libreria ricarica la pagina da sola quando arriva una versione nuova,
+    // riportando in cima chi sta leggendo. Qui non deve succedere mai.
+    onNeedReload: () => {},
     // Alcuni browser integrati nelle app non ammettono il service worker: il sito funziona lo stesso.
     onRegisterError: (error) => console.info('[PWA] Modalità offline non disponibile:', error?.message || error),
   });
