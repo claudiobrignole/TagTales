@@ -53,6 +53,7 @@ import { getStoreDictionary, isStoreTargetLang, STORE_TARGET_LANGS, translateSto
 import { rateLimit, requireAdmin, requireSignedIn, userFromRequest } from "./src/utils/apiAuthServer.ts";
 import { HONEYPOT_FIELD, checkFormToken, contentSpamReason, issueFormToken, makeLimiter, turnstileSiteKey, verifyTurnstile } from "./src/server/formGuard.ts";
 import { registerContractRoutes } from "./src/server/contractRoutes.ts";
+import { registerMediaRoutes, warmExhibitionMedia } from "./src/server/mediaRoutes.ts";
 import { registerOnboardingRoutes } from "./src/server/onboardingRoutes.ts";
 import { renderEmailTemplate } from "./src/server/emailTemplates.ts";
 import { checkNotify } from "./src/server/notifyPolicy.ts";
@@ -596,6 +597,8 @@ Sitemap: https://tagtalesgallery.com/sitemap.xml
       res.status(500).send("Error generating sitemap");
     }
   });
+
+  registerMediaRoutes(app);
 
   // Steganographic + micro-baked watermark proxy for exhibition images
   app.get("/api/media/watermark", async (req, res) => {
@@ -1868,6 +1871,16 @@ ${gate}`;
 
   app.listen(PORT, "0.0.0.0", () => {
     console.log(`Server running on http://localhost:${PORT}`);
+    if (process.env.NODE_ENV === "production") {
+      setTimeout(async () => {
+        try {
+          const shows = await getPreviewFirestore().collection("mostre").where("published", "==", true).get();
+          await warmExhibitionMedia(shows.docs.map((d) => d.data()).filter((d) => d.eliminata !== true));
+        } catch (err: any) {
+          console.warn("Preparazione immagini saltata:", err?.message || err);
+        }
+      }, 5000);
+    }
   });
 }
 

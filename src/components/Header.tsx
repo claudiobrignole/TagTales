@@ -1,3 +1,4 @@
+import { mediaUrl } from "../utils/mediaUrl";
 import React, { useState, useEffect, useMemo } from "react";
 import { Link } from "react-router-dom";
 import { Search, Globe, Menu, X, ArrowRight } from "lucide-react";
@@ -436,7 +437,7 @@ export default function Header() {
                           className="flex items-center gap-6 p-4 bg-white rounded-2xl hover:shadow-md hover:-translate-y-1 transition-all group"
                         >
                           <img
-                            src={result.image}
+                            src={result.image ? mediaUrl(result.image, 480) : result.image}
                             alt={result.title}
                             className="w-24 h-24 rounded-xl object-cover"
                           />

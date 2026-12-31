@@ -178,6 +178,28 @@ async function loadLogoLowAlpha(targetHeight: number): Promise<{
   }
 }
 
+/** Scritte e logo della filigrana, su misura per l'immagine. */
+export async function buildWatermarkLayers(width: number, height: number, mode: WatermarkBakeMode): Promise<OverlayOptions[]> {
+  const showText = mode === "both" || mode === "text";
+  const showLogo = mode === "both" || mode === "logo";
+
+  const composites: OverlayOptions[] = [];
+  if (showText) {
+    composites.push({ input: await buildOverlaySvg(width, height), blend: "over" });
+  }
+
+  if (showLogo) {
+    const logoH = Math.max(18, Math.round(Math.min(width, height) * 0.04));
+    const logo = await loadLogoLowAlpha(logoH);
+    if (logo) {
+      const left = Math.max(0, Math.round(width * 0.02));
+      const top = Math.max(0, height - logo.height - Math.round(height * 0.045));
+      composites.push({ input: logo.buffer, left, top, blend: "over" });
+    }
+  }
+  return composites;
+}
+
 /**
  * Bake micro watermark + LSB payload into an image buffer.
  */
@@ -201,23 +223,7 @@ export async function watermarkImageBuffer(
     throw new Error("Invalid image dimensions");
   }
 
-  const showText = mode === "both" || mode === "text";
-  const showLogo = mode === "both" || mode === "logo";
-
-  const composites: OverlayOptions[] = [];
-  if (showText) {
-    composites.push({ input: await buildOverlaySvg(width, height), blend: "over" });
-  }
-
-  if (showLogo) {
-    const logoH = Math.max(18, Math.round(Math.min(width, height) * 0.04));
-    const logo = await loadLogoLowAlpha(logoH);
-    if (logo) {
-      const left = Math.max(0, Math.round(width * 0.02));
-      const top = Math.max(0, height - logo.height - Math.round(height * 0.045));
-      composites.push({ input: logo.buffer, left, top, blend: "over" });
-    }
-  }
+  const composites = await buildWatermarkLayers(width, height, mode);
 
   let pipeline = image.ensureAlpha();
   if (composites.length > 0) {

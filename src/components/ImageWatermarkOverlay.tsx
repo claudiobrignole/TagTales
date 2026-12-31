@@ -1,4 +1,5 @@
 import { useId } from "react";
+import { mediaImgProps } from "../utils/mediaUrl";
 
 /**
  * On-screen watermark: logo (white) + tagtalesgallery.com.
@@ -63,28 +64,11 @@ export default function ImageWatermarkOverlay({
   );
 }
 
-export function buildWatermarkedSrc(
-  originalUrl: string,
-  mode: WatermarkMode = "both",
-): string {
-  if (!originalUrl?.trim()) return originalUrl;
-  const params = new URLSearchParams({
-    src: originalUrl,
-    mode,
-  });
-  return `/api/media/watermark?${params.toString()}`;
-}
-
-export function resolveExhibitionImageSrc(img: {
-  url?: string;
-  watermarkEnabled?: boolean;
-  watermarkMode?: WatermarkMode | "" | null;
-}): string {
-  const url = img.url || "";
-  if (!url) return "";
-  const mode = resolveWatermarkMode(img);
-  if (mode && !/\.(mp4|webm|mov|m4v)(\?.*)?$/i.test(url)) {
-    return buildWatermarkedSrc(url, mode);
-  }
-  return url;
+/** Attributi dell'immagine di mostra: misura adatta allo schermo, con la filigrana incisa se attiva. */
+export function exhibitionImageProps(
+  img: { url?: string; watermarkEnabled?: boolean; watermarkMode?: WatermarkMode | "" | null },
+  loading: "lazy" | "eager" = "lazy",
+  wide?: boolean,
+) {
+  return mediaImgProps(img.url || "", resolveWatermarkMode(img) || "none", loading, wide);
 }

@@ -25,6 +25,7 @@ import SEO, { CANONICAL_ORIGIN } from "../components/SEO";
 import { personJsonLd, writerMeta } from "../utils/seoDocument";
 import PreviewBanner from "../components/PreviewBanner";
 import ModularExhibitionLayout from "../components/ModularExhibitionLayout";
+import { mediaImgProps } from "../utils/mediaUrl";
 import LazyImage from "../components/LazyImage";
 import { IMAGE_RADIUS, PAGE } from "../constants/theme";
 import { ShippingNote } from "../components/OriginalInquiry";
@@ -417,10 +418,10 @@ export default function PublicWriterDetail() {
                      <div className="aspect-square w-full overflow-hidden bg-[#F2EEE8]">
                        {product.image ? (
                          <img
-                           src={product.image}
+                           loading="lazy"
+                           {...mediaImgProps(product.image)}
                            alt={product.name}
                            className="w-full h-full object-cover"
-                           loading="lazy"
                          />
                        ) : (
                          <div className="w-full h-full flex items-center justify-center text-[#59554E] text-xs font-bold uppercase tracking-widest">
