@@ -187,6 +187,18 @@ function CanonicalPath() {
   return null;
 }
 
+/** Vecchi indirizzi: rimanda al nuovo senza perdere i parametri (es. ?tipo=agente). */
+function LegacyRedirect({ to }: { to: string }) {
+  const { search } = useLocation();
+  return <Navigate to={`${to}${search}`} replace />;
+}
+
+/** L'italiano sta alla radice: /it/qualcosa rimanda a /qualcosa. */
+function ItalianPrefixRedirect() {
+  const { pathname, search } = useLocation();
+  return <Navigate to={`${pathname.replace(/^\/it(?=\/|$)/, "") || "/"}${search}`} replace />;
+}
+
 export default function App() {
   useEffect(() => {
     initCacheVersion();
@@ -228,9 +240,10 @@ export default function App() {
               <Route key={`${lang}-info`} path={`/${lang}/info/:id`} element={<PublicRouteWrapper><PublicPage id="dynamic" /></PublicRouteWrapper>} />,
               <Route key={`${lang}-login`} path={`/${lang}/login`} element={<Login />} />,
               <Route key={`${lang}-apply`} path={`/${lang}/apply`} element={<PublicRouteWrapper><PublicApply /></PublicRouteWrapper>} />,
-              <Route key={`${lang}-candidati`} path={`/${lang}/candidati`} element={<Navigate to={`/${lang}/apply`} replace />} />,
+              <Route key={`${lang}-candidati`} path={`/${lang}/candidati`} element={<LegacyRedirect to={`/${lang}/apply`} />} />,
               <Route key={`${lang}-agents`} path={`/${lang}/agents`} element={<PublicRouteWrapper><PublicAgents /></PublicRouteWrapper>} />,
-              <Route key={`${lang}-agenti`} path={`/${lang}/agenti`} element={<Navigate to={`/${lang}/agents`} replace />} />,
+              <Route key={`${lang}-agenti`} path={`/${lang}/agenti`} element={<LegacyRedirect to={`/${lang}/agents`} />} />,
+              <Route key={`${lang}-contatti`} path={`/${lang}/info/contatti`} element={<LegacyRedirect to={`/${lang}/info/contact`} />} />,
             ])}
             <Route 
               path="/" 
@@ -288,10 +301,13 @@ export default function App() {
                 </PublicRouteWrapper>
               } 
             />
-            <Route path="/candidati" element={<PublicRouteWrapper><PublicApply /></PublicRouteWrapper>} />
-            <Route path="/apply" element={<Navigate to="/candidati" replace />} />
-            <Route path="/agenti" element={<PublicRouteWrapper><PublicAgents /></PublicRouteWrapper>} />
-            <Route path="/agents" element={<Navigate to="/agenti" replace />} />
+            <Route path="/apply" element={<PublicRouteWrapper><PublicApply /></PublicRouteWrapper>} />
+            <Route path="/candidati" element={<LegacyRedirect to="/apply" />} />
+            <Route path="/agents" element={<PublicRouteWrapper><PublicAgents /></PublicRouteWrapper>} />
+            <Route path="/agenti" element={<LegacyRedirect to="/agents" />} />
+            <Route path="/su-di-noi" element={<LegacyRedirect to="/about" />} />
+            <Route path="/info/contatti" element={<LegacyRedirect to="/info/contact" />} />
+            <Route path="/it/*" element={<ItalianPrefixRedirect />} />
             <Route path="/invito/:token" element={<PublicRouteWrapper><InviteAccept /></PublicRouteWrapper>} />
             <Route 
               path="/firma/:token" 
@@ -303,7 +319,7 @@ export default function App() {
             />
             <Route path="/assistenza" element={<Navigate to="/" replace />} />
             <Route 
-              path="/su-di-noi" 
+              path="/about" 
               element={
                 <PublicRouteWrapper>
                   <PublicAbout />

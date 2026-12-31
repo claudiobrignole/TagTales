@@ -52,7 +52,8 @@
     "agents": "AGENTI",
     "login": "Log-in",
     "goToBackend": "Vai all’area riservata",
-    "goToAdmin": "Vai all’Area Admin"
+    "goToAdmin": "Vai all’Area Admin",
+    "contact": "CONTATTI"
   },
   "footer": {
     "description": "La storia di ogni writer inizia con una tag. Tag Tales Gallery connette graffiti writers e collezionisti attraverso mini mostre: opere originali, stampe in edizione limitata, print-on-demand. Zero intelligenza artificiale, solo stile originale.",
@@ -109,7 +110,7 @@
   "search": {
     "articles": "Cerca articoli, tag, autori...",
     "writers": "Cerca writer, città...",
-    "artistName": "Nome Artista...",
+    "artistName": "Nome writer...",
     "exhibitionTitle": "Titolo Mostra...",
     "allYears": "Tutti gli anni",
     "resultsCount": "{{count}} risultati",
@@ -191,7 +192,7 @@
       "allSet": "Hai finito! Benvenuto in Tag Tales",
       "welcome": "Benvenuto! Prepariamo il tuo account",
       "completed": "Completato",
-      "step1": "Passo 1 — Completa il tuo profilo",
+      "step1": "Passo 1: Completa il tuo profilo",
       "step1Desc": "Aggiungi tutti i tuoi dati nelle impostazioni in alto a destra (clicca sull’icona nera con la lettera del tuo nome). Aggiungi il tuo nome, bio, partita iva, dati bancari.",
       "step2": "Passo 2 - Richiedi il contratto",
       "step2Desc": "Usa la chat che trovi in basso, ti arriverà una email con un link di Google, leggilo, firmalo e poi scrivi in chat che è pronto. Il contratto verrà approvato e lo troverai sempre disponibile nella sezione Contratti",
@@ -673,7 +674,7 @@
     "website": "Sito web",
     "publicHint": "Nella scheda pubblica compaiono nome, realtà, città, immagine, presentazione e i contatti che compili: email pubblica, Instagram e sito. Telefono e dati fiscali restano privati.",
     "hideFromDirectory": "Non comparire nell’elenco pubblico degli agenti disponibili",
-    "hideFromDirectoryHint": "Spunta questa opzione se rappresenti solo un amico o artisti specifici e non vuoi ricevere richieste da altri writer.",
+    "hideFromDirectoryHint": "Spunta questa opzione se rappresenti solo un amico o writer specifici e non vuoi ricevere richieste da altri writer.",
     "publicOptOutActive": "Hai scelto di non comparire nell’elenco pubblico degli agenti disponibili. Continui a gestire normalmente i tuoi writer."
   },
   "adminAgents": {
@@ -878,7 +879,7 @@
     "notify": "Avvisami",
     "notifyEmail": "La tua email",
     "notifyDone": "Ti avvisiamo alla pubblicazione.",
-    "shipping": "I prodotti stampati su richiesta sono spediti dallo store in tutto il mondo. Le edizioni limitate e i libri spediti in proprio partono dall'agente o dall'artista.",
+    "shipping": "I prodotti stampati su richiesta sono spediti dallo store in tutto il mondo. Le edizioni limitate e i libri spediti in proprio partono dall'agente o dal writer.",
     "noArticles": "Nessun articolo trovato.",
     "noWriters": "Nessun writer trovato.",
     "notFoundTitle": "Pagina non trovata",
@@ -1030,12 +1031,12 @@
     "beneficiary": "Beneficiario (id o nome)",
     "loadStatement": "Carica",
     "loading": "Caricamento...",
-    "noPending": "Nessun artista con saldo in attesa.",
-    "noPendingArtist": "Nessuna royalty in attesa per questo artista. (L'importo potrebbe derivare da uno stato incoerente)",
+    "noPending": "Nessun writer con saldo in attesa.",
+    "noPendingArtist": "Nessuna royalty in attesa per questo writer. (L'importo potrebbe derivare da uno stato incoerente)",
     "saving": "Salvataggio in corso...",
     "markPaid": "Segna come Pagato",
-    "subtitle": "Lista degli artisti con saldo in attesa di pagamento.",
-    "artistsToPay": "Artisti da Pagare",
+    "subtitle": "Lista dei writer con saldo in attesa di pagamento.",
+    "artistsToPay": "Writer da pagare",
     "nameAlias": "Nome / Alias",
     "email": "Email",
     "pendingBalance": "Saldo In Attesa",
@@ -1199,7 +1200,7 @@
     "writersTitle": "Writers di graffiti | Tag Tales",
     "exhibitionsTitle": "Mostre online di graffiti writing | Tag Tales",
     "magazineTitle": "Magazine di graffiti writing | Tag Tales",
-    "defaultDescription": "Tag Tales Gallery — galleria internazionale di graffiti writing. Scopri mostre, writers e opere originali: esplora e visita le esposizioni.",
+    "defaultDescription": "Tag Tales Gallery: galleria internazionale di graffiti writing. Scopri mostre, writers e opere originali: esplora e visita le esposizioni.",
     "defaultKeywords": "tag tales, graffiti, graffiti writing, writers, mostre, magazine, urban art, mini mostre",
     "writersDesc": "Scopri i migliori writer della scena internazionale su Tag Tales Gallery.",
     "writersKeywords": "writers graffiti, graffiti writing, writer profiles, tag tales, urban artists",
@@ -1328,7 +1329,7 @@
   },
   "exhibitionInquiry": {
     "title": "Richiedi info",
-    "desc": "Questa opera è venduta direttamente dall'artista; richiedi informazioni direttamente a lui o a un suo rappresentante",
+    "desc": "Questa opera è venduta direttamente dal writer; richiedi informazioni direttamente a lui o a un suo rappresentante",
     "btn": "Contatta"
   },
   "adminWriters": {
@@ -1405,17 +1406,17 @@
   "newsletterError": "Si è verificato un errore durante l'iscrizione. Per favore riprova più tardi.",
   "apply": {
     "seoTitle": "Esponi su Tag Tales Gallery",
-    "seoDescription": "Candidati gratis come writer o come galleria, crew o collettivo: mostre online, stampe e prodotti venduti in tutto il mondo.",
+    "seoDescription": "Candidati gratis come writer o come agente (galleria, crew, collettivo o curatore): mostre online, stampe e prodotti venduti in tutto il mondo.",
     "title": "Esponi su Tag Tales",
     "intro": "Esporre è gratis. Mostraci i tuoi lavori: se sono in linea con la galleria ti mandiamo un link per registrarti, firmare il contratto e caricare le opere.",
-    "step1": "Compili la candidatura con i link ai tuoi lavori.",
+    "step1": "Candidati con il link al tuo Instagram o al tuo sito.",
     "step2": "Guardiamo i lavori e ti rispondiamo via email.",
-    "step3": "Se è ok, ti registri dal link e firmi il contratto online.",
-    "step4": "Carichi le opere e prepari la tua mostra.",
+    "step3": "Ti registri dal link e firmi il contratto online.",
+    "step4": "Prepari le opere e le immagini da caricare.",
     "whoAreYou": "Chi sei?",
     "type": {
       "writer": "Sono un writer",
-      "agente": "Galleria, crew o collettivo"
+      "agente": "Galleria, crew, collettivo o curatore"
     },
     "typeHint": {
       "writer": "Esponi i tuoi lavori da solo, con la formula fai da te.",
@@ -1424,7 +1425,7 @@
     "fields": {
       "nome": "Nome e cognome",
       "nomeArte": "Nome d'arte (tag)",
-      "realta": "Nome della galleria, crew o collettivo",
+      "realta": "Nome della galleria, crew, collettivo o curatore",
       "email": "Email",
       "paese": "Paese",
       "citta": "Città",
@@ -1451,7 +1452,8 @@
     "videoLabel": {
       "writer": "Guarda come funziona per i writer (90 sec)",
       "agente": "Guarda come funziona per gli agenti (90 sec)"
-    }
+    },
+    "step5": "Fai da te il caricamento delle opere e la mostra va online."
   },
   "invite": {
     "seoTitle": "Invito a Tag Tales Gallery",

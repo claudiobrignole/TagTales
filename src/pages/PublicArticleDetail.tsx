@@ -168,8 +168,8 @@ export default function PublicArticleDetail() {
       getLocalizedField(article, "estratto", lang) ||
       article.estratto,
   });
-  const italianSlug = article.slug || article.id;
   const englishSlug = article.slug_en || article.slug || article.id;
+  const italianSlug = englishSlug;
 
   return (
     <PublicLayout>

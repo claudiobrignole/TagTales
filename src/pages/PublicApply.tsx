@@ -78,6 +78,7 @@ export default function PublicApply() {
               <li>2. {t("apply.step2")}</li>
               <li>3. {t("apply.step3")}</li>
               <li>4. {t("apply.step4")}</li>
+              <li>5. {t("apply.step5")}</li>
             </ol>
           </header>
 

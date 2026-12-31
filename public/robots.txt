@@ -19,5 +19,8 @@ Disallow: /api/
 Disallow: /login
 Disallow: /firma/
 Disallow: /en/login
+Disallow: /fr/login
+Disallow: /de/login
+Disallow: /es/login
 
 Sitemap: https://tagtalesgallery.com/sitemap.xml

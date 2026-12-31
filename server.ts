@@ -23,6 +23,9 @@ import {
   withForeignHreflang,
   EMPTY_CATALOG,
   isNoIndexPath,
+  isReversedRedirect,
+  pageIdFromSlug,
+  pageSlugFromId,
   resolvePublicRedirect,
   resolveSlugLanguageRedirect,
   SITEMAP_PAGE_SKIP,
@@ -280,11 +283,11 @@ const STATIC_PUBLIC_PATHS = new Set([
   "/en/exhibitions",
   "/magazine",
   "/en/magazine",
-  "/su-di-noi",
+  "/about",
   "/en/about",
-  "/agenti",
+  "/agents",
   "/en/agents",
-  "/candidati",
+  "/apply",
   "/en/apply",
   "/login",
   "/en/login",
@@ -311,7 +314,7 @@ async function resolvePublicRoute(rawPath: string): Promise<RouteResolveResult> 
   if (infoMatch) {
     try {
       const db = getPreviewFirestore();
-      const docSnap = await db.collection("pagine").doc(infoMatch[1]).get();
+      const docSnap = await db.collection("pagine").doc(pageIdFromSlug(infoMatch[1])).get();
       if (!docSnap.exists) return { kind: "not_found" };
       const data = docSnap.data() || {};
       if (data.published !== true && data.isPublished !== true) {
@@ -428,10 +431,11 @@ async function startServer() {
 
   // Canonical URL hygiene: strip trailing slash (except "/") and /artists → /writers.
   // Apply legacy redirects on the slash-stripped path so old dual-slugs resolve in one hop
-  // (e.g. /magazine/veleno-time-against-us/ → /magazine/time-against-us).
+  // (e.g. /su-di-noi/ → /about).
   app.use((req, res, next) => {
     const rawPath = req.path || "/";
     const qs = req.url.includes("?") ? req.url.slice(req.url.indexOf("?")) : "";
+    if (isReversedRedirect(rawPath)) res.setHeader("Clear-Site-Data", '"cache"');
 
     if (rawPath.length > 1 && rawPath.endsWith("/")) {
       const stripped = rawPath.replace(/\/+$/, "") || "/";
@@ -452,6 +456,7 @@ async function startServer() {
 
     const legacyTarget = resolvePublicRedirect(rawPath);
     if (legacyTarget) {
+      res.setHeader("Cache-Control", "public, max-age=3600");
       return res.redirect(301, `${legacyTarget}${qs}`);
     }
 
@@ -466,6 +471,17 @@ async function startServer() {
     if (redirectWwwToCanonical(req, res)) return;
     res.setHeader("Cache-Control", "no-store");
     res.redirect(301, "/robots.txt");
+  });
+
+  // Versione della cache immagini: la legge il server, perché la raccolta `settings` è riservata agli admin.
+  app.get("/api/cache-version", async (_req, res) => {
+    res.setHeader("Cache-Control", "public, max-age=60");
+    try {
+      const snap = await getPreviewFirestore().collection("settings").doc("cache").get();
+      res.json({ version: String(snap.data()?.version || "1.0.0") });
+    } catch {
+      res.json({ version: null });
+    }
   });
 
   app.get(["/robots.txt", "/robots.txt/"], (req, res) => {
@@ -494,6 +510,9 @@ Disallow: /api/
 Disallow: /login
 Disallow: /firma/
 Disallow: /en/login
+Disallow: /fr/login
+Disallow: /de/login
+Disallow: /es/login
 Sitemap: https://tagtalesgallery.com/sitemap.xml
 `);
   });
@@ -548,23 +567,23 @@ Sitemap: https://tagtalesgallery.com/sitemap.xml
       addUrl("/writers", "/en/writers", "0.9", "weekly", today);
       addUrl("/exhibitions", "/en/exhibitions", "0.9", "weekly", today);
       addUrl("/magazine", "/en/magazine", "0.9", "weekly", today);
-      addUrl("/agenti", "/en/agents", "0.7", "weekly", today);
-      addUrl("/candidati", "/en/apply", "0.6", "monthly", today);
-      addUrl("/su-di-noi", "/en/about", "0.6", "monthly", today);
+      addUrl("/agents", "/en/agents", "0.7", "weekly", today);
+      addUrl("/apply", "/en/apply", "0.6", "monthly", today);
+      addUrl("/about", "/en/about", "0.6", "monthly", today);
 
       catalog.writers.forEach((item) => {
-        addUrl(`/writers/${item.slug}`, `/en/writers/${item.slugEn}`, "0.8", "weekly", item.lastmod || today);
+        addUrl(`/writers/${item.slugEn}`, `/en/writers/${item.slugEn}`, "0.8", "weekly", item.lastmod || today);
       });
       catalog.exhibitions.forEach((item) => {
-        addUrl(`/exhibitions/${item.slug}`, `/en/exhibitions/${item.slugEn}`, "0.8", "weekly", item.lastmod || today);
+        addUrl(`/exhibitions/${item.slugEn}`, `/en/exhibitions/${item.slugEn}`, "0.8", "weekly", item.lastmod || today);
       });
       catalog.articles.forEach((item) => {
-        addUrl(`/magazine/${item.slug}`, `/en/magazine/${item.slugEn}`, "0.8", "weekly", item.lastmod || today);
+        addUrl(`/magazine/${item.slugEn}`, `/en/magazine/${item.slugEn}`, "0.8", "weekly", item.lastmod || today);
       });
       catalog.pages
         .filter((page) => !SITEMAP_PAGE_SKIP.has(page.id))
         .forEach((page) =>
-          addUrl(`/info/${page.id}`, `/en/info/${page.id}`, "0.7", "monthly", page.lastmod || today),
+          addUrl(`/info/${pageSlugFromId(page.id)}`, `/en/info/${pageSlugFromId(page.id)}`, "0.7", "monthly", page.lastmod || today),
         );
 
       xml += `</urlset>`;
@@ -1766,9 +1785,13 @@ ${gate}`;
     // index: false — otherwise GET / is served as raw dist/index.html and skips SEO inject.
     app.use(express.static(distPath, {
       index: false,
+      redirect: false, // una cartella con lo stesso nome di una pagina non deve deviarla
       maxAge: '1y',
       setHeaders: (res, filePath) => {
-        if (filePath.endsWith('store-i18n.js')) {
+        if (path.basename(filePath) === 'sw.js') {
+          // Il service worker va sempre riletto, altrimenti gli aggiornamenti del sito non arrivano.
+          res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+        } else if (filePath.endsWith('store-i18n.js')) {
           res.setHeader('Cache-Control', 'public, max-age=300, must-revalidate');
         } else if (filePath.includes('/assets/') || filePath.endsWith('.woff2') || filePath.endsWith('.woff') || filePath.endsWith('.js') || filePath.endsWith('.css') || filePath.endsWith('.png') || filePath.endsWith('.jpg') || filePath.endsWith('.jpeg') || filePath.endsWith('.webp') || filePath.endsWith('.ico') || filePath.endsWith('.svg')) {
           res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');

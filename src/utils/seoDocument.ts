@@ -3,6 +3,7 @@
  * titles, JSON-LD and the HTML snapshot injected before React boots.
  */
 
+import { ABOUT_CONTENT } from "../constants/aboutContent";
 import { listingSeo, type ListingLang, type ListingPage } from "./listingSeo";
 
 export const CANONICAL_ORIGIN = "https://tagtalesgallery.com";
@@ -72,7 +73,7 @@ export type SeoPageItem = {
 
 /** Path → Firestore `pagine` doc id for institutional CMS pages. */
 export const CMS_PAGE_PATHS: Record<string, string> = {
-  "/su-di-noi": "su-di-noi",
+  "/about": "su-di-noi",
   "/en/about": "su-di-noi",
   "/info/terms": "terms",
   "/en/info/terms": "terms",
@@ -80,9 +81,18 @@ export const CMS_PAGE_PATHS: Record<string, string> = {
   "/en/info/cookies": "cookies",
   "/info/privacy": "privacy",
   "/en/info/privacy": "privacy",
-  "/info/contatti": "contatti",
-  "/en/info/contatti": "contatti",
+  "/info/contact": "contatti",
+  "/en/info/contact": "contatti",
 };
+
+/** Indirizzo pubblico /info/:slug → id del documento in `pagine` (cambia solo per i contatti). */
+export function pageIdFromSlug(slug: string): string {
+  return slug === "contact" ? "contatti" : slug;
+}
+
+export function pageSlugFromId(id: string): string {
+  return id === "contatti" ? "contact" : id;
+}
 
 const PAGE_H1_FALLBACK: Record<string, { it: string; en: string }> = {
   "su-di-noi": { it: "Su di noi", en: "About us" },
@@ -102,8 +112,8 @@ const PAGE_TITLE_FALLBACK: Record<string, { it: string; en: string }> = {
 };
 
 const CONTATTI_BLURB = {
-  it: "Contattaci per informazioni, collaborazioni o per visitare la nostra galleria.",
-  en: "Contact us for information, collaborations, or to visit our gallery.",
+  it: "Contattaci per informazioni, collaborazioni o mostre: la galleria è solo online.",
+  en: "Contact us for information, collaborations or exhibitions: the gallery is online only.",
 } as const;
 
 export type SeoCatalog = {
@@ -126,11 +136,11 @@ export const SITEMAP_PAGE_SKIP = new Set(["home", "su-di-noi"]);
 const STATIC_PAIRS: Array<[string, string]> = [
   ["/", "/en"],
   ["/writers", "/en/writers"],
-  ["/agenti", "/en/agents"],
-  ["/candidati", "/en/apply"],
+  ["/agents", "/en/agents"],
+  ["/apply", "/en/apply"],
   ["/exhibitions", "/en/exhibitions"],
   ["/magazine", "/en/magazine"],
-  ["/su-di-noi", "/en/about"],
+  ["/about", "/en/about"],
 ];
 
 /** 301 targets. Keys are paths without a trailing slash. */
@@ -142,14 +152,10 @@ export const PUBLIC_REDIRECTS: Record<string, string> = {
   "/fr/support": "/fr",
   "/de/support": "/de",
   "/es/support": "/es",
-  "/en/su-di-noi": "/en/about",
   "/support": "/",
-  "/about": "/su-di-noi",
   "/en/about-us": "/en/about",
   "/info/home": "/",
   "/en/info/home": "/en",
-  "/info/su-di-noi": "/su-di-noi",
-  "/en/info/su-di-noi": "/en/about",
   "/en/info/terms-and-conditions": "/en/info/terms",
   "/magazine/european-graffiti-evolution": "/magazine",
   "/en/magazine/european-graffiti-evolution": "/en/magazine",
@@ -179,10 +185,25 @@ export const PUBLIC_REDIRECTS: Record<string, string> = {
   "/en/writers/phase-2": "/en/writers",
   "/writers/mode-2": "/writers",
   "/en/writers/mode-2": "/en/writers",
-  // Dual-slug magazine: keep sitemap pair IT time-against-us / EN veleno-time-against-us
-  "/magazine/veleno-time-against-us": "/magazine/time-against-us",
-  "/en/magazine/time-against-us": "/en/magazine/veleno-time-against-us",
 };
+
+/** Vecchi indirizzi italiani → indirizzo unico, valido per tutte le lingue (cambia solo il prefisso). */
+const RENAMED_PATHS: Record<string, string> = {
+  "/su-di-noi": "/about",
+  "/info/su-di-noi": "/about",
+  "/agenti": "/agents",
+  "/candidati": "/apply",
+  "/info/contatti": "/info/contact",
+};
+
+/**
+ * Indirizzi che fino a dicembre 2026 erano la destinazione di un 301 e ora sono l'origine:
+ * chi ha il vecchio 301 in memoria girerebbe a vuoto, quindi il server gli fa svuotare la cache.
+ */
+export function isReversedRedirect(pathname: string): boolean {
+  const path = normalizePath(pathname);
+  return path === "/su-di-noi" || path === "/magazine/time-against-us";
+}
 
 export function normalizePath(pathname: string): string {
   const raw = (pathname || "/").split("?")[0].split("#")[0] || "/";
@@ -207,7 +228,12 @@ export function canonicalUrl(pathname: string): string {
 
 export function resolvePublicRedirect(pathname: string): string | null {
   const path = normalizePath(pathname);
-  return PUBLIC_REDIRECTS[path] || null;
+  if (PUBLIC_REDIRECTS[path]) return PUBLIC_REDIRECTS[path];
+  const [, prefix = "", bare = path] = path.match(/^(\/(?:it|en|fr|de|es))?(\/.*)?$/) || [];
+  const renamed = RENAMED_PATHS[bare];
+  // L'italiano sta alla radice: /it e /it/... rimandano alla versione senza prefisso.
+  if (prefix === "/it") return renamed || (bare === path ? "/" : PUBLIC_REDIRECTS[bare] || bare);
+  return renamed ? `${prefix}${renamed}` : null;
 }
 
 /** Login and dashboard must stay out of the index. */
@@ -223,8 +249,8 @@ export function isNoIndexPath(pathname: string): boolean {
 }
 
 /**
- * When IT/EN slugs differ, 301 the wrong-language slug to the canonical URL
- * for the current language (covers Time Against Us and any future dual slug).
+ * Ogni contenuto ha un solo slug per tutte le lingue (slug_en, o slug se manca):
+ * gli altri slug conosciuti rimandano a quello con un 301.
  */
 export function resolveSlugLanguageRedirect(
   pathname: string,
@@ -248,7 +274,7 @@ export function resolveSlugLanguageRedirect(
   );
   if (!item) return null;
 
-  const canonicalSlug = isEn ? item.slugEn || item.slug : item.slug;
+  const canonicalSlug = item.slugEn || item.slug;
   if (!canonicalSlug || slug === canonicalSlug) return null;
 
   return isEn ? `/en/${section}/${canonicalSlug}` : `/${section}/${canonicalSlug}`;
@@ -438,21 +464,11 @@ export function articleMeta(
   return { title, description };
 }
 
-export function galleryAddressJsonLd(): Record<string, unknown> {
-  return {
-    "@type": "PostalAddress",
-    streetAddress: GALLERY.streetAddress,
-    postalCode: GALLERY.postalCode,
-    addressLocality: GALLERY.addressLocality,
-    addressRegion: GALLERY.addressRegion,
-    addressCountry: GALLERY.addressCountry,
-  };
-}
-
+/** Galleria solo online: Organization, senza indirizzo. La sede legale sta solo nelle pagine Contatti e legali. */
 export function artGalleryJsonLd(): Record<string, unknown> {
   return {
     "@context": "https://schema.org",
-    "@type": "ArtGallery",
+    "@type": "Organization",
     "@id": `${CANONICAL_ORIGIN}/#gallery`,
     name: GALLERY.name,
     url: CANONICAL_ORIGIN,
@@ -460,7 +476,6 @@ export function artGalleryJsonLd(): Record<string, unknown> {
     logo: `${CANONICAL_ORIGIN}/pwa-512x512.png`,
     description: "Galleria online di graffiti writing.",
     email: GALLERY.email,
-    address: galleryAddressJsonLd(),
     sameAs: [...GALLERY.sameAs],
   };
 }
@@ -571,7 +586,7 @@ function itemBody(lang: SeoLang, item: SeoCatalogItem): string {
 }
 
 function detailPath(section: "exhibitions" | "writers" | "magazine", lang: SeoLang, item: SeoCatalogItem): string {
-  const slug = lang === "en" ? item.slugEn || item.slug : item.slug;
+  const slug = item.slugEn || item.slug;
   return lang === "en" ? `/en/${section}/${slug}` : `/${section}/${slug}`;
 }
 
@@ -686,8 +701,8 @@ function composePublicSeoBase(input: {
       title = lang === "en" ? "Login | Tag Tales" : "Accedi | Tag Tales";
       description =
         lang === "en"
-          ? "Sign in to the Tag Tales artist dashboard."
-          : "Accedi alla dashboard artisti di Tag Tales.";
+          ? "Sign in to your Tag Tales writer or agent area."
+          : "Accedi alla tua area writer o agente di Tag Tales.";
       snapshot = snapshotMain(
         lang,
         lang === "en" ? "Login" : "Accedi",
@@ -698,8 +713,8 @@ function composePublicSeoBase(input: {
       title = lang === "en" ? "Dashboard | Tag Tales" : "Area riservata | Tag Tales";
       description =
         lang === "en"
-          ? "Private Tag Tales dashboard for artists and administrators."
-          : "Area riservata Tag Tales per artisti e amministratori.";
+          ? "Private Tag Tales area for writers, agents and administrators."
+          : "Area riservata Tag Tales per writer, agenti e amministratori.";
       snapshot = snapshotMain(
         lang,
         lang === "en" ? "Dashboard" : "Area riservata",
@@ -813,11 +828,12 @@ function composePublicSeoBase(input: {
           : page?.bodyIt?.trim() || CONTATTI_BLURB.it;
       const contactBody = [
         description,
-        `Tag Tales Gallery`,
+        contactBlurb,
+        lang === "en" ? "Registered office" : "Sede legale",
+        `Tag Tales Gallery by Brignole`,
         `${GALLERY.streetAddress}`,
         `${GALLERY.postalCode} ${GALLERY.addressLocality}`,
         GALLERY.email,
-        contactBlurb,
       ]
         .filter(Boolean)
         .join("\n\n");
@@ -866,7 +882,7 @@ function composePublicSeoBase(input: {
         description = meta.description;
         canonicalPath = detailPath("exhibitions", lang, item);
         hreflang = hreflangPair(canonicalPath, {
-          it: item.slug,
+          it: item.slugEn || item.slug,
           en: item.slugEn || item.slug,
         });
         const writer = catalog.writers.find(
@@ -924,7 +940,7 @@ function composePublicSeoBase(input: {
         description = meta.description;
         canonicalPath = detailPath("writers", lang, item);
         hreflang = hreflangPair(canonicalPath, {
-          it: item.slug,
+          it: item.slugEn || item.slug,
           en: item.slugEn || item.slug,
         });
         jsonLd = [
@@ -963,7 +979,7 @@ function composePublicSeoBase(input: {
         description = meta.description;
         canonicalPath = detailPath("magazine", lang, item);
         hreflang = hreflangPair(canonicalPath, {
-          it: item.slug,
+          it: item.slugEn || item.slug,
           en: item.slugEn || item.slug,
         });
         jsonLd = [
@@ -1018,7 +1034,7 @@ export function applySeoHtml(html: string, seo: PublicSeo): string {
         `<link rel="alternate" hreflang="x-default" href="${escapeHtml(hreflang.it)}">`,
       ].join("\n    ")
     : "";
-  const titleTag = `<title>${escapeHtml(seo.title)}</title>\n    <meta property="og:title" content="${escapeHtml(seo.title)}">\n    <meta name="robots" content="${escapeHtml(seo.robots)}">\n    <link rel="canonical" href="${escapeHtml(seo.canonical)}">\n    ${hreflangTags}`;
+  const titleTag = `<title>${escapeHtml(seo.title)}</title>\n    <meta property="og:title" content="${escapeHtml(seo.title)}">\n    <meta name="robots" content="${escapeHtml(seo.robots)}">\n    ${seo.status === 404 ? "" : `<link rel="canonical" href="${escapeHtml(seo.canonical)}">`}\n    ${hreflangTags}`;
   const descTag = seo.description
     ? `<meta name="description" content="${escapeHtml(seo.description)}">\n    <meta property="og:description" content="${escapeHtml(seo.description)}">`
     : "";
@@ -1090,7 +1106,7 @@ const PHRASES: Record<ForeignSeoLang, Array<[string, string]>> = {
     ["Have questions? Our virtual assistant is ready to help with the gallery and our services.", "Des questions ? Notre assistant virtuel répond sur la galerie et nos services."],
     ["Contact Tag Tales, the online graffiti writing gallery: ", "Contacte Tag Tales, la galerie de graffiti writing en ligne : "],
     ["Story from the Tag Tales graffiti writing magazine.", "Un article du magazine de graffiti writing Tag Tales."],
-    ["Sign in to the Tag Tales artist dashboard.", "Connecte-toi à l'espace artistes de Tag Tales."],
+    ["Sign in to your Tag Tales writer or agent area.", "Connecte-toi à ton espace writer ou agent de Tag Tales."],
     ["Graffiti writer at Tag Tales Gallery.", "Writer de graffiti sur Tag Tales Gallery."],
     ["Online graffiti writing exhibitions | Tag Tales", "Expositions de graffiti writing en ligne | Tag Tales"],
     ["Assistance and Support | Tag Tales", "Aide et assistance | Tag Tales"],
@@ -1125,7 +1141,7 @@ const PHRASES: Record<ForeignSeoLang, Array<[string, string]>> = {
     ["Have questions? Our virtual assistant is ready to help with the gallery and our services.", "Fragen? Unser virtueller Assistent hilft dir zur Galerie und zu unseren Diensten."],
     ["Contact Tag Tales, the online graffiti writing gallery: ", "Kontakt zu Tag Tales, der Online-Galerie für Graffiti-Writing: "],
     ["Story from the Tag Tales graffiti writing magazine.", "Ein Beitrag aus dem Graffiti-Writing-Magazin von Tag Tales."],
-    ["Sign in to the Tag Tales artist dashboard.", "Melde dich im Künstlerbereich von Tag Tales an."],
+    ["Sign in to your Tag Tales writer or agent area.", "Melde dich in deinem Writer- oder Agentenbereich von Tag Tales an."],
     ["Graffiti writer at Tag Tales Gallery.", "Graffiti-Writer auf Tag Tales Gallery."],
     ["Online graffiti writing exhibitions | Tag Tales", "Online-Ausstellungen für Graffiti-Writing | Tag Tales"],
     ["Assistance and Support | Tag Tales", "Hilfe und Support | Tag Tales"],
@@ -1160,7 +1176,7 @@ const PHRASES: Record<ForeignSeoLang, Array<[string, string]>> = {
     ["Have questions? Our virtual assistant is ready to help with the gallery and our services.", "¿Tienes preguntas? Nuestro asistente virtual te ayuda con la galería y nuestros servicios."],
     ["Contact Tag Tales, the online graffiti writing gallery: ", "Contacta con Tag Tales, la galería online de graffiti writing: "],
     ["Story from the Tag Tales graffiti writing magazine.", "Un artículo del magazine de graffiti writing Tag Tales."],
-    ["Sign in to the Tag Tales artist dashboard.", "Accede al área de artistas de Tag Tales."],
+    ["Sign in to your Tag Tales writer or agent area.", "Accede a tu área de writer o agente de Tag Tales."],
     ["Graffiti writer at Tag Tales Gallery.", "Writer de graffiti en Tag Tales Gallery."],
     ["Online graffiti writing exhibitions | Tag Tales", "Exposiciones online de graffiti writing | Tag Tales"],
     ["Assistance and Support | Tag Tales", "Ayuda y soporte | Tag Tales"],
@@ -1239,6 +1255,8 @@ function listingPageOf(pathname: string): ListingPage | null {
   if (path === "/writers") return "writers";
   if (path === "/exhibitions") return "exhibitions";
   if (path === "/magazine") return "magazine";
+  if (path === "/agents") return "agents";
+  if (path === "/apply") return "apply";
   return null;
 }
 
@@ -1246,8 +1264,25 @@ function listingLangOf(pathname: string): ListingLang {
   return foreignLangOfPath(pathname) || langFromPath(pathname);
 }
 
+/** "Su di noi" prende i testi dalla pagina vera, non dalla vecchia scheda del CMS. */
+function withAboutCopy(seo: PublicSeo, pathname: string): PublicSeo {
+  const copy = ABOUT_CONTENT[listingLangOf(pathname)];
+  const h1 = seo.snapshot.match(/<h1>[\s\S]*?<\/h1>/)?.[0] || `<h1>${escapeHtml(copy.title)}</h1>`;
+  const nav = seo.snapshot.match(/<nav[\s\S]*<\/nav>/)?.[0] || "";
+  const text = [copy.lead, copy.manifestoIntro, ...copy.pillars.map((p) => p.text), ...copy.heritageParagraphs, copy.founderIntro];
+  return {
+    ...seo,
+    title: copy.seoTitle,
+    description: clampDescription(copy.seoDescription),
+    ogImageAlt: copy.seoTitle,
+    snapshot: `<main>${h1}${text.map((p) => `<p>${escapeHtml(p)}</p>`).join("")}${nav}</main>`,
+  };
+}
+
 /** Titolo e descrizione delle pagine elenco vengono dai file di lingua. La home tiene la descrizione della mostra in evidenza. */
 function withListingCopy(seo: PublicSeo, pathname: string): PublicSeo {
+  if (seo.status === 404) return seo;
+  if (/^(\/(en|fr|de|es))?\/about$/.test(normalizePath(pathname))) return withAboutCopy(seo, pathname);
   const page = listingPageOf(pathname);
   if (!page) return seo;
   const copy = listingSeo(page, listingLangOf(pathname));
@@ -1255,13 +1290,15 @@ function withListingCopy(seo: PublicSeo, pathname: string): PublicSeo {
   const snapshot =
     description === seo.description
       ? seo.snapshot
-      : seo.snapshot.replace(/<p>[\s\S]*?<\/p>/, `<p>${escapeHtml(description)}</p>`);
+      : seo.snapshot.replace(/<p>[\s\S]*?<\/p>/, () => `<p>${escapeHtml(description)}</p>`);
+  const h1 = copy.h1;
   return {
     ...seo,
     title: copy.title,
     description,
     keywords: seo.keywords || copy.keywords,
-    snapshot,
+    ogImageAlt: h1 ? copy.title : seo.ogImageAlt,
+    snapshot: h1 ? snapshot.replace(/<h1>[\s\S]*?<\/h1>/, () => `<h1>${escapeHtml(h1)}</h1>`) : snapshot,
   };
 }
 

@@ -13,7 +13,11 @@ import './i18n';
 
 if ('serviceWorker' in navigator && typeof window !== 'undefined') {
   // Non forzare il reload automatico mentre l'utente sta scrivendo o scorrendo la pagina.
-  registerSW({ immediate: false });
+  registerSW({
+    immediate: false,
+    // Alcuni browser integrati nelle app non ammettono il service worker: il sito funziona lo stesso.
+    onRegisterError: (error) => console.info('[PWA] Modalità offline non disponibile:', error?.message || error),
+  });
 }
 
 createRoot(document.getElementById('root')!).render(

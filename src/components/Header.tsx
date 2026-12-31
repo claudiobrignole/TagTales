@@ -79,7 +79,7 @@ export default function Header() {
             title: localizedTitle,
             type: t("common.exhibition", "Mostra"),
             image: data.bannerHero,
-            link: `${langPrefix}/exhibitions/${!isItalian(currentLang) ? data.slug_en || data.slug || data.id : data.slug || data.id}`,
+            link: `${langPrefix}/exhibitions/${data.slug_en || data.slug || data.id}`,
           });
         }
       });
@@ -103,7 +103,7 @@ export default function Header() {
             title: localizedNickname,
             type: t("common.writer", "Writer"),
             image: data.fotoProfilo,
-            link: `${langPrefix}/writers/${!isItalian(currentLang) ? data.slug_en || data.slug || data.id : data.slug || data.id}`,
+            link: `${langPrefix}/writers/${data.slug_en || data.slug || data.id}`,
           });
         }
       });
@@ -125,7 +125,7 @@ export default function Header() {
             title: localizedTitle,
             type: t("common.article", "Articolo"),
             image: data.immagineCopertina || data.coverImageUrl || data.coverImage,
-            link: `${langPrefix}/magazine/${!isItalian(currentLang) ? data.slug_en || data.slug || data.id : data.slug || data.id}`,
+            link: `${langPrefix}/magazine/${data.slug_en || data.slug || data.id}`,
           });
         }
       });
@@ -172,7 +172,7 @@ export default function Header() {
             {t("nav.writers", "WRITERS")}
           </Link>
           <Link
-            to={localizedPath('/agenti', '/agents')}
+            to={localizedPath('/agents')}
             className="hover:text-[#FF4F00] transition-colors"
           >
             {t("nav.agents", "AGENTI")}
@@ -198,7 +198,7 @@ export default function Header() {
 
           {!user && (
             <Link
-              to={localizedPath("/candidati", "/apply")}
+              to={localizedPath("/apply")}
               className="rounded-full bg-[#FF4F00] text-white px-4 xl:px-5 py-2 xl:py-3 hover:bg-[#121212] hover:text-[#F2EEE8] transition-colors"
             >
               {t("nav.applyCta", "Esponi gratis")}
@@ -256,7 +256,7 @@ export default function Header() {
         <div className="lg:hidden flex items-center gap-3 relative z-50">
           {!user && (
             <Link
-              to={localizedPath("/candidati", "/apply")}
+              to={localizedPath("/apply")}
               className="hidden sm:inline-flex rounded-full bg-[#FF4F00] text-white px-3 py-2 text-[0.7rem] font-bold uppercase tracking-wider whitespace-nowrap"
             >
               {t("nav.applyCta", "Esponi gratis")}
@@ -311,7 +311,7 @@ export default function Header() {
                 {t("nav.writers", "WRITERS")}
               </Link>
               <Link
-                to={localizedPath('/agenti', '/agents')}
+                to={localizedPath('/agents')}
                 onClick={() => setMobileMenuOpen(false)}
                 className="hover:text-[#FF4F00]"
               >
@@ -327,7 +327,7 @@ export default function Header() {
               {!user && (
                 <>
                   <Link
-                    to={localizedPath("/candidati", "/apply")}
+                    to={localizedPath("/apply")}
                     onClick={() => setMobileMenuOpen(false)}
                     className="text-[#FF4F00]"
                   >

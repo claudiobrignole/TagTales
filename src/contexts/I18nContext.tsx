@@ -10,20 +10,6 @@ import { langFromPathname, normalizeLang, pickBrowserLang, stripLangPrefix, with
 /** Codice in maiuscolo usato dai componenti: 'IT', 'EN', 'FR', 'DE', 'ES'. */
 type Language = 'IT' | 'EN' | 'FR' | 'DE' | 'ES';
 
-/** Pagine che in italiano hanno un nome diverso da quello delle altre lingue. */
-const IT_TO_FOREIGN: Record<string, string> = {
-  '/su-di-noi': '/about',
-  '/assistenza': '/support',
-  '/candidati': '/apply',
-  '/agenti': '/agents',
-};
-const FOREIGN_TO_IT: Record<string, string> = {
-  '/about': '/su-di-noi',
-  '/support': '/assistenza',
-  '/apply': '/candidati',
-  '/agents': '/agenti',
-};
-
 interface I18nContextType {
   language: Language;
   setLanguage: (lang: Language, skipRedirect?: boolean) => void;
@@ -158,51 +144,9 @@ export const I18nProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     if (!skipRedirect && !location.pathname.startsWith('/app')) {
       const currentPath = location.pathname;
-      const fromLang = langFromPathname(currentPath);
+      // Ogni pagina ha lo stesso indirizzo in tutte le lingue: cambia solo il prefisso.
       const bare = stripLangPrefix(currentPath).replace(/\/+$/, '') || '/';
-      const detail = bare.match(/^\/(exhibitions|writers|magazine|info)\/([^/]+)$/);
-      let nextBare = bare;
-
-      if (detail) {
-        // Le pagine di dettaglio (e le pagine dinamiche /info/:id) hanno lo slug italiano e quello estero (slug_en).
-        const section = detail[1] as 'exhibitions' | 'writers' | 'magazine' | 'info';
-        const collectionName = { exhibitions: 'mostre', writers: 'scrittori', magazine: 'articoli', info: 'pagine' }[section];
-        let slug = detail[2];
-        if ((fromLang === 'it') !== (target === 'it')) {
-          try {
-            const { collection: col, doc: fsDoc, query: q, where, getDoc: fsGetDoc, getDocs, limit } = await import('firebase/firestore');
-            const { db: firestoreDb } = await import('../firebase');
-            if (section === 'info') {
-              if (fromLang === 'it') {
-                const byId = await fsGetDoc(fsDoc(firestoreDb, 'pagine', slug));
-                if (byId.exists()) {
-                  const data = byId.data();
-                  slug = data.slug_en || byId.id;
-                }
-              } else {
-                const snap = await getDocs(q(col(firestoreDb, 'pagine'), where('slug_en', '==', slug), limit(1)));
-                if (!snap.empty) slug = snap.docs[0].id;
-              }
-            } else {
-              const field = fromLang === 'it' ? 'slug' : 'slug_en';
-              const snap = await getDocs(q(col(firestoreDb, collectionName), where(field, '==', slug), limit(1)));
-              if (!snap.empty) {
-                const data = snap.docs[0].data();
-                slug = (target === 'it' ? data.slug : data.slug_en || data.slug) || slug;
-              }
-            }
-          } catch (err) {
-            console.error('[i18n] Slug translation failed, falling back:', err);
-          }
-        }
-        nextBare = `/${section}/${slug}`;
-      } else if (fromLang === 'it' && target !== 'it') {
-        nextBare = IT_TO_FOREIGN[bare] || bare;
-      } else if (fromLang !== 'it' && target === 'it') {
-        nextBare = FOREIGN_TO_IT[bare] || bare;
-      }
-
-      const nextPath = withLangPrefix(target, nextBare);
+      const nextPath = withLangPrefix(target, bare);
       if (nextPath !== currentPath) navigate(nextPath + location.search);
     }
 
