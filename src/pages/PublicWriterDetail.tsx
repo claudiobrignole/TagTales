@@ -197,9 +197,7 @@ export default function PublicWriterDetail() {
     );
   }
 
-  const writerSlug = !isItalian(lang)
-    ? writer.slug_en || writer.slug || writer.id
-    : writer.slug || writer.id;
+  const writerSlug = writer.slug_en || writer.slug || writer.id;
   const writerCanonical = `${CANONICAL_ORIGIN}${langPrefix}/writers/${writerSlug}`;
   const writerSeo = writerMeta(!isItalian(lang) ? "en" : "it", {
     name: writer.nickname || getLocalizedField(writer, "nomeDarte", lang),
@@ -220,8 +218,8 @@ export default function PublicWriterDetail() {
           description={writerSeo.description} 
           image={writer.fotoProfilo || writer.fotoStrada}
           noIndex={isPreviewMode}
-          alternateIt={`${CANONICAL_ORIGIN}/writers/${writer.slug || writer.id}`}
-          alternateEn={`${CANONICAL_ORIGIN}/en/writers/${writer.slug_en || writer.slug || writer.id}`}
+          alternateIt={`${CANONICAL_ORIGIN}/writers/${writerSlug}`}
+          alternateEn={`${CANONICAL_ORIGIN}/en/writers/${writerSlug}`}
           keywords={t(
             "seo.writerKeywords",
             "writer graffiti, graffiti writing, tag tales writers",
@@ -352,7 +350,7 @@ export default function PublicWriterDetail() {
               </h2>
               <div className="flex flex-col gap-8">
                 {exhibitions.map((ex) => {
-                  const exSlug = !isItalian(lang) ? ex.slug_en || ex.slug || ex.id : ex.slug || ex.id;
+                  const exSlug = ex.slug_en || ex.slug || ex.id;
                   const exPreviewToken =
                     !isPublished(ex) && typeof ex.previewToken === "string"
                       ? ex.previewToken

@@ -11,7 +11,7 @@ import VideoEmbed from '../components/VideoEmbed';
 import { getLocalizedField } from '../utils/localization';
 import { cleanHtml } from '../utils/cleanHtml';
 import SEO from '../components/SEO';
-import { GALLERY } from '../utils/seoDocument';
+import { GALLERY, pageIdFromSlug } from '../utils/seoDocument';
 import LazyImage from '../components/LazyImage';
 import { PAGE } from "../constants/theme";
 
@@ -136,13 +136,15 @@ const ContactFormBlock: React.FC<{ block: any }> = ({ block }) => {
   );
 };
 
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
+import { localizedPath } from '../utils/paths';
 import { useFormGuard } from '../components/FormGuard';
 import { isItalian } from "../utils/lang";
 
 export default function PublicPage({ id: propId }: { id?: string }) {
   const { id: paramId } = useParams();
-  const id = propId === 'dynamic' ? paramId || '' : propId || paramId || '';
+  const routeId = propId === 'dynamic' ? paramId || '' : propId || paramId || '';
+  const id = pageIdFromSlug(routeId);
   const { t, i18n } = useTranslation();
   const lang = i18n.language || 'it';
 
@@ -516,9 +518,9 @@ export default function PublicPage({ id: propId }: { id?: string }) {
                       <p className="mt-4 font-['Karla'] text-lg">
                         <a className="font-bold uppercase tracking-wider hover:text-[#FF4F00]" href={GALLERY.sameAs[0]}>Instagram</a>
                         {' · '}
-                        <a className="font-bold uppercase tracking-wider hover:text-[#FF4F00]" href={lang.toLowerCase().startsWith('it') ? '/assistenza' : '/en/support'}>
-                          {t('contactPage.support')}
-                        </a>
+                        <Link className="font-bold uppercase tracking-wider hover:text-[#FF4F00]" to={`${localizedPath(lang, '/about')}#contact`}>
+                          {t('contactForm.sendMessage')}
+                        </Link>
                       </p>
                     </div>
                   </section>

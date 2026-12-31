@@ -144,12 +144,9 @@ export default function PublicExhibitionDetail() {
     .map((id) => writers.find((w: any) => w.id === id))
     .filter(Boolean);
 
-  const exhibitionSlug =
-    !isItalian(lang)
-      ? exhibition.slug_en || exhibition.slug || exhibition.id
-      : exhibition.slug || exhibition.id;
-  const italianSlug = exhibition.slug || exhibition.id;
-  const englishSlug = exhibition.slug_en || exhibition.slug || exhibition.id;
+  const exhibitionSlug = exhibition.slug_en || exhibition.slug || exhibition.id;
+  const italianSlug = exhibitionSlug;
+  const englishSlug = exhibitionSlug;
   const canonicalUrl = `${CANONICAL_ORIGIN}${langPrefix}/exhibitions/${exhibitionSlug}`;
   const showTitle = getLocalizedField(exhibition, "titolo", lang) || exhibition.titolo;
   const showArtist =

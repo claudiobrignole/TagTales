@@ -1,6 +1,6 @@
 /**
  * Percorsi pubblici per lingua. L'italiano è alla radice, le altre lingue hanno un prefisso.
- * Le pagine di dettaglio usano lo slug inglese per tutte le lingue diverse dall'italiano.
+ * Ogni pagina ha lo stesso indirizzo in tutte le lingue: cambia solo il prefisso.
  */
 import { toLang, withLangPrefix, type SiteLangCode } from "./lang";
 
@@ -37,6 +37,5 @@ export function localizedDetailPath(
   slugIt: string,
   slugEn?: string,
 ): string {
-  const slug = codeOf(lang) === "it" ? slugIt : slugEn || slugIt;
-  return localizedPath(lang, `${collectionPath}/${slug}`);
+  return localizedPath(lang, `${collectionPath}/${slugEn || slugIt}`);
 }

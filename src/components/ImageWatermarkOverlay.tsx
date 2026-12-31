@@ -1,3 +1,5 @@
+import { useId } from "react";
+
 /**
  * On-screen watermark: logo (white) + tagtalesgallery.com.
  * Mode: both | text (diagonal labels) | logo (corner mark).
@@ -16,14 +18,12 @@ export function resolveWatermarkMode(img: {
   return null;
 }
 
-const TEXT_ROWS = 16;
-const TEXT_COLS = 10;
-
 export default function ImageWatermarkOverlay({
   mode = "both",
 }: {
   mode?: WatermarkMode;
 }) {
+  const patternId = `filigrana-${useId().replace(/[^\w-]/g, "")}`;
   const showText = mode === "both" || mode === "text";
   const showLogo = mode === "both" || mode === "logo";
 
@@ -33,26 +33,20 @@ export default function ImageWatermarkOverlay({
       aria-hidden="true"
     >
       {showText && (
-        <div className="absolute left-1/2 top-1/2 h-[220%] w-[220%] -translate-x-1/2 -translate-y-1/2 rotate-[-28deg] opacity-[0.28]">
-          <div className="flex h-full w-full flex-col justify-between py-2">
-            {Array.from({ length: TEXT_ROWS }, (_, row) => (
-              <div
-                key={row}
-                className="flex w-full shrink-0 justify-between gap-6 px-2 md:gap-10"
-                style={{ marginLeft: row % 2 === 1 ? "4%" : 0 }}
-              >
-                {Array.from({ length: TEXT_COLS }, (_, col) => (
-                  <span
-                    key={col}
-                    className="shrink-0 whitespace-nowrap font-['Karla'] text-[11px] font-normal tracking-[0.18em] text-white drop-shadow-[0_1px_1px_rgba(0,0,0,0.85)] md:text-sm"
-                  >
-                    tagtalesgallery.com
-                  </span>
-                ))}
-              </div>
-            ))}
-          </div>
-        </div>
+        <svg className="absolute inset-0 h-full w-full text-[11px] opacity-[0.28] md:text-sm">
+          <defs>
+            {/* Una sola piastrella ripetuta: due scritte sfalsate, con ombra scura per leggerle sui fondi chiari. */}
+            <pattern id={patternId} width="230" height="150" patternUnits="userSpaceOnUse" patternTransform="rotate(-28)">
+              {[[4, 30], [119, 105], [-111, 105]].map(([x, y]) => (
+                <g key={`${x}-${y}`} fontFamily="Karla, sans-serif" fontSize="1em" letterSpacing="0.18em">
+                  <text x={x} y={y + 1} fill="#000" fillOpacity="0.85">tagtalesgallery.com</text>
+                  <text x={x} y={y} fill="#fff">tagtalesgallery.com</text>
+                </g>
+              ))}
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill={`url(#${patternId})`} />
+        </svg>
       )}
 
       {showLogo && (

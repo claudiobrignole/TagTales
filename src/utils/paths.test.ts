@@ -22,9 +22,9 @@ describe("localizedPath", () => {
     expect(homePath("EN")).toBe("/en");
   });
 
-  it("localizedDetailPath uses EN slug when present", () => {
+  it("localizedDetailPath usa lo stesso slug in ogni lingua", () => {
     expect(localizedDetailPath("IT", "/writers", "shaone", "shaone-en")).toBe(
-      "/writers/shaone",
+      "/writers/shaone-en",
     );
     expect(localizedDetailPath("EN", "/writers", "shaone", "shaone-en")).toBe(
       "/en/writers/shaone-en",

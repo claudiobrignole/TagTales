@@ -111,7 +111,7 @@ export default function Footer() {
                   </Link>
                 </li>
                 <li>
-                  <Link to={localizedPath('/agenti', '/agents')} className="hover:text-[#FF4F00] transition-colors uppercase">
+                  <Link to={localizedPath('/agents')} className="hover:text-[#FF4F00] transition-colors uppercase">
                     {t("nav.agents", "AGENTI")}
                   </Link>
                 </li>
@@ -121,13 +121,18 @@ export default function Footer() {
                   </Link>
                 </li>
                 <li>
-                  <Link to={localizedPath('/candidati', '/apply')} className="hover:text-[#FF4F00] transition-colors uppercase">
-                    {t("nav.apply", "ESPONI SU TAG TALES")}
+                  <Link to={localizedPath('/apply')} className="hover:text-[#FF4F00] transition-colors uppercase">
+                    {t("nav.applyCta", "ESPONI GRATIS")}
                   </Link>
                 </li>
                 <li>
-                  <Link to={localizedPath('/su-di-noi', '/about')} className="hover:text-[#FF4F00] transition-colors uppercase">
+                  <Link to={localizedPath('/about')} className="hover:text-[#FF4F00] transition-colors uppercase">
                     {t("nav.about", "SU DI NOI")}
+                  </Link>
+                </li>
+                <li>
+                  <Link to={localizedPath('/info/contact')} className="hover:text-[#FF4F00] transition-colors uppercase">
+                    {t("nav.contact", "CONTATTI")}
                   </Link>
                 </li>
                 <li>
@@ -135,7 +140,7 @@ export default function Footer() {
                     AELLE
                   </a>
                 </li>
-                {dynamicPages.filter(p => p.inFooter1).map(p => {
+                {dynamicPages.filter(p => p.inFooter1 && p.id !== 'contatti').map(p => {
                   const l = currentLang.toLowerCase();
                   return (
                     <li key={p.id}>
@@ -153,7 +158,7 @@ export default function Footer() {
                 {t("footer.more", "Altro")}
               </h4>
               <ul className="space-y-2 text-sm lg:text-lg font-medium text-white mb-8 md:mb-10">
-                {dynamicPages.filter(p => p.inFooter2).map(p => {
+                {dynamicPages.filter(p => p.inFooter2 && p.id !== 'contatti').map(p => {
                   const l = currentLang.toLowerCase();
                   return (
                     <li key={p.id}>

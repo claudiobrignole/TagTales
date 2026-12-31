@@ -52,7 +52,8 @@
     "agents": "AGENTS",
     "login": "Log in",
     "goToBackend": "Go to dashboard",
-    "goToAdmin": "Go to Admin Panel"
+    "goToAdmin": "Go to Admin Panel",
+    "contact": "CONTACT"
   },
   "footer": {
     "description": "Every writer's history begins with a tag. Tag Tales Gallery connects graffiti writers and collectors through exhibitions: original works, limited edition prints, print-on-demand. Zero AI, just original style.",
@@ -234,13 +235,13 @@
       "allSet": "You're all set! Welcome to Tag Tales",
       "welcome": "Welcome! Let's get you set up",
       "completed": "Completed",
-      "step1": "Step 1 — Complete your profile",
+      "step1": "Step 1: Complete your profile",
       "step1Desc": "Add all your details in the settings at the top right (click on the black icon with the first letter of your name). Add your name, bio, VAT number, bank details.",
-      "step2": "Step 2 — Request the contract",
+      "step2": "Step 2: Request the contract",
       "step2Desc": "Use the chat you find at the bottom, you will receive an email with a Google link, read it, sign it, and then write in the chat that it is ready. The contract will be approved and you will always find it available in the Contracts section",
-      "step3": "Step 3 — Upload texts, images, and videos",
+      "step3": "Step 3: Upload texts, images, and videos",
       "step3Desc": "Follow the instructions found in the contract attachment",
-      "step4": "Step 4 — Wait for artwork approval",
+      "step4": "Step 4: Wait for artwork approval",
       "step4Desc": "Our team will complete this step after approving your artworks."
     },
     "salesExcluded": "{{count}} sales excluded because they are missing production/shipping costs.",
@@ -1192,7 +1193,7 @@
     "writersTitle": "Graffiti writers | Tag Tales",
     "exhibitionsTitle": "Online graffiti writing exhibitions | Tag Tales",
     "magazineTitle": "Graffiti writing magazine | Tag Tales",
-    "defaultDescription": "Tag Tales Gallery — international graffiti writing gallery. Discover exhibitions, writers and original works: explore and visit the shows.",
+    "defaultDescription": "Tag Tales Gallery: international graffiti writing gallery. Discover exhibitions, writers and original works: explore and visit the shows.",
     "defaultKeywords": "tag tales, graffiti, graffiti writing, writers, exhibitions, magazine, urban art",
     "writersDesc": "Discover the best writers on the international scene on Tag Tales Gallery.",
     "writersKeywords": "graffiti writers, graffiti writing, writer profiles, tag tales, urban artists",
@@ -1398,17 +1399,17 @@
   "newsletterError": "Something went wrong while subscribing. Please try again later.",
   "apply": {
     "seoTitle": "Exhibit on Tag Tales Gallery",
-    "seoDescription": "Apply for free as a writer or as a gallery, crew or collective: online exhibitions, prints and products sold worldwide.",
+    "seoDescription": "Apply for free as a writer or as an agent (gallery, crew, collective or curator): online exhibitions, prints and products sold worldwide.",
     "title": "Exhibit on Tag Tales",
     "intro": "Exhibiting is free. Show us your work: if it fits the gallery, we send you a link to register, sign the contract and upload your pieces.",
-    "step1": "Fill in the application with links to your work.",
+    "step1": "Apply with a link to your Instagram or website.",
     "step2": "We look at your work and reply by email.",
-    "step3": "If it's a yes, you register from the link and sign the contract online.",
-    "step4": "You upload your work and prepare your exhibition.",
+    "step3": "You register from the link and sign the contract online.",
+    "step4": "You prepare the works and images to upload.",
     "whoAreYou": "Who are you?",
     "type": {
       "writer": "I'm a writer",
-      "agente": "Gallery, crew or collective"
+      "agente": "Gallery, crew, collective or curator"
     },
     "typeHint": {
       "writer": "You exhibit your own work, with the do-it-yourself formula.",
@@ -1417,7 +1418,7 @@
     "fields": {
       "nome": "Full name",
       "nomeArte": "Writer name (tag)",
-      "realta": "Name of the gallery, crew or collective",
+      "realta": "Name of the gallery, crew, collective or curator",
       "email": "Email",
       "paese": "Country",
       "citta": "City",
@@ -1444,7 +1445,8 @@
     "videoLabel": {
       "writer": "Watch how it works for writers (90 sec)",
       "agente": "Watch how it works for agents (90 sec)"
-    }
+    },
+    "step5": "You upload the works yourself and the exhibition goes live."
   },
   "invite": {
     "seoTitle": "Invitation to Tag Tales Gallery",

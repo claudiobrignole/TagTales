@@ -140,52 +140,38 @@ describe("canonical URLs", () => {
     expect(resolvePublicRedirect("/assistenza")).toBe("/");
     expect(resolvePublicRedirect("/en/su-di-noi")).toBe("/en/about");
     expect(resolvePublicRedirect("/info/home")).toBe("/");
-    expect(resolvePublicRedirect("/info/contatti")).toBeNull();
+    expect(resolvePublicRedirect("/info/contact")).toBeNull();
+    expect(resolvePublicRedirect("/fr/info/contatti")).toBe("/fr/info/contact");
+    expect(resolvePublicRedirect("/su-di-noi")).toBe("/about");
+    expect(resolvePublicRedirect("/agenti")).toBe("/agents");
+    expect(resolvePublicRedirect("/de/candidati")).toBe("/de/apply");
+    expect(resolvePublicRedirect("/it")).toBe("/");
+    expect(resolvePublicRedirect("/it/writers/shaone")).toBe("/writers/shaone");
+    expect(resolvePublicRedirect("/it/su-di-noi")).toBe("/about");
+    for (const ok of ["/", "/en", "/about", "/agents", "/apply", "/es/apply", "/item"]) {
+      expect(resolvePublicRedirect(ok)).toBeNull();
+    }
     expect(resolvePublicRedirect("/magazine/birth-of-nyc-style-writing")).toBe(
       "/magazine",
     );
-    expect(resolvePublicRedirect("/magazine/veleno-time-against-us")).toBe(
-      "/magazine/time-against-us",
-    );
-    expect(resolvePublicRedirect("/en/magazine/time-against-us")).toBe(
-      "/en/magazine/veleno-time-against-us",
-    );
-    // Trailing-slash strip + legacy redirect must share the same target map.
-    expect(
-      resolvePublicRedirect(
-        normalizePath("/magazine/veleno-time-against-us/"),
-      ),
-    ).toBe("/magazine/time-against-us");
-    expect(
-      resolvePublicRedirect(normalizePath("/en/magazine/time-against-us/")),
-    ).toBe("/en/magazine/veleno-time-against-us");
   });
 
-  it("301s wrong-language slugs to the canonical pair", () => {
-    expect(
-      resolveSlugLanguageRedirect("/magazine/veleno-time-against-us", catalog),
-    ).toBe("/magazine/time-against-us");
-    expect(
-      resolveSlugLanguageRedirect("/en/magazine/time-against-us", catalog),
-    ).toBe("/en/magazine/veleno-time-against-us");
-    expect(
-      resolveSlugLanguageRedirect("/magazine/time-against-us", catalog),
-    ).toBeNull();
-    expect(
-      resolveSlugLanguageRedirect("/en/magazine/veleno-time-against-us", catalog),
-    ).toBeNull();
+  it("301s ogni altro slug a quello unico", () => {
+    expect(resolveSlugLanguageRedirect("/magazine/time-against-us", catalog)).toBe("/magazine/veleno-time-against-us");
+    expect(resolveSlugLanguageRedirect("/en/magazine/time-against-us", catalog)).toBe("/en/magazine/veleno-time-against-us");
+    expect(resolveSlugLanguageRedirect("/magazine/veleno-time-against-us", catalog)).toBeNull();
     expect(resolveSlugLanguageRedirect("/magazine/ink-beats", catalog)).toBeNull();
   });
 });
 
 describe("hreflang", () => {
-  it("points x-default at Italian and pairs su-di-noi with about", () => {
-    expect(hreflangPair("/su-di-noi")).toEqual({
-      it: "https://tagtalesgallery.com/su-di-noi",
+  it("points x-default at Italian and keeps one address for every language", () => {
+    expect(hreflangPair("/about")).toEqual({
+      it: "https://tagtalesgallery.com/about",
       en: "https://tagtalesgallery.com/en/about",
     });
     expect(hreflangPair("/en/about")).toEqual({
-      it: "https://tagtalesgallery.com/su-di-noi",
+      it: "https://tagtalesgallery.com/about",
       en: "https://tagtalesgallery.com/en/about",
     });
     expect(hreflangPair("/")).toEqual({
@@ -237,8 +223,8 @@ describe("initial HTML", () => {
       `<link rel="canonical" href="https://tagtalesgallery.com">`,
     );
     expect(html).toContain(`hreflang="x-default" href="https://tagtalesgallery.com"`);
-    expect(html).toContain(`"@type":"ArtGallery"`);
-    expect(html).toContain("Via Monte Carmen 10");
+    expect(html).toContain(`"@type":"Organization"`);
+    expect(html).not.toContain("Via Monte Carmen 10");
     expect(html).toContain("https://brignole.ch");
     expect(html).toContain("<h1>");
     expect(html).toContain('href="/exhibitions/shaone-first-line"');
@@ -258,13 +244,13 @@ describe("initial HTML", () => {
   });
 
   it("gives CMS pages unique title, H1 and full body without home fallback", () => {
-    const about = composePublicSeo({ pathname: "/su-di-noi", catalog });
+    const about = composePublicSeo({ pathname: "/about", catalog });
     expect(about.title).not.toBe(HOME_TITLE.it);
     expect(about.title).toContain("Su di noi");
     expect(about.description).not.toContain("FIRST LINE");
     expect(about.snapshot).toContain("<h1>Su di noi</h1>");
-    expect(about.snapshot).toContain("Tag Tales Gallery nasce a Lugano");
-    expect(about.canonical).toBe("https://tagtalesgallery.com/su-di-noi");
+    expect(about.snapshot).not.toContain("Lugano");
+    expect(about.canonical).toBe("https://tagtalesgallery.com/about");
 
     const terms = composePublicSeo({ pathname: "/info/terms", catalog });
     expect(terms.title).not.toBe(HOME_TITLE.it);
@@ -288,7 +274,7 @@ describe("initial HTML", () => {
       catalog,
     });
     expect(en.hreflang).toMatchObject({
-      it: "https://tagtalesgallery.com/magazine/time-against-us",
+      it: "https://tagtalesgallery.com/magazine/veleno-time-against-us",
       en: "https://tagtalesgallery.com/en/magazine/veleno-time-against-us",
     });
     expect(en.canonical).toBe(
@@ -374,12 +360,30 @@ describe("initial HTML", () => {
       ],
     };
     const en = composePublicSeo({
-      pathname: "/en/info/contatti",
+      pathname: "/en/info/contact",
       catalog: withItOnly,
     });
     expect(en.snapshot).toContain(
-      "Contact us for information, collaborations, or to visit our gallery.",
+      "Contact us for information, collaborations or exhibitions: the gallery is online only.",
     );
     expect(en.snapshot).not.toContain("Contattaci per informazioni");
+  });
+});
+
+describe("pagine agenti e candidatura", () => {
+  it("hanno titolo, descrizione e hreflang propri in ogni lingua", () => {
+    const titles = new Set<string>();
+    for (const prefix of ["", "/en", "/fr", "/de", "/es"]) {
+      for (const page of ["/agents", "/apply"]) {
+        const seo = composePublicSeo({ pathname: `${prefix}${page}`, catalog });
+        const home = composePublicSeo({ pathname: prefix || "/", catalog });
+        expect(seo.title).not.toBe(home.title);
+        expect(seo.description).not.toBe(home.description);
+        expect(seo.canonical).toBe(`https://tagtalesgallery.com${prefix}${page}`);
+        expect(seo.hreflang?.de).toBe(`https://tagtalesgallery.com/de${page}`);
+        titles.add(seo.title);
+      }
+    }
+    expect(titles.size).toBeGreaterThanOrEqual(8);
   });
 });

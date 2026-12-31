@@ -226,8 +226,8 @@ export default function Login() {
         title={!isItalian(language) ? 'Login' : 'Accedi'}
         description={
           !isItalian(language)
-            ? 'Sign in to the Tag Tales artist dashboard.'
-            : 'Accedi alla dashboard artisti di Tag Tales.'
+            ? 'Sign in to your Tag Tales writer or agent area.'
+            : 'Accedi alla tua area writer o agente di Tag Tales.'
         }
         noIndex
       />
@@ -262,7 +262,7 @@ export default function Login() {
           </button>
           {/* La registrazione avviene solo dal link di invito, dopo l'approvazione della candidatura. */}
           <Link
-            to={localizedPath(language, "/candidati", "/apply")}
+            to={localizedPath(language, "/apply")}
             className="flex-1 py-5 text-center transition-all font-medium text-[#59554E] hover:text-[#121212]"
           >
             {t('login.applyTab')}

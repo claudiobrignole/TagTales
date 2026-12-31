@@ -35,7 +35,7 @@ export default function PublicHomeV2() {
   // In home: prima le schede che l'amministratore segna "in evidenza", poi le più recenti, tre per sezione.
   const homeShows = useMemo(() => pickForHome(exhibitions, 3, exhibitionDate), [exhibitions]);
   const homeAgents = useMemo(() => pickForHome(agents, 3, agentDate), [agents]);
-  const apply = localizedPath(lang, "/candidati", "/apply");
+  const apply = localizedPath(lang, "/apply");
   const applyAgent = `${apply}?tipo=agente`;
 
   const featured = homeShows[0];
@@ -253,7 +253,7 @@ export default function PublicHomeV2() {
           <section className={`${container} pb-16 md:pb-20 flex flex-col gap-7`}>
             <div className="flex flex-wrap justify-between items-end gap-4">
               <h2 className={`${shamgod} text-[48px] md:text-[72px] xl:text-[96px]`}>{t("agentsPage.homeTitle")}</h2>
-              <Link to={localizedPath(lang, "/agenti", "/agents")} className={`${label} text-sm hover:text-[#FF4F00]`}>
+              <Link to={localizedPath(lang, "/agents")} className={`${label} text-sm hover:text-[#FF4F00]`}>
                 {t("agentsPage.homeAll")}
               </Link>
             </div>

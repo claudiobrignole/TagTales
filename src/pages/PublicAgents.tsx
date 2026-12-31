@@ -60,7 +60,7 @@ export default function PublicAgents() {
   const { language: lang } = useI18n();
   const { agents, loading } = usePublicData();
   const list = useMemo(() => pickForHome(agents, agents.length, agentDate), [agents]);
-  const apply = `${localizedPath(lang, "/candidati", "/apply")}?tipo=agente`;
+  const apply = `${localizedPath(lang, "/apply")}?tipo=agente`;
 
   return (
     <PublicLayout>

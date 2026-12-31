@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import React, { useEffect, useRef, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
 import { ArrowUpRight, X } from "lucide-react";
 import PublicLayout from "../components/PublicLayout";
 import SEO from "../components/SEO";
@@ -27,6 +27,15 @@ export default function PublicAbout() {
   const [sent, setSent] = useState(false);
   const [formError, setFormError] = useState("");
   const { guard, ready, reset, fields } = useFormGuard(lang);
+  const { hash } = useLocation();
+  const contactRef = useRef<HTMLElement>(null);
+
+  // Dalla pagina Contatti si arriva direttamente al modulo.
+  useEffect(() => {
+    if (hash !== "#contact") return;
+    const timer = setTimeout(() => contactRef.current?.scrollIntoView(), 300);
+    return () => clearTimeout(timer);
+  }, [hash]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -173,7 +182,7 @@ export default function PublicAbout() {
                   >
                     <img
                       src={cover.src}
-                      alt={`${cover.issue} — ${cover.caption}`}
+                      alt={`${cover.issue}: ${cover.caption}`}
                       loading="lazy"
                       className="w-full aspect-[900/1273] object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                     />
@@ -212,7 +221,7 @@ export default function PublicAbout() {
                   type="button"
                   onClick={() => setLightbox({ src: item.src, title: item.year, caption: item.caption })}
                   className={`block w-full overflow-hidden ${IMAGE_RADIUS.SM} border border-[#EAE3D9] bg-[#EAE3D9] focus:outline-none focus:ring-2 focus:ring-[#FF4F00]`}
-                  aria-label={`${item.year} — ${item.caption}`}
+                  aria-label={`${item.year}: ${item.caption}`}
                 >
                   <img
                     src={item.src}
@@ -231,13 +240,13 @@ export default function PublicAbout() {
             ))}
           </div>
 
-          {/* CTA verso /candidati */}
+          {/* CTA verso /apply */}
           <div className="border-t-[3px] border-[#121212] pt-8 flex flex-wrap items-center justify-between gap-4">
             <p className="font-['Karla'] text-lg md:text-xl font-medium text-[#121212]">
               {copy.applyPrompt}
             </p>
             <Link
-              to={localizedPath(lang, "/candidati", "/apply")}
+              to={localizedPath(lang, "/apply")}
               className={`${label} inline-flex items-center justify-center rounded-full px-7 py-4 text-sm bg-[#FF4F00] text-white hover:bg-[#121212] transition-colors`}
             >
               {copy.applyCta}
@@ -247,7 +256,7 @@ export default function PublicAbout() {
       </section>
 
       {/* 5. CONTATTACI */}
-      <section className={`bg-[#F2EEE8] text-[#121212] ${PAGE.GUTTER} pb-20`}>
+      <section id="contact" ref={contactRef} className={`bg-[#F2EEE8] text-[#121212] ${PAGE.GUTTER} pb-20 scroll-mt-28`}>
         <div className="max-w-3xl mx-auto bg-white border border-[#EAE3D9] rounded-3xl p-6 md:p-10 space-y-6 min-w-0">
           <div className="space-y-2">
             <h2 className={`${shamgod} text-[50px] md:text-[75px] leading-[0.9] text-[#121212]`}>

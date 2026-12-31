@@ -56,7 +56,7 @@ gerarchia heading corretta, meta IT/EN e link interni localizzati.
    - `curl -sI https://tagtalesgallery.com/robots.txt | grep X-TT-Robots` → `express`
    - `curl -s https://tagtalesgallery.com/exhibitions/<slug> | grep og:image` → banner mostra
    - `curl -sI https://tagtalesgallery.com/pagina-inesistente` → `404`
-   - Sitemap deve contenere `/assistenza` e `/su-di-noi`.
+   - Sitemap deve contenere `/about`, `/agents`, `/apply` e `/info/contact` (stessi indirizzi in tutte le lingue).
 
 ## auth.tagtalesgallery.com (Firebase Hosting)
 

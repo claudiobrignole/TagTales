@@ -1,5 +1,5 @@
 import { db } from '../firebase';
-import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { doc, setDoc } from 'firebase/firestore';
 
 // Fallback version
 let currentCacheVersion = localStorage.getItem('tngt_cache_version') || '1.0.0';
@@ -8,26 +8,20 @@ let currentCacheVersion = localStorage.getItem('tngt_cache_version') || '1.0.0';
 const preloadedImagesMap = new Map<string, boolean>();
 
 /**
- * Initializes and fetches the latest cache version from Firestore
+ * Initializes and fetches the latest cache version from the server
  */
 export async function initCacheVersion(): Promise<string> {
   try {
-    const docRef = doc(db, 'settings', 'cache');
-    const snap = await getDoc(docRef);
-    if (snap.exists()) {
-      const dbVersion = snap.data().version || '1.0.0';
-      if (dbVersion !== currentCacheVersion) {
-        currentCacheVersion = dbVersion;
-        localStorage.setItem('tngt_cache_version', dbVersion);
-        // Clear in-memory preload map on version bump
-        preloadedImagesMap.clear();
-      }
-    } else {
-      // Create defaults
-      await setDoc(docRef, { version: '1.0.0' });
+    const res = await fetch('/api/cache-version');
+    const dbVersion = res.ok ? (await res.json()).version : null;
+    if (dbVersion && dbVersion !== currentCacheVersion) {
+      currentCacheVersion = dbVersion;
+      localStorage.setItem('tngt_cache_version', dbVersion);
+      // Clear in-memory preload map on version bump
+      preloadedImagesMap.clear();
     }
   } catch (err) {
-    console.warn('[CacheManager] Failed to get cache version from Firestore, using local fallback:', err);
+    console.warn('[CacheManager] Failed to get cache version, using local fallback:', err);
   }
   return currentCacheVersion;
 }

@@ -38,26 +38,26 @@ export type AboutCopy = {
 };
 
 const COVERS_BASE = [
-  { src: "/about/al-09.webp", issue: "AL #09 · 1993" },
-  { src: "/about/al-16-ll-cool-j.webp", issue: "AL #16 · LL COOL J" },
-  { src: "/about/al-23-eron.webp", issue: "AL #23 · ERON" },
-  { src: "/about/al-38-phase2.webp", issue: "AL #38 · PHASE 2 (1999)" },
+  { src: "/about-img/al-09.webp", issue: "AL #09 · 1993" },
+  { src: "/about-img/al-16-ll-cool-j.webp", issue: "AL #16 · LL COOL J" },
+  { src: "/about-img/al-23-eron.webp", issue: "AL #23 · ERON" },
+  { src: "/about-img/al-38-phase2.webp", issue: "AL #38 · PHASE 2 (1999)" },
 ];
 
 export const ABOUT_CONTENT: Record<SiteLangCode, AboutCopy> = {
   it: {
-    seoTitle: "Su di noi — Tag Tales Gallery & Aelle Hip Hop Magazine",
+    seoTitle: "Su di noi | Tag Tales Gallery & Aelle Hip Hop Magazine",
     seoDescription:
       "La filosofia di Tag Tales Gallery e il retaggio storico di Aelle Hip Hop Magazine (1991–2001), fondata a Genova da Claudio «Sid» Brignole.",
-    kicker: "TAG TALES GALLERY · DAL 1991",
+    kicker: "TAG TALES GALLERY · RADICI NEL 1991",
     title: "SU DI NOI",
     lead: "La storia di ogni writer inizia con una tag.",
     manifestoIntro:
-      "Tag Tales non è una galleria d'arte tradizionale e non vuole esserlo. Siamo nati per colmare il vuoto tra la strada e il collezionismo, dedicando uno spazio esclusivo al graffiti writing autentico — senza mescolarlo a street art, quadri d'arredo o immagini generate dall'intelligenza artificiale.",
+      "Tag Tales non è una galleria d'arte tradizionale e non vuole esserlo. Siamo nati per colmare il vuoto tra la strada e il collezionismo, dedicando uno spazio esclusivo al graffiti writing autentico, senza mescolarlo a street art, quadri d'arredo o immagini generate dall'intelligenza artificiale.",
     pillarsTitle: "DA WRITER, PER WRITER",
     pillars: [
       {
-        num: "0% AI",
+        num: "0% IA",
         title: "SOLO FATTO A MANO",
         text: "Nessun algoritmo, nessuna immagine sintetica. Ogni mostra viene verificata da persone reali e riceve il sigillo numerato «Fatto a mano».",
       },
@@ -67,15 +67,15 @@ export const ABOUT_CONTENT: Record<SiteLangCode, AboutCopy> = {
         text: "Sulle opere originali Tag Tales non trattiene nulla: il writer fissa il prezzo, parla direttamente con il collezionista e incassa il 100%.",
       },
       {
-        num: "2–10",
-        title: "REGOLE CHIARE E GLOBALI",
+        num: "FISSE",
+        title: "QUOTE DICHIARATE PRIMA",
         text: "Mostre e minimostre con quote fisse in euro dichiarate prima su stampe e abbigliamento, in formula fai da te oppure con un agente.",
       },
     ],
-    heritageKicker: "LE RADICI · 1991 — 2001",
+    heritageKicker: "LE RADICI · 1991-2001",
     heritageTitle: "AELLE HIP HOP MAGAZINE",
     heritageParagraphs: [
-      "Tutto cominciò a Genova, in Italia, nel 1991, quando un ragazzo fresco di diploma da graphic designer — Claudio Brignole, per tutti semplicemente Sid — assemblò una fanzine partendo da una manciata di fogli fotocopiati. La battezzò Alleanza Latina, ispirato dalla Latin Alliance di Kid Frost incontrato l'anno prima al Palladium di Vicenza.",
+      "Tutto cominciò a Genova, in Italia, nel 1991, quando un ragazzo fresco di diploma da graphic designer, Claudio Brignole, per tutti semplicemente Sid, assemblò una fanzine partendo da una manciata di fogli fotocopiati. La battezzò Alleanza Latina, ispirato dalla Latin Alliance di Kid Frost incontrato l'anno prima al Palladium di Vicenza.",
       "Distribuita in poche decine di copie ai concerti e nei negozi di dischi, finì tra le mani di un'altra giovanissima appassionata genovese, Paola «ZKR» Zukar, che rintracciò Sid e si unì al progetto. Dal numero 7 la fanzine passò al colore diventando Aelle; nel settembre 1995 (numero 13) arrivò nelle edicole di tutta Italia, trasformandosi poi nel mensile AL Magazine fino al cinquantatreesimo e ultimo numero nel marzo 2001.",
       "In un'epoca in cui Internet era appena agli albori, Aelle è stata «il nostro internet»: cronaca delle jam, decine di pagine dedicate al writing, interviste ai pionieri internazionali e agli artisti che avrebbero scritto la storia dell'hip hop italiano. Nel 2022 quel patrimonio è tornato online nell'archivio aelle.hiphop. Oggi Tag Tales ne raccoglie l'eredità: allora si usava la carta per dare dignità al movimento; oggi usiamo il digitale per renderlo sostenibile e globale.",
     ],
@@ -94,22 +94,22 @@ export const ABOUT_CONTENT: Record<SiteLangCode, AboutCopy> = {
     founderKicker: "CHI C'È DIETRO",
     founderTitle: "CLAUDIO «SID» BRIGNOLE",
     founderIntro:
-      "Dai primi pezzi sul muro alla fine degli anni '80, alla redazione di Aelle nei vicoli di Genova, fino a Tag Tales Gallery: più di trentacinque anni nella stessa cultura — e qualche capello bianco in più.",
+      "Dai primi pezzi sul muro alla fine degli anni '80, alla redazione di Aelle nei vicoli di Genova, fino a Tag Tales Gallery: più di trentacinque anni nella stessa cultura, e qualche capello bianco in più.",
     progression: [
       {
-        src: "/about/sid-1989.webp",
+        src: "/about-img/sid-1989.webp",
         year: "1989",
         caption: "Sid davanti al suo pezzo, 1989",
         position: "object-top",
       },
       {
-        src: "/about/sid-anni-90.webp",
+        src: "/about-img/sid-anni-90.webp",
         year: "ANNI '90",
         caption: "Con Paola ZKR nella redazione di Aelle, Genova",
         position: "object-center",
       },
       {
-        src: "/about/sid-attuale.webp",
+        src: "/about-img/sid-attuale.webp",
         year: "OGGI",
         caption: "Claudio «Sid» Brignole oggi",
         position: "object-top",
@@ -130,14 +130,14 @@ export const ABOUT_CONTENT: Record<SiteLangCode, AboutCopy> = {
     applyCta: "Invia la tua richiesta",
   },
   en: {
-    seoTitle: "About Us — Tag Tales Gallery & Aelle Hip Hop Magazine",
+    seoTitle: "About Us | Tag Tales Gallery & Aelle Hip Hop Magazine",
     seoDescription:
       "The philosophy behind Tag Tales Gallery and the historic legacy of Aelle Hip Hop Magazine (1991–2001), founded in Genoa by Claudio 'Sid' Brignole.",
-    kicker: "TAG TALES GALLERY · SINCE 1991",
+    kicker: "TAG TALES GALLERY · ROOTED IN 1991",
     title: "ABOUT US",
     lead: "Every writer's story begins with a tag.",
     manifestoIntro:
-      "Tag Tales is not a traditional art gallery, and it doesn't want to be. We were born to bridge the gap between the street and collectors, offering a space dedicated exclusively to authentic, handmade graffiti writing — never mixed with generic street art, decor paintings, or AI-generated imagery.",
+      "Tag Tales is not a traditional art gallery, and it doesn't want to be. We were born to bridge the gap between the street and collectors, offering a space dedicated exclusively to authentic, handmade graffiti writing, never mixed with generic street art, decor paintings, or AI-generated imagery.",
     pillarsTitle: "BY WRITERS, FOR WRITERS",
     pillars: [
       {
@@ -151,15 +151,15 @@ export const ABOUT_CONTENT: Record<SiteLangCode, AboutCopy> = {
         text: "Tag Tales takes zero commission on original works: writers set their price, deal directly with collectors, and keep 100%.",
       },
       {
-        num: "2–10",
-        title: "FAIR, GLOBAL RULES",
+        num: "FIXED",
+        title: "SHARES DECLARED UPFRONT",
         text: "Exhibitions and mini-exhibitions with transparent fixed euro payouts on prints and apparel, solo or represented by an agent.",
       },
     ],
-    heritageKicker: "THE ROOTS · 1991 — 2001",
+    heritageKicker: "THE ROOTS · 1991-2001",
     heritageTitle: "AELLE HIP HOP MAGAZINE",
     heritageParagraphs: [
-      "It all started in Genoa, Italy, in 1991, when a freshly graduated graphic designer — Claudio Brignole, known to everyone simply as Sid — stapled together a photocopied fanzine called Alleanza Latina, inspired by Kid Frost's Latin Alliance whom he had met in 1990 in Vicenza.",
+      "It all started in Genoa, Italy, in 1991, when a freshly graduated graphic designer, Claudio Brignole, known to everyone simply as Sid, stapled together a photocopied fanzine called Alleanza Latina, inspired by Kid Frost's Latin Alliance whom he had met in 1990 in Vicenza.",
       "Hand-distributed in small batches at jams and record shops, it reached another young Genoa hip hop head, Paola 'ZKR' Zukar, who tracked Sid down and joined forces. From issue #7 the zine went full color as Aelle; in September 1995 (issue #13) it hit newsstands nationwide across Italy, later becoming the monthly AL Magazine until its 53rd and final print issue in March 2001.",
       "Before social media existed, Aelle was 'our internet': jam reports, dozens of pages of aerosol art, interviews with global pioneers and the voices who shaped Italian hip hop. In 2022 the historic archive came back online at aelle.hiphop. Today Tag Tales carries that torch forward: back then paper gave dignity to the movement; today digital makes it sustainable and worldwide.",
     ],
@@ -178,22 +178,22 @@ export const ABOUT_CONTENT: Record<SiteLangCode, AboutCopy> = {
     founderKicker: "BEHIND THE GALLERY",
     founderTitle: "CLAUDIO 'SID' BRIGNOLE",
     founderIntro:
-      "From late-80s walls to the Aelle newsroom in the alleys of Genoa, Italy, all the way to Tag Tales Gallery: over thirty-five years in the same culture — and a few extra gray hairs along the way.",
+      "From late-80s walls to the Aelle newsroom in the alleys of Genoa, Italy, all the way to Tag Tales Gallery: over thirty-five years in the same culture, and a few extra gray hairs along the way.",
     progression: [
       {
-        src: "/about/sid-1989.webp",
+        src: "/about-img/sid-1989.webp",
         year: "1989",
         caption: "Sid in front of his piece, 1989",
         position: "object-top",
       },
       {
-        src: "/about/sid-anni-90.webp",
+        src: "/about-img/sid-anni-90.webp",
         year: "1990s",
         caption: "With Paola ZKR in the Aelle newsroom, Genoa, Italy",
         position: "object-center",
       },
       {
-        src: "/about/sid-attuale.webp",
+        src: "/about-img/sid-attuale.webp",
         year: "TODAY",
         caption: "Claudio 'Sid' Brignole today",
         position: "object-top",
@@ -214,10 +214,10 @@ export const ABOUT_CONTENT: Record<SiteLangCode, AboutCopy> = {
     applyCta: "Apply now",
   },
   fr: {
-    seoTitle: "À propos — Tag Tales Gallery & Aelle Hip Hop Magazine",
+    seoTitle: "À propos | Tag Tales Gallery & Aelle Hip Hop Magazine",
     seoDescription:
       "La philosophie de Tag Tales Gallery et l'héritage historique d'Aelle Hip Hop Magazine (1991–2001), fondé à Gênes par Claudio « Sid » Brignole.",
-    kicker: "TAG TALES GALLERY · DEPUIS 1991",
+    kicker: "TAG TALES GALLERY · RACINES EN 1991",
     title: "À PROPOS",
     lead: "L'histoire de chaque writer commence par un tag.",
     manifestoIntro:
@@ -235,15 +235,15 @@ export const ABOUT_CONTENT: Record<SiteLangCode, AboutCopy> = {
         text: "Sur les œuvres originales, Tag Tales ne prélève rien : le writer fixe son prix, traite directement avec le collectionneur et garde 100 %.",
       },
       {
-        num: "2–10",
-        title: "RÈGLES CLAIRES ET MONDIALES",
+        num: "FIXES",
+        title: "PARTS ANNONCÉES À L'AVANCE",
         text: "Expositions et mini-expositions avec parts fixes en euros annoncées à l'avance sur les tirages et vêtements, en solo ou avec un agent.",
       },
     ],
-    heritageKicker: "LES RACINES · 1991 — 2001",
+    heritageKicker: "LES RACINES · 1991-2001",
     heritageTitle: "AELLE HIP HOP MAGAZINE",
     heritageParagraphs: [
-      "Tout commence à Gênes, en Italie, en 1991, lorsqu'un jeune graphiste fraîchement diplômé — Claudio Brignole, connu de tous sous le nom de Sid — assemble un fanzine photocopié baptisé Alleanza Latina, inspiré par la Latin Alliance de Kid Frost rencontré en 1990 à Vicence.",
+      "Tout commence à Gênes, en Italie, en 1991, lorsqu'un jeune graphiste fraîchement diplômé, Claudio Brignole, connu de tous sous le nom de Sid, assemble un fanzine photocopié baptisé Alleanza Latina, inspiré par la Latin Alliance de Kid Frost rencontré en 1990 à Vicence.",
       "Distribué à la main dans les jams et chez les disquaires, il tombe entre les mains d'une autre passionnée génoise, Paola « ZKR » Zukar, qui retrouve Sid et rejoint l'aventure. Dès le numéro 7 le fanzine passe en couleur sous le nom Aelle ; en septembre 1995 (numéro 13) il arrive dans tous les kiosques d'Italie, puis devient le mensuel AL Magazine jusqu'au 53e et dernier numéro en mars 2001.",
       "Avant les réseaux sociaux, Aelle était « notre internet » : reportages de jams, dizaines de pages dédiées au graffiti, interviews des pionniers. En 2022, les archives reviennent en ligne sur aelle.hiphop. Aujourd'hui Tag Tales prolonge cet héritage : hier le papier donnait de la dignité au mouvement ; aujourd'hui le numérique le rend durable et mondial.",
     ],
@@ -262,22 +262,22 @@ export const ABOUT_CONTENT: Record<SiteLangCode, AboutCopy> = {
     founderKicker: "DERRIÈRE LA GALERIE",
     founderTitle: "CLAUDIO « SID » BRIGNOLE",
     founderIntro:
-      "Des murs de la fin des années 80 à la rédaction d'Aelle dans les ruelles de Gênes, en Italie, jusqu'à Tag Tales Gallery : plus de trente-cinq ans dans la même culture — et quelques cheveux blancs en plus.",
+      "Des murs de la fin des années 80 à la rédaction d'Aelle dans les ruelles de Gênes, en Italie, jusqu'à Tag Tales Gallery : plus de trente-cinq ans dans la même culture, et quelques cheveux blancs en plus.",
     progression: [
       {
-        src: "/about/sid-1989.webp",
+        src: "/about-img/sid-1989.webp",
         year: "1989",
         caption: "Sid devant sa pièce, 1989",
         position: "object-top",
       },
       {
-        src: "/about/sid-anni-90.webp",
+        src: "/about-img/sid-anni-90.webp",
         year: "ANNÉES 90",
         caption: "Avec Paola ZKR à la rédaction d'Aelle, Gênes (Italie)",
         position: "object-center",
       },
       {
-        src: "/about/sid-attuale.webp",
+        src: "/about-img/sid-attuale.webp",
         year: "AUJOURD'HUI",
         caption: "Claudio « Sid » Brignole aujourd'hui",
         position: "object-top",
@@ -298,14 +298,14 @@ export const ABOUT_CONTENT: Record<SiteLangCode, AboutCopy> = {
     applyCta: "Envoyer ta demande",
   },
   de: {
-    seoTitle: "Über uns — Tag Tales Gallery & Aelle Hip Hop Magazine",
+    seoTitle: "Über uns | Tag Tales Gallery & Aelle Hip Hop Magazine",
     seoDescription:
       "Die Philosophie der Tag Tales Gallery und das historische Erbe des Aelle Hip Hop Magazine (1991–2001), gegründet in Genua von Claudio 'Sid' Brignole.",
-    kicker: "TAG TALES GALLERY · SEIT 1991",
+    kicker: "TAG TALES GALLERY · WURZELN SEIT 1991",
     title: "ÜBER UNS",
     lead: "Die Geschichte jedes Writers beginnt mit einem Tag.",
     manifestoIntro:
-      "Tag Tales ist keine traditionelle Kunstgalerie und will es auch nicht sein. Wir verbinden Straße und Sammler in einem Raum ausschließlich für authentisches, handgemachtes Graffiti Writing — ohne Street-Art-Mix, Deko-Bilder oder KI.",
+      "Tag Tales ist keine traditionelle Kunstgalerie und will es auch nicht sein. Wir verbinden Straße und Sammler in einem Raum ausschließlich für authentisches, handgemachtes Graffiti Writing, ohne Street-Art-Mix, Deko-Bilder oder KI.",
     pillarsTitle: "VON WRITERN, FÜR WRITER",
     pillars: [
       {
@@ -319,15 +319,15 @@ export const ABOUT_CONTENT: Record<SiteLangCode, AboutCopy> = {
         text: "Bei Originalwerken nimmt Tag Tales null Prozent: der Writer bestimmt den Preis, spricht direkt mit Sammlern und behält 100 %.",
       },
       {
-        num: "2–10",
-        title: "FAIRE, GLOBALE REGELN",
-        text: "Ausstellungen und Mini-Ausstellungen mit festen Euro-Beträgen auf Drucke und Bekleidung — allein oder mit Agent.",
+        num: "FEST",
+        title: "BETRÄGE VORAB FESTGELEGT",
+        text: "Ausstellungen und Mini-Ausstellungen mit festen Euro-Beträgen auf Drucke und Bekleidung, allein oder mit Agent.",
       },
     ],
-    heritageKicker: "DIE WURZELN · 1991 — 2001",
+    heritageKicker: "DIE WURZELN · 1991-2001",
     heritageTitle: "AELLE HIP HOP MAGAZINE",
     heritageParagraphs: [
-      "Alles begann 1991 in Genua, Italien, als ein frisch diplomierter Grafikdesigner — Claudio Brignole, für alle einfach Sid — aus ein paar fotokopierten Blättern ein Fanzine namens Alleanza Latina zusammenstellte, inspiriert von Kid Frosts Latin Alliance.",
+      "Alles begann 1991 in Genua, Italien, als ein frisch diplomierter Grafikdesigner, Claudio Brignole, für alle einfach Sid, aus ein paar fotokopierten Blättern ein Fanzine namens Alleanza Latina zusammenstellte, inspiriert von Kid Frosts Latin Alliance.",
       "In kleinen Auflagen auf Jams und in Plattenläden verteilt, landete es bei Paola «ZKR» Zukar, die Sid ausfindig machte und einstieg. Ab Ausgabe 7 erschien das Heft in Farbe als Aelle; im September 1995 (Ausgabe 13) kam es landesweit an alle Kioske Italiens und wuchs später zum monatlichen AL Magazine bis zur 53. und letzten Druckausgabe im März 2001.",
       "Vor dem Zeitalter der sozialen Medien war Aelle «unser Internet»: Jam-Berichte, unzählige Graffiti-Seiten und Interviews mit den Pionieren der Szene. 2022 kehrte das Archiv unter aelle.hiphop online zurück. Heute führt Tag Tales dieses Erbe fort: damals gab Papier der Bewegung Würde; heute macht das Digitale sie nachhaltig und weltweit.",
     ],
@@ -346,22 +346,22 @@ export const ABOUT_CONTENT: Record<SiteLangCode, AboutCopy> = {
     founderKicker: "HINTER DER GALERIE",
     founderTitle: "CLAUDIO «SID» BRIGNOLE",
     founderIntro:
-      "Von den Wänden der späten 80er über die Aelle-Redaktion in den Gassen von Genua, Italien, bis zur Tag Tales Gallery: über fünfunddreißig Jahre in derselben Kultur — und ein paar graue Haare mehr.",
+      "Von den Wänden der späten 80er über die Aelle-Redaktion in den Gassen von Genua, Italien, bis zur Tag Tales Gallery: über fünfunddreißig Jahre in derselben Kultur, und ein paar graue Haare mehr.",
     progression: [
       {
-        src: "/about/sid-1989.webp",
+        src: "/about-img/sid-1989.webp",
         year: "1989",
         caption: "Sid vor seinem Piece, 1989",
         position: "object-top",
       },
       {
-        src: "/about/sid-anni-90.webp",
+        src: "/about-img/sid-anni-90.webp",
         year: "90ER JAHRE",
         caption: "Mit Paola ZKR in der Aelle-Redaktion, Genua (Italien)",
         position: "object-center",
       },
       {
-        src: "/about/sid-attuale.webp",
+        src: "/about-img/sid-attuale.webp",
         year: "HEUTE",
         caption: "Claudio «Sid» Brignole heute",
         position: "object-top",
@@ -382,10 +382,10 @@ export const ABOUT_CONTENT: Record<SiteLangCode, AboutCopy> = {
     applyCta: "Jetzt bewerben",
   },
   es: {
-    seoTitle: "Sobre nosotros — Tag Tales Gallery & Aelle Hip Hop Magazine",
+    seoTitle: "Sobre nosotros | Tag Tales Gallery & Aelle Hip Hop Magazine",
     seoDescription:
       "La filosofía de Tag Tales Gallery y el legado histórico de Aelle Hip Hop Magazine (1991–2001), fundada en Génova por Claudio «Sid» Brignole.",
-    kicker: "TAG TALES GALLERY · DESDE 1991",
+    kicker: "TAG TALES GALLERY · RAÍCES EN 1991",
     title: "SOBRE NOSOTROS",
     lead: "La historia de cada writer comienza con un tag.",
     manifestoIntro:
@@ -403,15 +403,15 @@ export const ABOUT_CONTENT: Record<SiteLangCode, AboutCopy> = {
         text: "En las obras originales Tag Tales no cobra nada: el writer fija su precio, trata directamente con el coleccionista y se queda el 100 %.",
       },
       {
-        num: "2–10",
-        title: "REGLAS CLARAS Y GLOBALES",
+        num: "FIJAS",
+        title: "CUOTAS DECLARADAS ANTES",
         text: "Exposiciones y mini-exposiciones con cuotas fijas en euros declaradas de antemano en láminas y ropa, por tu cuenta o con un agente.",
       },
     ],
-    heritageKicker: "LAS RAÍCES · 1991 — 2001",
+    heritageKicker: "LAS RAÍCES · 1991-2001",
     heritageTitle: "AELLE HIP HOP MAGAZINE",
     heritageParagraphs: [
-      "Todo comenzó en Génova, Italia, en 1991, cuando un joven recién diplomado en diseño gráfico — Claudio Brignole, conocido por todos como Sid — montó un fanzine con unas pocas hojas fotocopiadas llamado Alleanza Latina, inspirado por la Latin Alliance de Kid Frost.",
+      "Todo comenzó en Génova, Italia, en 1991, cuando un joven recién diplomado en diseño gráfico, Claudio Brignole, conocido por todos como Sid, montó un fanzine con unas pocas hojas fotocopiadas llamado Alleanza Latina, inspirado por la Latin Alliance de Kid Frost.",
       "Distribuido mano a mano en jams y tiendas de discos, llegó a Paola «ZKR» Zukar, que encontró a Sid y se sumó al proyecto. Desde el número 7 pasó al color como Aelle; en septiembre de 1995 (número 13) llegó a los quioscos de toda Italia, convirtiéndose en la revista mensual AL Magazine hasta su número 53 y último en marzo de 2001.",
       "Antes de las redes sociales, Aelle fue «nuestro internet»: crónicas de jams, decenas de páginas de graffiti y entrevistas a pioneros. En 2022 el archivo volvió online en aelle.hiphop. Hoy Tag Tales recoge ese testigo: entonces el papel daba dignidad al movimiento; hoy lo digital lo hace sostenible y global.",
     ],
@@ -430,22 +430,22 @@ export const ABOUT_CONTENT: Record<SiteLangCode, AboutCopy> = {
     founderKicker: "QUIÉN ESTÁ DETRÁS",
     founderTitle: "CLAUDIO «SID» BRIGNOLE",
     founderIntro:
-      "De los muros de finales de los 80 a la redacción de Aelle en las callejuelas de Génova, Italia, hasta Tag Tales Gallery: más de treinta y cinco años en la misma cultura — y algunas canas más.",
+      "De los muros de finales de los 80 a la redacción de Aelle en las callejuelas de Génova, Italia, hasta Tag Tales Gallery: más de treinta y cinco años en la misma cultura, y algunas canas más.",
     progression: [
       {
-        src: "/about/sid-1989.webp",
+        src: "/about-img/sid-1989.webp",
         year: "1989",
         caption: "Sid frente a su pieza, 1989",
         position: "object-top",
       },
       {
-        src: "/about/sid-anni-90.webp",
+        src: "/about-img/sid-anni-90.webp",
         year: "AÑOS 90",
         caption: "Con Paola ZKR en la redacción de Aelle, Génova (Italia)",
         position: "object-center",
       },
       {
-        src: "/about/sid-attuale.webp",
+        src: "/about-img/sid-attuale.webp",
         year: "HOY",
         caption: "Claudio «Sid» Brignole hoy",
         position: "object-top",
