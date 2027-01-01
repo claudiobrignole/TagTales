@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import { isResizable, mediaImgProps } from '../utils/mediaUrl';
 import { getBustedUrl, isImagePreloaded, markImagePreloaded } from '../utils/cacheManager';
 
 interface LazyImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
@@ -21,7 +22,9 @@ export default function LazyImage({
   ...props
 }: LazyImageProps) {
   const { t } = useTranslation();
-  const bustedSrc = getBustedUrl(src);
+  const light = isResizable(src);
+  const imgProps = light ? mediaImgProps(src, 'none', loading === 'eager' ? 'eager' : 'lazy') : { src: getBustedUrl(src) };
+  const bustedSrc = imgProps.src;
   const alreadyPreloaded = src ? isImagePreloaded(bustedSrc) : false;
 
   const [isLoaded, setIsLoaded] = useState(alreadyPreloaded);
@@ -63,12 +66,12 @@ export default function LazyImage({
       )}
 
       <img
-        src={bustedSrc}
+        loading={loading}
+        {...imgProps}
         alt={alt}
         className={`${natural ? 'block w-full h-auto object-contain' : 'w-full h-full object-cover'} transition-all duration-700 ease-out select-none ${
           isLoaded ? 'opacity-100 scale-100 filter-none' : 'opacity-0 scale-105 blur-sm'
         } ${className}`}
-        loading={loading}
         onLoad={handleLoad}
         onError={handleError}
         referrerPolicy="no-referrer"

@@ -1,23 +1,11 @@
 import { useId } from "react";
+import { mediaImgProps } from "../utils/mediaUrl";
+import { resolveWatermarkMode, type WatermarkMode } from "../utils/watermarkMode";
 
 /**
  * On-screen watermark: logo (white) + tagtalesgallery.com.
  * Mode: both | text (diagonal labels) | logo (corner mark).
  */
-export type WatermarkMode = "both" | "text" | "logo";
-
-export function resolveWatermarkMode(img: {
-  watermarkEnabled?: boolean;
-  watermarkMode?: WatermarkMode | "" | null;
-}): WatermarkMode | null {
-  if (img.watermarkMode === "both" || img.watermarkMode === "text" || img.watermarkMode === "logo") {
-    return img.watermarkMode;
-  }
-  // Legacy: boolean toggle → both layers
-  if (img.watermarkEnabled) return "both";
-  return null;
-}
-
 export default function ImageWatermarkOverlay({
   mode = "both",
 }: {
@@ -63,28 +51,11 @@ export default function ImageWatermarkOverlay({
   );
 }
 
-export function buildWatermarkedSrc(
-  originalUrl: string,
-  mode: WatermarkMode = "both",
-): string {
-  if (!originalUrl?.trim()) return originalUrl;
-  const params = new URLSearchParams({
-    src: originalUrl,
-    mode,
-  });
-  return `/api/media/watermark?${params.toString()}`;
-}
-
-export function resolveExhibitionImageSrc(img: {
-  url?: string;
-  watermarkEnabled?: boolean;
-  watermarkMode?: WatermarkMode | "" | null;
-}): string {
-  const url = img.url || "";
-  if (!url) return "";
-  const mode = resolveWatermarkMode(img);
-  if (mode && !/\.(mp4|webm|mov|m4v)(\?.*)?$/i.test(url)) {
-    return buildWatermarkedSrc(url, mode);
-  }
-  return url;
+/** Attributi dell'immagine di mostra: misura adatta allo schermo, con la filigrana incisa se attiva. */
+export function exhibitionImageProps(
+  img: { url?: string; watermarkEnabled?: boolean; watermarkMode?: WatermarkMode | "" | null },
+  loading: "lazy" | "eager" = "lazy",
+  wide?: boolean,
+) {
+  return mediaImgProps(img.url || "", resolveWatermarkMode(img) || "none", loading, wide);
 }

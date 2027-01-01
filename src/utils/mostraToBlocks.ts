@@ -34,6 +34,11 @@ export type MostraScheda = {
 
 export type FirstLineSection = { key: "intro" | "originali" | "rest"; blocks: ExhibitionBlock[] };
 
+/** Le mostre preparate con la scheda usano tutte questo modello; quelle impaginate a mano hanno i propri blocchi. */
+export function usesFirstLine(show: Record<string, any>): boolean {
+  return Boolean(show.template) || (!show.blocks?.length && Boolean(show.opereContratto?.length));
+}
+
 const LANGS = ["en", "fr", "de", "es"];
 
 const escape = (s: string) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c] as string);

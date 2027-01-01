@@ -757,7 +757,6 @@
     "intro": "Introduction",
     "writer": "Writer",
     "pickWriter": "Choose the writer",
-    "template": "Template",
     "cover": "Opening image",
     "coverHint": "The large background, with the tag, name, title and subtitle.",
     "tag": "Tag",
@@ -789,12 +788,6 @@
     "missingField": "Missing: {{field}}",
     "badCount": "Work count out of range (min 2, max 10): {{category}}",
     "badWork": "Work {{index}}: check text, price or file ({{kind}})",
-    "templates": {
-      "classica": "Classic",
-      "galleria": "Gallery",
-      "racconto": "Story",
-      "first_line": "First Line: text, video and works like Shaone's show"
-    },
     "categories": {
       "originale": "Original",
       "edizione_limitata": "Limited edition",

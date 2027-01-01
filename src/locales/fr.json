@@ -757,7 +757,6 @@
     "intro": "Introduction",
     "writer": "Writer",
     "pickWriter": "Choisir le writer",
-    "template": "Modèle",
     "cover": "Image d'ouverture",
     "coverHint": "Le grand fond, avec le tag, le nom, le titre et le sous-titre.",
     "tag": "Tag",
@@ -789,12 +788,6 @@
     "missingField": "Manquant : {{field}}",
     "badCount": "Nombre d'œuvres hors limites (min 2, max 10) : {{category}}",
     "badWork": "Œuvre {{index}} : vérifie les textes, le prix ou le fichier ({{kind}})",
-    "templates": {
-      "classica": "Classique",
-      "galleria": "Galerie",
-      "racconto": "Récit",
-      "first_line": "First Line : texte, vidéo et œuvres comme l'expo de Shaone"
-    },
     "categories": {
       "originale": "Original",
       "edizione_limitata": "Édition limitée",

@@ -5,9 +5,10 @@ import clsx from 'clsx';
 import { ExhibitionBlock } from './AdminExhibitionBlocksEditor';
 import VideoEmbed from './VideoEmbed';
 import ImageWatermarkOverlay, {
-  resolveExhibitionImageSrc,
-  resolveWatermarkMode,
+  exhibitionImageProps,
 } from './ImageWatermarkOverlay';
+import { resolveWatermarkMode } from '../utils/watermarkMode';
+import { mediaUrl } from '../utils/mediaUrl';
 import { getLocalizedField } from '../utils/localization';
 import { cleanHtml } from '../utils/cleanHtml';
 import { exhibitionCollectionHref, withStoreLang, writerProductUrl } from '../utils/fourthwallStore';
@@ -32,9 +33,8 @@ export default function ModularExhibitionLayout({ blocks, writerSlugs = [] }: Pr
   useEffect(() => {
     const urls = new Set<string>();
     (blocks || []).forEach((block) => {
-      if (block.type === 'images_side_by_side_aligned' || block.type === 'images_grid_4') {
-        (block.images || []).forEach((img) => img?.url && !isVideo(img.url) && urls.add(img.url));
-      }
+      if (!block || block.hidden) return;
+      (block.images || []).forEach((img) => img?.url && !isVideo(img.url) && urls.add(img.url));
     });
     let cancelled = false;
     urls.forEach((url) => {
@@ -45,7 +45,8 @@ export default function ModularExhibitionLayout({ blocks, writerSlugs = [] }: Pr
           setRatios((current) => ({ ...current, [url]: probe.naturalWidth / probe.naturalHeight }));
         }
       };
-      probe.src = url;
+      // Basta una miniatura per conoscere le proporzioni.
+      probe.src = mediaUrl(url, 160);
     });
     return () => {
       cancelled = true;
@@ -162,6 +163,7 @@ export default function ModularExhibitionLayout({ blocks, writerSlugs = [] }: Pr
     },
     className: string,
     alt: string,
+    wide = false,
   ) => {
     if (!img.url) return null;
     if (isVideo(img.url)) {
@@ -177,20 +179,17 @@ export default function ModularExhibitionLayout({ blocks, writerSlugs = [] }: Pr
         />
       );
     }
-    const originalUrl = img.url;
     const watermarkMode = resolveWatermarkMode(img);
     return (
       <>
         <img
-          src={resolveExhibitionImageSrc(img)}
+          loading="lazy"
+          decoding="async"
+          {...exhibitionImageProps(img, 'lazy', wide)}
           alt={alt}
           className={className}
-          onError={(e) => {
-            const el = e.currentTarget;
-            if (el.src !== originalUrl) {
-              el.src = originalUrl;
-            }
-          }}
+          // Tiene il posto prima che arrivi l'immagine: la pagina non si sposta mentre si legge.
+          style={{ aspectRatio: `auto ${ratioOf(img.url)}` }}
         />
         {watermarkMode && <ImageWatermarkOverlay mode={watermarkMode} />}
       </>
@@ -388,7 +387,7 @@ export default function ModularExhibitionLayout({ blocks, writerSlugs = [] }: Pr
           
           return (
             <div key={block.id} className="w-full relative bg-[#121212] cursor-pointer" onClick={() => setLightboxIndex(currentIndex)}>
-              {renderMedia(img, "w-full h-auto", "Mostra Fullscreen")}
+              {renderMedia(img, "w-full h-auto", "Mostra Fullscreen", true)}
               {hasImageActions(img) && (
                 <div className="absolute bottom-6 right-6 z-10">
                   {renderImageAction(img)}
@@ -810,16 +809,9 @@ export default function ModularExhibitionLayout({ blocks, writerSlugs = [] }: Pr
              ) : (
                <div className="relative max-w-full max-h-[85vh]">
                  <img 
-                   src={resolveExhibitionImageSrc(allImages[lightboxIndex])} 
+                   {...exhibitionImageProps(allImages[lightboxIndex], 'eager')}
                    className="max-w-full max-h-[85vh] object-contain shadow-2xl"
                    alt=""
-                   onError={(e) => {
-                     const originalUrl = allImages[lightboxIndex].url;
-                     const el = e.currentTarget;
-                     if (el.src !== originalUrl) {
-                       el.src = originalUrl;
-                     }
-                   }}
                  />
                  {resolveWatermarkMode(allImages[lightboxIndex]) && (
                    <ImageWatermarkOverlay mode={resolveWatermarkMode(allImages[lightboxIndex])!} />

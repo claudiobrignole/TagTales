@@ -757,7 +757,6 @@
     "intro": "Einleitung",
     "writer": "Writer",
     "pickWriter": "Wähle den Writer",
-    "template": "Vorlage",
     "cover": "Eröffnungsbild",
     "coverHint": "Der große Hintergrund, mit Tag, Name, Titel und Untertitel.",
     "tag": "Tag",
@@ -789,12 +788,6 @@
     "missingField": "Fehlt: {{field}}",
     "badCount": "Anzahl der Werke außerhalb des Bereichs (min. 2, max. 10): {{category}}",
     "badWork": "Werk {{index}}: Texte, Preis oder Datei überprüfen ({{kind}})",
-    "templates": {
-      "classica": "Klassisch",
-      "galleria": "Galerie",
-      "racconto": "Story",
-      "first_line": "First Line: Text, Video und Werke wie Shaones Ausstellung"
-    },
     "categories": {
       "originale": "Original",
       "edizione_limitata": "Limitierte Auflage",

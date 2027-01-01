@@ -5,10 +5,8 @@ import { useAuth } from "../contexts/AuthContext";
 import { useI18n } from "../contexts/I18nContext";
 import { db } from "../firebase";
 import { authFetch } from "../utils/apiAuthClient";
-import ClassicaTemplate from "../components/exhibitionTemplates/ClassicaTemplate";
-import GalleriaTemplate from "../components/exhibitionTemplates/GalleriaTemplate";
-import RaccontoTemplate from "../components/exhibitionTemplates/RaccontoTemplate";
 import ModularExhibitionLayout from "../components/ModularExhibitionLayout";
+import { mediaImgProps } from "../utils/mediaUrl";
 import { mostraToFirstLineSections } from "../utils/mostraToBlocks";
 import { buildPreviewUrl, generatePreviewToken } from "../utils/previewAccess";
 
@@ -372,8 +370,6 @@ export default function AdminApprovalQueue() {
     }
   };
 
-  const Template =
-    selected?.template === "galleria" ? GalleriaTemplate : selected?.template === "racconto" ? RaccontoTemplate : ClassicaTemplate;
 
   return (
     <div className="space-y-6">
@@ -396,9 +392,8 @@ export default function AdminApprovalQueue() {
         <div className="space-y-6 border border-[#EAE3D9] rounded-3xl p-4 bg-[#F2EEE8]">
           <h2 className="font-['Shamgod'] text-[30px] leading-none uppercase">{selected.titolo}</h2>
           <div className="bg-white rounded-3xl overflow-hidden">
-            {selected.template === "first_line" ? (
               <div>
-                {selected.immagineCopertina && <img src={selected.immagineCopertina} alt="" className="w-full max-h-[60vh] object-cover" />}
+                {selected.immagineCopertina && <img {...mediaImgProps(selected.immagineCopertina, "none", "eager")} alt="" className="w-full max-h-[60vh] object-cover" />}
                 <h1 className="font-['Shamgod'] uppercase text-[60px] md:text-[120px] leading-[0.8] px-[25px] md:px-[50px] py-8">{selected.titolo}</h1>
                 {mostraToFirstLineSections(selected, {
                   originali: t("templates.originals", "Opere originali"),
@@ -409,9 +404,6 @@ export default function AdminApprovalQueue() {
                   <ModularExhibitionLayout key={section.key} blocks={section.blocks} writerSlugs={writerSlug ? [writerSlug] : []} />
                 ))}
               </div>
-            ) : (
-              <Template mostra={selected} writerSlug={writerSlug} t={(key: string, fallback?: string) => t(key, fallback || key)} />
-            )}
           </div>
           <p className="text-sm">
             {t("adminApproval.contract")}: {contract ? `${contract.tipo || "—"} · ${contract.stato}` : t("adminApproval.noContract")}
