@@ -268,6 +268,7 @@ export default function ExhibitionSheet() {
           tecnica: opera.tecnica || "",
           categoria: opera.categoria,
           immagine: opera.immagine || "",
+          ...(opera.immagine && opera.fileStampa ? { fileStampa: opera.fileStampa } : {}),
           piena: opera.categoria === "pod_grandi_formati" && opera.piena === true,
           ...(opera.categoria !== "originale"
             ? {
@@ -314,6 +315,8 @@ export default function ExhibitionSheet() {
     for (let i = 0; i < next.length; i += 1) {
       if (!next[i].immagine) continue;
       if (next[i].categoria === "originale") continue;
+      // Le misure del file di stampa le ha già lette il server al caricamento.
+      if (next[i].fileStampa && next[i].latoLungo) continue;
       try {
         const inspected = await inspectImageFile(String(next[i].immagine));
         next[i] = { ...next[i], latoLungo: inspected.latoLungo, png: inspected.png };
@@ -777,7 +780,7 @@ export default function ExhibitionSheet() {
                   )}
                 </div>
               )}
-              <ImageUpload label={t("mostraSheet.workImage")} value={opera.immagine || ""} onChange={(url) => setOpere(opere.map((item, i) => i === index ? { ...item, immagine: url, latoLungo: undefined, png: undefined } : item))} folder="mostre" hideMediaPicker original />
+              <ImageUpload label={t("mostraSheet.workImage")} value={opera.immagine || ""} onChange={(url) => setOpere(opere.map((item, i) => i === index ? { ...item, immagine: url, fileStampa: undefined, latoLungo: undefined, png: undefined } : item))} onPrintFile={(file) => setOpere((current) => current.map((item, i) => i === index ? { ...item, ...file } : item))} folder="mostre" hideMediaPicker />
               {opere.length > 1 && !contentLocked && (
                 <button type="button" className="text-xs font-bold uppercase text-red-700" onClick={() => setOpere(opere.filter((_, i) => i !== index))}>
                   {t("mostraSheet.removeWork")}

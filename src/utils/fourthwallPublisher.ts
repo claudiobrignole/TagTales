@@ -216,7 +216,11 @@ export async function downloadStorageImage(imageUrl: string): Promise<{
     throw new Error(`Impossibile scaricare l'immagine originale (${res.status}).`);
   }
   const arrayBuf = await res.arrayBuffer();
-  const buffer = Buffer.from(arrayBuf);
+  return describeImage(Buffer.from(arrayBuf));
+}
+
+/** Prepara per lo store un'immagine già letta (per esempio il file di stampa privato). */
+export function describeImage(buffer: Buffer) {
   const { width, height, contentType } = readImageDimensions(buffer);
   const ext = contentType === "image/png" ? "png" : "jpg";
   return {

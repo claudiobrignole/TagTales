@@ -5,6 +5,7 @@ import { UploadCloud, X, Loader2, Image as ImageIcon } from 'lucide-react';
 import MediaPickerModal from './MediaPickerModal';
 import { compressImage } from '../utils/imageCompressor';
 import { useTranslation } from 'react-i18next';
+import { authFetch } from '../utils/apiAuthClient';
 
 interface ImageUploadProps {
   label: string;
@@ -12,12 +13,16 @@ interface ImageUploadProps {
   onChange: (url: string) => void;
   folder?: string;
   hideMediaPicker?: boolean;
-  /** File di stampa: si carica così com'è, senza ridurlo né convertirlo (serve la risoluzione piena e la trasparenza del PNG). */
-  original?: boolean;
+  /**
+   * File di stampa: si carica così com'è (serve la risoluzione piena e la trasparenza del PNG), poi il server
+   * lo sposta nell'archivio privato e restituisce la copia leggera per il sito. Sostituisce `onChange`.
+   */
+  onPrintFile?: (file: { immagine: string; fileStampa: string; latoLungo: number; png: boolean }) => void;
 }
 
-export default function ImageUpload({ label, value, onChange, folder = 'uploads', hideMediaPicker = false, original = false }: ImageUploadProps) {
+export default function ImageUpload({ label, value, onChange, folder = 'uploads', hideMediaPicker = false, onPrintFile }: ImageUploadProps) {
   const { t } = useTranslation();
+  const original = Boolean(onPrintFile);
   const [uploadError, setUploadError] = useState('');
   const [isUploading, setIsUploading] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -55,7 +60,11 @@ export default function ImageUpload({ label, value, onChange, folder = 'uploads'
     const fileName = `${Date.now()}-${Math.random().toString(36).substring(2, 9)}.${fileExtension}`;
     const storageRef = ref(storage, `${folder}/${fileName}`);
 
-    const uploadTask = uploadBytesResumable(storageRef, fileToUpload);
+    const uploadTask = uploadBytesResumable(
+      storageRef,
+      fileToUpload,
+      original ? { contentType: fileToUpload.type, customMetadata: { proprietario: auth.currentUser.uid } } : undefined,
+    );
 
     uploadTask.on(
       'state_changed',
@@ -77,7 +86,16 @@ export default function ImageUpload({ label, value, onChange, folder = 'uploads'
       async () => {
         try {
           const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
-          console.log('Upload successful:', downloadURL);
+          if (onPrintFile) {
+            const res = await authFetch('/api/mostre/file-stampa', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ url: downloadURL }),
+            });
+            if (!res.ok) throw new Error(`file-stampa ${res.status}`);
+            onPrintFile(await res.json());
+            return;
+          }
           const { invalidateMediaLibraryCache } = await import('../utils/mediaLibraryCache');
           invalidateMediaLibraryCache();
           onChange(downloadURL);

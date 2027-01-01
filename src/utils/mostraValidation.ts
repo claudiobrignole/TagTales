@@ -40,6 +40,8 @@ export type OperaDraft = {
   tecnica?: string;
   categoria: OperaCategoria;
   immagine?: string;
+  /** Percorso privato del file di stampa; `immagine` è la copia leggera per il sito. */
+  fileStampa?: string;
   prezzoNettoEur?: number | "";
   latoLungo?: number;
   png?: boolean;

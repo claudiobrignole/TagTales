@@ -71,7 +71,7 @@ export type MostraAgentFields = {
   archivioDopoFine?: boolean;
   sottotitolo?: string;
   testoIntroduttivo?: string;
-  template?: "classica" | "galleria" | "racconto";
+  template?: "first_line";
   immagineCopertina?: string;
   /** Allegato A del contratto di mostra. */
   opereContratto?: {
@@ -80,6 +80,8 @@ export type MostraAgentFields = {
     tecnica?: string;
     categoria: "originale" | "edizione_limitata" | "pod_grandi_formati" | "pod_abbigliamento";
     immagine?: string;
+    /** Percorso privato del file di stampa; `immagine` è la copia leggera per il sito. */
+    fileStampa?: string;
     prezzoNettoEur?: number;
     /** Titolo e descrizione del prodotto sullo store Fourthwall (scritti da writer/agente). */
     titoloProdotto?: string;

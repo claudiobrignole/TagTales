@@ -954,7 +954,8 @@
     "missingBadge": "À créer sur Fourthwall",
     "manualEditionHint": "Édition limitée : à créer manuellement sur Fourthwall puis lier ci-dessous.",
     "canvasManualBadge": "À créer manuellement sur Fourthwall (toile non gérée par l'API)",
-    "canvasManualHint": "Les toiles ne sont pas prises en charge par le rendu API automatique de Fourthwall : créez-les manuellement sur Fourthwall puis liez-les ci-dessous."
+    "canvasManualHint": "Les toiles ne sont pas prises en charge par le rendu API automatique de Fourthwall : créez-les manuellement sur Fourthwall puis liez-les ci-dessous.",
+    "printFile": "Télécharger le fichier d'impression"
   },
   "connectionBanner": {
     "warningTitle": "Connexion à la boutique requise",

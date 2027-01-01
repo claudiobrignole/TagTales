@@ -954,7 +954,8 @@
     "missingBadge": "Not created yet",
     "manualEditionHint": "Limited edition: create manually on Fourthwall and link below.",
     "canvasManualBadge": "Create manually on Fourthwall (canvas not supported by API)",
-    "canvasManualHint": "Canvases are not supported by Fourthwall automated API rendering: create them manually in the Fourthwall dashboard and link below."
+    "canvasManualHint": "Canvases are not supported by Fourthwall automated API rendering: create them manually in the Fourthwall dashboard and link below.",
+    "printFile": "Download the print file"
   },
   "connectionBanner": {
     "warningTitle": "Store Connection Required",

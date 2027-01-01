@@ -21,4 +21,12 @@ describe("immagini delle prossime mostre", () => {
     const shown = [...html.matchAll(/ src="\/media\/1200\/(\w+)\/([\w-]+)\.webp"/g)].map((m) => [m[1], decodeMediaSrc(m[2]).match(/2F(.+)\?/)![1]]);
     expect(shown).toEqual([["none", "grande.webp"], ["both", "0.tif"], ["both", "1.tif"], ["both", "2.tif"], ["both", "3.tif"], ["text", "4.tif"]]);
   });
+
+  it("un'opera venduta in un negozio esterno ha Acquista diretto", async () => {
+    const { default: Layout } = await import("./ModularExhibitionLayout");
+    const shop = (contactLink: string) =>
+      renderToStaticMarkup(createElement(Layout, { blocks: [{ id: "l", type: "image_half_centered", images: [{ url: "/a.webp", contactType: "shop", contactLink }] }] as any }));
+    expect(shop("https://www.hard2buff.it/prodotto/x/")).toMatch(/<a href="https:\/\/www\.hard2buff\.it\/prodotto\/x\/"[^>]*>Acquista<\/a>/);
+    expect(shop("javascript:alert(1)")).not.toContain("<a ");
+  });
 });

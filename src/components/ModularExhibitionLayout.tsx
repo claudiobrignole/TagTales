@@ -225,7 +225,9 @@ export default function ModularExhibitionLayout({ blocks, writerSlugs = [] }: Pr
     "inline-flex bg-[#FF4F00] text-white px-8 py-4 rounded-full uppercase font-bold tracking-widest text-sm hover:bg-white hover:text-[#FF4F00] transition-colors shadow-lg";
 
   /** Con un prodotto collegato, Acquista apre quel prodotto. Altrimenti apre la collezione del writer. */
-  const shopHrefFor = (img: { writerSlug?: string; linkToWriterCollection?: boolean; productSlug?: string }) => {
+  const shopHrefFor = (img: { writerSlug?: string; linkToWriterCollection?: boolean; productSlug?: string; contactType?: string; contactLink?: string }) => {
+    // Venduto altrove (per esempio un libro presso il distributore): Acquista porta direttamente lì.
+    if (img.contactType === 'shop') return /^https:\/\//i.test(img.contactLink || '') ? img.contactLink! : null;
     if (img.productSlug) return withStoreLang(writerProductUrl(img.productSlug), lang);
     if (!img.linkToWriterCollection) return null;
     return withStoreLang(exhibitionCollectionHref(writerSlugs, img.writerSlug), lang);
@@ -235,6 +237,7 @@ export default function ModularExhibitionLayout({ blocks, writerSlugs = [] }: Pr
     linkToWriterCollection?: boolean;
     writerSlug?: string;
     contactLink?: string;
+    contactType?: string;
     isSold?: boolean;
   }) => img.isSold || !!shopHrefFor(img) || !!img.contactLink;
 
