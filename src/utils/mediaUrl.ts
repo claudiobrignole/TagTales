@@ -16,7 +16,8 @@ export function isResizable(url?: string | null): url is string {
     if (parsed.protocol !== "https:" || parsed.port || parsed.username) return false;
     if (/\.(svg|gif|mp4|webm|mov|m4v)$/i.test(decodeURIComponent(parsed.pathname))) return false;
     if (parsed.hostname === STORE_CDN) return true;
-    return parsed.hostname === "firebasestorage.googleapis.com" && parsed.pathname.startsWith(`/v0/b/${FIREBASE_BUCKET}.`);
+    return parsed.hostname === "firebasestorage.googleapis.com" && parsed.pathname.startsWith(`/v0/b/${FIREBASE_BUCKET}.`) &&
+      !/\/o\/(stampe|invoices)(%2F|\/)/i.test(parsed.pathname);
   } catch {
     return false;
   }

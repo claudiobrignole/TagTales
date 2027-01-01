@@ -28,8 +28,14 @@ service firebase.storage {
       allow update, delete: if isAdmin();
     }
 
-    // Immagini che writer e agenti caricano nella scheda della mostra, compresi i file di stampa a piena risoluzione (fino a 200 MB):
-    // possono aggiungerne, non cancellare o sostituire quelle esistenti.
+    // File di stampa di writer e agenti: nessuno li legge o li scrive dal browser. Ci arriva solo il server,
+    // che dà all'amministratore un collegamento a scadenza.
+    match /stampe/{file=**} {
+      allow read, write: if false;
+    }
+
+    // Immagini che writer e agenti caricano nella scheda della mostra. I file di stampa (fino a 200 MB) passano di qui
+    // solo il tempo del caricamento: poi il server li sposta in stampe/. Si aggiungono, non si cancellano o sostituiscono.
     match /mostre/{file=**} {
       allow create: if signedIn() && resource == null && isImage() && underMb(200);
       allow update, delete: if isAdmin();
@@ -43,11 +49,14 @@ service firebase.storage {
 
     // Tutte le altre cartelle (mostre pubblicate, writers, articoli, pagine): visibili a tutti, modificabili solo dall'amministratore.
     match /{folder}/{file=**} {
-      allow read: if folder != 'invoices';
-      allow write: if isAdmin();
+      // Con l'indirizzo il file si vede; l'elenco dei file lo può chiedere solo l'amministratore.
+      allow get: if folder != 'invoices' && folder != 'stampe';
+      allow list: if isAdmin() && folder != 'stampe';
+      allow write: if isAdmin() && folder != 'stampe';
     }
     match /{file} {
-      allow read: if true;
+      allow get: if true;
+      allow list: if isAdmin();
       allow write: if isAdmin();
     }
   }

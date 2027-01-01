@@ -6,6 +6,7 @@ import { useI18n } from "../contexts/I18nContext";
 import { db } from "../firebase";
 import { authFetch } from "../utils/apiAuthClient";
 import ModularExhibitionLayout from "../components/ModularExhibitionLayout";
+import { printPathOf } from "../utils/printFile";
 import { mediaImgProps } from "../utils/mediaUrl";
 import { mostraToFirstLineSections } from "../utils/mostraToBlocks";
 import { buildPreviewUrl, generatePreviewToken } from "../utils/previewAccess";
@@ -93,6 +94,12 @@ export default function AdminApprovalQueue() {
       const res = await authFetch(`/api/contracts/${row.contrattoMostraId}`);
       if (res.ok) setContract(await res.json());
     }
+  };
+
+  const downloadPrintFile = async (index: number) => {
+    const res = await authFetch(`/api/admin/mostre/${selected?.id}/file-stampa/${index}`);
+    if (res.ok) window.location.assign((await res.json()).url);
+    else setStoreError(t("upload.failed"));
   };
 
   const checkStore = async () => {
@@ -463,6 +470,11 @@ export default function AdminApprovalQueue() {
                           {work.titolo || t(`mostraSheet.categories.${work.categoria}`)} · {t(`mostraSheet.categories.${work.categoria}`)}
                         </span>
                       </div>
+                      {printPathOf(selected.opereContratto?.[work.index]) && (
+                        <button type="button" onClick={() => downloadPrintFile(work.index)} className="text-xs font-bold uppercase tracking-wider text-[#FF4F00]">
+                          {t("adminApproval.printFile")}
+                        </button>
+                      )}
                       {work.descrizioneProdotto && (
                         <p className="text-xs text-[#59554E] whitespace-pre-wrap">{work.descrizioneProdotto}</p>
                       )}

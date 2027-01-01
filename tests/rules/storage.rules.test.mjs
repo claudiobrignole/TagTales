@@ -9,6 +9,7 @@ beforeAll(async () => {
     const s = ctx.storage();
     await uploadString(ref(s, "exhibitions/a.jpg"), "x", "raw", { contentType: "image/jpeg" });
     await uploadString(ref(s, "mostre/b.jpg"), "x", "raw", { contentType: "image/jpeg" });
+    await uploadString(ref(s, "stampe/w1/a.tif"), "x", "raw", { contentType: "image/tiff" });
     await uploadString(ref(s, "invoices/w1/f.pdf"), "x", "raw", { contentType: "application/pdf" });
   });
 });
@@ -39,6 +40,18 @@ describe("storage", () => {
     await assertFails(uploadString(ref(writer(), "mostre/new.txt"), "x", "raw", { contentType: "text/plain" }));
     await assertFails(uploadString(ref(writer(), "mostre/b.jpg"), "y", "raw", img));
     await assertFails(deleteObject(ref(writer(), "mostre/b.jpg")));
+  });
+  it("file di stampa chiusi a tutti, anche per chi li ha caricati", async () => {
+    for (const who of [anon(), writer("w1"), writer("w2"), admin()]) {
+      await assertFails(getBytes(ref(who, "stampe/w1/a.tif")));
+      await assertFails(listAll(ref(who, "stampe/w1")));
+      await assertFails(uploadString(ref(who, "stampe/w1/b.tif"), "x", "raw", img));
+    }
+  });
+  it("solo l'amministratore elenca i file", async () => {
+    await assertFails(listAll(ref(anon(), "mostre")));
+    await assertFails(listAll(ref(writer(), "exhibitions")));
+    await assertSucceeds(listAll(ref(admin(), "exhibitions")));
   });
   it("il writer non tocca le cartelle della galleria", async () => {
     await assertFails(uploadString(ref(writer(), "exhibitions/z.jpg"), "x", "raw", img));

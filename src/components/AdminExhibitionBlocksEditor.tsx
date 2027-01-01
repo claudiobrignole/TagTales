@@ -35,7 +35,7 @@ export interface ExhibitionBlock {
     /** Slug del singolo prodotto sullo store. Se c'è, Acquista apre quello. */
     productSlug?: string;
     writerSlug?: string;
-    contactType?: 'email' | 'whatsapp' | 'link'; 
+    contactType?: 'email' | 'whatsapp' | 'link' | 'shop'; 
     contactLink?: string; 
     fallbackUrl?: string; 
     caption?: string; 
@@ -121,7 +121,7 @@ export default function AdminExhibitionBlocksEditor({ blocks, writers = [], onCh
     url: string;
     linkToWriterCollection: boolean;
     writerSlug: string;
-    contactType: 'email' | 'whatsapp' | 'link';
+    contactType: 'email' | 'whatsapp' | 'link' | 'shop';
     contactLink: string;
     fallbackUrl: string;
     caption: string;
@@ -133,6 +133,7 @@ export default function AdminExhibitionBlocksEditor({ blocks, writers = [], onCh
     isSold: boolean;
     watermarkEnabled: boolean;
     watermarkMode: 'both' | 'text' | 'logo';
+    productSlug: string;
   }>) => {
     onChange(blocks.map(b => {
       if (b.id !== blockId || !b.images) return b;
@@ -547,6 +548,14 @@ export default function AdminExhibitionBlocksEditor({ blocks, writers = [], onCh
                           <div className="border-t border-gray-100 pt-3 relative">
                             <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-white px-2 text-xs text-gray-400">OPPURE</div>
                             <label className="block text-xs font-medium text-gray-500 mb-1 mt-2">Contatto Diretto</label>
+                            <input
+                              type="text"
+                              value={img.productSlug || ''}
+                              onChange={(e) => updateImageFields(block.id, imgIndex, { productSlug: e.target.value.trim().replace(/^.*\/products\//, '').replace(/[/?#].*$/, '') })}
+                              placeholder="Prodotto dello store: incolla il suo indirizzo (facoltativo)"
+                              aria-label="Prodotto dello store"
+                              className="w-full border border-gray-200 rounded px-2 py-1.5 text-sm bg-white"
+                            />
                             <div className="flex gap-2">
                               <select 
                                 value={img.contactType || 'email'} 
@@ -557,6 +566,7 @@ export default function AdminExhibitionBlocksEditor({ blocks, writers = [], onCh
                                 <option value="email">Email</option>
                                 <option value="whatsapp">WhatsApp</option>
                                 <option value="link">Link Generico</option>
+                                <option value="shop">Negozio esterno (Acquista)</option>
                               </select>
                               <input
                                 type="text"

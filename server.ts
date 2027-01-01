@@ -43,6 +43,7 @@ import { ingestFourthwallEvent } from "./src/utils/fourthwallIngest.ts";
 import {
   buildFourthwallProductName,
   createDraftDesignProduct,
+  describeImage,
   downloadStorageImage,
   uploadMediaToFourthwall,
 } from "./src/utils/fourthwallPublisher.ts";
@@ -53,6 +54,9 @@ import { getStoreDictionary, isStoreTargetLang, STORE_TARGET_LANGS, translateSto
 import { rateLimit, requireAdmin, requireSignedIn, userFromRequest } from "./src/utils/apiAuthServer.ts";
 import { HONEYPOT_FIELD, checkFormToken, contentSpamReason, issueFormToken, makeLimiter, turnstileSiteKey, verifyTurnstile } from "./src/server/formGuard.ts";
 import { registerContractRoutes } from "./src/server/contractRoutes.ts";
+import { printPathOf } from "./src/utils/printFile.ts";
+import { readPrintFile, registerPrintFileRoutes } from "./src/server/printFiles.ts";
+import { removeUnsoldShaoneWorks } from "./src/server/shaoneStoreUpdate.ts";
 import { registerMediaRoutes, warmExhibitionMedia } from "./src/server/mediaRoutes.ts";
 import { registerOnboardingRoutes } from "./src/server/onboardingRoutes.ts";
 import { renderEmailTemplate } from "./src/server/emailTemplates.ts";
@@ -1331,6 +1335,9 @@ Ritorna SOLO il testo Markdown strutturato con titoli ed elenchi puntati.`;
     siteOrigin: () => process.env.SITE_ORIGIN || "https://tagtalesgallery.com",
   });
 
+  // File di stampa privati delle opere caricate da writer e agenti.
+  registerPrintFileRoutes(app, authDeps);
+
   app.post("/api/fourthwall/webhook", (req, res) => {
     const secret = process.env.FOURTHWALL_WEBHOOK_SECRET || "";
     if (!secret) {
@@ -1535,7 +1542,8 @@ Ritorna SOLO il testo Markdown strutturato con titoli ed elenchi puntati.`;
 
       let imageId = typeof req.body?.imageId === "string" && req.body.imageId.trim() ? req.body.imageId.trim() : "";
       if (!imageId) {
-        const img = await downloadStorageImage(imageUrl);
+        const printFile = printPathOf(opera);
+        const img = printFile ? describeImage(await readPrintFile(printFile)) : await downloadStorageImage(imageUrl);
         imageId = await uploadMediaToFourthwall(img);
       }
 
@@ -1875,6 +1883,7 @@ ${gate}`;
       // Prepara le immagini all'avvio e ogni volta che una mostra viene pubblicata o modificata.
       setTimeout(() => {
         try {
+          removeUnsoldShaoneWorks(getPreviewFirestore()).catch((err) => console.warn("Mostra di Shaone:", err?.message || err));
           let warming: Promise<void> = Promise.resolve();
           getPreviewFirestore().collection("mostre").where("published", "==", true).onSnapshot(
             (snap) => {
