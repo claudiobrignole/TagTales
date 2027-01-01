@@ -1872,10 +1872,17 @@ ${gate}`;
   app.listen(PORT, "0.0.0.0", () => {
     console.log(`Server running on http://localhost:${PORT}`);
     if (process.env.NODE_ENV === "production") {
-      setTimeout(async () => {
+      // Prepara le immagini all'avvio e ogni volta che una mostra viene pubblicata o modificata.
+      setTimeout(() => {
         try {
-          const shows = await getPreviewFirestore().collection("mostre").where("published", "==", true).get();
-          await warmExhibitionMedia(shows.docs.map((d) => d.data()).filter((d) => d.eliminata !== true));
+          let warming: Promise<void> = Promise.resolve();
+          getPreviewFirestore().collection("mostre").where("published", "==", true).onSnapshot(
+            (snap) => {
+              const shows = snap.docChanges().filter((c) => c.type !== "removed").map((c): any => ({ id: c.doc.id, ...c.doc.data() })).filter((d) => d.eliminata !== true);
+              warming = warming.then(() => warmExhibitionMedia(shows)).catch((err) => console.warn("Preparazione immagini:", err?.message || err));
+            },
+            (err) => console.warn("Preparazione immagini interrotta:", err?.message || err),
+          );
         } catch (err: any) {
           console.warn("Preparazione immagini saltata:", err?.message || err);
         }

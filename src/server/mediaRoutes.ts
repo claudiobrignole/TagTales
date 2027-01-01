@@ -2,14 +2,20 @@ import crypto from "crypto";
 import fs from "fs";
 import os from "os";
 import path from "path";
+import { Readable, Transform } from "stream";
+import { pipeline } from "stream/promises";
 import type { Express } from "express";
 import sharp from "sharp";
 import { decodeMediaSrc, isResizable, MEDIA_WIDTHS, type MediaMode } from "../utils/mediaUrl.ts";
+import { mostraToFirstLineSections, usesFirstLine } from "../utils/mostraToBlocks.ts";
+import { resolveWatermarkMode } from "../utils/watermarkMode.ts";
 import { buildWatermarkLayers } from "../utils/watermarkImageServer.ts";
 
 const CACHE_DIR = path.join(os.tmpdir(), "tagtales-media");
 const CACHE_MAX_FILES = 3000;
-const MAX_BYTES = 25 * 1024 * 1024;
+/** Come il limite di caricamento delle mostre in storage.rules. */
+const MAX_BYTES = 200 * 1024 * 1024;
+const MASTER_WIDTH = 1920;
 const MAX_PARALLEL = 3;
 
 const inFlight = new Map<string, Promise<Buffer>>();
@@ -30,7 +36,7 @@ function makeLimiter(max: number) {
     }
   };
 }
-const withDownload = makeLimiter(8);
+const withDownload = makeLimiter(4);
 const withRender = makeLimiter(3);
 
 /** Legge dal disco o produce una volta sola, anche se arrivano più richieste insieme. */
@@ -57,16 +63,44 @@ function cached(name: string, produce: () => Promise<Buffer>): Promise<Buffer> {
 
 const hash = (value: string) => crypto.createHash("sha256").update(value).digest("hex");
 
+/** Scarica su disco, non in memoria: i file di stampa di writer e agenti arrivano a 200 MB. */
+async function download(src: string, file: string): Promise<void> {
+  const response = await fetch(src, { redirect: "error", signal: AbortSignal.timeout(180000) });
+  if (!response.ok || !response.body) throw new Error(`Upstream ${response.status}`);
+  if (Number(response.headers.get("content-length") || 0) > MAX_BYTES) throw new Error("Image too large");
+  let total = 0;
+  const limit = new Transform({
+    transform(chunk, _enc, done) {
+      total += chunk.length;
+      done(total > MAX_BYTES ? new Error("Image too large") : null, chunk);
+    },
+  });
+  await pipeline(Readable.fromWeb(response.body as any), limit, fs.createWriteStream(file));
+}
+
+/** Copia di lavoro: al massimo 1920 pixel di larghezza, in sRGB. Il file di stampa originale non si conserva. */
+export async function makeMaster(file: string): Promise<Buffer> {
+  return sharp(file, { sequentialRead: true })
+    .rotate()
+    .resize({ width: MASTER_WIDTH, withoutEnlargement: true })
+    .toColourspace("srgb")
+    .webp({ quality: 95, smartSubsample: true })
+    .toBuffer();
+}
+
 /** L'originale si scarica una volta sola per tutte le misure. */
 function getSource(src: string): Promise<Buffer> {
-  return cached(`${hash(src)}.src`, () =>
+  const name = hash(src);
+  return cached(`${name}.src`, () =>
     withDownload(async () => {
-      const response = await fetch(src, { redirect: "error", signal: AbortSignal.timeout(20000) });
-      if (!response.ok) throw new Error(`Upstream ${response.status}`);
-      if (Number(response.headers.get("content-length") || 0) > MAX_BYTES) throw new Error("Image too large");
-      const input = Buffer.from(await response.arrayBuffer());
-      if (input.length > MAX_BYTES) throw new Error("Image too large");
-      return input;
+      const file = path.join(CACHE_DIR, `${name}.${process.pid}.original`);
+      await fs.promises.mkdir(CACHE_DIR, { recursive: true });
+      try {
+        await download(src, file);
+        return await makeMaster(file);
+      } finally {
+        await fs.promises.unlink(file).catch(() => {});
+      }
     }),
   );
 }
@@ -76,8 +110,10 @@ export async function renderMedia(input: Buffer, src: string, width: number, mod
   const { data, info } = await sharp(input)
     .rotate()
     .resize({ width, withoutEnlargement: true })
+    .ensureAlpha()
+    .raw()
     .toBuffer({ resolveWithObject: true });
-  let image = sharp(data);
+  let image = sharp(data, { raw: { width: info.width, height: info.height, channels: info.channels } });
   if (mode !== "none") {
     const id = crypto.createHash("sha256").update(src).digest("hex").slice(0, 16);
     image = image
@@ -104,25 +140,28 @@ export function getMedia(src: string, width: number, mode: MediaMode): Promise<B
   });
 }
 
+/** Tutte le immagini di una mostra con la loro filigrana, qualunque sia il modo in cui è stata creata. */
+export function exhibitionMedia(show: Record<string, any>): Array<{ url: string; mode: MediaMode }> {
+  const fromBlocks = (blocks: any[]) =>
+    blocks
+      .filter((block) => block && !block.hidden)
+      .flatMap((block) => (block.images || []).map((img: any) => ({ url: img?.url, mode: (img && resolveWatermarkMode(img)) || "none" })));
+  const titles = { originali: "", edizioni: "", stampe: "", abbigliamento: "" };
+  const images = usesFirstLine(show)
+    ? mostraToFirstLineSections(show, titles).flatMap((section) => fromBlocks(section.blocks))
+    : fromBlocks(show.blocks || []);
+  return images.filter((img) => isResizable(img.url));
+}
+
 /** Prepara in anticipo le immagini delle mostre pubblicate, così nemmeno il primo visitatore aspetta. */
 export async function warmExhibitionMedia(exhibitions: Array<Record<string, any>>) {
   for (const show of exhibitions) {
-    for (const block of show.blocks || []) {
-      if (!block || block.hidden) continue;
-      for (const img of block.images || []) {
-        if (!isResizable(img?.url)) continue;
-        const mode = resolveMode(img);
-        for (const width of MEDIA_WIDTHS) {
-          await getMedia(img.url, width, width === 160 ? "none" : mode).catch(() => {});
-        }
+    for (const { url, mode } of exhibitionMedia(show)) {
+      for (const width of MEDIA_WIDTHS) {
+        await getMedia(url, width, width === 160 ? "none" : mode).catch((err) => console.warn("Immagine non preparata:", err?.message || err));
       }
     }
   }
-}
-
-function resolveMode(img: { watermarkMode?: string; watermarkEnabled?: boolean }): MediaMode {
-  if (img.watermarkMode === "both" || img.watermarkMode === "text" || img.watermarkMode === "logo") return img.watermarkMode;
-  return img.watermarkEnabled ? "both" : "none";
 }
 
 export function registerMediaRoutes(app: Express) {
@@ -147,9 +186,9 @@ export function registerMediaRoutes(app: Express) {
       return res.send(buffer);
     } catch (err: any) {
       console.error("Media error:", err?.message || err);
-      // L'immagine si vede comunque: si passa all'originale.
+      // Mai rimandare all'originale: nelle mostre è il file di stampa, pesantissimo e senza filigrana.
       res.setHeader("Cache-Control", "no-store");
-      return res.redirect(302, src);
+      return res.status(502).json({ error: "Image unavailable" });
     }
   });
 }

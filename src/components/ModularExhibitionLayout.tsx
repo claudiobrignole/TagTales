@@ -6,8 +6,8 @@ import { ExhibitionBlock } from './AdminExhibitionBlocksEditor';
 import VideoEmbed from './VideoEmbed';
 import ImageWatermarkOverlay, {
   exhibitionImageProps,
-  resolveWatermarkMode,
 } from './ImageWatermarkOverlay';
+import { resolveWatermarkMode } from '../utils/watermarkMode';
 import { mediaUrl } from '../utils/mediaUrl';
 import { getLocalizedField } from '../utils/localization';
 import { cleanHtml } from '../utils/cleanHtml';
@@ -179,7 +179,6 @@ export default function ModularExhibitionLayout({ blocks, writerSlugs = [] }: Pr
         />
       );
     }
-    const originalUrl = img.url;
     const watermarkMode = resolveWatermarkMode(img);
     return (
       <>
@@ -191,13 +190,6 @@ export default function ModularExhibitionLayout({ blocks, writerSlugs = [] }: Pr
           className={className}
           // Tiene il posto prima che arrivi l'immagine: la pagina non si sposta mentre si legge.
           style={{ aspectRatio: `auto ${ratioOf(img.url)}` }}
-          onError={(e) => {
-            const el = e.currentTarget;
-            if (el.src !== originalUrl) {
-              el.removeAttribute('srcset');
-              el.src = originalUrl;
-            }
-          }}
         />
         {watermarkMode && <ImageWatermarkOverlay mode={watermarkMode} />}
       </>
@@ -820,14 +812,6 @@ export default function ModularExhibitionLayout({ blocks, writerSlugs = [] }: Pr
                    {...exhibitionImageProps(allImages[lightboxIndex], 'eager')}
                    className="max-w-full max-h-[85vh] object-contain shadow-2xl"
                    alt=""
-                   onError={(e) => {
-                     const originalUrl = allImages[lightboxIndex].url;
-                     const el = e.currentTarget;
-                     if (el.src !== originalUrl) {
-                       el.removeAttribute('srcset');
-                       el.src = originalUrl;
-                     }
-                   }}
                  />
                  {resolveWatermarkMode(allImages[lightboxIndex]) && (
                    <ImageWatermarkOverlay mode={resolveWatermarkMode(allImages[lightboxIndex])!} />

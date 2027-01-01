@@ -727,7 +727,6 @@
     "intro": "Testo introduttivo",
     "writer": "Writer",
     "pickWriter": "Scegli il writer",
-    "template": "Template",
     "cover": "Immagine della prima schermata",
     "coverHint": "È lo sfondo grande, con tag, nome, titolo e sottotitolo.",
     "tag": "Tag",
@@ -759,12 +758,6 @@
     "missingField": "Manca: {{field}}",
     "badCount": "Numero opere fuori limite (min 2, max 10): {{category}}",
     "badWork": "Opera {{index}}: controlla testi, prezzo o file ({{kind}})",
-    "templates": {
-      "classica": "Classica",
-      "galleria": "Galleria",
-      "racconto": "Racconto",
-      "first_line": "First Line: testo, video e opere come la mostra di Shaone"
-    },
     "categories": {
       "originale": "Originale",
       "edizione_limitata": "Edizione limitata",

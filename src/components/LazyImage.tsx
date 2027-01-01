@@ -22,8 +22,7 @@ export default function LazyImage({
   ...props
 }: LazyImageProps) {
   const { t } = useTranslation();
-  const [original, setOriginal] = useState(false);
-  const light = !original && isResizable(src);
+  const light = isResizable(src);
   const imgProps = light ? mediaImgProps(src, 'none', loading === 'eager' ? 'eager' : 'lazy') : { src: getBustedUrl(src) };
   const bustedSrc = imgProps.src;
   const alreadyPreloaded = src ? isImagePreloaded(bustedSrc) : false;
@@ -52,9 +51,7 @@ export default function LazyImage({
   };
 
   const handleError = () => {
-    // Se la versione leggera non arriva si prova l'originale.
-    if (light) setOriginal(true);
-    else setError(true);
+    setError(true);
   };
 
   const natural = fit === 'natural';

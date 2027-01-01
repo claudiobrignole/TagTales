@@ -1,24 +1,11 @@
 import { useId } from "react";
 import { mediaImgProps } from "../utils/mediaUrl";
+import { resolveWatermarkMode, type WatermarkMode } from "../utils/watermarkMode";
 
 /**
  * On-screen watermark: logo (white) + tagtalesgallery.com.
  * Mode: both | text (diagonal labels) | logo (corner mark).
  */
-export type WatermarkMode = "both" | "text" | "logo";
-
-export function resolveWatermarkMode(img: {
-  watermarkEnabled?: boolean;
-  watermarkMode?: WatermarkMode | "" | null;
-}): WatermarkMode | null {
-  if (img.watermarkMode === "both" || img.watermarkMode === "text" || img.watermarkMode === "logo") {
-    return img.watermarkMode;
-  }
-  // Legacy: boolean toggle → both layers
-  if (img.watermarkEnabled) return "both";
-  return null;
-}
-
 export default function ImageWatermarkOverlay({
   mode = "both",
 }: {
